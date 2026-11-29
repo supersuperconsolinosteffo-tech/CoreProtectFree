@@ -1,0 +1,54 @@
+name: Bootstrap toolchain
+
+# One-time helper: vendors the Eclipse batch compiler (ECJ) so the project can also
+# be compiled offline with `tools/build.sh` in environments where Maven Central is
+# unreachable. Runs only while tools/ecj.jar is absent.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['arena/**']
+    paths:
+      - '.github/workflows/bootstrap-toolchain.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  vendor-ecj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Check for existing compiler
+        id: check
+        run: |
+          if [ -f tools/ecj.jar ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download ECJ
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          mkdir -p tools
+          curl -fsSL -o tools/ecj.jar \
+            https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.41.0/ecj-3.41.0.jar
+          java -cp tools/ecj.jar org.eclipse.jdt.internal.compiler.batch.Main -version
+
+      - name: Commit compiler
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          git config user.name "chronicle-toolchain-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f tools/ecj.jar
+          git commit -m "chore(toolchain): vendor ECJ 3.41.0 batch compiler for offline builds"
+          git push origin "HEAD:${{ github.ref_name }}"
