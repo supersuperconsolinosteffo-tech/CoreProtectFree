@@ -5,10 +5,10 @@ name: Fetch comparison builds
 # against real builds rather than fixtures.
 #
 # Both are lawfully obtainable free builds:
-#   - CoreProtect Community Edition, Artistic License 2.0, published on GitHub
-#     releases by PlayPro. No Patreon, donation-gated or experimental build is
-#     fetched, and none has been inspected.
-#   - WorldEdit, LGPL-3.0, published by EngineHub.
+#   - CoreProtect Community Edition, Artistic License 2.0, distributed free on
+#     Modrinth. No Patreon, donation-gated or experimental build is fetched, and
+#     none has been inspected.
+#   - WorldEdit, LGPL-3.0, distributed free on Modrinth.
 #
 # Runs on demand and whenever this file changes.
 
@@ -30,43 +30,49 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
 
-      - name: Resolve CoreProtect Community release
+      - name: Resolve and download CoreProtect Community build (Modrinth)
         id: cp
         run: |
           set -euo pipefail
           mkdir -p vendor
-          curl -fsSL -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/PlayPro/CoreProtect/releases/latest > /tmp/cp.json
-          tag=$(jq -r '.tag_name' /tmp/cp.json)
-          url=$(jq -r '[.assets[] | select(.name | endswith(".jar"))][0].browser_download_url // empty' /tmp/cp.json)
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "resolved tag=$tag"
-          echo "asset url=$url"
-          if [ -z "$url" ] || [ "$url" = "null" ]; then
-            echo "Latest CoreProtect release has no jar asset. Assets:" >&2
-            jq -r '.assets[].name' /tmp/cp.json >&2
+          # CoreProtect publishes no GitHub release assets; Modrinth is its
+          # official free distribution channel for the Community Edition.
+          curl -fsSL -H "User-Agent: chronicle-ci/1.0" \
+            "https://api.modrinth.com/v2/project/coreprotect/version" > /tmp/cpv.json
+          echo "versions returned: $(jq 'length' /tmp/cpv.json)"
+          jq -r '.[0] | "chosen: \(.version_number) type=\(.version_type) loaders=\(.loaders|join(","))"' /tmp/cpv.json
+          tag=$(jq -r '.[0].version_number' /tmp/cpv.json)
+          url=$(jq -r '[.[0].files[] | select(.filename | endswith(".jar"))][0].url // empty' /tmp/cpv.json)
+          fname=$(jq -r '[.[0].files[] | select(.filename | endswith(".jar"))][0].filename // empty' /tmp/cpv.json)
+          if [ -z "$url" ]; then
+            echo "No jar file on the newest Modrinth version. Files:" >&2
+            jq -r '.[0].files[].filename' /tmp/cpv.json >&2
             exit 1
           fi
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-
-      - name: Download CoreProtect Community jar
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 3 -o "vendor/CoreProtect-${{ steps.cp.outputs.tag }}.jar" \
-            "${{ steps.cp.outputs.url }}"
-          ls -la vendor/
-          python3 -c "import zipfile; z=zipfile.ZipFile('vendor/CoreProtect-${{ steps.cp.outputs.tag }}.jar'); print('entries', len(z.namelist())); print(z.read('plugin.yml').decode()[:200])"
-          sha256sum "vendor/CoreProtect-${{ steps.cp.outputs.tag }}.jar" \
-            | tee "vendor/CoreProtect-${{ steps.cp.outputs.tag }}.jar.sha256"
+          echo "downloading $fname from $url"
+          curl -fsSL --retry 3 -o "vendor/$fname" "$url"
+          python3 -c "import zipfile,sys; z=zipfile.ZipFile('vendor/$fname'); print('entries', len(z.namelist())); print(z.read('plugin.yml').decode()[:200])"
+          sha256sum "vendor/$fname" | tee "vendor/$fname.sha256"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "file=$fname" >> "$GITHUB_OUTPUT"
 
       - name: Download WorldEdit release
         continue-on-error: true
         run: |
           set -euo pipefail
-          url="https://maven.enginehub.org/repo/com/sk89q/worldedit/worldedit-bukkit/7.3.6/worldedit-bukkit-7.3.6.jar"
-          curl -fsSL --retry 3 -o vendor/worldedit-bukkit-7.3.6.jar "$url"
-          python3 -c "import zipfile; z=zipfile.ZipFile('vendor/worldedit-bukkit-7.3.6.jar'); print('entries', len(z.namelist()))"
-          sha256sum vendor/worldedit-bukkit-7.3.6.jar | tee vendor/worldedit-bukkit-7.3.6.jar.sha256
+          curl -fsSL -H "User-Agent: chronicle-ci/1.0" \
+            "https://api.modrinth.com/v2/project/worldedit/version" > /tmp/wev.json
+          # Pick a stable release for the 1.21 game line.
+          idx=$(jq -r 'to_entries | map(select(.value.version_type=="release" and (.value.game_versions | index("1.21")))) | .[0].key // empty' /tmp/wev.json)
+          if [ -z "$idx" ]; then idx=0; fi
+          url=$(jq -r --argjson i "$idx" '[.[$i].files[] | select(.filename | endswith(".jar"))][0].url // empty' /tmp/wev.json)
+          fname=$(jq -r --argjson i "$idx" '[.[$i].files[] | select(.filename | endswith(".jar"))][0].filename // empty' /tmp/wev.json)
+          echo "worldedit: $fname"
+          if [ -z "$url" ]; then echo "no WorldEdit jar found" >&2; exit 1; fi
+          curl -fsSL --retry 3 -o "vendor/$fname" "$url"
+          python3 -c "import zipfile; z=zipfile.ZipFile('vendor/$fname'); print('entries', len(z.namelist()))"
+          sha256sum "vendor/$fname" | tee "vendor/$fname.sha256"
+          echo "$fname" > vendor/.worldedit-file
 
       - name: Record provenance
         run: |
@@ -80,8 +86,8 @@ jobs:
             echo
             echo "| File | Upstream | Licence |"
             echo "|------|----------|---------|"
-            echo "| CoreProtect-${{ steps.cp.outputs.tag }}.jar | PlayPro/CoreProtect GitHub release (Community Edition) | Artistic-2.0 |"
-            echo "| worldedit-bukkit-7.3.6.jar | EngineHub Maven repository | LGPL-3.0 |"
+            echo "| ${{ steps.cp.outputs.file }} | CoreProtect Community Edition via Modrinth (official free channel) | Artistic-2.0 |"
+            echo "| $(cat vendor/.worldedit-file 2>/dev/null || echo worldedit) | WorldEdit via Modrinth | LGPL-3.0 |"
             echo
             echo "Retrieved: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo
