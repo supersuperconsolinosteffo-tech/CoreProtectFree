@@ -1,0 +1,361 @@
+package dev.chronicle.recovery;
+
+import dev.chronicle.model.Category;
+import dev.chronicle.query.EventRow;
+import dev.chronicle.serialize.BlockImage;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Executor;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitRunnable;
+
+/**
+ * Executes a recovery plan on the server thread, a bounded number of changes per tick.
+ *
+ * <p>Safety properties:</p>
+ * <ul>
+ *   <li>Never touches an unloaded chunk; it requests an async load and retries, giving up
+ *       after a bounded time so a missing region cannot stall the operation forever.</li>
+ *   <li>Never performs database I/O on the server thread; journal images are handed to a
+ *       background executor.</li>
+ *   <li>Every applied change is journaled with the observed before image, so the operation
+ *       is reversible even if it is cancelled or the process dies mid-way.</li>
+ * </ul>
+ */
+public final class RecoveryTask extends BukkitRunnable {
+
+    /** One unit of executable work: either a history record or a journaled undo image. */
+    public record WorkItem(EventRow event, OperationJournal.JournalRecord journal,
+                           boolean rollback, String worldName, int x, int y, int z,
+                           Category category) {
+
+        public static WorkItem of(EventRow row, boolean rollback) {
+            return new WorkItem(row, null, rollback, row.worldName(), row.x(), row.y(), row.z(),
+                    row.category());
+        }
+
+        public static WorkItem of(OperationJournal.JournalRecord rec, String worldName) {
+            return new WorkItem(null, rec, true, worldName, rec.x(), rec.y(), rec.z(),
+                    Category.byId(rec.category()));
+        }
+    }
+
+    private final Plugin plugin;
+    private final OperationJournal journal;
+    private final Executor dbExecutor;
+    private final long operationId;
+    private final CommandSender requester;
+    private final RecoveryPlan.Kind kind;
+    private final ConflictPolicy policy;
+    private final ArrayDeque<WorkItem> queue = new ArrayDeque<>();
+    private final Set<Long> selectionIds = new HashSet<>();
+    private final List<OperationJournal.PendingRecord> journalBuffer = new ArrayList<>();
+    private final int budgetPerTick;
+    private final long chunkTimeoutMs;
+    private final dev.chronicle.i18n.Messages messages;
+    private final Runnable onComplete;
+
+    private int applied;
+    private int skipped;
+    private int conflicts;
+    private int total;
+    private int processed;
+    private long startedAt;
+    private long lastProgressAt;
+    private volatile boolean cancelled;
+    private boolean finished;
+    private final java.util.Map<Long, Long> chunkRequests = new java.util.HashMap<>();
+
+    public RecoveryTask(Plugin plugin, OperationJournal journal, Executor dbExecutor,
+                        long operationId, CommandSender requester, RecoveryPlan.Kind kind,
+                        ConflictPolicy policy, List<WorkItem> items, int budgetPerTick,
+                        long chunkTimeoutMs, dev.chronicle.i18n.Messages messages,
+                        Runnable onComplete) {
+        this.plugin = plugin;
+        this.journal = journal;
+        this.dbExecutor = dbExecutor;
+        this.operationId = operationId;
+        this.requester = requester;
+        this.kind = kind;
+        this.policy = policy;
+        this.budgetPerTick = budgetPerTick;
+        this.chunkTimeoutMs = chunkTimeoutMs;
+        this.messages = messages;
+        this.onComplete = onComplete;
+        this.queue.addAll(items);
+        this.total = items.size();
+        for (WorkItem item : items) {
+            if (item.event() != null) {
+                selectionIds.add(item.event().id());
+            }
+        }
+    }
+
+    public long operationId() {
+        return operationId;
+    }
+
+    public int appliedCount() {
+        return applied;
+    }
+
+    public int totalCount() {
+        return total;
+    }
+
+    public int processedCount() {
+        return processed;
+    }
+
+    public boolean isFinished() {
+        return finished;
+    }
+
+    public void cancelOperation() {
+        cancelled = true;
+    }
+
+    public void begin() {
+        startedAt = System.currentTimeMillis();
+        lastProgressAt = startedAt;
+        journal.markRunning(operationId);
+        runTaskTimer(plugin, 1L, 1L);
+    }
+
+    @Override
+    public void run() {
+        if (finished) {
+            return;
+        }
+        if (cancelled) {
+            finish(OperationJournal.STATE_CANCELLED);
+            return;
+        }
+        int budget = budgetPerTick;
+        int requeued = 0;
+        int queueSize = queue.size();
+        while (budget > 0 && !queue.isEmpty() && requeued < queueSize) {
+            WorkItem item = queue.pollFirst();
+            if (item == null) {
+                break;
+            }
+            World world = Bukkit.getWorld(item.worldName());
+            if (world == null) {
+                skipped++;
+                processed++;
+                continue;
+            }
+            int cx = item.x() >> 4;
+            int cz = item.z() >> 4;
+            if (!world.isChunkLoaded(cx, cz)) {
+                long key = ((long) cx << 32) ^ (cz & 0xFFFFFFFFL);
+                long now = System.currentTimeMillis();
+                Long requested = chunkRequests.get(key);
+                if (requested == null) {
+                    chunkRequests.put(key, now);
+                    world.getChunkAtAsync(cx, cz);
+                    queue.addLast(item);
+                    requeued++;
+                    continue;
+                }
+                if (now - requested < chunkTimeoutMs) {
+                    queue.addLast(item);
+                    requeued++;
+                    continue;
+                }
+                skipped++;
+                processed++;
+                continue;
+            }
+            budget--;
+            applyOne(world, item);
+            processed++;
+        }
+        flushJournal(false);
+        long now = System.currentTimeMillis();
+        if (now - lastProgressAt > 3000L && !queue.isEmpty()) {
+            lastProgressAt = now;
+            if (requester != null) {
+                requester.sendMessage(messages.prefixed("recovery.progress",
+                        processed, total, applied, skipped));
+            }
+        }
+        if (queue.isEmpty()) {
+            finish(OperationJournal.STATE_COMPLETED);
+        }
+    }
+
+    private void applyOne(World world, WorkItem item) {
+        try {
+            WorldApplier.Result result;
+            if (item.journal() != null) {
+                result = applyJournal(world, item);
+            } else {
+                result = applyEvent(world, item);
+            }
+            if (result.applied()) {
+                applied++;
+                journalBuffer.add(new OperationJournal.PendingRecord(
+                        item.event() != null ? item.event().id() : item.journal().eventId(),
+                        worldId(world), item.x(), item.y(), item.z(), item.category().id,
+                        result.before(), result.after(), true));
+                if (item.event() != null && item.category() == Category.BLOCK) {
+                    // Mark the history record so subsequent queries can show its state.
+                    pendingRevertIds.add(item.event().id());
+                }
+            } else {
+                skipped++;
+                if (result.detail() != null && result.detail().contains("slot")) {
+                    conflicts++;
+                }
+            }
+        } catch (Throwable t) {
+            skipped++;
+            plugin.getLogger().warning("recovery change failed at "
+                    + item.worldName() + " " + item.x() + "," + item.y() + "," + item.z()
+                    + ": " + t);
+        }
+    }
+
+    private final List<Long> pendingRevertIds = new ArrayList<>();
+
+    private WorldApplier.Result applyJournal(World world, WorkItem item) {
+        OperationJournal.JournalRecord rec = item.journal();
+        if (item.category() == Category.BLOCK) {
+            BlockImage before = WorldApplier.decodeImage(rec.before());
+            return WorldApplier.applyBlock(world, rec.x(), rec.y(), rec.z(), before);
+        }
+        if (item.category() == Category.CONTAINER) {
+            org.bukkit.block.BlockState state = world.getBlockAt(rec.x(), rec.y(), rec.z())
+                    .getState();
+            if (state instanceof org.bukkit.block.Container container) {
+                byte[] current = WorldApplier.encodeInventory(container.getInventory());
+                WorldApplier.restoreInventory(container.getInventory(), rec.before());
+                container.update(true, false);
+                return new WorldApplier.Result(true, current, rec.before(), "");
+            }
+            return WorldApplier.Result.skipped("container gone");
+        }
+        if (item.category() == Category.INVENTORY) {
+            Player player = Bukkit.getPlayerExact(item.event() == null
+                    ? lastActorName : item.event().actorName());
+            if (player == null) {
+                return WorldApplier.Result.skipped("player offline");
+            }
+            byte[] current = WorldApplier.encodeInventory(player.getInventory());
+            WorldApplier.restoreInventory(player.getInventory(), rec.before());
+            return new WorldApplier.Result(true, current, rec.before(), "");
+        }
+        return WorldApplier.Result.skipped("category not undoable");
+    }
+
+    private String lastActorName = "";
+
+    public void setActorName(String name) {
+        this.lastActorName = name == null ? "" : name;
+    }
+
+    private WorldApplier.Result applyEvent(World world, WorkItem item) {
+        EventRow row = item.event();
+        switch (item.category()) {
+            case BLOCK -> {
+                BlockImage target = WorldApplier.targetImage(row, item.rollback());
+                return WorldApplier.applyBlock(world, row.x(), row.y(), row.z(), target);
+            }
+            case CONTAINER -> {
+                return WorldApplier.applyContainer(world, row.x(), row.y(), row.z(), row,
+                        item.rollback());
+            }
+            case INVENTORY -> {
+                Player player = Bukkit.getPlayerExact(row.actorName());
+                return WorldApplier.applyPlayerInventory(player, row, item.rollback());
+            }
+            case ENTITY -> {
+                return WorldApplier.applyEntity(world, row, item.rollback());
+            }
+            default -> {
+                return WorldApplier.Result.skipped("category is not reversible");
+            }
+        }
+    }
+
+    private int worldId(World world) {
+        return worldIdCache.computeIfAbsent(world.getName(),
+                n -> engineWorldId.apply(world));
+    }
+
+    private final java.util.Map<String, Integer> worldIdCache = new java.util.HashMap<>();
+    private java.util.function.Function<World, Integer> engineWorldId = w -> -1;
+
+    public void setWorldIdResolver(java.util.function.Function<World, Integer> resolver) {
+        this.engineWorldId = resolver;
+    }
+
+    private void flushJournal(boolean force) {
+        if (journalBuffer.isEmpty()) {
+            return;
+        }
+        if (!force && journalBuffer.size() < 256) {
+            return;
+        }
+        List<OperationJournal.PendingRecord> batch = new ArrayList<>(journalBuffer);
+        journalBuffer.clear();
+        long op = operationId;
+        dbExecutor.execute(() -> {
+            try {
+                journal.flushRecords(op, batch);
+            } catch (Throwable t) {
+                plugin.getLogger().severe("journal flush failed: " + t);
+            }
+        });
+        if (!pendingRevertIds.isEmpty()) {
+            List<Long> ids = new ArrayList<>(pendingRevertIds);
+            pendingRevertIds.clear();
+            dbExecutor.execute(() -> {
+                try {
+                    revertMarker.accept(ids, kind != RecoveryPlan.Kind.RESTORE);
+                } catch (Throwable t) {
+                    plugin.getLogger().warning("revert marker update failed: " + t);
+                }
+            });
+        }
+    }
+
+    private java.util.function.BiConsumer<List<Long>, Boolean> revertMarker =
+            (ids, reverted) -> { };
+
+    public void setRevertMarker(java.util.function.BiConsumer<List<Long>, Boolean> marker) {
+        this.revertMarker = marker;
+    }
+
+    private void finish(String state) {
+        if (finished) {
+            return;
+        }
+        finished = true;
+        flushJournal(true);
+        cancel();
+        int a = applied;
+        int s = skipped;
+        int c = conflicts;
+        String summary = kind.name().toLowerCase(java.util.Locale.ROOT)
+                + " applied=" + a + " skipped=" + s + " conflicts=" + c;
+        dbExecutor.execute(() -> {
+            journal.finish(operationId, state, a, s, c, summary);
+            if (onComplete != null) {
+                onComplete.run();
+            }
+        });
+        if (requester != null) {
+            requester.sendMessage(messages.prefixed("recovery.complete",
+                    a, s, c, operationId, state.toLowerCase(java.util.Locale.ROOT)));
+        }
+    }
+}

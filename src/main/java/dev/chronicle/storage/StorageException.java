@@ -1,0 +1,15 @@
+package dev.chronicle.storage;
+
+/** Raised when persistence cannot be performed. Never used to signal ordinary empty results. */
+public class StorageException extends RuntimeException {
+
+    private static final long serialVersionUID = 1L;
+
+    public StorageException(String message) {
+        super(message);
+    }
+
+    public StorageException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}

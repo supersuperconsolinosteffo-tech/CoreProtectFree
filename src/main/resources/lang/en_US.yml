@@ -1,0 +1,195 @@
+# Chronicle - English (United States)
+# MiniMessage formatting. {0}, {1}, ... are positional placeholders.
+# Substituted values are escaped automatically, so player names, chat lines and
+# sign text can never inject clickable or hover components.
+
+prefix: "<dark_gray>[<aqua>Chronicle</aqua>]</dark_gray> "
+
+error:
+  no-permission: "<red>You do not have permission to do that.</red>"
+  players-only: "<red>This command must be run by a player.</red>"
+  unknown-subcommand: "<red>Unknown subcommand <yellow>{0}</yellow>. Try <yellow>/chronicle help</yellow>.</red>"
+  parse: "<red>Could not parse argument: <yellow>{0}</yellow></red>"
+  internal: "<red>Internal error: <yellow>{0}</yellow>. See the server log.</red>"
+  unbounded: "<red>That lookup is unbounded. Add a time, player, world or radius filter, or set query.require-bounded to false.</red>"
+  recovery-unbounded: "<red>A recovery must be bounded by time, player, world, radius or selection. Global operations need <yellow>r:#global</yellow> plus the chronicle.global permission.</red>"
+  category-permission: "<red>You may not view the <yellow>{0}</yellow> category.</red>"
+  no-overwrite-permission: "<red>The OVERWRITE conflict policy requires the <yellow>chronicle.overwrite</yellow> permission.</red>"
+  no-global-permission: "<red>Global operations require the <yellow>chronicle.global</yellow> permission.</red>"
+
+help:
+  header: "<aqua>Chronicle {0}</aqua> <dark_gray>-</dark_gray> <gray>logging, investigation and recovery</gray>"
+  inspect: "<yellow>/chronicle inspect</yellow> <gray>- toggle the block inspector (left click a block, right click its face)</gray>"
+  lookup: "<yellow>/chronicle lookup u:<player> t:1h r:10 a:block</yellow> <gray>- search history</gray>"
+  rollback: "<yellow>/chronicle rollback <filters> [#preview]</yellow> <gray>- undo matching changes</gray>"
+  restore: "<yellow>/chronicle restore <filters> [#preview]</yellow> <gray>- re-apply matching changes</gray>"
+  undo: "<yellow>/chronicle undo <operation></yellow> <gray>- reverse a previous recovery</gray>"
+  history: "<yellow>/chronicle history <id></yellow> <gray>- inspect a record or operation</gray>"
+  status: "<yellow>/chronicle status</yellow> <gray>- pipeline and performance counters</gray>"
+  verify: "<yellow>/chronicle verify [deep]</yellow> <gray>- integrity and tamper-evidence checks</gray>"
+  checkpoint: "<yellow>/chronicle checkpoint create|list|restore|verify|delete</yellow> <gray>- named region snapshots</gray>"
+  heatmap: "<yellow>/chronicle heatmap [days] [category]</yellow> <gray>- most modified chunks</gray>"
+  purge: "<yellow>/chronicle purge t:180d #confirm</yellow> <gray>- delete old history</gray>"
+  migrate: "<yellow>/chronicle migrate <file> [#dryrun]</yellow> <gray>- read-only CoreProtect import</gray>"
+  footer: "<gray>Filters: <yellow>u: t: r: a: i: e: f: w: l:</yellow> | Tags: <yellow>#preview #count #summary #verbose #confirm #global</yellow></gray>"
+
+inspect:
+  enabled: "<green>Inspector enabled.</green> <gray>Left click a block, right click to inspect the adjacent face.</gray>"
+  disabled: "<gray>Inspector disabled.</gray>"
+  header: "<aqua>History at {0},{1},{2} in {3}</aqua> <gray>({4} records, page {5}/{6})</gray>"
+  empty: "<gray>No history recorded at {0},{1},{2} in {3}.</gray>"
+  no-session: "<gray>No inspection to page through. Inspect a block first.</gray>"
+  row: "<dark_gray>{0}</dark_gray> <yellow>{1}</yellow> <gray>{2}</gray>"
+  detail: "category={0} action={1}\nbefore={2}\nafter={3}\ncause={4}\nsequence={5}\nrecord={6}\nreverted={7}"
+  prev: "<aqua>[< previous]</aqua>"
+  next: "<aqua>[next >]</aqua>"
+  prev-hover: "<gray>Show the previous page</gray>"
+  next-hover: "<gray>Show the next page</gray>"
+
+lookup:
+  header: "<aqua>{0} records</aqua> <gray>(page {1}) for</gray> <yellow>{2}</yellow>"
+  empty: "<gray>No records matched that query.</gray>"
+  count: "<aqua>{0}</aqua> <gray>records matched.</gray>"
+  row: "<dark_gray>{0}</dark_gray> <yellow>{1}</yellow> <gray>{2}</gray> <dark_gray>@ {3}</dark_gray>"
+  prev: "<aqua>[< previous]</aqua>"
+  next: "<aqua>[next >]</aqua>"
+  summary-header: "<aqua>Activity summary</aqua> <gray>({0} actors)</gray>"
+  summary-row: "<yellow>{0}</yellow> <gray>{1} records</gray>"
+
+recovery:
+  planning: "<gray>Planning {0}...</gray>"
+  plan-header: "<aqua>Plan:</aqua> <gray>{0}</gray>"
+  plan-category: "<gray>  {0}: <yellow>{1}</yellow></gray>"
+  plan-truncated: "<yellow>Plan truncated at the {0} record limit. Narrow the filters or raise recovery.max-blocks-per-operation.</yellow>"
+  plan-row: "<dark_gray>#{0}</dark_gray> <yellow>{1}</yellow> <gray>{2}/{3} {4} -> {5} @ {6}</gray> <aqua>{7}</aqua> <dark_gray>{8}</dark_gray>"
+  plan-more: "<gray>...and {0} more changes (use #verbose to list the first 20).</gray>"
+  nothing-matched: "<gray>No records matched; nothing to do.</gray>"
+  nothing-applicable: "<gray>Records matched but none can be applied. Use #verbose to see why.</gray>"
+  confirm-required: "<yellow>This operation affects {0} records and needs explicit confirmation.</yellow>"
+  confirm-button: "<red>[confirm and run ({0} records)]</red>"
+  confirm-hover: "<gray>Runs the operation immediately. Review the plan first.</gray>"
+  started: "<green>Operation {0} started</green> <gray>({1} changes queued).</gray>"
+  progress: "<gray>Progress: {0}/{1} processed, {2} applied, {3} skipped.</gray>"
+  complete: "<green>Operation {3} finished: {4}.</green> <gray>{0} applied, {1} skipped, {2} conflicts. Reverse it with /chronicle undo {3}</gray>"
+
+undo:
+  usage: "<gray>Usage: <yellow>/chronicle undo <operation-id> [#confirm]</yellow></gray>"
+  unknown-operation: "<red>No operation with id {0}.</red>"
+  nothing: "<gray>Operation {0} has no reversible records.</gray>"
+  started: "<green>Undo operation {0} started</green> <gray>(reversing operation {1}, {2} records).</gray>"
+
+cancel:
+  all: "<yellow>Cancelled {0} running operations.</yellow>"
+  one: "<yellow>Operation {0} is cancelling.</yellow>"
+  unknown: "<red>No running operation with id {0}.</red>"
+
+history:
+  event-header: "<aqua>Record {0}</aqua> <gray>(sequence {1})</gray>"
+  payload: "<dark_gray>  {0} = {1}</dark_gray>"
+  operation-header: "<aqua>Operation {0}</aqua> <dark_gray>{1}</dark_gray> <gray>{2} by {3} - {4}</gray> <gray>applied={5} skipped={6} conflicts={7}</gray>"
+  operation-params: "<gray>Filters: <yellow>{0}</yellow></gray>"
+  undo-hint: "<aqua>[undo this operation]</aqua>"
+  not-found: "<red>No record or operation with id {0}.</red>"
+
+operations:
+  empty: "<gray>No recovery operations have been run yet.</gray>"
+  header: "<aqua>Recent operations</aqua> <gray>({0})</gray>"
+  row: "<dark_gray>#{0}</dark_gray> <yellow>{1}</yellow> <gray>by {2}</gray> <aqua>{3}</aqua> <gray>applied={4} skipped={5}</gray>"
+
+status:
+  header: "<aqua>Chronicle {0}</aqua> <gray>backend={1} server={2}</gray>"
+  pipeline: "<gray>submitted={0} written={1} queue={2} overflow={3} dropped={4} spilled={5} replayed={6}</gray>"
+  performance: "<gray>rate={0}/s lastBatch={1}ms mspt={2} heap={3}/{4}MB</gray>"
+  filtered: "<gray>filtered={0} failedBatches={1} pool={2}</gray>"
+  category: "<dark_gray>  {0}: {1}</dark_gray>"
+  operations: "<gray>running operations={0} active inspectors={1}</gray>"
+  worldedit: "<gray>WorldEdit changes captured={0}</gray>"
+
+reload:
+  done: "<green>Configuration reloaded</green> <gray>({0} messages, locale {1}). Queue and database settings need a restart.</gray>"
+
+purge:
+  usage: "<gray>Usage: <yellow>/chronicle purge t:180d #confirm</yellow></gray>"
+  time-required: "<red>A purge needs an explicit age, for example <yellow>t:180d</yellow>.</red>"
+  minimum: "<red>Refusing to purge records younger than one day. Retention is not a rollback tool.</red>"
+  confirm: "<yellow>This permanently deletes history older than {0}. This cannot be undone.</yellow>"
+  confirm-button: "<red>[permanently delete]</red>"
+  started: "<gray>Purging records older than {0}...</gray>"
+  matched: "<gray>{0} records matched for deletion.</gray>"
+  done: "<green>Purge complete: {0} records removed.</green>"
+
+verify:
+  started: "<gray>Running {0} integrity verification...</gray>"
+  header: "<aqua>Integrity: {0}</aqua> <gray>({1}ms)</gray>"
+  ok: "<green>  [ok]</green> <gray>{0}: {1}</gray>"
+  problem: "<red>  [problem]</red> <gray>{0}: {1}</gray>"
+
+heatmap:
+  header: "<aqua>Most modified chunks</aqua> <gray>(last {0} days, top {1})</gray>"
+  empty: "<gray>No aggregated activity in the last {0} days.</gray>"
+  row: "<yellow>{0}</yellow> <gray>chunk block {1},{2}</gray> <aqua>{3}</aqua> <dark_gray>{4}</dark_gray>"
+
+top:
+  header: "<aqua>Most active actors</aqua> <gray>(last {0} days)</gray>"
+  empty: "<gray>No activity in the last {0} days.</gray>"
+  row: "<yellow>{0}</yellow> <gray>{1} total, {2} blocks, {3} container transactions</gray>"
+
+checkpoint:
+  usage: "<gray>Usage: <yellow>/chronicle checkpoint create <name> | list | restore <name> #confirm | verify <name> | delete <name> #confirm</yellow>"
+  header: "<aqua>Checkpoints</aqua> <gray>({0})</gray>"
+  empty: "<gray>No checkpoints stored. A checkpoint needs a WorldEdit selection or explicit coordinates.</gray>"
+  row: "<yellow>{0}</yellow> <gray>{1} - {2} blocks - {3},{4},{5} to {6},{7},{8}</gray>"
+  name-required: "<red>A checkpoint name is required.</red>"
+  selection-required: "<red>Select a region with WorldEdit first, or pass two coordinate triples and a world name.</red>"
+  created: "<green>Checkpoint {0} created</green> <gray>({1} blocks, checksum {2}...).</gray>"
+  failed: "<red>Checkpoint failed: {0}</red>"
+  restoring: "<green>Restoring checkpoint {0}</green> <gray>({1} blocks, applied in batches).</gray>"
+  unknown: "<red>No checkpoint named {0}.</red>"
+  world-missing: "<red>The world for checkpoint {0} is not loaded.</red>"
+  verified: "<green>Checkpoint {0} checksum verified.</green>"
+  verify-failed: "<red>Checkpoint {0} failed verification: it is missing or its data was modified.</red>"
+  deleted: "<yellow>Checkpoint {0} deleted.</yellow>"
+  confirm-button: "<red>[restore this checkpoint - overwrites the region]</red>"
+  delete-button: "<red>[delete this checkpoint]</red>"
+
+save:
+  usage: "<gray>Usage: <yellow>/chronicle save <name> <filters></yellow></gray>"
+  done: "<green>Saved query {0}</green> <gray>{1}</gray>"
+
+saved:
+  empty: "<gray>No saved queries.</gray>"
+  header: "<aqua>Saved queries</aqua> <gray>({0})</gray>"
+  row: "<yellow>{0}</yellow> <gray>{1}</gray>"
+
+migrate:
+  usage: "<gray>Usage: <yellow>/chronicle migrate <coreprotect.db> [prefix:co_] [#dryrun|#confirm]</yellow>"
+  not-found: "<red>Source database not found: {0}</red>"
+  confirm: "<yellow>Import history from {0}. The source is opened read-only and never modified.</yellow>"
+  confirm-button: "<green>[run the import]</green>"
+  dryrun-button: "<aqua>[dry run first]</aqua>"
+  started: "<gray>Starting {1} of {0}...</gray>"
+  header: "<aqua>CoreProtect migration - {0}</aqua> <dark_gray>{1}</dark_gray>"
+  table: "<gray>  {0}: scanned={1} imported={2} skipped={3} <dark_gray>{4}</dark_gray></gray>"
+  total: "<green>{0} records processed in {1}ms.</green>"
+  warning: "<yellow>Note: {0}</yellow>"
+  readonly: "<gray>The source CoreProtect database was opened read-only and was not modified.</gray>"
+  progress: "<gray>  {0}: {1} rows scanned...</gray>"
+  failed: "<red>Migration failed: {0}</red>"
+
+gui:
+  title: "Chronicle - Investigation"
+  entry-title: "<yellow>{0}</yellow>"
+  lore-actor: "<gray>Actor: <white>{0}</white></gray>"
+  lore-action: "<gray>Action: <white>{0}/{1}</white></gray>"
+  lore-location: "<gray>At: <white>{0} {1},{2},{3}</white></gray>"
+  lore-time: "<gray>Time: <white>{0}</white></gray>"
+  lore-state: "<gray>State: <white>{0} -> {1}</white></gray>"
+  lore-amount: "<gray>Amount: <white>{0}</white> (slot {1})</gray>"
+  lore-id: "<dark_gray>record {0} - seq {1} - reverted={2}</dark_gray>"
+  prev: "<aqua>Previous page</aqua>"
+  next: "<aqua>Next page</aqua>"
+  no-more: "<dark_gray>No further pages</dark_gray>"
+  page-info: "<gray>Page {0} - {1} records</gray>"
+  filter: "<gray>Category filter: <yellow>{0}</yellow></gray>"
+  window: "<gray>Time window: <yellow>{0}</yellow> (click to change)</gray>"
+  close: "<red>Close</red>"

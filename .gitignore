@@ -31,3 +31,6 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+
+# Local bot client used by the real-server suite (node_modules is huge)
+.testbot/

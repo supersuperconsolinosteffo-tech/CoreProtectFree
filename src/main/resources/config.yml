@@ -1,0 +1,220 @@
+# ============================================================================
+#  Chronicle - configuration
+#  Every feature is free. There are no donation keys, licence checks or paid
+#  unlocks anywhere in this plugin.
+#
+#  Values are validated on load; out-of-range values are clamped and reported
+#  in the server log rather than silently accepted.
+#  /chronicle reload re-reads this file. Queue and database settings are marked
+#  [restart] because changing them while a writer is running would be unsafe.
+# ============================================================================
+
+# Message language. Bundled: en_US, it_IT. Missing keys fall back to English.
+locale: en_US
+
+database:
+  # sqlite | mysql   (mysql also covers MariaDB)
+  # PostgreSQL, DuckDB and ClickHouse are NOT supported by this version.
+  type: sqlite
+
+  sqlite:
+    # Relative to plugins/Chronicle/. WAL journaling is enabled automatically.
+    file: chronicle.db
+
+  mysql:
+    host: localhost
+    port: 3306
+    database: chronicle
+    username: root
+    password: ""
+    ssl: false
+
+  # Connections held open. 4 is right for SQLite; raise for a remote MySQL.
+  # [restart]
+  pool-size: 4
+
+  # Table name prefix. Change only before the first start. [restart]
+  table-prefix: "chr_"
+
+logging:
+  blocks: true
+  containers: true
+  inventories: true
+  items: true
+  entities: true
+  signs: true
+  sessions: true
+  usernames: true
+
+  # --- Privacy-sensitive categories: OFF by default -------------------------
+  # Chat and command text can contain personal data. Enable only if your
+  # privacy policy and local law allow it, and tell your players.
+  # Retention for these categories is controlled by privacy.retention-days.
+  chat: false
+  commands: false
+  # Every right/left click on a block or entity. Very high volume.
+  interactions: false
+  # Natural mob spawning. Extremely high volume; off by default.
+  entity-spawns: false
+
+  # Only log commands starting with one of these prefixes. Empty = all commands.
+  # Ignored unless logging.commands is true.
+  command-prefixes: []
+
+  natural:
+    fluids: true
+    gravity: true
+    pistons: true
+    explosions: true
+    fire: true
+    growth: true
+    decay: true
+    entity-grief: true
+    portals: true
+    snow: true
+
+  # Worlds where nothing is logged at all.
+  disabled-worlds: []
+
+  # Players whose actions are never logged (for example staff in creative).
+  excluded-players: []
+
+  # Materials never logged. If included-materials is non-empty it acts as an
+  # allow-list and this list is ignored.
+  excluded-materials: []
+  included-materials: []
+
+  # Optional extra material blacklist, one material name per line, '#' comments.
+  blacklist-file: blacklist.txt
+
+queue:
+  # Bounded producer queue. When it fills, saturation-policy decides what
+  # happens. It is never allowed to grow without limit. [restart]
+  capacity: 100000
+
+  # Records per database transaction. [restart]
+  batch-size: 500
+
+  # Maximum time a batch waits before being flushed, in milliseconds. [restart]
+  flush-interval-ms: 50
+
+  # What to do when the queue is full:
+  #   spill - write to a durable overflow file and replay it later (default,
+  #           no data loss, costs disk I/O)
+  #   block - block the producing thread up to block-timeout-ms, then spill
+  #           (applies backpressure; can slow the server thread)
+  #   drop  - discard the record and count it in /chronicle status
+  #           (fastest, loses history; only for servers that prefer lag-free
+  #           operation over complete history)
+  # [restart]
+  saturation-policy: spill
+
+  # Only used by the block policy. Keep small: this can stall the main thread.
+  block-timeout-ms: 25
+
+query:
+  default-limit: 100
+  max-limit: 1000
+  max-radius: 1000
+  page-size: 10
+
+  # Refuse lookups with no time/player/world/radius filter, so an accidental
+  # query cannot scan the whole history table.
+  require-bounded: true
+
+recovery:
+  # World changes applied per server tick. Higher = faster but more tick cost.
+  blocks-per-tick: 256
+
+  # Hard ceiling on records in one operation. Plans above this are truncated
+  # and the truncation is reported, never silently applied.
+  max-blocks-per-operation: 250000
+
+  # Operations affecting more records than this require #confirm.
+  confirm-threshold: 5000
+
+  # skip      - leave blocks that a later, unrelated change already replaced
+  # abort     - stop the whole operation on the first conflict
+  # overwrite - apply anyway, clobbering the newer change
+  #             (requires the chronicle.overwrite permission AND #confirm)
+  default-conflict-policy: skip
+
+  # How long to wait for an async chunk load before skipping that position.
+  chunk-load-timeout-ms: 10000
+
+retention:
+  # Automatic deletion of old history. Equivalent to CoreProtect's paid
+  # auto-purge, free here. Off by default so nothing is deleted unexpectedly.
+  enabled: false
+
+  # Age to keep. Units: mo, w, d, h, m, s (combinable, e.g. 6mo2w).
+  keep: 180d
+
+  # Local server time of day to run, HH:MM.
+  schedule: "03:30"
+
+  # Rows deleted per statement. Deletion yields between chunks so live
+  # logging is never starved.
+  chunk-size: 5000
+
+inspector:
+  # Item used to inspect when require-tool is true.
+  tool: STICK
+
+  # false = any item works while the inspector is toggled on.
+  require-tool: false
+
+  history-lines: 10
+
+  # Enable the read-only /chronicle gui browser.
+  gui: true
+
+privacy:
+  # How long chat/command/interaction records are kept, in days. Only applied
+  # when retention.enabled is true. Documented in docs/SECURITY.md.
+  retention-days: 30
+
+  # Regular expressions replaced with [redacted] in logged chat/command text.
+  # Example: ["\\b\\d{13,16}\\b"] to mask card-like number sequences.
+  redact-patterns: []
+
+dashboard:
+  # Optional READ-ONLY web dashboard. Off by default.
+  # It exposes status, operations and history queries. It has NO rollback,
+  # restore, purge or any other world-modifying endpoint, by design.
+  enabled: false
+
+  # Loopback by default. If you bind a public interface, put TLS in front of
+  # it (reverse proxy) - this server speaks plain HTTP.
+  bind: "127.0.0.1"
+  port: 8080
+
+  # Required, minimum 24 characters. Generate with: openssl rand -hex 32
+  # The dashboard refuses to start without it.
+  token: ""
+
+  rate-limit-per-minute: 120
+
+cluster:
+  # Identifies this server instance in a shared database. Every world row is
+  # keyed by (server, name, uuid, dimension) so two servers using the same
+  # world name never collide. Give each server a distinct id.
+  server-id: server-1
+
+  # Set true when several servers write to one database. Enables the extra
+  # server-scoped filtering used by lookups and recovery.
+  shared-database: false
+
+checkpoints:
+  enabled: true
+
+  # Maximum region volume (blocks) for one checkpoint. A checkpoint stores
+  # full block state, so this bounds both memory and database size.
+  max-volume: 2000000
+
+performance:
+  # Collect the counters shown by /chronicle status and the dashboard.
+  metrics: true
+
+  # Verbose stack traces on command errors.
+  debug: false

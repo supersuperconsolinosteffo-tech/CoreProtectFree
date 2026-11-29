@@ -1,0 +1,195 @@
+# Chronicle - Italiano (Italia)
+# Formattazione MiniMessage. {0}, {1}, ... sono segnaposto posizionali.
+# I valori sostituiti vengono escapati automaticamente: nomi di giocatori, righe di
+# chat e testi dei cartelli non possono iniettare componenti cliccabili.
+
+prefix: "<dark_gray>[<aqua>Chronicle</aqua>]</dark_gray> "
+
+error:
+  no-permission: "<red>Non hai il permesso per farlo.</red>"
+  players-only: "<red>Questo comando deve essere eseguito da un giocatore.</red>"
+  unknown-subcommand: "<red>Sottocomando sconosciuto <yellow>{0}</yellow>. Prova <yellow>/chronicle help</yellow>.</red>"
+  parse: "<red>Impossibile interpretare l'argomento: <yellow>{0}</yellow></red>"
+  internal: "<red>Errore interno: <yellow>{0}</yellow>. Controlla il log del server.</red>"
+  unbounded: "<red>La ricerca non è delimitata. Aggiungi un filtro di tempo, giocatore, mondo o raggio, oppure imposta query.require-bounded su false.</red>"
+  recovery-unbounded: "<red>Un ripristino deve essere delimitato da tempo, giocatore, mondo, raggio o selezione. Le operazioni globali richiedono <yellow>r:#global</yellow> e il permesso chronicle.global.</red>"
+  category-permission: "<red>Non puoi consultare la categoria <yellow>{0}</yellow>.</red>"
+  no-overwrite-permission: "<red>La policy di conflitto OVERWRITE richiede il permesso <yellow>chronicle.overwrite</yellow>.</red>"
+  no-global-permission: "<red>Le operazioni globali richiedono il permesso <yellow>chronicle.global</yellow>.</red>"
+
+help:
+  header: "<aqua>Chronicle {0}</aqua> <dark_gray>-</dark_gray> <gray>registrazione, indagine e ripristino</gray>"
+  inspect: "<yellow>/chronicle inspect</yellow> <gray>- attiva l'ispettore di blocchi (clic sinistro sul blocco, destro sulla faccia adiacente)</gray>"
+  lookup: "<yellow>/chronicle lookup u:<giocatore> t:1h r:10 a:block</yellow> <gray>- cerca nella cronologia</gray>"
+  rollback: "<yellow>/chronicle rollback <filtri> [#preview]</yellow> <gray>- annulla le modifiche corrispondenti</gray>"
+  restore: "<yellow>/chronicle restore <filtri> [#preview]</yellow> <gray>- riapplica le modifiche corrispondenti</gray>"
+  undo: "<yellow>/chronicle undo <operazione></yellow> <gray>- inverte un ripristino precedente</gray>"
+  history: "<yellow>/chronicle history <id></yellow> <gray>- esamina un record o un'operazione</gray>"
+  status: "<yellow>/chronicle status</yellow> <gray>- contatori della pipeline e delle prestazioni</gray>"
+  verify: "<yellow>/chronicle verify [deep]</yellow> <gray>- controlli di integrità e di manomissione</gray>"
+  checkpoint: "<yellow>/chronicle checkpoint create|list|restore|verify|delete</yellow> <gray>- snapshot di regioni con nome</gray>"
+  heatmap: "<yellow>/chronicle heatmap [giorni] [categoria]</yellow> <gray>- chunk più modificati</gray>"
+  purge: "<yellow>/chronicle purge t:180d #confirm</yellow> <gray>- elimina la cronologia più vecchia</gray>"
+  migrate: "<yellow>/chronicle migrate <file> [#dryrun]</yellow> <gray>- importazione CoreProtect in sola lettura</gray>"
+  footer: "<gray>Filtri: <yellow>u: t: r: a: i: e: f: w: l:</yellow> | Tag: <yellow>#preview #count #summary #verbose #confirm #global</yellow></gray>"
+
+inspect:
+  enabled: "<green>Ispettore attivato.</green> <gray>Clic sinistro su un blocco, clic destro per ispezionare la faccia adiacente.</gray>"
+  disabled: "<gray>Ispettore disattivato.</gray>"
+  header: "<aqua>Cronologia in {0},{1},{2} nel mondo {3}</aqua> <gray>({4} record, pagina {5}/{6})</gray>"
+  empty: "<gray>Nessuna cronologia registrata in {0},{1},{2} nel mondo {3}.</gray>"
+  no-session: "<gray>Nessuna ispezione da scorrere. Ispeziona prima un blocco.</gray>"
+  row: "<dark_gray>{0}</dark_gray> <yellow>{1}</yellow> <gray>{2}</gray>"
+  detail: "categoria={0} azione={1}\nprima={2}\ndopo={3}\ncausa={4}\nsequenza={5}\nrecord={6}\ninvertito={7}"
+  prev: "<aqua>[< precedente]</aqua>"
+  next: "<aqua>[successiva >]</aqua>"
+  prev-hover: "<gray>Mostra la pagina precedente</gray>"
+  next-hover: "<gray>Mostra la pagina successiva</gray>"
+
+lookup:
+  header: "<aqua>{0} record</aqua> <gray>(pagina {1}) per</gray> <yellow>{2}</yellow>"
+  empty: "<gray>Nessun record corrisponde alla ricerca.</gray>"
+  count: "<aqua>{0}</aqua> <gray>record corrispondenti.</gray>"
+  row: "<dark_gray>{0}</dark_gray> <yellow>{1}</yellow> <gray>{2}</gray> <dark_gray>@ {3}</dark_gray>"
+  prev: "<aqua>[< precedente]</aqua>"
+  next: "<aqua>[successiva >]</aqua>"
+  summary-header: "<aqua>Riepilogo attività</aqua> <gray>({0} autori)</gray>"
+  summary-row: "<yellow>{0}</yellow> <gray>{1} record</gray>"
+
+recovery:
+  planning: "<gray>Pianificazione di {0}...</gray>"
+  plan-header: "<aqua>Piano:</aqua> <gray>{0}</gray>"
+  plan-category: "<gray>  {0}: <yellow>{1}</yellow></gray>"
+  plan-truncated: "<yellow>Piano troncato al limite di {0} record. Restringi i filtri o aumenta recovery.max-blocks-per-operation.</yellow>"
+  plan-row: "<dark_gray>#{0}</dark_gray> <yellow>{1}</yellow> <gray>{2}/{3} {4} -> {5} @ {6}</gray> <aqua>{7}</aqua> <dark_gray>{8}</dark_gray>"
+  plan-more: "<gray>...e altre {0} modifiche (usa #verbose per elencare le prime 20).</gray>"
+  nothing-matched: "<gray>Nessun record corrispondente: nulla da fare.</gray>"
+  nothing-applicable: "<gray>Record trovati ma nessuno applicabile. Usa #verbose per vedere il motivo.</gray>"
+  confirm-required: "<yellow>Questa operazione riguarda {0} record e richiede una conferma esplicita.</yellow>"
+  confirm-button: "<red>[conferma ed esegui ({0} record)]</red>"
+  confirm-hover: "<gray>Esegue subito l'operazione. Esamina prima il piano.</gray>"
+  started: "<green>Operazione {0} avviata</green> <gray>({1} modifiche in coda).</gray>"
+  progress: "<gray>Avanzamento: {0}/{1} elaborati, {2} applicati, {3} saltati.</gray>"
+  complete: "<green>Operazione {3} terminata: {4}.</green> <gray>{0} applicati, {1} saltati, {2} conflitti. Inverti con /chronicle undo {3}</gray>"
+
+undo:
+  usage: "<gray>Uso: <yellow>/chronicle undo <id-operazione> [#confirm]</yellow></gray>"
+  unknown-operation: "<red>Nessuna operazione con id {0}.</red>"
+  nothing: "<gray>L'operazione {0} non contiene record invertibili.</gray>"
+  started: "<green>Operazione di annullamento {0} avviata</green> <gray>(inversione dell'operazione {1}, {2} record).</gray>"
+
+cancel:
+  all: "<yellow>Annullate {0} operazioni in corso.</yellow>"
+  one: "<yellow>L'operazione {0} è in annullamento.</yellow>"
+  unknown: "<red>Nessuna operazione in corso con id {0}.</red>"
+
+history:
+  event-header: "<aqua>Record {0}</aqua> <gray>(sequenza {1})</gray>"
+  payload: "<dark_gray>  {0} = {1}</dark_gray>"
+  operation-header: "<aqua>Operazione {0}</aqua> <dark_gray>{1}</dark_gray> <gray>{2} da {3} - {4}</gray> <gray>applicati={5} saltati={6} conflitti={7}</gray>"
+  operation-params: "<gray>Filtri: <yellow>{0}</yellow></gray>"
+  undo-hint: "<aqua>[annulla questa operazione]</aqua>"
+  not-found: "<red>Nessun record od operazione con id {0}.</red>"
+
+operations:
+  empty: "<gray>Non è ancora stata eseguita alcuna operazione di ripristino.</gray>"
+  header: "<aqua>Operazioni recenti</aqua> <gray>({0})</gray>"
+  row: "<dark_gray>#{0}</dark_gray> <yellow>{1}</yellow> <gray>da {2}</gray> <aqua>{3}</aqua> <gray>applicati={4} saltati={5}</gray>"
+
+status:
+  header: "<aqua>Chronicle {0}</aqua> <gray>backend={1} server={2}</gray>"
+  pipeline: "<gray>inviati={0} scritti={1} coda={2} overflow={3} scartati={4} spill={5} riletti={6}</gray>"
+  performance: "<gray>ritmo={0}/s ultimoBatch={1}ms mspt={2} heap={3}/{4}MB</gray>"
+  filtered: "<gray>filtrati={0} batchFalliti={1} pool={2}</gray>"
+  category: "<dark_gray>  {0}: {1}</dark_gray>"
+  operations: "<gray>operazioni in corso={0} ispettori attivi={1}</gray>"
+  worldedit: "<gray>modifiche WorldEdit registrate={0}</gray>"
+
+reload:
+  done: "<green>Configurazione ricaricata</green> <gray>({0} messaggi, lingua {1}). Le impostazioni di coda e database richiedono un riavvio.</gray>"
+
+purge:
+  usage: "<gray>Uso: <yellow>/chronicle purge t:180d #confirm</yellow></gray>"
+  time-required: "<red>Un'eliminazione richiede un'età esplicita, per esempio <yellow>t:180d</yellow>.</red>"
+  minimum: "<red>Rifiuto di eliminare record più recenti di un giorno. La retention non è uno strumento di rollback.</red>"
+  confirm: "<yellow>Questo elimina definitivamente la cronologia più vecchia di {0}. Non è reversibile.</yellow>"
+  confirm-button: "<red>[elimina definitivamente]</red>"
+  started: "<gray>Eliminazione dei record più vecchi di {0}...</gray>"
+  matched: "<gray>{0} record individuati per l'eliminazione.</gray>"
+  done: "<green>Eliminazione completata: {0} record rimossi.</green>"
+
+verify:
+  started: "<gray>Verifica di integrità {0} in corso...</gray>"
+  header: "<aqua>Integrità: {0}</aqua> <gray>({1}ms)</gray>"
+  ok: "<green>  [ok]</green> <gray>{0}: {1}</gray>"
+  problem: "<red>  [problema]</red> <gray>{0}: {1}</gray>"
+
+heatmap:
+  header: "<aqua>Chunk più modificati</aqua> <gray>(ultimi {0} giorni, primi {1})</gray>"
+  empty: "<gray>Nessuna attività aggregata negli ultimi {0} giorni.</gray>"
+  row: "<yellow>{0}</yellow> <gray>blocco del chunk {1},{2}</gray> <aqua>{3}</aqua> <dark_gray>{4}</dark_gray>"
+
+top:
+  header: "<aqua>Autori più attivi</aqua> <gray>(ultimi {0} giorni)</gray>"
+  empty: "<gray>Nessuna attività negli ultimi {0} giorni.</gray>"
+  row: "<yellow>{0}</yellow> <gray>{1} totali, {2} blocchi, {3} transazioni nei contenitori</gray>"
+
+checkpoint:
+  usage: "<gray>Uso: <yellow>/chronicle checkpoint create <nome> | list | restore <nome> #confirm | verify <nome> | delete <nome> #confirm</yellow>"
+  header: "<aqua>Checkpoint</aqua> <gray>({0})</gray>"
+  empty: "<gray>Nessun checkpoint salvato. Serve una selezione WorldEdit o coordinate esplicite.</gray>"
+  row: "<yellow>{0}</yellow> <gray>{1} - {2} blocchi - da {3},{4},{5} a {6},{7},{8}</gray>"
+  name-required: "<red>È necessario un nome per il checkpoint.</red>"
+  selection-required: "<red>Seleziona prima una regione con WorldEdit, oppure indica due triple di coordinate e il nome del mondo.</red>"
+  created: "<green>Checkpoint {0} creato</green> <gray>({1} blocchi, checksum {2}...).</gray>"
+  failed: "<red>Checkpoint non riuscito: {0}</red>"
+  restoring: "<green>Ripristino del checkpoint {0}</green> <gray>({1} blocchi, applicati a lotti).</gray>"
+  unknown: "<red>Nessun checkpoint chiamato {0}.</red>"
+  world-missing: "<red>Il mondo del checkpoint {0} non è caricato.</red>"
+  verified: "<green>Checksum del checkpoint {0} verificato.</green>"
+  verify-failed: "<red>Verifica del checkpoint {0} fallita: manca oppure i dati sono stati modificati.</red>"
+  deleted: "<yellow>Checkpoint {0} eliminato.</yellow>"
+  confirm-button: "<red>[ripristina questo checkpoint - sovrascrive la regione]</red>"
+  delete-button: "<red>[elimina questo checkpoint]</red>"
+
+save:
+  usage: "<gray>Uso: <yellow>/chronicle save <nome> <filtri></yellow></gray>"
+  done: "<green>Ricerca {0} salvata</green> <gray>{1}</gray>"
+
+saved:
+  empty: "<gray>Nessuna ricerca salvata.</gray>"
+  header: "<aqua>Ricerche salvate</aqua> <gray>({0})</gray>"
+  row: "<yellow>{0}</yellow> <gray>{1}</gray>"
+
+migrate:
+  usage: "<gray>Uso: <yellow>/chronicle migrate <coreprotect.db> [prefix:co_] [#dryrun|#confirm]</yellow>"
+  not-found: "<red>Database di origine non trovato: {0}</red>"
+  confirm: "<yellow>Importa la cronologia da {0}. L'origine è aperta in sola lettura e non viene mai modificata.</yellow>"
+  confirm-button: "<green>[esegui l'importazione]</green>"
+  dryrun-button: "<aqua>[prima una prova]</aqua>"
+  started: "<gray>Avvio di {1} su {0}...</gray>"
+  header: "<aqua>Migrazione CoreProtect - {0}</aqua> <dark_gray>{1}</dark_gray>"
+  table: "<gray>  {0}: letti={1} importati={2} saltati={3} <dark_gray>{4}</dark_gray></gray>"
+  total: "<green>{0} record elaborati in {1}ms.</green>"
+  warning: "<yellow>Nota: {0}</yellow>"
+  readonly: "<gray>Il database CoreProtect di origine è stato aperto in sola lettura e non è stato modificato.</gray>"
+  progress: "<gray>  {0}: {1} righe lette...</gray>"
+  failed: "<red>Migrazione fallita: {0}</red>"
+
+gui:
+  title: "Chronicle - Indagine"
+  entry-title: "<yellow>{0}</yellow>"
+  lore-actor: "<gray>Autore: <white>{0}</white></gray>"
+  lore-action: "<gray>Azione: <white>{0}/{1}</white></gray>"
+  lore-location: "<gray>Posizione: <white>{0} {1},{2},{3}</white></gray>"
+  lore-time: "<gray>Data: <white>{0}</white></gray>"
+  lore-state: "<gray>Stato: <white>{0} -> {1}</white></gray>"
+  lore-amount: "<gray>Quantità: <white>{0}</white> (slot {1})</gray>"
+  lore-id: "<dark_gray>record {0} - seq {1} - invertito={2}</dark_gray>"
+  prev: "<aqua>Pagina precedente</aqua>"
+  next: "<aqua>Pagina successiva</aqua>"
+  no-more: "<dark_gray>Nessun'altra pagina</dark_gray>"
+  page-info: "<gray>Pagina {0} - {1} record</gray>"
+  filter: "<gray>Filtro categoria: <yellow>{0}</yellow></gray>"
+  window: "<gray>Intervallo: <yellow>{0}</yellow> (clicca per cambiare)</gray>"
+  close: "<red>Chiudi</red>"

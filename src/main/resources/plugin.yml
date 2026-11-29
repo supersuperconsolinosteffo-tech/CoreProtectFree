@@ -1,0 +1,198 @@
+name: Chronicle
+version: '1.0.0'
+main: dev.chronicle.ChroniclePlugin
+api-version: '1.21'
+description: Free, open logging, investigation and recovery for Paper servers.
+author: Chronicle contributors
+website: https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree
+license: MIT
+
+# Chronicle needs region-aware scheduling for Folia, which this version does not
+# implement. Declaring false makes Paper refuse to load it there rather than
+# letting it run unsafely across regions.
+folia-supported: false
+
+# Optional. The core works fully without either; they are attached after startup
+# and a failure to attach never prevents logging.
+softdepend:
+  - WorldEdit
+  - FastAsyncWorldEdit
+
+commands:
+  chronicle:
+    description: Logging, investigation, rollback and restore.
+    usage: /chronicle help
+    # 'co' is deliberately NOT an alias: it would collide with CoreProtect while
+    # both plugins are installed during a migration.
+    aliases:
+      - chr
+      - audit
+      - ch
+
+permissions:
+  # ---------------------------------------------------------------- bundles
+  chronicle.*:
+    description: Every Chronicle permission, including destructive ones.
+    default: op
+    children:
+      chronicle.admin: true
+      chronicle.purge: true
+      chronicle.migrate: true
+      chronicle.overwrite: true
+      chronicle.global: true
+
+  chronicle.admin:
+    description: Investigation plus rollback, restore, undo and checkpoints.
+    default: false
+    children:
+      chronicle.moderator: true
+      chronicle.rollback: true
+      chronicle.restore: true
+      chronicle.undo: true
+      chronicle.cancel: true
+      chronicle.reload: true
+      chronicle.verify: true
+      chronicle.checkpoint: true
+      chronicle.checkpoint.restore: true
+
+  chronicle.moderator:
+    description: Read-only investigation. Grants NO world-modifying ability.
+    default: false
+    children:
+      chronicle.player: true
+      chronicle.history: true
+      chronicle.status: true
+      chronicle.heatmap: true
+      chronicle.saved: true
+
+  chronicle.player:
+    description: Inspector, lookup and the read-only GUI.
+    default: false
+    children:
+      chronicle.help: true
+      chronicle.inspect: true
+      chronicle.lookup: true
+      chronicle.lookup.*: true
+      chronicle.gui: true
+
+  # ---------------------------------------------------------------- read-only
+  chronicle.help:
+    description: View the command help.
+    default: true
+  chronicle.inspect:
+    description: Toggle the block inspector. Does not grant rollback.
+    default: op
+  chronicle.lookup:
+    description: Search recorded history. Does not grant rollback.
+    default: op
+  chronicle.gui:
+    description: Open the read-only investigation GUI.
+    default: op
+  chronicle.history:
+    description: Inspect individual records and recovery operations.
+    default: op
+  chronicle.status:
+    description: View pipeline and performance counters.
+    default: op
+  chronicle.heatmap:
+    description: View aggregated activity heatmaps.
+    default: op
+  chronicle.saved:
+    description: Create and run named saved queries.
+    default: op
+
+  chronicle.lookup.*:
+    description: View every logging category.
+    default: op
+    children:
+      chronicle.lookup.block: true
+      chronicle.lookup.container: true
+      chronicle.lookup.inventory: true
+      chronicle.lookup.item: true
+      chronicle.lookup.entity: true
+      chronicle.lookup.chat: true
+      chronicle.lookup.command: true
+      chronicle.lookup.sign: true
+      chronicle.lookup.session: true
+      chronicle.lookup.username: true
+      chronicle.lookup.interaction: true
+      chronicle.lookup.custom: true
+
+  chronicle.lookup.block:
+    description: View block history.
+    default: op
+  chronicle.lookup.container:
+    description: View container transactions.
+    default: op
+  chronicle.lookup.inventory:
+    description: View player inventory transactions.
+    default: op
+  chronicle.lookup.item:
+    description: View dropped and picked up items.
+    default: op
+  chronicle.lookup.entity:
+    description: View entity history.
+    default: op
+  chronicle.lookup.chat:
+    description: View logged chat. Privacy sensitive; grant deliberately.
+    default: op
+  chronicle.lookup.command:
+    description: View logged commands. Privacy sensitive; grant deliberately.
+    default: op
+  chronicle.lookup.sign:
+    description: View sign text history.
+    default: op
+  chronicle.lookup.session:
+    description: View join and quit history.
+    default: op
+  chronicle.lookup.username:
+    description: View username change history.
+    default: op
+  chronicle.lookup.interaction:
+    description: View interaction history.
+    default: op
+  chronicle.lookup.custom:
+    description: View records submitted through the public API.
+    default: op
+
+  # ---------------------------------------------------------------- destructive
+  chronicle.rollback:
+    description: Undo recorded changes. Separate from every read permission.
+    default: op
+  chronicle.restore:
+    description: Re-apply recorded changes. Separate from every read permission.
+    default: op
+  chronicle.undo:
+    description: Reverse a previous recovery operation.
+    default: op
+  chronicle.cancel:
+    description: Cancel running recovery operations.
+    default: op
+  chronicle.checkpoint:
+    description: Create, list, verify and delete named checkpoints.
+    default: op
+  chronicle.checkpoint.restore:
+    description: Restore a checkpoint, overwriting its region.
+    default: op
+  chronicle.reload:
+    description: Reload configuration and language bundles.
+    default: op
+  chronicle.verify:
+    description: Run integrity and tamper-evidence verification.
+    default: op
+  chronicle.purge:
+    description: Permanently delete old history. Requires #confirm.
+    default: op
+  chronicle.migrate:
+    description: Import history from a CoreProtect database (read-only source).
+    default: op
+
+  # ---------------------------------------------------------------- escalation
+  chronicle.overwrite:
+    description: >
+      Use the OVERWRITE conflict policy, which replaces blocks that a later
+      unrelated change already modified. Requires #confirm as well.
+    default: false
+  chronicle.global:
+    description: Run operations with no world or radius bound. Requires #confirm.
+    default: false
