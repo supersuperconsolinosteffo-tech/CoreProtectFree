@@ -10,7 +10,7 @@ name: Fetch comparison builds
 #     fetched, and none has been inspected.
 #   - WorldEdit, LGPL-3.0, published by EngineHub.
 #
-# Runs on demand and whenever this file changes. It is a no-op once the jars exist.
+# Runs on demand and whenever this file changes.
 
 on:
   workflow_dispatch:
@@ -30,59 +30,68 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
 
-      - name: Resolve and download CoreProtect Community release
+      - name: Resolve CoreProtect Community release
         id: cp
         run: |
           set -euo pipefail
           mkdir -p vendor
-          tag=$(curl -fsSL https://api.github.com/repos/PlayPro/CoreProtect/releases/latest \
-                | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')
+          curl -fsSL -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/PlayPro/CoreProtect/releases/latest > /tmp/cp.json
+          tag=$(jq -r '.tag_name' /tmp/cp.json)
+          url=$(jq -r '[.assets[] | select(.name | endswith(".jar"))][0].browser_download_url // empty' /tmp/cp.json)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          url=$(curl -fsSL https://api.github.com/repos/PlayPro/CoreProtect/releases/latest \
-                | python3 -c 'import json,sys
-          r=json.load(sys.stdin)
-          a=[x for x in r["assets"] if x["name"].endswith(".jar")]
-          print(a[0]["browser_download_url"] if a else "")')
-          if [ -z "$url" ]; then
-            echo "No jar asset on the latest CoreProtect release" >&2
+          echo "resolved tag=$tag"
+          echo "asset url=$url"
+          if [ -z "$url" ] || [ "$url" = "null" ]; then
+            echo "Latest CoreProtect release has no jar asset. Assets:" >&2
+            jq -r '.assets[].name' /tmp/cp.json >&2
             exit 1
           fi
-          echo "Downloading $url"
-          curl -fsSL -o "vendor/CoreProtect-$tag.jar" "$url"
-          python3 -c "import zipfile,sys; z=zipfile.ZipFile('vendor/CoreProtect-$tag.jar'); print('entries', len(z.namelist())); print(z.read('plugin.yml').decode()[:200])"
-          sha256sum "vendor/CoreProtect-$tag.jar" | tee "vendor/CoreProtect-$tag.jar.sha256"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
-      - name: Download WorldEdit release
+      - name: Download CoreProtect Community jar
         run: |
           set -euo pipefail
-          # WorldEdit 7.3.x targets the 1.21 API line used by the test server.
+          curl -fsSL --retry 3 -o "vendor/CoreProtect-${{ steps.cp.outputs.tag }}.jar" \
+            "${{ steps.cp.outputs.url }}"
+          ls -la vendor/
+          python3 -c "import zipfile; z=zipfile.ZipFile('vendor/CoreProtect-${{ steps.cp.outputs.tag }}.jar'); print('entries', len(z.namelist())); print(z.read('plugin.yml').decode()[:200])"
+          sha256sum "vendor/CoreProtect-${{ steps.cp.outputs.tag }}.jar" \
+            | tee "vendor/CoreProtect-${{ steps.cp.outputs.tag }}.jar.sha256"
+
+      - name: Download WorldEdit release
+        continue-on-error: true
+        run: |
+          set -euo pipefail
           url="https://maven.enginehub.org/repo/com/sk89q/worldedit/worldedit-bukkit/7.3.6/worldedit-bukkit-7.3.6.jar"
-          curl -fsSL -o vendor/worldedit-bukkit-7.3.6.jar "$url"
+          curl -fsSL --retry 3 -o vendor/worldedit-bukkit-7.3.6.jar "$url"
           python3 -c "import zipfile; z=zipfile.ZipFile('vendor/worldedit-bukkit-7.3.6.jar'); print('entries', len(z.namelist()))"
           sha256sum vendor/worldedit-bukkit-7.3.6.jar | tee vendor/worldedit-bukkit-7.3.6.jar.sha256
 
       - name: Record provenance
         run: |
           set -euo pipefail
-          cat > vendor/PROVENANCE.md <<EOF
-          # Vendored comparison builds
-
-          These jars are third-party builds used only for testing Chronicle's
-          CoreProtect migration importer, its WorldEdit integration, and the
-          comparison benchmark. They are not part of Chronicle and are not
-          linked into the released Chronicle jar.
-
-          | File | Upstream | Licence | Retrieved |
-          |------|----------|---------|-----------|
-          | CoreProtect-${{ steps.cp.outputs.tag }}.jar | PlayPro/CoreProtect GitHub release (Community Edition) | Artistic-2.0 | $(date -u +%Y-%m-%dT%H:%M:%SZ) |
-          | worldedit-bukkit-7.3.6.jar | EngineHub Maven repository | LGPL-3.0 | $(date -u +%Y-%m-%dT%H:%M:%SZ) |
-
-          SHA-256 checksums are recorded alongside each jar.
-
-          No Patreon-only, donation-gated or experimental CoreProtect build was
-          downloaded or inspected. Features advertised only for those builds are
-          documented from public documentation, not from their code.
-          EOF
+          {
+            echo "# Vendored comparison builds"
+            echo
+            echo "Third-party builds used only to test Chronicle's CoreProtect migration"
+            echo "importer, its WorldEdit integration, and the comparison benchmark."
+            echo "They are not part of Chronicle and are not linked into the released jar."
+            echo
+            echo "| File | Upstream | Licence |"
+            echo "|------|----------|---------|"
+            echo "| CoreProtect-${{ steps.cp.outputs.tag }}.jar | PlayPro/CoreProtect GitHub release (Community Edition) | Artistic-2.0 |"
+            echo "| worldedit-bukkit-7.3.6.jar | EngineHub Maven repository | LGPL-3.0 |"
+            echo
+            echo "Retrieved: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+            echo "SHA-256 checksums are recorded alongside each jar."
+            echo
+            echo "No Patreon-only, donation-gated or experimental CoreProtect build was"
+            echo "downloaded or inspected. Features advertised only for those builds are"
+            echo "documented from public documentation, not from their code."
+          } > vendor/PROVENANCE.md
+          cat vendor/PROVENANCE.md
 
       - name: Commit vendored builds
         run: |
