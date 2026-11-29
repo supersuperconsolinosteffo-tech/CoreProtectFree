@@ -1,0 +1,98 @@
+name: Fetch comparison builds
+
+# Vendors the freely distributed CoreProtect Community release and the WorldEdit
+# release so the migration importer and the comparison benchmark can be exercised
+# against real builds rather than fixtures.
+#
+# Both are lawfully obtainable free builds:
+#   - CoreProtect Community Edition, Artistic License 2.0, published on GitHub
+#     releases by PlayPro. No Patreon, donation-gated or experimental build is
+#     fetched, and none has been inspected.
+#   - WorldEdit, LGPL-3.0, published by EngineHub.
+#
+# Runs on demand and whenever this file changes. It is a no-op once the jars exist.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['arena/**']
+    paths:
+      - '.github/workflows/fetch-comparison-builds.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Resolve and download CoreProtect Community release
+        id: cp
+        run: |
+          set -euo pipefail
+          mkdir -p vendor
+          tag=$(curl -fsSL https://api.github.com/repos/PlayPro/CoreProtect/releases/latest \
+                | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          url=$(curl -fsSL https://api.github.com/repos/PlayPro/CoreProtect/releases/latest \
+                | python3 -c 'import json,sys
+          r=json.load(sys.stdin)
+          a=[x for x in r["assets"] if x["name"].endswith(".jar")]
+          print(a[0]["browser_download_url"] if a else "")')
+          if [ -z "$url" ]; then
+            echo "No jar asset on the latest CoreProtect release" >&2
+            exit 1
+          fi
+          echo "Downloading $url"
+          curl -fsSL -o "vendor/CoreProtect-$tag.jar" "$url"
+          python3 -c "import zipfile,sys; z=zipfile.ZipFile('vendor/CoreProtect-$tag.jar'); print('entries', len(z.namelist())); print(z.read('plugin.yml').decode()[:200])"
+          sha256sum "vendor/CoreProtect-$tag.jar" | tee "vendor/CoreProtect-$tag.jar.sha256"
+
+      - name: Download WorldEdit release
+        run: |
+          set -euo pipefail
+          # WorldEdit 7.3.x targets the 1.21 API line used by the test server.
+          url="https://maven.enginehub.org/repo/com/sk89q/worldedit/worldedit-bukkit/7.3.6/worldedit-bukkit-7.3.6.jar"
+          curl -fsSL -o vendor/worldedit-bukkit-7.3.6.jar "$url"
+          python3 -c "import zipfile; z=zipfile.ZipFile('vendor/worldedit-bukkit-7.3.6.jar'); print('entries', len(z.namelist()))"
+          sha256sum vendor/worldedit-bukkit-7.3.6.jar | tee vendor/worldedit-bukkit-7.3.6.jar.sha256
+
+      - name: Record provenance
+        run: |
+          set -euo pipefail
+          cat > vendor/PROVENANCE.md <<EOF
+          # Vendored comparison builds
+
+          These jars are third-party builds used only for testing Chronicle's
+          CoreProtect migration importer, its WorldEdit integration, and the
+          comparison benchmark. They are not part of Chronicle and are not
+          linked into the released Chronicle jar.
+
+          | File | Upstream | Licence | Retrieved |
+          |------|----------|---------|-----------|
+          | CoreProtect-${{ steps.cp.outputs.tag }}.jar | PlayPro/CoreProtect GitHub release (Community Edition) | Artistic-2.0 | $(date -u +%Y-%m-%dT%H:%M:%SZ) |
+          | worldedit-bukkit-7.3.6.jar | EngineHub Maven repository | LGPL-3.0 | $(date -u +%Y-%m-%dT%H:%M:%SZ) |
+
+          SHA-256 checksums are recorded alongside each jar.
+
+          No Patreon-only, donation-gated or experimental CoreProtect build was
+          downloaded or inspected. Features advertised only for those builds are
+          documented from public documentation, not from their code.
+          EOF
+
+      - name: Commit vendored builds
+        run: |
+          set -euo pipefail
+          git config user.name "chronicle-toolchain-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f vendor
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit"
+          else
+            git commit -m "chore(testing): vendor CoreProtect Community and WorldEdit builds for comparison tests"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
