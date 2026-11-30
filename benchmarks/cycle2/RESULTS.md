@@ -40,10 +40,36 @@ Three builds, identical conditions, fresh database each time, 3 repetitions:
 |---|---|---|
 | 1.0.1 pristine | `bdd3a158bacc…` | Rebuilt from `checkpoint-baseline`, **byte-identical** to the released offline build |
 | 1.0.1 instrumented | `42b6f93b6e99…` | 1.0.1 + measurement only (`tools/instrument-baseline.py`) |
-| 1.1.0 | `6a6eed553bcd…` | Optimised + the same measurement |
+| Optimised, schema v4 (**the build actually benchmarked**) | `9f2dbdc9460f…` | All cycle-2 optimisations + the same measurement |
+| Released 1.1.0 (**the build actually verified**) | `a55c03a09eea…` | The above, version bumped to 1.1.0, plus one help line |
 
 The instrumented baseline is essential: comparing an optimised build against an
 uninstrumented one would conflate the cost of measuring with the cost of the code.
+
+### Which jar produced which numbers — stated plainly
+
+The benchmark repetitions were run **before** the version bump, on
+`9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1`, a jar still named
+`Chronicle-1.0.1.jar` because its `plugin.yml` said 1.0.1. Its *code* is the v4 code
+that shipped as 1.1.0. The 38-test integration suite and all three offline verifiers
+were run on the released jar
+`a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49`.
+
+Rather than assert those are "the same", the two jars were compared entry by entry:
+
+- Both contain **254 entries**; neither has an entry the other lacks.
+- **250 entries are byte-identical**, including every class on the capture,
+  serialization, storage, query and migration paths.
+- Exactly **4 differ**: `plugin.yml` (the version string), `lang/en_US.yml` and
+  `lang/it_IT.yml` (a new `help.perf` line), and
+  `dev/chronicle/command/ChronicleCommand.class`.
+- That class grows by **22 bytes**, and walking its constant pool shows the *only*
+  added constant is the string `help.perf`; the descriptor multiset is unchanged.
+  The change is one more element in the help array.
+
+So the performance numbers describe the released code, and the correctness numbers
+describe the released jar. The version string in a benchmark filename is not evidence
+of which code ran; the entry-level comparison above is.
 
 - **Allocation** is the JVM's exact per-thread counter
   (`com.sun.management.ThreadMXBean.getThreadAllocatedBytes`), not JFR's sampled and
@@ -182,10 +208,31 @@ Each was implemented or simulated and rejected on measurement. Details and numbe
 
 | Suite | Result |
 |---|---|
-| Real-server integration | **38/38** on jar `6a6eed553bcd…` (schema v4) |
+| Real-server integration | **38/38** on the released jar `a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49` (schema v4) |
 | Payload codec (`tools/verify/CodecVerify.java`) | **22,136 checks, 0 failures** |
 | Latency histogram (`tools/verify/HistogramVerify.java`) | **210,233 checks, 0 failures** |
 | Migration on a real 1.0.1 DB copy (`tools/verify/MigrationVerify.java`) | **4,864 checks, 0 failures** |
+
+All four were re-run against the final jar, not an earlier build. The suite result is
+recorded in `test-evidence/real-server-results.json`, where every one of the 38 records
+carries that single jar hash — the file is machine-checkable evidence that no test was
+run against a different build:
+
+```bash
+python3 - <<'EOF'
+import json
+rs=[r for r in json.load(open('test-evidence/real-server-results.json'))['results']
+    if not r['test'].endswith('-note')]
+assert len(rs)==38 and all(r['status']=='PASSED' for r in rs)
+assert {r['jar_sha256'] for r in rs}=={
+    'a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49'}
+print("38/38 on one jar")
+EOF
+```
+
+The archived databases behind the storage and query numbers are listed with their
+SHA-256, schema version and row counts in [`DB-ARCHIVE.md`](DB-ARCHIVE.md). They are not
+committed (27–162 MB each); that manifest records how to regenerate them.
 
 The migration test proves every event row **byte-identical** (SHA-256 over all 20 columns
 of all 95,278 rows), all other tables identical, 5,000 real v1 payloads still decodable,
@@ -206,6 +253,6 @@ graceful stop and restart.
   exercised by overflow, but was not forced by filling a filesystem.
 - Sustained multi-hour soak; Folia (self-disables); FAWE (softdepend, untested).
 - Long-run fragmentation and VACUUM scheduling.
-- `T38` observed the queue already drained (depth 0, peak 1,938) by the time `stop` was
+- `T38` observed the queue already drained (depth 0, peak 1,877) by the time `stop` was
   processed, because WorldEdit's `//set` completes on the server thread first. It proves
   burst durability across a graceful restart, **not** a stop with a deep queue.

@@ -42,3 +42,12 @@ __pycache__/
 
 # JFR recordings are large binaries; summaries are committed instead
 benchmarks/**/*.jfr
+
+# Archived benchmark/migration databases are 27-160 MB each: far past GitHub's
+# 100 MB per-file limit and not source. They stay on the machine that produced the
+# measurements; benchmarks/cycle2/DB-ARCHIVE.md records their SHA-256, row counts,
+# schema version and the exact commands that regenerate them.
+.dbarchive/
+*.db
+*.db-shm
+*.db-wal
