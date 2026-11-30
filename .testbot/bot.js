@@ -100,6 +100,20 @@ async function handle(cmd) {
         const b = bot.blockAt(new Vec3(cmd.x, cmd.y, cmd.z))
         return out({ id, ok: true, name: b ? b.name : null })
       }
+      // Full block state, so a test can compare the captured payload against the
+      // orientation actually in the world rather than just the material name.
+      case 'blockstate': {
+        const Vec3 = require('vec3').Vec3
+        const b = bot.blockAt(new Vec3(cmd.x, cmd.y, cmd.z))
+        if (!b) return out({ id, ok: false, error: 'no block' })
+        let props = {}
+        try { props = b.getProperties() || {} } catch (e) { props = {} }
+        const keys = Object.keys(props).sort()
+        const rendered = keys.length
+          ? 'minecraft:' + b.name + '[' + keys.map(k => k + '=' + props[k]).join(',') + ']'
+          : 'minecraft:' + b.name
+        return out({ id, ok: true, name: b.name, properties: props, rendered })
+      }
       case 'openContainer': {
         const Vec3 = require('vec3').Vec3
         const b = bot.blockAt(new Vec3(cmd.x, cmd.y, cmd.z))

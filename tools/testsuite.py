@@ -82,6 +82,27 @@ def pcmd(text, wait=2500):
     return result.get("messages", [])
 
 
+def pcmdb(text, wait=2500):
+    """Run a command as the second real player."""
+    result = botb("cmd", text=text, wait=wait, timeout=max(60, wait // 1000 + 30))
+    return result.get("messages", [])
+
+
+def perf_counters():
+    """Read the plugin's machine-readable pipeline counters, or None."""
+    raw = rcon("chronicle perf")
+    if not raw:
+        return None
+    for line in raw.splitlines():
+        line = line.strip()
+        if line.startswith("{") and line.endswith("}"):
+            try:
+                return json.loads(line)
+            except ValueError:
+                continue
+    return None
+
+
 def db():
     conn = sqlite3.connect(f"file:{DB}?mode=ro", uri=True, timeout=15)
     conn.row_factory = sqlite3.Row
@@ -98,6 +119,17 @@ def scalar(sql, args=()):
         cur = conn.execute(sql, args)
         row = cur.fetchone()
         return row[0] if row else None
+
+
+def decoded(row):
+    """Decode an event payload with the independent Python decoder.
+
+    Assertions must not grep raw bytes for key names: since payload format v2 the keys
+    are single-byte dictionary indices and UUIDs are 16 raw bytes, so a byte-substring
+    check would pass or fail for reasons unrelated to the data being correct.
+    """
+    import payload as _payload
+    return _payload.decode(row["payload"])
 
 
 def events(where="1=1", args=(), order="seq"):
@@ -170,6 +202,59 @@ def arena_setup():
 def world_block(x, y, z):
     result = bot("block", x=x, y=y, z=z)
     return result.get("name")
+
+
+def server_state_is(x, y, z, state):
+    """Authoritative, non-destructive block-state equality, answered by the server.
+
+    mineflayer's block view is a client-side cache and can be stale after teleports, so
+    it must not be the oracle for a fidelity assertion. `/execute if block` evaluates the
+    predicate against the real world; `run list` is used only because it produces RCON
+    output, so a non-empty reply means the predicate matched.
+    """
+    out = rcon(f"execute if block {x} {y} {z} {state} run list")
+    return "players online" in out
+
+
+def blockstate(x, y, z):
+    """Full block state from the bot, e.g. minecraft:oak_stairs[facing=east,...]."""
+    r = bot("blockstate", x=x, y=y, z=z)
+    return r if r.get("ok") else None
+
+
+def blockdata(x, y, z):
+    st = blockstate(x, y, z)
+    return st["rendered"] if st else None
+
+
+SCRATCH = (ARENA_X + 30, FLOOR_Y + 1, ARENA_Z + 30)
+
+
+def materialise(state_or_material):
+    """Ask the server to realise a block-data string and report the resulting state.
+
+    The server is the oracle for state equivalence. Comparing strings directly would be
+    wrong: Bukkit's getAsString() and getAsString(true) can spell the same state
+    differently (the latter omits defaulted properties), and WorldEdit capture uses the
+    latter while the restore path uses the former.
+    """
+    px, py, pz = SCRATCH
+    setblock(px, py, pz, "air")
+    setblock(px, py - 1, pz, "minecraft:stone")
+    setblock(px, py, pz, state_or_material)
+    time.sleep(0.35)
+    return blockdata(px, py, pz)
+
+
+def default_blockdata(material):
+    """The material's default state, i.e. exactly what the restore path rebuilds."""
+    return materialise(material)
+
+
+def assert_state_preserved(captured, live, label):
+    """Prove a captured state (or its omission) restores to the live state."""
+    realised = materialise(captured)
+    eq(realised, live, label)
 
 
 def setblock(x, y, z, block):
@@ -276,11 +361,17 @@ def t03():
     found = events("e.seq > ? AND e.category = 0 AND e.x = ? AND e.y = ? AND e.z = ?",
                    (before, x, y, z))
     check(found, "no record for stairs placement")
-    payload = found[-1]["payload"]
-    check(payload is not None, "block record must carry a payload")
-    check(b"bdAfter" in payload, "payload must contain the after block-data string")
-    check(b"facing" in payload, "stairs block data must include facing, got "
-          + repr(payload[:200]))
+    data = decoded(found[-1])
+    live = blockdata(x, y, z)
+    check(live is not None and "oak_stairs" in live, f"stairs not in world: {live}")
+    # A default-state block may legitimately carry no bdAfter, because the restore path
+    # rebuilds it from the material id. Either way the state must be reproducible.
+    target = data.get("bdAfter") or found[-1]["after_name"]
+    assert_state_preserved(target, live,
+                           "captured stairs state must realise to the live state")
+    if "bdAfter" in data:
+        check("facing=" in data["bdAfter"],
+              "a stored stairs state must include facing, got " + repr(data["bdAfter"]))
 
 
 @test("T04-rollback-basic")
@@ -870,9 +961,19 @@ def t22():
           "after material must be the requested block")
     check(all(f["before_name"] == "minecraft:air" for f in found),
           "before material must be the observed pre-edit state")
-    payloads = [f["payload"] for f in found]
-    check(all(p and b"session" in p for p in payloads),
-          "records must share a WorldEdit session id for grouped rollback")
+    decoded_rows = [decoded(f) for f in found]
+    check(all("session" in d for d in decoded_rows),
+          "every WorldEdit record must carry a session id")
+    sessions = {d["session"] for d in decoded_rows}
+    eq(len(sessions), 1,
+       "all 32 records must share ONE WorldEdit session id for grouped rollback")
+    session = next(iter(sessions))
+    import re as _re
+    check(_re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+                        session) is not None,
+          f"session must be a canonical UUID, got {session!r}")
+    check(all(d.get("source") == "worldedit" for d in decoded_rows),
+          "every record must be marked source=worldedit")
 
     # Rolling the edit back must clear exactly the edited region.
     pcmd("/chronicle rollback u:TestBot t:2m r:32 a:block #confirm", wait=4500)
@@ -1348,6 +1449,345 @@ def main():
                    "results": [merged[k] for k in sorted(merged)]}, fh, indent=2)
     print(f"results written to {out} ({len(merged)} total recorded)")
     return 0 if passed == len(RESULTS) else 1
+
+
+
+
+# ---------------------------------------------------------------- cycle 2 tests
+
+
+@test("T33-nondefault-blockstate-fidelity-and-rollback")
+def t33():
+    """A NON-default block state must be stored verbatim and restored exactly.
+
+    This is the direct guard on the payload optimisation that omits default block-data
+    strings. If that omission ever became too permissive a directional block would
+    silently lose its orientation, and this test would catch it: it asserts the state is
+    present in the payload, that the stored state is equivalent to the fixture state, and
+    that a rollback puts the exact state back.
+
+    All world assertions go through /execute if block, i.e. the server is the oracle.
+    """
+    base = ARENA_X + 40
+    z0 = ARENA_Z + 20
+    # (non-default state, the material's default state). A bare material in an
+    # /execute if block predicate matches ANY state, so the default must be spelled out
+    # for the "this fixture is genuinely non-default" assertion to mean anything.
+    cases = [
+        ("minecraft:oak_stairs[facing=east,half=top,shape=straight,waterlogged=false]",
+         "minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"),
+        ("minecraft:oak_slab[type=top,waterlogged=false]",
+         "minecraft:oak_slab[type=bottom,waterlogged=false]"),
+        ("minecraft:repeater[delay=3,facing=south,locked=false,powered=false]",
+         "minecraft:repeater[delay=1,facing=north,locked=false,powered=false]"),
+        ("minecraft:oak_log[axis=x]", "minecraft:oak_log[axis=y]"),
+        ("minecraft:dispenser[facing=up,triggered=true]",
+         "minecraft:dispenser[facing=north,triggered=false]"),
+        ("minecraft:oak_stairs[facing=south,half=top,shape=straight,waterlogged=false]",
+         "minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"),
+    ]
+    rcon(f"forceload add {base - 16} {z0 - 16} {base + 32} {z0 + 32}")
+    bot("tp", x=base + 0.5, y=FLOOR_Y + 1, z=z0 + 4.5)
+    time.sleep(1.2)
+
+    positions = []
+    for i, (state, default) in enumerate(cases):
+        x, y, z = base + i * 2, FLOOR_Y + 1, z0
+        material = state.split("[")[0]
+        setblock(x, y - 1, z, "minecraft:stone")
+        setblock(x, y, z, "air")
+        setblock(x, y, z, state)
+        positions.append((x, y, z, state, material, default))
+    time.sleep(0.8)
+
+    # Prove each fixture really holds a NON-default state, otherwise the test is vacuous.
+    for x, y, z, state, material, default in positions:
+        check(server_state_is(x, y, z, state),
+              f"fixture at {x},{y},{z} must hold {state}")
+        check(not server_state_is(x, y, z, default),
+              f"fixture must differ from the {material} default, or it proves nothing")
+
+    before = max_seq()
+    for x, y, z, state, material, default in positions:
+        bot("tp", x=x + 0.5, y=FLOOR_Y + 1, z=z + 2.5)
+        time.sleep(0.45)
+        r = bot("dig", x=x, y=y, z=z)
+        check(r.get("ok"), f"dig failed at {x},{y},{z}: {r}")
+        time.sleep(0.25)
+    flush()
+
+    found = events("e.seq > ? AND e.category = 0 AND e.z = ? AND e.x >= ? AND e.x <= ?",
+                   (before, z0, base, base + len(cases) * 2))
+    check(found, "no block records captured for the stateful fixture")
+    by_pos = {(f["x"], f["y"], f["z"]): f for f in found}
+    for x, y, z, state, material, default in positions:
+        row = by_pos.get((x, y, z))
+        check(row is not None, f"missing record for {x},{y},{z}")
+        data = decoded(row)
+        check("bdBefore" in data,
+              f"a NON-default state must be stored, not omitted ({material}): {data}")
+        # Equivalence, not string equality: capture may use the hide-defaults spelling.
+        # Realise the stored state in a scratch column and compare with the server.
+        sx, sy, sz = SCRATCH
+        setblock(sx, sy, sz, "air")
+        setblock(sx, sy, sz, data["bdBefore"])
+        time.sleep(0.3)
+        check(server_state_is(sx, sy, sz, state),
+              f"stored bdBefore for {material} must realise to {state}, "
+              f"got {data['bdBefore']!r}")
+
+    # Roll the break back and require the exact states to return.
+    mid = base + len(cases)
+    bot("tp", x=mid + 0.5, y=FLOOR_Y + 1, z=z0 + 4.5)
+    time.sleep(0.8)
+    pcmd("/chronicle rollback u:TestBot t:3m r:24 a:block #confirm", wait=8000)
+    time.sleep(3.0)
+    for x, y, z, state, material, default in positions:
+        check(server_state_is(x, y, z, state),
+              f"rollback must restore the exact {material} state at {x},{y},{z}")
+
+
+@test("T34-payload-format-coexistence")
+def t34():
+    """v1 and v2 payloads must coexist in one column and both stay readable.
+
+    The v2 encoding is additive and self-describing, so a migrated database holds both
+    formats with no schema change to the payload column. This asserts that on the live
+    server database rather than only in a unit test.
+    """
+    import payload as _payload
+    versions = rows("SELECT SUBSTR(HEX(payload),1,2) AS v, COUNT(*) AS n"
+                    " FROM chr_event WHERE payload IS NOT NULL GROUP BY 1")
+    check(versions, "database has no payloads at all; test would be vacuous")
+    total = sum(r["n"] for r in versions)
+    check(total > 100, f"expected a meaningful payload population, got {total}")
+    # Decode a sample of EVERY version present, with the independent decoder.
+    seen = {}
+    for r in versions:
+        sample = rows("SELECT payload FROM chr_event WHERE payload IS NOT NULL"
+                      " AND SUBSTR(HEX(payload),1,2) = ? LIMIT 400", (r["v"],))
+        for row in sample:
+            d = _payload.decode(row["payload"])
+            check(isinstance(d, dict), "decode must yield a mapping")
+        seen[r["v"]] = len(sample)
+    check(all(n > 0 for n in seen.values()), f"every format version must decode: {seen}")
+    # A v2 WorldEdit payload must carry a canonical UUID session, proving the 16-byte
+    # UUID compaction round-trips through the real capture path.
+    we = rows("SELECT payload FROM chr_event WHERE cause = 'worldedit'"
+              " AND payload IS NOT NULL ORDER BY id DESC LIMIT 20")
+    if we:
+        import re as _re
+        for row in we:
+            d = _payload.decode(row["payload"])
+            if "session" in d:
+                check(_re.fullmatch(
+                    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+                    d["session"]) is not None,
+                    f"session UUID malformed after round trip: {d['session']!r}")
+
+
+@test("T35-burst-no-loss-and-ordering")
+def t35():
+    """A large burst must not lose, duplicate or reorder records.
+
+    Uses a WorldEdit volume far larger than the writer batch size so the queue builds
+    up, then reconciles the pipeline counters against the database. Assertions are on
+    exact accounting, not on 'some rows appeared'.
+    """
+    perf_before = perf_counters()
+    check(perf_before is not None, "chronicle perf must be readable")
+    bx, bz = 26000, 1000
+    rcon(f"forceload add {bx - 8} {bz - 8} {bx + 48} {bz + 48}")
+    rcon(f"fill {bx} {FLOOR_Y} {bz} {bx + 31} {FLOOR_Y} {bz + 31} minecraft:stone")
+    rcon(f"fill {bx} {FLOOR_Y + 1} {bz} {bx + 31} {FLOOR_Y + 8} {bz + 31} minecraft:air")
+    time.sleep(0.8)
+    bot("tp", x=bx + 0.5, y=FLOOR_Y + 1, z=bz + 34.5)
+    time.sleep(0.8)
+    before = max_seq()
+    rows_before = scalar("SELECT COUNT(*) FROM chr_event")
+    for cmd in (f"//pos1 {bx},{FLOOR_Y + 1},{bz}", f"//pos2 {bx + 31},{FLOOR_Y + 8},{bz + 31}"):
+        reply = pcmd(cmd, wait=2000)
+        check(any("position set" in m.lower() for m in reply), f"selection failed: {reply}")
+    reply = pcmd("//set minecraft:bricks", wait=15000)
+    check(any("operation completed" in m.lower() for m in reply), f"//set failed: {reply}")
+    flush(wait=8)
+
+    expected = 32 * 8 * 32
+    found = events("e.seq > ? AND e.cause = 'worldedit'", (before,))
+    eq(len(found), expected, "every block in the burst volume must be recorded exactly once")
+    seqs = [f["seq"] for f in found]
+    eq(len(set(seqs)), len(seqs), "sequence numbers must be unique (no duplicates)")
+    eq(seqs, sorted(seqs), "records must be in monotonic sequence order")
+    ids = [(f["x"], f["y"], f["z"]) for f in found]
+    eq(len(set(ids)), expected, "each coordinate must appear exactly once")
+    check(all(f["actor"] == "TestBot" for f in found), "burst attribution must be the actor")
+
+    perf_after = perf_counters()
+    check(perf_after is not None, "perf counters readable after burst")
+    eq(perf_after["dropped"], perf_before["dropped"], "no records may be dropped")
+    eq(perf_after["failed_batches"], perf_before["failed_batches"], "no batch may fail")
+    written_delta = perf_after["written"] - perf_before["written"]
+    check(written_delta >= expected,
+          f"writer must have committed at least the burst ({written_delta} < {expected})")
+    check(perf_after["queue_peak"] > 1,
+          "the burst must actually have built a queue, otherwise this proves nothing")
+    b = perf_after["batch_ms"]
+    check(b["count"] > 0 and b["p50"] <= b["p95"] <= b["p99"] <= b["max"],
+          f"latency percentiles must be ordered and bounded: {b}")
+
+
+@test("T36-concurrent-actors-attribution")
+def t36():
+    """Two actors editing at once must keep per-event attribution and ordering."""
+    try:
+        check(botb("ping").get("ok"), "second bot must respond")
+    except Exception as e:
+        raise Failure(f"second bot not running on 25581 ({e}); start BOT_NAME=TestBotB")
+    cx, cz = 27000, 1000
+    rcon(f"forceload add {cx - 8} {cz - 8} {cx + 64} {cz + 48}")
+    rcon(f"fill {cx} {FLOOR_Y} {cz} {cx + 47} {FLOOR_Y} {cz + 31} minecraft:stone")
+    rcon(f"fill {cx} {FLOOR_Y + 1} {cz} {cx + 47} {FLOOR_Y + 6} {cz + 31} minecraft:air")
+    time.sleep(0.8)
+    bot("tp", x=cx + 0.5, y=FLOOR_Y + 1, z=cz + 34.5)
+    botb("tp", x=cx + 24.5, y=FLOOR_Y + 1, z=cz + 34.5)
+    time.sleep(1.0)
+    before = max_seq()
+
+    def edit(run, x0, material):
+        for cmd in (f"//pos1 {x0},{FLOOR_Y + 1},{cz}",
+                    f"//pos2 {x0 + 15},{FLOOR_Y + 4},{cz + 15}"):
+            run(cmd, wait=1500)
+        return run(f"//set {material}", wait=12000)
+
+    import concurrent.futures
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        fa = pool.submit(edit, pcmd, cx, "minecraft:bricks")
+        fb = pool.submit(edit, pcmdb, cx + 24, "minecraft:smooth_quartz")
+        ra, rb = fa.result(), fb.result()
+    check(any("operation completed" in m.lower() for m in ra), f"actor A edit failed: {ra}")
+    check(any("operation completed" in m.lower() for m in rb), f"actor B edit failed: {rb}")
+    flush(wait=8)
+
+    found = events("e.seq > ? AND e.cause = 'worldedit'", (before,))
+    per_actor = 16 * 4 * 16
+    eq(len(found), per_actor * 2, "both actors' edits must be fully recorded")
+    a_rows = [f for f in found if f["actor"] == "TestBot"]
+    b_rows = [f for f in found if f["actor"] == "TestBotB"]
+    eq(len(a_rows), per_actor, "actor A record count")
+    eq(len(b_rows), per_actor, "actor B record count")
+    check(all(f["after_name"] == "minecraft:bricks" for f in a_rows),
+          "actor A records must carry A's material, never B's")
+    check(all(f["after_name"] == "minecraft:smooth_quartz" for f in b_rows),
+          "actor B records must carry B's material, never A's")
+    seqs = [f["seq"] for f in found]
+    eq(seqs, sorted(seqs), "interleaved capture must still be globally ordered")
+    eq(len(set(seqs)), len(seqs), "no duplicate sequence numbers under concurrency")
+    sa = {decoded(f)["session"] for f in a_rows if "session" in decoded(f)}
+    sb = {decoded(f)["session"] for f in b_rows if "session" in decoded(f)}
+    eq(len(sa), 1, "actor A edits form one session")
+    eq(len(sb), 1, "actor B edits form one session")
+    check(not (sa & sb), "the two actors must not share a WorldEdit session id")
+
+
+@test("T37-perf-counters-reconcile")
+def t37():
+    """Pipeline counters must reconcile with the database, not merely exist."""
+    p = perf_counters()
+    check(p is not None, "chronicle perf must return JSON")
+    for key in ("submitted", "written", "dropped", "spilled", "replayed",
+                "failed_batches", "queue_depth", "queue_peak", "batches",
+                "batch_ms", "persist_ms", "alloc", "schema"):
+        check(key in p, f"perf output must expose {key}")
+    eq(p["schema"], 4, "live schema must be v4")
+    check(p["submitted"] >= p["written"], "submitted must be at least written")
+    eq(p["queue_depth"], 0, "queue must be drained when idle")
+    check(p["written"] > 0, "counters must reflect real work, not zeros")
+    a = p["alloc"]
+    check(a["supported"], "exact thread-allocation counter must be available on this JVM")
+    check(a["capture_bytes"] > 0 and a["writer_bytes"] > 0,
+          "both capture and writer allocation must be non-zero after real work")
+    for name in ("batch_ms", "persist_ms"):
+        h = p[name]
+        check(h["count"] > 0, f"{name} must have observations")
+        check(h["p50"] <= h["p95"] <= h["p99"] <= h["max"],
+              f"{name} percentiles must be ordered and clamped to max: {h}")
+        check(h["mean"] <= h["max"], f"{name} mean must not exceed max: {h}")
+    # Reset must clear the windows without touching durable records.
+    rows_before = scalar("SELECT COUNT(*) FROM chr_event")
+    rcon("chronicle perf reset")
+    time.sleep(0.4)
+    q = perf_counters()
+    # Ambient capture (bot movement, session ticks) continues after a reset, so the
+    # window is not necessarily zero. What must hold is that it was actually cleared
+    # rather than left accumulating.
+    check(q["batch_ms"]["count"] < p["batch_ms"]["count"],
+          f"reset must clear the batch window: {p['batch_ms']['count']} -> "
+          f"{q['batch_ms']['count']}")
+    check(q["queue_peak"] <= p["queue_peak"],
+          "reset must clear the peak queue depth")
+    check(q["alloc"]["capture_bytes"] < p["alloc"]["capture_bytes"],
+          "reset must re-zero the allocation baseline")
+    check(scalar("SELECT COUNT(*) FROM chr_event") >= rows_before,
+          "reset must not delete any record (ambient capture may add new ones)")
+
+
+@test("T38-shutdown-under-load-durability")
+def t38():
+    """A graceful stop during a large burst must not lose acknowledged records.
+
+    Starts a WorldEdit volume, waits only long enough for WorldEdit to acknowledge the
+    edit (not for the writer to drain), then stops the server. After the restart every
+    block in the volume must be present exactly once. This exercises the shutdown drain
+    path under real queue pressure rather than on an idle pipeline.
+
+    Leaves the server STOPPED; the caller must restart it before further tests.
+    """
+    bx, bz = 28000, 1000
+    rcon(f"forceload add {bx - 8} {bz - 8} {bx + 48} {bz + 48}")
+    rcon(f"fill {bx} {FLOOR_Y} {bz} {bx + 23} {FLOOR_Y} {bz + 23} minecraft:stone")
+    rcon(f"fill {bx} {FLOOR_Y + 1} {bz} {bx + 23} {FLOOR_Y + 6} {bz + 23} minecraft:air")
+    time.sleep(0.8)
+    bot("tp", x=bx + 0.5, y=FLOOR_Y + 1, z=bz + 26.5)
+    time.sleep(0.9)
+    before = max_seq()
+    for cmd in (f"//pos1 {bx},{FLOOR_Y + 1},{bz}", f"//pos2 {bx + 23},{FLOOR_Y + 6},{bz + 23}"):
+        reply = pcmd(cmd, wait=2000)
+        check(any("position set" in m.lower() for m in reply), f"selection failed: {reply}")
+    reply = pcmd("//set minecraft:smooth_quartz", wait=15000)
+    check(any("operation completed" in m.lower() for m in reply), f"//set failed: {reply}")
+    expected = 24 * 6 * 24
+    # Deliberately do NOT flush: the point is to stop while the queue is still busy.
+    depth = perf_counters()
+    rcon("stop")
+    # tools/rcon.py exits non-zero and prints nothing once the listener is gone, so an
+    # empty reply is the stop signal (it does not raise in this helper).
+    deadline = time.time() + 90
+    stopped = False
+    while time.time() < deadline:
+        time.sleep(1.0)
+        if "players online" not in rcon("list"):
+            stopped = True
+            break
+    check(stopped, "server must stop within 90s of a graceful stop under load")
+    time.sleep(3)
+
+    # Read the file directly while the server is down: this is the durability check.
+    found = events("e.seq > ? AND e.cause = 'worldedit'", (before,))
+    eq(len(found), expected,
+       "every acknowledged block change must be durable after shutdown under load")
+    seqs = [f["seq"] for f in found]
+    eq(len(set(seqs)), len(seqs), "no duplicates after shutdown drain")
+    eq(seqs, sorted(seqs), "ordering preserved across the shutdown drain")
+    coords = {(f["x"], f["y"], f["z"]) for f in found}
+    eq(len(coords), expected, "each coordinate recorded exactly once")
+    with db() as conn:
+        eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
+           "database integrity after shutdown under load")
+    spill = os.path.join(SERVER, "plugins", "Chronicle", "overflow.spill")
+    spill_size = os.path.getsize(spill) if os.path.exists(spill) else 0
+    print(f"       queue depth at stop={depth.get('queue_depth') if depth else '?'}"
+          f" peak={depth.get('queue_peak') if depth else '?'}"
+          f" spill_bytes={spill_size}")
 
 
 if __name__ == "__main__":
