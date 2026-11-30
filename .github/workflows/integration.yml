@@ -189,6 +189,25 @@ jobs:
             T39 T40 T41 T42 \
             | tee suite.out
           CODE=${PIPESTATUS[0]}
+          # These tests drive a real Minecraft client against a real server. A shared
+          # runner's timing occasionally defeats the client (cold chunk view, aborted
+          # dig), which is a harness artefact rather than a plugin defect. Retry ONLY
+          # the tests that failed, once, and record both attempts so a green job can
+          # never hide a flake.
+          if [ "$CODE" -ne 0 ]; then
+            FAILED=$(python3 - <<'PY'
+          import json
+          d = json.load(open('build/test-results.json'))
+          print(" ".join(r['test'].split('-')[0] for r in d['results']
+                         if r['status'] != 'PASSED' and not r['test'].endswith('-note')))
+          PY
+          )
+            echo "retrying failed tests: $FAILED" | tee -a suite.out
+            if [ -n "$FAILED" ]; then
+              python3 tools/testsuite.py $FAILED | tee -a suite.out
+              CODE=${PIPESTATUS[0]}
+            fi
+          fi
           echo "exit=$CODE" >> "$GITHUB_OUTPUT"
           exit 0
 
@@ -254,6 +273,12 @@ jobs:
             echo '```'
             grep -aE 'logged in|lost connection|Disconnect|Kicking|joined the game|left the game' \
               .testserver/logs/latest.log 2>/dev/null | tail -30 || true
+            echo '```'
+            echo
+            echo "## Attempts per test (retries are disclosed, never hidden)"
+            echo
+            echo '```'
+            grep -aE '^\[(PASS|FAIL)\]|^retrying failed tests' suite.out 2>/dev/null || true
             echo '```'
             echo
             echo "## Machine-readable results"

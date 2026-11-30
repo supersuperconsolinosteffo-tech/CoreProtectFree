@@ -326,9 +326,17 @@ def approach(x, y, z):
         # dig while the client still believes it is moving makes mineflayer abort it
         # ("Digging aborted"), which is a harness artefact, not a capture failure.
         pos = bot("pos").get("pos") or {}
-        settled = (abs(pos.get("x", 1e9) - tx) < 0.6
-                   and abs(pos.get("y", 1e9) - ty) < 1.2
-                   and abs(pos.get("z", 1e9) - tz) < 0.6)
+
+        def coord(key):
+            # A partially populated position must read as "not settled", never crash.
+            try:
+                return float(pos.get(key))
+            except (TypeError, ValueError):
+                return 1e9
+
+        settled = (abs(coord("x") - tx) < 0.6
+                   and abs(coord("y") - ty) < 1.2
+                   and abs(coord("z") - tz) < 0.6)
         if settled and bot("block", x=x, y=y, z=z).get("name"):
             return
         time.sleep(0.2)
@@ -1624,6 +1632,16 @@ def t33():
         time.sleep(0.25)
     flush()
 
+    def all_digs_recorded():
+        rows_now = events("e.seq > ? AND e.category = 0 AND e.z = ? AND e.x >= ?"
+                          " AND e.x <= ?", (before, z0, base, base + len(cases) * 2))
+        seen = {(f["x"], f["y"], f["z"]) for f in rows_now}
+        return all((x, y, z) in seen for x, y, z, _, _, _ in positions)
+
+    # Wait for these specific records rather than for a generic drain: this is an
+    # asynchronous pipeline, and "all six digs are durable" is the actual precondition
+    # for the assertions below.
+    wait_for(all_digs_recorded, 30, "all six fixture digs to be recorded")
     found = events("e.seq > ? AND e.category = 0 AND e.z = ? AND e.x >= ? AND e.x <= ?",
                    (before, z0, base, base + len(cases) * 2))
     check(found, "no block records captured for the stateful fixture")
