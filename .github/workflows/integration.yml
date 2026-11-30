@@ -161,6 +161,12 @@ jobs:
             cat suite.out 2>/dev/null || echo "suite produced no output"
             echo '```'
             echo
+            echo "## Paper download log"
+            echo
+            echo '```'
+            tail -40 ci-reports/paper-download.log 2>/dev/null || echo "no download log"
+            echo '```'
+            echo
             echo "## Server log (Chronicle lines)"
             echo
             echo '```'
@@ -181,13 +187,13 @@ jobs:
         run: |
           git config user.name "chronicle-ci"
           git config user.email "actions@github.com"
-          for i in 1 2 3 4 5; do
+          for i in 1 2 3 4 5 6; do
             git pull --rebase origin ${{ github.ref_name }} && break || sleep 5
           done
-          git add ci-reports/integration.md
+          git add ci-reports/integration.md ci-reports/paper-download.log
           git diff --cached --quiet || {
             git commit -m "CI: integration evidence for ${GITHUB_SHA::7} [skip ci]"
-            for i in 1 2 3 4 5; do
+            for i in 1 2 3 4 5 6; do
               git push origin HEAD:${{ github.ref_name }} && break || {
                 git pull --rebase origin ${{ github.ref_name }}; sleep 5;
               }

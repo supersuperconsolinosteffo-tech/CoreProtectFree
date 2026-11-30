@@ -1,0 +1,105 @@
+# Rollback and restore
+
+This is the part that must not lose data. Everything here is either verified by a
+real-server test or explicitly marked as untested.
+
+## Direction and ordering
+
+- **Rollback** walks matching records **newest first**, applying each record's
+  *before* image.
+- **Restore** walks **oldest first**, applying each record's *after* image.
+
+Both use the global `seq` column, not wall-clock time, so ordering is total and stable
+even when several events share a millisecond. **T06** verifies this with three actors
+editing the same block: A places gold, B places iron, A places diamond.
+
+- Rolling back **B alone** leaves diamond (A's later change survives).
+- Rolling back **A** leaves iron.
+
+## Conflicts
+
+A record conflicts when a **later, un-reverted, reversible event at the same location**
+exists outside the current selection. In other words: someone else changed this block
+after the thing you are undoing.
+
+| Policy | Behaviour | Permission |
+|---|---|---|
+| `SKIP` (default) | Leave the newer change untouched; count the record as skipped | `chronicle.rollback` |
+| `ABORT` | Stop the whole operation at the first conflict; keep what was already applied | `chronicle.rollback` |
+| `OVERWRITE` | Apply anyway, destroying the newer change | `chronicle.overwrite` **and** `#confirm` |
+
+**T07** verifies SKIP. **T25** verifies OVERWRITE is refused without the permission.
+
+## Previews
+
+`#preview` (or `#dryrun`) builds the identical plan and reports counts, conflicts and
+affected positions without touching the world. The plan object *is* the dry run, so a
+preview cannot diverge from what would actually be applied.
+
+## Execution
+
+- Applied in batches of `recovery.blocks-per-tick` (default 256) on the **main thread**.
+- All database work happens off-thread. Bukkit state is never touched from a DB thread.
+- Chunks are loaded asynchronously with a bounded timeout
+  (`recovery.chunk-load-timeout-ms`, default 10 s); a position whose chunk will not load
+  is **skipped and counted**, never forced.
+- A plan larger than `recovery.max-blocks-per-operation` (default 250,000) is truncated
+  and the truncation is reported.
+- Progress is reported to the initiating player; `/chronicle cancel` stops a running
+  operation.
+
+## Journaling and crash recovery
+
+Every applied record is written to `chr_operation_record` with its before and after
+images, flushed in batches off-thread. The operation row carries a SHA-256 chain.
+
+On startup, any operation left `RUNNING` or `PENDING` is reconciled to `INTERRUPTED`
+with an explanatory summary, and a warning is logged.
+
+**Verified by a real `kill -9`:** T28 built a 4,800-block edit, waited until the applier
+was genuinely mid-flight with durable journal rows, then killed the JVM. Result:
+operation 16 interrupted with **768 durable journal records**,
+`PRAGMA integrity_check = ok`. T29 confirmed after restart that the operation became
+`INTERRUPTED`, nothing stayed `RUNNING`, the hash chain still verified across the crash
+boundary, and a fresh rollback still worked.
+
+### What crash recovery does *not* do
+
+It does **not** automatically resume or auto-reverse the interrupted operation. It
+preserves the journal and marks the state so an administrator can inspect
+(`/chronicle history`) and decide. Automatic resumption is **Planned**, not implemented.
+
+## Idempotency and retry safety
+
+Applied records are marked `reverted`, and conflict detection ignores already-reverted
+events. Re-running the same rollback therefore does not re-apply or double-count.
+**T10** verifies undo reverses a completed operation through the journal.
+
+## Block-state fidelity
+
+Restored state includes the full `BlockData` string, not just the material: facing,
+half, waterlogged, powered, age, and so on. **T03** verifies facing survives capture and
+restore. Block-entity contents (signs, chests, etc.) are restored through per-type
+Bukkit interfaces — there is no generic NMS serialisation.
+
+**T11** verifies sign text. **T30** verifies both halves of a door are captured and
+restored; before that fix, breaking a door logged only the broken half and the partner's
+history was unrecoverable.
+
+## Inventory restore
+
+Slot-exact: armor, offhand, cursor and container slots, with item components preserved
+via Bukkit's `serializeAsBytes`. **T19** verifies inventory/drop capture and restore.
+**T08** verifies container transactions are stored as signed net deltas rather than
+whole-stack remove+add pairs, and **T21** verifies a multi-click interaction is not
+double-counted.
+
+## Known limits
+
+| Limit | Status |
+|---|---|
+| Imported CoreProtect container/item metadata is preserved as raw bytes but **not restorable** | **Partial** — see [MIGRATION.md](MIGRATION.md) |
+| Automatic resumption of an interrupted operation | **Planned** |
+| Rollback across a world that has been unloaded mid-operation | **Implemented, untested** |
+| Missing-chunk skip path | **Implemented, untested** (the timeout exists; no assertion) |
+| `resolvePending` runs on the next tick rather than a true end-of-tick callback | **Partial** — see [ARCHITECTURE.md](ARCHITECTURE.md) |

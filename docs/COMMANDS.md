@@ -1,0 +1,144 @@
+# Commands
+
+Base command `/chronicle`, aliases `/chr`, `/audit`, `/ch`.
+`/co` is deliberately **not** aliased, so CoreProtect can run alongside.
+
+All subcommands support tab completion and work from console except where a player
+position is required (noted below).
+
+## Investigation
+
+| Command | Purpose |
+|---|---|
+| `/chronicle help [page]` | Paginated help |
+| `/chronicle inspect` | Toggle the inspector |
+| `/chronicle lookup <params>` | Query history |
+| `/chronicle near [radius]` | Lookup around you (**player only**) |
+| `/chronicle page <n>` | Page through your last result |
+| `/chronicle history [player]` | Operation history |
+| `/chronicle operations` | Running and recent operations |
+| `/chronicle status` | Backend, schema, queue depth, counters |
+| `/chronicle gui` | Read-only investigation browser |
+| `/chronicle heatmap <params>` | Aggregated activity by area |
+| `/chronicle top <params>` | Most active actors |
+| `/chronicle verify` | Integrity and hash-chain verification |
+
+## Recovery (destructive)
+
+| Command | Purpose |
+|---|---|
+| `/chronicle rollback <params>` | Reverse matching changes, newest first |
+| `/chronicle restore <params>` | Re-apply matching changes, oldest first |
+| `/chronicle undo [player]` | Reverse the last operation |
+| `/chronicle cancel [id]` | Cancel a running operation |
+
+## Checkpoints
+
+| Command | Purpose |
+|---|---|
+| `/chronicle checkpoint create <name> <params>` | Snapshot a region |
+| `/chronicle checkpoint list` | List checkpoints |
+| `/chronicle checkpoint restore <name>` | Restore one (**destructive**) |
+| `/chronicle checkpoint delete <name>` | Delete one |
+| `/chronicle checkpoint verify <name>` | Verify its checksum |
+
+A checkpoint is **not a backup replacement**. It stores block state for a bounded
+region, not world files, player data or plugins.
+
+## Saved queries
+
+| Command | Purpose |
+|---|---|
+| `/chronicle save <name> <params>` | Store a named query |
+| `/chronicle saved [name]` | List, or run a saved query |
+
+## Administration
+
+| Command | Purpose |
+|---|---|
+| `/chronicle reload` | Re-read config (safe during operations; see below) |
+| `/chronicle purge t:<age>` | Delete history older than an age (**destructive**) |
+| `/chronicle migrate path:<file>` | Import CoreProtect history |
+
+There is **no `/chronicle version` subcommand** in this version; use
+`/chronicle status`, which reports the plugin version, backend and schema version.
+
+## Parameters
+
+| Param | Meaning | Example |
+|---|---|---|
+| `u:` | Actor name(s), comma-separated | `u:Alice,Bob` |
+| `t:` | Time window | `t:2h`, `t:1d6h`, `t:1h-3h` |
+| `r:` | Radius around you (**player only**) | `r:20` |
+| `w:` | World | `w:world_nether` |
+| `a:` | Action(s) | `a:block`, `a:+block,-container` |
+| `i:` | Include material/item | `i:diamond_ore` |
+| `e:` | Exclude material/item | `e:stone,dirt` |
+| `f:` | Text filter (chat/command) | `f:hello` |
+| `s:` | Server id (shared database) | `s:server-2` |
+| `l:` | Result limit | `l:500` |
+| `op:` | Operation id | `op:12` |
+| `q:` | Saved query name | `q:nightly` |
+
+Time units: `mo`, `w`, `d`, `h`, `m`, `s`, combinable (`1d2h30m`). A range
+`t:1h-3h` means "between one and three hours ago"; order does not matter.
+
+## Flags
+
+| Flag | Effect |
+|---|---|
+| `#preview` / `#dryrun` | Plan and summarise; change nothing |
+| `#count` | Return only the match count |
+| `#summary` | Group results instead of listing them |
+| `#verbose` | Include full before/after detail |
+| `#silent` | Suppress per-record chat output |
+| `#confirm` | Required above the confirm threshold, and for purge/overwrite |
+| `#global` | Drop the radius/world bound (**needs `chronicle.global`**) |
+| `#skip` | Conflict policy: leave newer changes alone (default) |
+| `#abort` | Conflict policy: stop at the first conflict |
+| `#overwrite` | Conflict policy: clobber newer changes (**needs `chronicle.overwrite` + `#confirm`**) |
+
+## Examples
+
+```
+# Who broke this block?
+/chronicle inspect
+
+# Everything Alice did in the last 2 hours within 30 blocks
+/chronicle lookup u:Alice t:2h r:30
+
+# Preview a rollback before committing to it
+/chronicle rollback u:Alice t:30m r:50 a:block #preview
+
+# Roll back only Bob, leaving Alice's later work intact
+/chronicle rollback u:Bob t:1h r:100 #confirm
+
+# Container theft investigation
+/chronicle lookup a:container t:6h r:20 i:diamond
+
+# Server-wide griefing rollback, explicitly confirmed
+/chronicle rollback u:Griefer t:1d a:block #global #confirm
+
+# Save and re-run a query
+/chronicle save nightly u:Alice t:1d a:block
+/chronicle saved nightly
+```
+
+## Safety behaviour
+
+- Operations above `recovery.confirm-threshold` (default 5,000 records) require
+  `#confirm`. **T26** verifies an unconfirmed purge deletes nothing.
+- A query with no bounding filter is refused when `query.require-bounded` is true.
+  **T27** verifies this.
+- `#overwrite` is refused without `chronicle.overwrite`. **T25** verifies this.
+- Results are paginated and clickable; the default page size is 10.
+- Every destructive operation is journaled and appears in `/chronicle history`,
+  where it can be undone. **T10** verifies undo.
+
+## Reload during operations
+
+`/chronicle reload` re-reads messaging, logging toggles, query limits, inspector and
+privacy settings immediately. Settings marked `[restart]` in `config.yml` (queue
+capacity, batch size, flush interval, saturation policy, pool size, table prefix) are
+**not** hot-applied, because changing them under a running writer would be unsafe;
+the command reports which keys were deferred.
