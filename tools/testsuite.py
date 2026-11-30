@@ -187,7 +187,11 @@ FLOOR_Y = -60
 def arena_setup():
     """Builds a clean, known test region using server commands (no player events)."""
     x0, z0 = ARENA_X, ARENA_Z
-    rcon(f"forceload add {x0 - 16} {z0 - 16} {x0 + 32} {z0 + 32}")
+    # Cover every arena-relative coordinate the suite uses, not just the near ones:
+    # T29 acts at ARENA_X+55, which fell outside the old +32 border. Forceloaded chunks
+    # persist across a restart, so a test running after the T28 crash would otherwise
+    # place into a chunk the client had not received yet.
+    rcon(f"forceload add {x0 - 16} {z0 - 16} {x0 + 72} {z0 + 72}")
     rcon("gamerule doMobSpawning false")
     rcon("difficulty peaceful")
     rcon(f"fill {x0 - 8} {FLOOR_Y - 1} {z0 - 8} {x0 + 24} {FLOOR_Y - 1} {z0 + 24} minecraft:dirt")
@@ -1253,6 +1257,7 @@ def t29():
                                   f"across the crash", "ms": 0})
     # A fresh operation after recovery must still work end to end.
     tx, tz = ARENA_X + 55, ARENA_Z + 55
+    rcon(f"forceload add {tx - 16} {tz - 16} {tx + 16} {tz + 16}")
     setblock(tx, FLOOR_Y, tz, "minecraft:stone")
     setblock(tx, FLOOR_Y + 1, tz, "minecraft:air")
     bot("give", item="minecraft:purpur_block", count=4)

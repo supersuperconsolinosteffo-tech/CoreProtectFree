@@ -229,6 +229,22 @@ jobs:
               .testserver/logs/latest.log 2>/dev/null | tail -25 || true
             echo '```'
             echo
+            echo "## Bot client logs"
+            echo
+            echo '```'
+            for f in .testbot/bot.out .testbot/bot-b.out .testbot/bot-25580.out .testbot/bot-25581.out; do
+              echo "--- $f ---"
+              tail -25 "$f" 2>/dev/null || echo "(absent)"
+            done
+            echo '```'
+            echo
+            echo "## Player connections (server view)"
+            echo
+            echo '```'
+            grep -aE 'logged in|lost connection|Disconnect|Kicking|joined the game|left the game' \
+              .testserver/logs/latest.log 2>/dev/null | tail -30 || true
+            echo '```'
+            echo
             echo "## Machine-readable results"
             echo
             echo '```json'
