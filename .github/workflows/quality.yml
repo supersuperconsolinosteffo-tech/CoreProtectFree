@@ -65,6 +65,13 @@ jobs:
               tr '<' '\n' < target/spotbugsXml.xml | grep '^BugInstance ' \
                 | grep -o 'type="[^"]*"' | sort | uniq -c | sort -rn | head -40
               echo '```'
+              echo
+              echo "## Raw XML sample (for diagnosing the parser)"
+              echo
+              echo '```xml'
+              head -c 1500 target/spotbugsXml.xml
+              echo
+              echo '```'
             else
               echo "- Result: **WAS NOT RUN** (no SpotBugs output produced)"
             fi
