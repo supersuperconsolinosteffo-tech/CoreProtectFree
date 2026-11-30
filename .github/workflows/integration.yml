@@ -39,29 +39,41 @@ jobs:
         run: |
           mkdir -p .testserver/plugins ci-reports
           UA='chronicle-ci/1.0'
+          LOG=ci-reports/paper-download.txt
+          : > "$LOG"
           OK=0
-          : > ci-reports/paper-download.txt
 
-          # PaperMC has moved APIs; try the current one first, then the legacy one.
-          echo "== fill.papermc.io v3 ==" >> ci-reports/paper-download.txt
-          V3=$(curl -sS -H "User-Agent: $UA" \
+          # PaperMC's current API is fill.papermc.io v3. The download key is
+          # "server:default", and the response is large: parse the whole body,
+          # never a truncated prefix.
+          echo "== fill.papermc.io v3 ==" >> "$LOG"
+          curl -sS -H "User-Agent: $UA" \
             "https://fill.papermc.io/v3/projects/paper/versions/1.21/builds?channel=STABLE" \
-            2>>ci-reports/paper-download.txt | head -c 4000)
-          echo "$V3" >> ci-reports/paper-download.txt
-          URL=$(echo "$V3" | jq -r 'if type=="array" then .[0].downloads.server.url // empty else .builds[0].downloads.server.url // empty end' 2>/dev/null)
-          if [ -n "$URL" ] && [ "$URL" != "null" ]; then
-            echo "v3 url: $URL" >> ci-reports/paper-download.txt
+            -o /tmp/paper-v3.json 2>>"$LOG" || true
+          head -c 600 /tmp/paper-v3.json >> "$LOG" 2>/dev/null || true
+          echo >> "$LOG"
+          URL=$(jq -r '.[0].downloads["server:default"].url // empty' /tmp/paper-v3.json 2>/dev/null)
+          BUILD=$(jq -r '.[0].id // empty' /tmp/paper-v3.json 2>/dev/null)
+          SHA=$(jq -r '.[0].downloads["server:default"].checksums.sha256 // empty' /tmp/paper-v3.json 2>/dev/null)
+          echo "v3 build=$BUILD url=$URL" >> "$LOG"
+          if [ -n "$URL" ]; then
             curl -fsSL -H "User-Agent: $UA" -o .testserver/paper.jar "$URL" && OK=1
+            if [ "$OK" -eq 1 ] && [ -n "$SHA" ]; then
+              echo "$SHA  .testserver/paper.jar" | sha256sum -c - >> "$LOG" 2>&1 || OK=0
+            fi
+            [ "$OK" -eq 1 ] && echo "PAPER_BUILD=$BUILD" >> "$GITHUB_ENV"
           fi
 
           if [ "$OK" -ne 1 ]; then
-            echo "== api.papermc.io v2 ==" >> ci-reports/paper-download.txt
-            V2=$(curl -sS -H "User-Agent: $UA" \
+            echo "== fallback: api.papermc.io v2 ==" >> "$LOG"
+            curl -sS -H "User-Agent: $UA" \
               https://api.papermc.io/v2/projects/paper/versions/1.21/builds \
-              2>>ci-reports/paper-download.txt | head -c 4000)
-            echo "$V2" >> ci-reports/paper-download.txt
-            BUILD=$(echo "$V2" | jq '[.builds[] | select(.channel=="default")] | last | .build' 2>/dev/null)
-            if [ -n "$BUILD" ] && [ "$BUILD" != "null" ]; then
+              -o /tmp/paper-v2.json 2>>"$LOG" || true
+            head -c 600 /tmp/paper-v2.json >> "$LOG" 2>/dev/null || true
+            echo >> "$LOG"
+            BUILD=$(jq -r '[.builds[] | select(.channel=="default")] | last | .build // empty' /tmp/paper-v2.json 2>/dev/null)
+            echo "v2 build=$BUILD" >> "$LOG"
+            if [ -n "$BUILD" ]; then
               curl -fsSL -H "User-Agent: $UA" -o .testserver/paper.jar \
                 "https://api.papermc.io/v2/projects/paper/versions/1.21/builds/$BUILD/downloads/paper-1.21-$BUILD.jar" \
                 && OK=1 && echo "PAPER_BUILD=$BUILD" >> "$GITHUB_ENV"
@@ -69,12 +81,11 @@ jobs:
           fi
 
           if [ "$OK" -ne 1 ] || [ ! -s .testserver/paper.jar ]; then
-            echo "Paper download FAILED from every endpoint" >> ci-reports/paper-download.txt
-            cat ci-reports/paper-download.txt
+            echo "Paper download FAILED from every endpoint" >> "$LOG"
+            cat "$LOG"
             exit 1
           fi
-          ls -la .testserver/paper.jar
-          echo "PAPER_SOURCE=downloaded" >> "$GITHUB_ENV"
+          ls -la .testserver/paper.jar | tee -a "$LOG"
 
       - name: Assemble server
         run: |
