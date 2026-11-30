@@ -65,6 +65,17 @@ public final class ChronicleConfig {
     public Set<String> excludedPlayers = new LinkedHashSet<>();
     public List<String> blacklist = new ArrayList<>();
 
+    /**
+     * The material entries of {@link #blacklist}, resolved once.
+     *
+     * <p>Only entries whose text is exactly the canonical namespaced key are included,
+     * so this is behaviourally identical to the previous
+     * {@code blacklist.contains(m.getKey().toString())} check: a bare or upper-case
+     * entry such as {@code STONE} never matched a material key before and still does
+     * not. Player names and command prefixes stay in the string list.</p>
+     */
+    private java.util.Set<Material> blacklistedMaterials = java.util.Collections.emptySet();
+
     // queue
     public int queueCapacity = 100_000;
     public int batchSize = 500;
@@ -258,7 +269,25 @@ public final class ChronicleConfig {
         return c;
     }
 
+    /** Resolves the material subset of the blacklist. Called once, after loading. */
+    private void resolveBlacklistedMaterials() {
+        if (blacklist.isEmpty()) {
+            blacklistedMaterials = java.util.Collections.emptySet();
+            return;
+        }
+        java.util.Set<Material> out = java.util.EnumSet.noneOf(Material.class);
+        for (String entry : blacklist) {
+            Material m = Material.matchMaterial(entry);
+            // Exact canonical-key match only, preserving the previous semantics.
+            if (m != null && m.getKey().toString().equals(entry)) {
+                out.add(m);
+            }
+        }
+        blacklistedMaterials = out;
+    }
+
     private void validate() {
+        resolveBlacklistedMaterials();
         if (!databaseType.equals("sqlite") && !databaseType.equals("mysql")) {
             validationIssues.add("database.type '" + databaseType
                     + "' is not supported (sqlite, mysql); falling back to sqlite");
@@ -333,8 +362,10 @@ public final class ChronicleConfig {
     }
 
     public boolean blockBlacklisted(Material m) {
-        String key = m.getKey().toString();
-        return blacklist.contains(key);
+        // Was: m.getKey().toString() + List.contains per material per event, which
+        // allocated a String and scanned the whole blacklist (JFR: 2.6% of
+        // Chronicle-attributed allocation). The material subset is resolved once.
+        return m != null && blacklistedMaterials.contains(m);
     }
 
     public boolean commandLogged(String command) {

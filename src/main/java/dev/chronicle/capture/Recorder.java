@@ -36,6 +36,24 @@ public final class Recorder {
     private final AtomicLong[] categoryCounts = new AtomicLong[Category.values().length];
     private final AtomicLong filtered = new AtomicLong();
 
+    /**
+     * Immutable per-world identity, resolved once per world instead of per event.
+     *
+     * <p>JFR showed {@code Recorder.base} at 4.8% of Chronicle-attributed allocation,
+     * dominated by {@code world.getUID().toString()} (a fresh 36-char String) and
+     * {@code getEnvironment().name()} on <em>every</em> captured event. A world's name,
+     * UUID and environment do not change while it is loaded.</p>
+     *
+     * <p>Keyed by UUID rather than by the World instance so a reload that hands out a
+     * new World object for the same world does not leak entries. Bounded by the number
+     * of worlds on the server.</p>
+     */
+    private record WorldIdentity(String name, String uuid, String dimension) {
+    }
+
+    private final java.util.Map<java.util.UUID, WorldIdentity> worldIdentity =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     public Recorder(Logger log, LoggingPipeline pipeline, Attribution attribution,
                     String serverId, ChronicleConfig config) {
         this.log = log;
@@ -99,9 +117,21 @@ public final class Recorder {
         e.time = System.currentTimeMillis();
         e.seq = pipeline.nextSequence();
         e.server = serverId;
-        e.worldName = world == null ? "" : world.getName();
-        e.worldUuid = world == null ? "" : world.getUID().toString();
-        e.dimension = world == null ? "" : world.getEnvironment().name();
+        if (world == null) {
+            e.worldName = "";
+            e.worldUuid = "";
+            e.dimension = "";
+        } else {
+            WorldIdentity id = worldIdentity.get(world.getUID());
+            if (id == null) {
+                id = new WorldIdentity(world.getName(), world.getUID().toString(),
+                        world.getEnvironment().name());
+                worldIdentity.put(world.getUID(), id);
+            }
+            e.worldName = id.name();
+            e.worldUuid = id.uuid();
+            e.dimension = id.dimension();
+        }
         e.x = x;
         e.y = y;
         e.z = z;
@@ -154,8 +184,18 @@ public final class Recorder {
         LogEvent e = base(Category.BLOCK, action, actor, world, x, y, z);
         e.materials(before.materialKey(), after.materialKey());
         e.cause(cause);
-        e.put("bdBefore", before.data());
-        e.put("bdAfter", after.data());
+        // A block-data string that is exactly the material's default state adds no
+        // information: WorldApplier.targetImage already rebuilds it from the material
+        // id when the payload omits it. Dropping only provably-default strings keeps
+        // every non-default state (orientation, open, lit, waterlogged, ...) verbatim.
+        // Measured: WorldEdit payloads were 131 B, mostly "minecraft:air" and
+        // "minecraft:<material>" repeated per row.
+        if (!dev.chronicle.serialize.MaterialCache.isDefaultData(before.material(), before.data())) {
+            e.put("bdBefore", before.data());
+        }
+        if (!dev.chronicle.serialize.MaterialCache.isDefaultData(after.material(), after.data())) {
+            e.put("bdAfter", after.data());
+        }
         if (before.tile() != null) {
             e.put("tileBefore", before.tile());
         }

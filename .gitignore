@@ -39,3 +39,6 @@ __pycache__/
 .testbot/*
 !.testbot/bot.js
 !.testbot/README.md
+
+# JFR recordings are large binaries; summaries are committed instead
+benchmarks/**/*.jfr

@@ -1,0 +1,100 @@
+== JFR summary: baseline-coreprotect.jfr
+execution samples : 9841
+allocation events : 16782  (sampled, weighted bytes = 11248794000)
+GC pauses         : 57  total 2045.4 ms
+
+== Top self-time methods (all code)
+   45.0%       4432  io.netty.channel.epoll.Native.epollWait
+   19.7%       1934  sun.nio.ch.Net.poll
+   14.6%       1434  io.netty.channel.epoll.Native.epollWait0
+    1.3%        127  it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap.containsKey
+    0.5%         52  java.lang.Thread.yield0
+    0.3%         33  java.util.HashMap.putVal
+    0.3%         32  net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase.updateShape
+    0.3%         31  ca.spottedleaf.concurrentutil.map.ConcurrentLong2ReferenceChainedHashTable.getNode
+    0.3%         30  java.util.zip.ZipFile$Source.getEntryPos
+    0.3%         28  net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase.randomTick
+    0.2%         23  jdk.internal.loader.URLClassPath.getLoader
+    0.2%         23  java.lang.String.split
+    0.2%         22  ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray.set
+    0.2%         22  org.sqlite.core.NativeDB.step
+    0.2%         21  net.minecraft.server.level.ChunkHolder.broadcastChanges
+    0.2%         21  java.util.zip.Inflater.inflateBytesBytes
+    0.2%         20  java.util.HashMap$HashIterator.nextNode
+    0.2%         19  net.minecraft.world.level.chunk.PalettedContainer$$Lambda+0x00007fd149619158.2138921438.applyAsInt
+    0.2%         18  io.netty.channel.epoll.Native.eventFdWrite
+    0.2%         17  java.util.Collections$SynchronizedMap.get
+
+== Top samples by package
+   59.8%       5885  io.netty.channel.epoll
+   19.8%       1944  sun.nio.ch
+    2.4%        238  java.lang
+    2.2%        221  java.util
+    1.4%        136  it.unimi.dsi.fastutil.longs
+    1.1%        111  ca.spottedleaf.moonrise.patches.starlight.light
+    0.9%         93  net.minecraft.world.level.block.state
+    0.7%         72  net.minecraft.server.level
+    0.6%         63  java.util.zip
+    0.5%         49  org.sqlite.core
+    0.5%         47  net.minecraft.world.level.chunk
+    0.5%         46  com.google.common.collect
+    0.5%         45  java.lang.invoke
+    0.4%         44  ca.spottedleaf.concurrentutil.map
+    0.4%         37  net.minecraft.util
+
+== Top dev.chronicle frames (inclusive, first match in stack)
+  (no data)
+
+== Top allocation sites by weighted bytes
+   10.0% 1130303376  net.minecraft.world.level.chunk.PalettedContainer.pack
+    6.4%  715328472  java.util.Arrays.copyOf
+    4.1%  461103672  java.util.Arrays.copyOfRangeByte
+    3.3%  371534168  jdk.internal.misc.Unsafe.allocateUninitializedArray
+    2.8%  309454520  ca.spottedleaf.moonrise.patches.collisions.CollisionUtil$MergedVoxelCoordinateList.merge
+    2.6%  293689648  net.minecraft.world.level.redstone.CollectingNeighborUpdater.shapeUpdate
+    2.4%  267365384  java.util.regex.Pattern.compile
+    2.0%  228388096  java.util.jar.JarFile.getVersionedEntry
+    2.0%  225803624  net.minecraft.core.BlockPos$MutableBlockPos.immutable
+    1.8%  206341128  java.lang.invoke.DirectMethodHandle.allocateInstance
+    1.8%  203109360  java.lang.Throwable.fillInStackTrace
+    1.8%  199219456  java.lang.StringLatin1.toLowerCase
+    1.8%  197735592  it.unimi.dsi.fastutil.ints.IntArrays.forceCapacity
+    1.7%  188779792  java.util.HashMap.newNode
+    1.6%  184432944  java.lang.StringLatin1.newString
+    1.4%  157830704  jdk.internal.misc.Unsafe.allocateInstance
+    1.4%  157421664  java.util.ArrayList.grow
+    1.4%  156391880  java.util.HashMap.resize
+    1.4%  155758024  java.lang.StringLatin1.toUpperCase
+    1.3%  143030592  java.lang.StringConcatHelper.newString
+
+== Top allocated classes by weighted bytes
+   21.2% 2388470056  [B
+   15.3% 1715850344  [I
+    6.1%  682542784  java.lang.String
+    4.5%  507036152  [Ljava.lang.Object;
+    4.5%  503889672  [J
+    3.5%  398399624  net.minecraft.core.BlockPos
+    2.6%  293689648  net.minecraft.world.level.redstone.CollectingNeighborUpdater$ShapeUpdate
+    2.1%  232142704  java.util.ArrayList
+    1.8%  203736256  [D
+    1.7%  188779792  java.util.HashMap$Node
+    1.4%  156391880  [Ljava.util.HashMap$Node;
+    1.2%  135160160  com.mojang.serialization.DataResult$Success
+    1.1%  126516664  it.unimi.dsi.fastutil.objects.AbstractReference2ObjectMap$BasicEntry
+    1.0%  117760488  org.bukkit.craftbukkit.block.CraftBlock
+    1.0%  113767336  java.lang.Integer
+    0.9%   98330800  java.util.LinkedHashMap
+    0.9%   95903152  org.bukkit.Location
+    0.9%   95765576  ca.spottedleaf.moonrise.patches.starlight.light.StarLightInterface$ServerLightQueue$$Lambda+0x00007fd1495c3ba0.1547518200
+    0.8%   85306360  org.bukkit.event.block.BlockPhysicsEvent
+    0.8%   84398072  java.util.Optional
+
+== dev.chronicle attribution
+  samples with a dev.chronicle frame : 0 (0.00% of all samples)
+  allocated bytes attributed to dev.chronicle : 0 (0.00% of sampled bytes)
+
+== dev.chronicle allocation sites (nearest dev.chronicle frame)
+  (no data)
+
+== classes allocated under dev.chronicle
+  (no data)

@@ -114,12 +114,14 @@ public final class WorldEditIntegration {
         private final World world;
         private final ActorRef actor;
         private final String session;
+        private final java.util.Map<String, Object> sessionExtra;
 
         private CapturingExtent(Extent extent, World world, ActorRef actor, String session) {
             super(extent);
             this.world = world;
             this.actor = actor;
             this.session = session;
+            this.sessionExtra = java.util.Map.of("source", "worldedit", "session", session);
         }
 
         @Override
@@ -165,9 +167,10 @@ public final class WorldEditIntegration {
                     ? Action.PLACE
                     : (after.material() == org.bukkit.Material.AIR ? Action.BREAK : Action.CHANGE);
             BlockImage safeBefore = before == null ? BlockImage.AIR : before;
-            java.util.Map<String, Object> extra = new java.util.LinkedHashMap<>();
-            extra.put("source", "worldedit");
-            extra.put("session", session);
+            // One immutable map per edit session instead of a LinkedHashMap per block
+            // (JFR: CapturingExtent.record was 5.1% of Chronicle-attributed allocation).
+            // Recorder copies the entries into the event, so sharing is safe.
+            java.util.Map<String, Object> extra = sessionExtra;
             recorder.blockChange(actor, world, x, y, z, safeBefore, after, action,
                     "worldedit", extra);
             captured.incrementAndGet();

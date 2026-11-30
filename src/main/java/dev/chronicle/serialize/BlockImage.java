@@ -42,7 +42,7 @@ public record BlockImage(Material material, String data, byte[] tile) {
     }
 
     public String materialKey() {
-        return material.getKey().toString();
+        return MaterialCache.key(material);
     }
 
     public boolean isAir() {

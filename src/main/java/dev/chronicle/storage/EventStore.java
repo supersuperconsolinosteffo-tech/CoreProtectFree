@@ -38,6 +38,31 @@ public final class EventStore {
     private final Map<String, Integer> actorIds = new ConcurrentHashMap<>();
     private final Map<String, Integer> materialIds = new ConcurrentHashMap<>();
 
+    /**
+     * Last resolved identity, compared field-by-field so a cache hit allocates nothing.
+     *
+     * <p>The previous code concatenated a 3-part String key on <em>every</em> event even
+     * when the answer was already cached (JFR: actorId 3.3%, worldId 2.1% of
+     * Chronicle-attributed allocation). Capture is overwhelmingly repetitive — thousands
+     * of consecutive events share one actor and one world — so a single-entry memo in
+     * front of the map removes almost all of that work.</p>
+     *
+     * <p>These fields are only read and written inside {@code db.write}, which holds the
+     * global write lock, so they are confined by that lock and safely published between
+     * threads by its happens-before edge. They are volatile as well so a reader outside
+     * the lock can never observe a torn pair.</p>
+     */
+    private record ActorKey(ActorKind kind, String name, String uuid) {
+    }
+
+    private record WorldKey(String server, String uuid) {
+    }
+
+    private volatile ActorKey lastActorKey;
+    private volatile int lastActorId;
+    private volatile WorldKey lastWorldKey;
+    private volatile int lastWorldId;
+
     public EventStore(Database db) {
         this.db = db;
     }
@@ -75,9 +100,16 @@ public final class EventStore {
     // ---------------------------------------------------------------- identity resolution
 
     private int worldId(Connection c, LogEvent e) throws SQLException {
+        WorldKey memo = lastWorldKey;
+        if (memo != null && memo.server().equals(e.server)
+                && java.util.Objects.equals(memo.uuid(), e.worldUuid)) {
+            return lastWorldId;
+        }
         String key = e.server + "|" + e.worldUuid;
         Integer cached = worldIds.get(key);
         if (cached != null) {
+            lastWorldKey = new WorldKey(e.server, e.worldUuid);
+            lastWorldId = cached;
             return cached;
         }
         String uuid = e.worldUuid == null || e.worldUuid.isEmpty() ? e.worldName : e.worldUuid;
@@ -97,6 +129,8 @@ public final class EventStore {
                 if (rs.next()) {
                     int id = rs.getInt(1);
                     worldIds.put(key, id);
+                    lastWorldKey = new WorldKey(e.server, e.worldUuid);
+                    lastWorldId = id;
                     return id;
                 }
             }
@@ -105,9 +139,17 @@ public final class EventStore {
     }
 
     private int actorId(Connection c, LogEvent e) throws SQLException {
+        ActorKey memo = lastActorKey;
+        if (memo != null && memo.kind() == e.actorKind
+                && java.util.Objects.equals(memo.name(), e.actorName)
+                && java.util.Objects.equals(memo.uuid(), e.actorUuid)) {
+            return lastActorId;
+        }
         String key = e.actorKind.key + "|" + e.actorName + "|" + e.actorUuid;
         Integer cached = actorIds.get(key);
         if (cached != null) {
+            lastActorKey = new ActorKey(e.actorKind, e.actorName, e.actorUuid);
+            lastActorId = cached;
             return cached;
         }
         try (PreparedStatement ps = c.prepareStatement(db.dialect().insertIgnore() + " "
@@ -126,6 +168,8 @@ public final class EventStore {
                 if (rs.next()) {
                     int id = rs.getInt(1);
                     actorIds.put(key, id);
+                    lastActorKey = new ActorKey(e.actorKind, e.actorName, e.actorUuid);
+                    lastActorId = id;
                     return id;
                 }
             }
@@ -172,7 +216,9 @@ public final class EventStore {
                     + " (seq, time, server, world, x, y, z, actor, category, action,"
                     + " mat_before, mat_after, amount, slot, cause, message, payload, op, reverted)"
                     + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-            Map<String, long[]> activity = new HashMap<>();
+            Map<ActivityKey, long[]> activity = new HashMap<>();
+            ActivityKey lastKey = null;
+            long[] lastCount = null;
             int n = 0;
             try (PreparedStatement ps = c.prepareStatement(sql)) {
                 for (LogEvent e : batch) {
@@ -207,9 +253,31 @@ public final class EventStore {
                     ps.addBatch();
                     n++;
 
-                    String key = wid + "|" + (e.x >> 4) + "|" + (e.z >> 4) + "|"
-                            + (int) (e.time / 86_400_000L) + "|" + e.category.id + "|" + aid;
-                    activity.computeIfAbsent(key, k -> new long[1])[0]++;
+                    // Fold into the per-chunk/day/category/actor aggregate. The key
+                    // used to be a concatenated String that foldActivity then split and
+                    // parsed back into six ints, allocating a String, a String[] and
+                    // six boxed Integers per event (JFR: insertBatch 14.6% of
+                    // Chronicle-attributed allocation). A typed key plus a
+                    // consecutive-run fast path removes nearly all of it: WorldEdit and
+                    // player edits are spatially coherent, so runs share a key.
+                    int cx = e.x >> 4;
+                    int cz = e.z >> 4;
+                    int day = (int) (e.time / 86_400_000L);
+                    if (lastKey != null && lastKey.world() == wid && lastKey.cx() == cx
+                            && lastKey.cz() == cz && lastKey.day() == day
+                            && lastKey.category() == e.category.id && lastKey.actor() == aid) {
+                        lastCount[0]++;
+                    } else {
+                        ActivityKey k = new ActivityKey(wid, cx, cz, day, e.category.id, aid);
+                        long[] counter = activity.get(k);
+                        if (counter == null) {
+                            counter = new long[1];
+                            activity.put(k, counter);
+                        }
+                        counter[0]++;
+                        lastKey = k;
+                        lastCount = counter;
+                    }
                 }
                 ps.executeBatch();
             }
@@ -218,7 +286,11 @@ public final class EventStore {
         });
     }
 
-    private void foldActivity(Connection c, Map<String, long[]> activity) throws SQLException {
+    /** Chunk/day/category/actor aggregate key. No String building, no parsing. */
+    private record ActivityKey(int world, int cx, int cz, int day, int category, int actor) {
+    }
+
+    private void foldActivity(Connection c, Map<ActivityKey, long[]> activity) throws SQLException {
         if (activity.isEmpty()) {
             return;
         }
@@ -231,14 +303,14 @@ public final class EventStore {
                     + " (world, cx, cz, day, category, actor, hits) VALUES(?,?,?,?,?,?,?)"
                     + " ON DUPLICATE KEY UPDATE hits = hits + VALUES(hits)";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
-            for (Map.Entry<String, long[]> e : activity.entrySet()) {
-                String[] p = e.getKey().split("\\|");
-                ps.setInt(1, Integer.parseInt(p[0]));
-                ps.setInt(2, Integer.parseInt(p[1]));
-                ps.setInt(3, Integer.parseInt(p[2]));
-                ps.setInt(4, Integer.parseInt(p[3]));
-                ps.setInt(5, Integer.parseInt(p[4]));
-                ps.setInt(6, Integer.parseInt(p[5]));
+            for (Map.Entry<ActivityKey, long[]> e : activity.entrySet()) {
+                ActivityKey k = e.getKey();
+                ps.setInt(1, k.world());
+                ps.setInt(2, k.cx());
+                ps.setInt(3, k.cz());
+                ps.setInt(4, k.day());
+                ps.setInt(5, k.category());
+                ps.setInt(6, k.actor());
                 ps.setLong(7, e.getValue()[0]);
                 ps.addBatch();
             }
