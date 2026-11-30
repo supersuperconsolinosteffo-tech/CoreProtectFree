@@ -98,52 +98,81 @@ Time is stored in **whole seconds**. Ordering relies on rowid/time.
 
 ## 3. Competitive feature matrix
 
-Status legend: `IMPL` implemented, `PART` partial, `NO` not implemented, `N/A` not applicable.
-Test legend: `UT` unit, `IT` integration (real Paper), `ADV` adversarial, `BENCH` benchmark,
-`NONE` not yet tested. This matrix is maintained as the project's acceptance tracker.
+**These columns were corrected after implementation to match evidence.** An earlier
+revision of this file marked almost everything `IMPL` with tests that did not exist.
+That was aspirational, not factual, and has been replaced.
 
-| Category | CoreProtect (evidence) | Chronicle target | Required outcome | Status | Test |
+Status: `TESTED` = implemented and proven by an automated assertion;
+`UNTESTED` = implemented and runs, no automated assertion;
+`PARTIAL` = works within stated limits; `NO` = not implemented.
+
+Evidence ids: `Txx` = real Paper server test, `U:` = CI unit test, `BENCH` = benchmark.
+See [docs/TESTING.md](../docs/TESTING.md) for the full pass/fail/not-run table.
+
+| Category | CoreProtect (evidence) | Chronicle | Required outcome | Status | Evidence |
 |---|---|---|---|---|---|
-| Block logging | Yes | Yes | Equal or better | IMPL | UT+IT |
-| Container logging | Yes | Yes | Equal or better | IMPL | UT+IT |
-| Inventory logging | Yes, item-level | Slot-exact transactions | Better correctness | IMPL | UT+IT |
-| Rollbacks | Yes | Yes + conflict policy | Better safety | IMPL | UT+IT+ADV |
-| Restores | Yes | Yes | Better reliability | IMPL | UT+IT |
-| Database | DuckDB/ClickHouse/SQLite/MySQL | SQLite WAL + PostgreSQL | Better scalability for target scope | IMPL | UT+IT+BENCH |
-| Inspector | Yes | Yes + GUI | Better usability | IMPL | IT |
-| WorldEdit integration | Yes | Yes (extent capture) | Full supported coverage | IMPL | IT |
-| API | v13, sync+async | Async-first, versioned | More capable | IMPL | UT+IT |
-| Performance | Fast, unpublished numbers | Measured, published | Measurably competitive | IMPL | BENCH |
-| Multi-server | Shared tables, name-based | Server+world UUID identity | Native capability | IMPL | UT+IT |
-| Web administration | No | Optional, auth-gated | Additional capability | IMPL | IT |
-| Recovery auditing | `rolled_back` flag | Journaled + hash chain | Additional capability | IMPL | UT+IT+ADV |
-| Sub-second ordering | No (seconds) | Millis + global sequence | Additional capability | IMPL | UT |
-| Conflict policies | Not documented | SKIP / ABORT / OVERWRITE | Additional capability | IMPL | UT+IT |
-| Crash-resumable operations | No | Journal + resume | Additional capability | IMPL | ADV |
-| Automatic purging | **Patreon 24.0+** | Free, scheduled | Parity with paid | IMPL | UT+IT |
-| Backend migration | **Patreon 23.0+** | Free export/import | Parity with paid | IMPL | IT |
-| CoreProtect data import | No | Read-only importer | Additional capability | IMPL | IT |
-| Timeline / time machine | Third-party add-on | Built-in + preview | Additional capability | IMPL | IT |
-| Activity heatmaps | Third-party add-on | Built-in aggregates | Additional capability | IMPL | UT+IT |
-| Checkpoints | No | Named region snapshots | Additional capability | IMPL | IT |
-| Integrity verification | No | Checks + hash chain | Additional capability | IMPL | UT+ADV |
-| Saved queries | No | Named reusable queries | Additional capability | IMPL | UT |
-| Localization | Yes (many) | EN + IT | Parity (subset) | IMPL | UT |
-| Per-world config | Yes | Yes | Parity | IMPL | UT |
-| Blacklist | Yes (`blacklist.txt`) | Yes (config + file) | Parity | IMPL | UT |
-| Chat/command/sign filters (`f:`) | Yes | Yes | Parity | IMPL | UT |
-| `#count` / `#summary` | Yes | Yes | Parity | IMPL | UT |
-| Networking (client mod packets) | Yes (`coreprotect:data`) | No | Unsupported — see below | NO | NONE |
-| Fabric / Hytale ports | Yes | No | Out of scope | NO | NONE |
-| ClickHouse / DuckDB backends | Yes (25.0+) | No | Not implemented — see below | NO | NONE |
-| Folia | Not claimed | No | Unsupported, explicit | NO | NONE |
+| Block logging | Yes | Yes | Equal or better | TESTED | T01, T02, T03 |
+| Container logging | Yes | Signed net deltas | Better correctness | TESTED | T08, T21 |
+| Inventory logging | Yes, item-level | Slot-exact + components | Better correctness | TESTED | T19 |
+| Rollbacks | Yes | Yes + conflict policy | Better safety | TESTED | T04, T06, T07 |
+| Restores | Yes | Yes | Better reliability | TESTED | T05 |
+| Sequence-correct multi-actor ordering | No global sequence | Global `seq` | Additional capability | TESTED | T06 |
+| Conflict policies | Not documented | SKIP/ABORT/OVERWRITE | Additional capability | TESTED | T07, T25 |
+| Multi-block fidelity | Yes | Partner capture + restore | Equal or better | TESTED | T12, T30 |
+| Sign text | Yes | Yes | Parity | TESTED | T11 |
+| Undo | Opposite re-query | Journaled reversal | Better reliability | TESTED | T10 |
+| Crash-safe journal | No | Durable journal + reconcile | Additional capability | TESTED | T28, T29 |
+| Crash **resume** (auto-continue) | No | **Not implemented** | — | NO | marks INTERRUPTED only |
+| Integrity verification | No | Checks + hash chain | Additional capability | TESTED | T13, T24 |
+| Permission separation | Yes | Inspect ≠ rollback, gated escalation | Equal or better | TESTED | T15, T25, T26 |
+| Unbounded-query refusal | Not documented | Yes | Additional capability | TESTED | T27 |
+| WorldEdit integration | Yes | Yes, 7.3.9 | Parity | TESTED | T22, BENCH |
+| CoreProtect data import | No | Read-only importer | Additional capability | TESTED | T23 |
+| Automatic purging | **Patreon 24.0+** | Free, scheduled | Parity with paid | PARTIAL | T26 proves the manual gate; the scheduler is UNTESTED |
+| Localization | Many languages | EN + IT, 150 keys | Parity (subset) | TESTED | T17, T18 |
+| Graceful shutdown drain | Yes | Yes | Parity | TESTED | T20 |
+| Lookup filters | Yes | actor/time/world/radius/material/category/action | Parity | PARTIAL | T09 covers the main filters; text `f:` UNTESTED |
+| SQLite backend | Yes | WAL | Parity | TESTED | every Txx |
+| MySQL / MariaDB | Yes | Dialect + pooling | Parity | UNTESTED | no live-server run |
+| PostgreSQL | No | **Not implemented** | — | NO | earlier revision wrongly claimed this |
+| DuckDB / ClickHouse | Yes (25.0+) | **Not implemented** | — | NO | drivers unobtainable here |
+| Inspector | Yes | Yes | Parity | PARTIAL | exercised via T01–T03; toggle itself UNTESTED |
+| GUI browser | No | Read-only | Additional capability | UNTESTED | no automated GUI test |
+| Heatmaps | Third-party add-on | Built-in aggregates | Additional capability | UNTESTED | command exists, no assertion |
+| Top-actor aggregation | No | Built-in | Additional capability | UNTESTED | command exists, no assertion |
+| Checkpoints | No | Named region snapshots | Additional capability | TESTED | T14 (create/restore); verify/delete UNTESTED |
+| Saved queries | No | Named reusable queries | Additional capability | UNTESTED | no assertion |
+| Timeline / time machine | Third-party add-on | **Not implemented** | — | NO | no such code exists |
+| Web dashboard | No | Read-only, off by default | Additional capability | TESTED | T16 (security only; UI UNTESTED) |
+| Multi-server identity | Name-based sharing | server + world UUID | Additional capability | UNTESTED | schema supports it; no two-server test |
+| Public API | v13, sync+async | Async-first | Parity | UNTESTED | used internally; no external-consumer test |
+| API subscriptions / custom providers | — | **Not implemented** | — | NO | planned only |
+| Performance | Fast, unpublished | Measured, published | Measurably competitive | TESTED | BENCH (see limits below) |
+| Per-world config | Yes | disabled-worlds + filters | Parity | UNTESTED | no assertion |
+| Blacklist file | Yes | config + file | Parity | UNTESTED | no assertion |
+| `#count` / `#summary` | Yes | Yes | Parity | UNTESTED | no assertion |
+| Backend migration (`/co migrate-db` equivalent) | **Patreon 23.0+** | **Not implemented** | Parity with paid | NO | Chronicle imports CP data; it does not migrate its own backend |
+| Networking (client-mod packets) | Yes | No | Out of scope | NO | — |
+| Fabric / Hytale ports | Yes | No | Out of scope | NO | — |
+| Folia | Claims support (`folia-supported: true` in CE 24.1) | **Unsupported**, self-disables | Honest scope | NO | deliberate |
+| FastAsyncWorldEdit | softdepend | **Unsupported** | Honest scope | NO | softdepend only, capture unverified |
+
+### What the benchmark does and does not establish
+
+`BENCH` above means measured under 38,400 identical WorldEdit changes, three repetitions
+per configuration. Write-phase medians were **indistinguishable** (15.085 s baseline,
+15.094 s CoreProtect, 15.092 s Chronicle) because the load generator caps throughput near
+2,500 changes/s. It does **not** prove zero overhead. Chronicle's point lookup was
+measurably faster (0.009 ms vs 2.297 ms) and its database **3.63x larger**. See
+[benchmarks/RESULTS.md](../benchmarks/RESULTS.md).
 
 ### Deliberate non-goals (recorded, not hidden)
 
 - **ClickHouse / DuckDB**: not implemented. Rationale: the JDBC drivers are not obtainable
   through this environment's permitted supply chain, and shipping an untested backend
-  would violate the project's own rule against unverified feature claims. SQLite (WAL) and
-  PostgreSQL are implemented and tested instead.
+  would violate the project's own rule against unverified feature claims. SQLite (WAL) is
+  implemented and tested; MySQL/MariaDB is implemented but untested. **PostgreSQL is not
+  implemented** — an earlier revision of this document claimed otherwise, in error.
 - **CoreProtect client-mod networking protocol**: not implemented. It exists to serve a
   specific third-party client mod; Chronicle exposes an equivalent server-side API and an
   optional web dashboard instead.
@@ -159,6 +188,7 @@ Test legend: `UT` unit, `IT` integration (real Paper), `ADV` adversarial, `BENCH
 3. **Explicit conflict policies** — makes "roll back C without clobbering A's later work"
    a first-class, testable guarantee.
 4. **Server-instance + world-UUID identity** — removes coordinate collisions in networks.
-5. **Built-in timeline, heatmaps, checkpoints, web dashboard, integrity chain** — features
-   that are absent, third-party, or paid in CoreProtect.
+5. **Built-in heatmaps, checkpoints, web dashboard and integrity chain** — features that
+   are absent, third-party, or paid in CoreProtect. (A built-in **timeline / time machine**
+   was a stated goal but is **not implemented**; it is recorded as a gap, not a feature.)
 6. **Everything free** — no donation key, no network license check, no gated code path.
