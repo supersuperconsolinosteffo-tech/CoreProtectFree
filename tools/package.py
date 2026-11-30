@@ -22,15 +22,31 @@ def main():
         if name.startswith("sqlite-jdbc") and name.endswith(".jar"):
             shade_files.add(os.path.join(libs, name))
 
+    # Fixed entry timestamps and a deterministic walk order make the jar
+    # byte-reproducible: the same sources always produce the same SHA-256, so the
+    # published checksum actually means something.
+    EPOCH = (1980, 1, 1, 0, 0, 0)
+
+    def add(z, name, data):
+        info = zipfile.ZipInfo(name, date_time=EPOCH)
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = 0o644 << 16
+        z.writestr(info, data)
+
     written = set()
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         # Plugin classes and resources first so they win over any shaded duplicate.
-        for base, _dirs, files in os.walk(classes):
+        entries = []
+        for base, dirs, files in os.walk(classes):
+            dirs.sort()
             for f in sorted(files):
                 full = os.path.join(base, f)
                 rel = os.path.relpath(full, classes).replace(os.sep, "/")
-                z.write(full, rel)
-                written.add(rel)
+                entries.append((rel, full))
+        for rel, full in sorted(entries):
+            with open(full, "rb") as fh:
+                add(z, rel, fh.read())
+            written.add(rel)
         for jar in sorted(shade_files):
             with zipfile.ZipFile(jar) as src:
                 for info in src.infolist():
@@ -43,11 +59,11 @@ def main():
                         continue
                     if not n.startswith(shade_prefixes) and not n.startswith("META-INF/services/"):
                         continue
-                    z.writestr(n, src.read(n))
+                    add(z, n, src.read(n))
                     written.add(n)
         if "META-INF/MANIFEST.MF" not in written:
-            z.writestr("META-INF/MANIFEST.MF",
-                       "Manifest-Version: 1.0\r\nCreated-By: Chronicle build\r\n\r\n")
+            add(z, "META-INF/MANIFEST.MF",
+                b"Manifest-Version: 1.0\r\nCreated-By: Chronicle build\r\n\r\n")
 
     digest = hashlib.sha256(open(target, "rb").read()).hexdigest()
     with open(target + ".sha256", "w") as fh:
