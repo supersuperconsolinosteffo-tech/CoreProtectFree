@@ -126,6 +126,33 @@ CI runs the same command plus static analysis, formatting, dependency audit, a P
 compile matrix and a real-server integration suite. Evidence is committed to
 [`ci-reports/`](ci-reports/) so results are verifiable without CI log access.
 
+### Reproducible offline build
+
+`tools/build.sh` compiles with ECJ and packages with `tools/package.py`, which pins
+every zip entry to a fixed epoch and mode and walks entries in sorted order. Two
+consecutive runs produce a **byte-identical jar**, so its SHA-256 is meaningful:
+
+```bash
+JAVA_HOME=/path/to/jdk21 ./tools/build.sh
+sha256sum build/Chronicle-1.0.0.jar
+```
+
+The Maven build is the reference build used by CI and by releases. Its jar is
+functionally the same plugin but is **not** byte-identical to the offline one
+(different compiler and shading order), so compare checksums only within the same
+build path.
+
+### Releases
+
+`.github/workflows/release.yml` runs on a `v*` tag or manual dispatch. It refuses to
+publish if the tag disagrees with the pom version, runs `mvn verify` (unit tests must
+pass), and attaches the jar plus a `.sha256` that is checked with `sha256sum -c`
+before upload. Verify a download with:
+
+```bash
+sha256sum -c Chronicle-1.0.0.jar.sha256
+```
+
 ## Development story
 
 Nine real defects were found by asserting on behaviour rather than reading code —
