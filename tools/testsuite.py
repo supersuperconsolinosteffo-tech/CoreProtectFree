@@ -1049,34 +1049,109 @@ def t27():
 def t28():
     """A hard kill mid-operation leaves a recoverable, auditable journal.
 
-    Runs last because it terminates the server. The suite restarts it afterwards.
+    Runs last because it terminates the server; restart it, then run T29.
     """
-    ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
-    events_before = scalar("SELECT COUNT(*) FROM chr_event")
-    check(events_before > 0, "need history to recover")
-    # Start a large operation, then kill the process without a graceful shutdown.
-    x0, z0 = ARENA_X + 40, ARENA_Z + 40
-    rcon(f"forceload add {x0 - 8} {z0 - 8} {x0 + 40} {z0 + 40}")
-    rcon(f"fill {x0} {FLOOR_Y} {z0} {x0 + 30} {FLOOR_Y} {z0 + 30} minecraft:stone")
-    rcon(f"fill {x0} {FLOOR_Y + 1} {z0} {x0 + 30} {FLOOR_Y + 3} {z0 + 30} minecraft:bricks")
-    time.sleep(1.0)
-    bot("tp", x=x0 + 0.5, y=FLOOR_Y + 1, z=z0 + 0.5)
+    # Build a genuinely large, player-attributed edit so the rollback spans many
+    # ticks and the kill lands mid-flight rather than before or after it.
+    x0, y0, z0 = 500, FLOOR_Y, 500
+    x1, y1, z1 = 539, FLOOR_Y + 3, 539
+    rcon(f"forceload add {x0 - 16} {z0 - 16} {x1 + 16} {z1 + 16}")
+    rcon(f"fill {x0} {y0} {z0} {x1} {y0} {z1} minecraft:stone")
+    time.sleep(0.5)
+    bot("tp", x=x0 + 0.5, y=y0 + 1, z=z0 + 0.5)
     time.sleep(0.8)
-    pcmd("/chronicle rollback u:TestBot t:5m r:64 a:block #confirm", wait=400)
-    time.sleep(0.35)
+    pcmd(f"//pos1 {x0},{y0 + 1},{z0}", wait=600)
+    pcmd(f"//pos2 {x1},{y1},{z1}", wait=600)
+    pcmd("//set minecraft:bricks", wait=6000)
+    flush()
+    logged = scalar("SELECT COUNT(*) FROM chr_event WHERE cause = 'worldedit'"
+                    f" AND x BETWEEN {x0} AND {x1} AND z BETWEEN {z0} AND {z1}")
+    check(logged >= 4000, f"need a large edit to interrupt, got {logged} logged blocks")
+
+    ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
+    pcmd("/chronicle rollback u:TestBot t:3m a:block #global #confirm", wait=50)
+    # Planning is asynchronous, so wait until the applier is genuinely mid-flight
+    # (a RUNNING operation with durable journal records) before pulling the plug.
+    deadline = time.time() + 25
+    running = None
+    while time.time() < deadline:
+        cand = rows("SELECT * FROM chr_operation WHERE state = 'RUNNING' ORDER BY id DESC")
+        if cand:
+            n = scalar(f"SELECT COUNT(*) FROM chr_operation_record WHERE op = {cand[0]['id']}")
+            if n and n > 0:
+                running = cand[0]
+                break
+        time.sleep(0.01)
     subprocess.run(["pkill", "-9", "-f", "paper.jar"], check=False)
     time.sleep(3)
-    # The database must still be openable and internally consistent.
+    check(running is not None,
+          "the applier never reached a RUNNING state with durable journal records")
+
     with db() as conn:
         integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
     eq(integrity, "ok", "the database must survive a hard kill without corruption")
     ops_after = scalar("SELECT COUNT(*) FROM chr_operation")
-    check(ops_after >= ops_before, "the operation must have been journaled before the kill")
+    check(ops_after > ops_before, "the operation must be journaled before any block is applied")
     unfinished = rows("SELECT * FROM chr_operation WHERE state IN ('RUNNING','PENDING')")
-    # Restart is handled by the caller; record what the recovery pass must find.
-    RESULTS.append({"test": "T28-note", "status": "PASSED",
-                    "detail": f"{len(unfinished)} operation(s) left unfinished by the kill; "
-                              f"integrity_check=ok", "ms": 0})
+    check(unfinished, "the kill must land mid-operation (no RUNNING operation was left)")
+    for op in unfinished:
+        n = scalar(f"SELECT COUNT(*) FROM chr_operation_record WHERE op = {op['id']}")
+        check(n > 0, "journal records must be durable before the kill")
+        RESULTS.append({"test": "T28-note", "status": "PASSED",
+                        "detail": f"operation {op['id']} interrupted in state {op['state']} "
+                                  f"with {n} durable journal record(s); integrity_check=ok",
+                        "ms": 0})
+
+
+@test("T29-recovery-after-crash")
+def t29():
+    """After a hard kill and restart, interrupted operations are reconciled, not lost.
+
+    Run only after T28 has killed the server and the operator has restarted it.
+    """
+    interrupted = rows("SELECT * FROM chr_operation WHERE state = 'INTERRUPTED'")
+    check(interrupted, "the startup recovery pass must mark the crashed operation INTERRUPTED")
+    stuck = rows("SELECT * FROM chr_operation WHERE state IN ('RUNNING','PENDING')")
+    eq(len(stuck), 0, "no operation may remain RUNNING after the recovery pass")
+    for op in interrupted:
+        check(op["summary"], "an interrupted operation must carry an explanatory summary")
+        check(op["outcome_hash"], "the interrupted outcome must be sealed")
+    # The journal must still chain correctly across the crash boundary.
+    import hashlib
+    prev = "0" * 64
+    for op in rows("SELECT * FROM chr_operation ORDER BY id"):
+        eq(op["prev_hash"] or "", prev, f"chain broken at operation {op['id']} after crash")
+        base = [prev, op["uuid"], op["kind"], op["actor"], str(op["created"]),
+                op["params"] or ""]
+        if op.get("hash_version", 1) >= 2:
+            material = "|".join(base)
+        else:
+            material = "|".join(base + [str(op["applied"]), str(op["skipped"]),
+                                        str(op["conflicts"])])
+        eq(op["hash"], hashlib.sha256(material.encode()).hexdigest(),
+           f"operation {op['id']} hash must survive the crash")
+        prev = op["hash"]
+    # Journal records written before the kill must still be present and replayable.
+    for op in interrupted:
+        n = scalar(f"SELECT COUNT(*) FROM chr_operation_record WHERE op = {op['id']}")
+        RESULTS.append({"test": "T29-note", "status": "PASSED",
+                        "detail": f"operation {op['id']} kept {n} journal record(s) "
+                                  f"across the crash", "ms": 0})
+    # A fresh operation after recovery must still work end to end.
+    tx, tz = ARENA_X + 55, ARENA_Z + 55
+    setblock(tx, FLOOR_Y, tz, "minecraft:stone")
+    setblock(tx, FLOOR_Y + 1, tz, "minecraft:air")
+    bot("give", item="minecraft:purpur_block", count=4)
+    time.sleep(0.4)
+    r = place("purpur_block", (tx, FLOOR_Y, tz), (0, 1, 0))
+    check(r.get("ok"), f"place after recovery failed: {r}")
+    flush()
+    approach(tx, FLOOR_Y + 1, tz)
+    pcmd("/chronicle rollback u:TestBot t:1m r:12 a:block #confirm", wait=4000)
+    time.sleep(1.5)
+    after = world_block(tx, FLOOR_Y + 1, tz)
+    after = after if ":" in after else "minecraft:" + after
+    eq(after, "minecraft:air", "rollback must still work after crash recovery")
 
 
 # --------------------------------------------------------------------------- runner
