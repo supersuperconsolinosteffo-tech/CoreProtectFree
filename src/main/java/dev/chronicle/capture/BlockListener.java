@@ -62,8 +62,20 @@ public final class BlockListener implements Listener {
     public void onBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
         BlockImage before = BlockImage.of(block);
-        recorder.blockChange(actor(event.getPlayer()), block, before, BlockImage.AIR,
-                Action.BREAK, "break");
+        ActorRef actor = actor(event.getPlayer());
+        recorder.blockChange(actor, block, before, BlockImage.AIR, Action.BREAK, "break");
+
+        // Vanilla removes the other half of a door, bed or tall plant as a side
+        // effect, without firing a second BlockBreakEvent. Measured on Paper 1.21:
+        // breaking a door's lower half left the upper half unlogged, so a rollback
+        // restored half a door and the upper half's prior state was lost for good.
+        // Record the partner explicitly, against the same actor and tick.
+        Block partner = MultiBlock.partner(block);
+        if (partner != null && MultiBlock.isMultiBlock(partner)
+                && !partner.getType().isAir()) {
+            recorder.blockChange(actor, partner, BlockImage.of(partner), BlockImage.AIR,
+                    Action.BREAK, "break-partner");
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

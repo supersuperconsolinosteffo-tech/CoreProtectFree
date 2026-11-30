@@ -1154,6 +1154,44 @@ def t29():
     eq(after, "minecraft:air", "rollback must still work after crash recovery")
 
 
+@test("T30-multiblock-partner-capture")
+def t30():
+    """Both halves of a door must be logged and restored, not just the broken one.
+
+    Regression: vanilla removes the partner half without a second BlockBreakEvent,
+    so the upper half was silently absent from history and a rollback rebuilt half
+    a door.
+    """
+    dx, dz = ARENA_X + 72, ARENA_Z + 72
+    dy = FLOOR_Y + 1
+    setblock(dx, dy, dz, "minecraft:air")
+    setblock(dx, dy + 1, dz, "minecraft:air")
+    setblock(dx, dy, dz, "minecraft:oak_door[half=lower,facing=east]")
+    setblock(dx, dy + 1, dz, "minecraft:oak_door[half=upper,facing=east]")
+    time.sleep(0.5)
+    eq(world_block(dx, dy + 1, dz), "oak_door", "upper half must exist before the break")
+
+    before = max_seq()
+    approach(dx, dy, dz)
+    r = dig(dx, dy, dz)
+    check(r.get("ok"), f"door dig failed: {r}")
+    flush()
+    eq(world_block(dx, dy, dz), "air", "lower half removed")
+    eq(world_block(dx, dy + 1, dz), "air", "upper half removed")
+
+    logged = events("e.seq > ? AND e.category = 0 AND e.x = ? AND e.z = ?",
+                    (before, dx, dz))
+    ys = sorted({e["y"] for e in logged})
+    eq(ys, [dy, dy + 1], "both door halves must be recorded, not just the broken one")
+
+    # Rolling the break back must rebuild a complete door.
+    approach(dx, dy, dz)
+    pcmd("/chronicle rollback u:TestBot t:1m r:12 a:block #confirm", wait=4000)
+    time.sleep(1.5)
+    eq(world_block(dx, dy, dz), "oak_door", "lower half restored")
+    eq(world_block(dx, dy + 1, dz), "oak_door", "upper half must be restored too")
+
+
 # --------------------------------------------------------------------------- runner
 
 def main():
