@@ -172,8 +172,8 @@ The unrun rows are gaps, not passes. They are listed rather than omitted.
 | Paper API matrix (1.21, 1.21.4, 1.21.8) | `ci-reports/compat-*.md` | PASSED (compile only) |
 | Formatting and hygiene | `ci-reports/formatting.md` | PASSED |
 | Dependency audit | `ci-reports/dependencies.md` | recorded |
-| Static analysis (SpotBugs) | `ci-reports/static-analysis.md` | 285 findings, triaged in [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md); the 2 unreleased-lock paths were a real deadlock risk and are fixed |
-| Real-server integration in CI | `ci-reports/integration.md` | **PASSED** on a clean runner, Paper 1.21 build 130 downloaded at run time (24/24 before T30/T31 were added to the CI list; see the file for the current run) |
+| Static analysis (SpotBugs) | `ci-reports/static-analysis.md` | **283** findings (was 285), triaged in [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md); the 2 unreleased-lock paths are fixed and the analyser confirms they are gone |
+| Real-server integration in CI | `ci-reports/integration.md` | **26/26 PASSED** on a clean runner, Paper 1.21 build 130 downloaded at run time |
 
 Compiling against a Paper API version is **not** runtime support. Only Paper 1.21-99
 has been exercised by the suite. See [COMPATIBILITY.md](COMPATIBILITY.md).

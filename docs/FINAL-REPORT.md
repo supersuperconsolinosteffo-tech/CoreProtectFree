@@ -42,10 +42,10 @@ evidence-backed [competitive matrix](../research/COMPETITIVE_MATRIX.md).
 |---|---|---|
 | Unit tests | **30 / 30 PASSED** | [`ci-reports/unit-tests.md`](../ci-reports/unit-tests.md) |
 | Real-server tests | **32 / 32 PASSED** | [`test-evidence/real-server-results.json`](../test-evidence/real-server-results.json) |
-| CI integration (clean runner) | **PASSED**, 26 of 32 tests | [`ci-reports/integration.md`](../ci-reports/integration.md) |
+| CI integration (clean runner) | **26 / 26 PASSED** (26 of the 32; 6 need two bots or a kill/restart) | [`ci-reports/integration.md`](../ci-reports/integration.md) |
 | Paper API compile matrix | 1.21, 1.21.4, 1.21.8 **PASSED** | `ci-reports/compat-*.md` |
 | Formatting / hygiene | **PASSED** | [`ci-reports/formatting.md`](../ci-reports/formatting.md) |
-| Static analysis | 285 findings, **triaged**; 2 real risks fixed | [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md) |
+| Static analysis | **283** findings (was 285), triaged; the 2 lock risks are confirmed gone | [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md) |
 | Benchmark vs CoreProtect | measured, n=3 per config | [`benchmarks/RESULTS.md`](../benchmarks/RESULTS.md) |
 | Release artifacts | published with SHA-256 | GitHub release `v1.0.0` |
 
@@ -225,7 +225,7 @@ Listed plainly, because a report that only lists successes is not useful:
 - **Dashboard UI**: security is tested (T16), the interface is not.
 - **Imported container/item metadata**: preserved but **not restorable**; only block
   material and block data restore.
-- **283 remaining SpotBugs findings**: triaged with stated rationale, not suppressed.
+- **283 SpotBugs findings**: triaged with stated rationale, not suppressed.
   Most are public-field and defensive-copy advice on hot paths; the genuinely
   suspicious ones (14 possible-null paths, 4 dead-code findings) are recorded as open.
 

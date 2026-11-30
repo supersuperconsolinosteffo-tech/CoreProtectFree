@@ -3,9 +3,10 @@
 SpotBugs 4.8.6.4, `effort=Max`, `threshold=Low`, run in CI against the compiled classes.
 Raw evidence: [`ci-reports/static-analysis.md`](../ci-reports/static-analysis.md).
 
-**285 findings.** They are triaged below rather than suppressed or ignored. A low
-threshold deliberately reports style and defensive-copy advice alongside real risks;
-the point of this page is to separate them honestly.
+**283 findings** on the current build, down from **285** before the lock fix. They are
+triaged below rather than suppressed or ignored. A low threshold deliberately reports
+style and defensive-copy advice alongside real risks; the point of this page is to
+separate them honestly.
 
 ## Breakdown
 
@@ -16,7 +17,7 @@ the point of this page is to separate them honestly.
 | STYLE | 59 |
 | SECURITY | 52 |
 | PERFORMANCE | 9 |
-| MT_CORRECTNESS | 4 |
+| MT_CORRECTNESS | **0** (was 4) |
 
 ## Fixed
 
@@ -30,6 +31,11 @@ released it in a `finally` block **after** connection cleanup. If `rollback()`,
 The unlock now lives in its own outer `finally`, outside all cleanup, and each cleanup
 step catches `RuntimeException` as well as `SQLException`. This is the most serious
 finding in the report and it was a real risk, not a style complaint.
+
+**Verified fixed by re-running the analyser:** the latest CI run reports **283**
+findings, `UL_UNRELEASED_LOCK_EXCEPTION_PATH` no longer appears at all, and the
+`MT_CORRECTNESS` category is now empty. The fix is confirmed by the tool, not just
+by inspection.
 
 ## Accepted, with rationale
 
