@@ -1224,12 +1224,33 @@ def main():
     print(f"{passed}/{len(RESULTS)} passed in {time.time() - started:.1f}s")
     out = os.path.join(ROOT, "build", "test-results.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    # Merge with previous runs. T28 kills the server and T29 must run after a
+    # restart, so a complete result set necessarily spans several invocations.
+    merged = {}
+    if os.path.exists(out):
+        try:
+            with open(out, encoding="utf-8") as fh:
+                for r in json.load(fh).get("results", []):
+                    merged[r["test"]] = r
+        except (ValueError, OSError):
+            pass
+    jar = os.path.join(ROOT, "build", "Chronicle-1.0.0.jar")
+    digest = None
+    if os.path.exists(jar):
+        import hashlib
+        digest = hashlib.sha256(open(jar, "rb").read()).hexdigest()
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    for r in RESULTS:
+        r["jar_sha256"] = digest
+        r["recorded_at"] = stamp
+        merged[r["test"]] = r
     with open(out, "w", encoding="utf-8") as fh:
         json.dump({"environment": {"server": "Paper 1.21-99", "api": "1.21-R0.1-SNAPSHOT",
                                    "client": "mineflayer (real protocol client)",
-                                   "database": "SQLite WAL"},
-                   "results": RESULTS}, fh, indent=2)
-    print(f"results written to {out}")
+                                   "database": "SQLite WAL",
+                                   "jar_sha256": digest},
+                   "results": [merged[k] for k in sorted(merged)]}, fh, indent=2)
+    print(f"results written to {out} ({len(merged)} total recorded)")
     return 0 if passed == len(RESULTS) else 1
 
 
