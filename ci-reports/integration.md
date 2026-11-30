@@ -1,7 +1,7 @@
 # Real-server integration evidence
 
-Run: 46419220578  Commit: 44694dd57d1d18a6372d5a2573c547087979b6a5
-Paper: 1.21 build 130
+Run: 46419355422  Commit: 28578921df89e42b76d0de322205018f89df7a34
+Paper: 1.21 build 
 
 ```
 suite produced no output
@@ -36,5 +36,4 @@ v3 build=130 url=https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03c
 ## Server log (Chronicle lines)
 
 ```
-[12:30:54 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.0.0.jar'...
 ```
