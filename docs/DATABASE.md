@@ -52,7 +52,23 @@ amount, slot, cause, message, payload, op, reverted`
 | `ix_event_time` | `time` | Retention and time-window scans |
 | `ix_event_cat` | `category, time` | Category filters |
 | `ix_event_seq` | `seq` | Ordering and pagination |
-| `ix_event_op` | `op` | Journal joins |
+| `ix_event_actor_seq` | `actor, seq` | Newest-first per-player pages without a sort (v4) |
+| `ix_event_op` | `op` **WHERE `op >= 0`** | Journal joins; partial since v4 |
+
+**Schema v4 (1.1.0)** changed two indexes and nothing else — no table, column or row was
+altered:
+
+- `ix_event_op` became **partial** (`WHERE op >= 0`). Every event never touched by a
+  recovery operation carries `op = -1`, so the full index stored 462,974 entries to answer
+  a query matching none of them: 4,624,384 bytes for zero usable entries. Queries using it
+  must state `op >= 0`, because SQLite cannot prove a bound parameter satisfies a partial
+  index predicate; without that literal the query degrades from 0.006 ms to 134 ms.
+- `ix_event_actor_seq (actor, seq)` was **added alongside** `(actor, time)`, not instead of
+  it. Newest-first actor pages went 612 ms → 0.486 ms. Replacing the time index was
+  measured and rejected: a narrow *old* time window became 12,945× slower.
+
+Against a VACUUM-only control the v4 index change costs 1,368,064 bytes (+1.30%); it is a
+read-path optimisation that is roughly disk-neutral.
 
 The last two spatial indexes were added in **schema v3** because the benchmark measured
 a full index scan on point lookups. See [PERFORMANCE.md](PERFORMANCE.md).

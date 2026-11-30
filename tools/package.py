@@ -81,7 +81,7 @@ def read_version(root):
         m = re.search(r"<artifactId>chronicle</artifactId>\s*<version>([^<]+)</version>", text)
         if m:
             return m.group(1)
-    return "1.0.1"
+    return "1.1.0"
 
 
 if __name__ == "__main__":

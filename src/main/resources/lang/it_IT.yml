@@ -31,6 +31,7 @@ help:
   heatmap: "<yellow>/chronicle heatmap [giorni] [categoria]</yellow> <gray>- chunk più modificati</gray>"
   purge: "<yellow>/chronicle purge t:180d #confirm</yellow> <gray>- elimina la cronologia più vecchia</gray>"
   migrate: "<yellow>/chronicle migrate <file> [#dryrun]</yellow> <gray>- importazione CoreProtect in sola lettura</gray>"
+  perf: "<yellow>/chronicle perf [reset]</yellow> <gray>- metriche della pipeline in JSON</gray>"
   footer: "<gray>Filtri: <yellow>u: t: r: a: i: e: f: w: l:</yellow> | Tag: <yellow>#preview #count #summary #verbose #confirm #global</yellow></gray>"
 
 inspect:

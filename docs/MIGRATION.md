@@ -1,3 +1,61 @@
+# Migration
+
+## Chronicle schema upgrades (1.0.1 → 1.1.0, v3 → v4)
+
+Automatic on first start. **Indexes only** — no table, column or row is altered.
+
+| Step | Action | Idempotent |
+|---|---|---|
+| 1 | `CREATE INDEX IF NOT EXISTS ix_event_actor_seq (actor, seq)` | yes |
+| 2 | In one transaction: `DROP INDEX IF EXISTS ix_event_op`, then create it partial (`WHERE op >= 0`) | yes |
+| 3 | Write `schema_version = 4` | yes |
+
+The version marker is written only after both steps succeed. The partial index is
+detected from its stored DDL (`sqlite_master.sql` contains `WHERE`), **not** from the
+marker, so a database interrupted between the steps is repaired on the next start even
+though its marker never advanced.
+
+### Proven on a copy of a real 1.0.1 database
+
+`tools/verify/MigrationVerify.java` against a 27,914,240-byte, 95,278-row production copy:
+**4,864 checks, 0 failures.**
+
+| Scenario | Result |
+|---|---|
+| Normal migration | version → 4; **every event row byte-identical** (SHA-256 over all 20 columns of all 95,278 rows); all 8 other tables identical; `integrity_check` ok |
+| Historical payloads | 5,000 real v1 payloads decoded after migration; 4,832 session UUIDs intact |
+| Crash after step 1, before step 2 | reopen completes the swap; no rows changed |
+| Crash after the swap, before the version write | reopen advances the version; exactly one op index |
+| Re-running `initialize()` twice | idempotent; still byte-identical |
+| Fresh database | created directly at v4 |
+| **Source database** | **still v3, fingerprint unchanged — never written** |
+
+### Payload formats coexist
+
+Payload format v2 is additive and self-describing. Old v1 payloads are **not** rewritten;
+the v1 reader is retained verbatim. Both formats live in the same column and both decode.
+T34 asserts this on the live database.
+
+### Downgrade
+
+A 1.0.1 build reads every v4 **row** normally, because no row or column changed. Two
+caveats:
+
+- Its unguarded `WHERE op = ?` cannot use the partial index and will scan. Performance,
+  not correctness.
+- **1.0.1 cannot decode v2 payloads.** Events captured after the upgrade carry v2, so
+  downgrading loses access to their block-data and session detail. Treat 1.1.0 as a
+  one-way upgrade for newly captured data and keep a pre-upgrade backup.
+
+### Size note
+
+On the 95,278-row copy the migration grew the file 27,914,240 → 29,106,176 bytes (+4.3%):
+at that row count the old op index was only ~1 MB, so the new actor/seq index costs more
+than the partial index saves. On a 462,974-row database the net index change is +1.30%
+against a VACUUM-only control. The read-path benefit applies at any size.
+
+---
+
 # Migrating from CoreProtect
 
 **The source database is never modified.** It is opened with SQLite's read-only flag

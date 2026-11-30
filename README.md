@@ -18,7 +18,8 @@ fork, and no CoreProtect code is copied.
 
 | | |
 |---|---|
-| Version | 1.0.1 |
+| Version | 1.1.0 |
+| Schema | v4 (auto-migrated from v3; indexes only) |
 | Platform | Paper 1.21+ (Java 21) |
 | Storage | SQLite (tested), MySQL/MariaDB (implemented, untested) |
 | Unit tests | **30 passed** — [evidence](ci-reports/unit-tests.md) |
@@ -87,8 +88,8 @@ Every feature is labelled *implemented + tested*, *implemented untested*, *parti
 
 ## Install
 
-1. Download `Chronicle-1.0.1.jar` from [Releases](../../releases).
-2. `sha256sum -c Chronicle-1.0.1.jar.sha256`
+1. Download `Chronicle-1.1.0.jar` from [Releases](../../releases).
+2. `sha256sum -c Chronicle-1.1.0.jar.sha256`
 3. Put it in `plugins/`, start the server.
 4. `/chronicle status`
 5. Grant permissions — **nothing is granted to non-operators by default**.
@@ -135,7 +136,7 @@ consecutive runs produce a **byte-identical jar**, so its SHA-256 is meaningful:
 
 ```bash
 JAVA_HOME=/path/to/jdk21 ./tools/build.sh
-sha256sum build/Chronicle-1.0.1.jar
+sha256sum build/Chronicle-1.1.0.jar
 ```
 
 The Maven build is the reference build used by CI and by releases. Its jar is
@@ -151,7 +152,7 @@ pass), and attaches the jar plus a `.sha256` that is checked with `sha256sum -c`
 before upload. Verify a download with:
 
 ```bash
-sha256sum -c Chronicle-1.0.1.jar.sha256
+sha256sum -c Chronicle-1.1.0.jar.sha256
 ```
 
 ## Development story

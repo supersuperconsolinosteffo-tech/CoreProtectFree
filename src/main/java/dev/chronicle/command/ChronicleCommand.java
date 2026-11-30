@@ -129,7 +129,7 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(msg().component("help.header", plugin.getDescription().getVersion()));
         for (String line : List.of("help.inspect", "help.lookup", "help.rollback", "help.restore",
                 "help.undo", "help.history", "help.status", "help.verify", "help.checkpoint",
-                "help.heatmap", "help.purge", "help.migrate")) {
+                "help.heatmap", "help.purge", "help.migrate", "help.perf")) {
             if (msg().has(line)) {
                 sender.sendMessage(msg().component(line));
             }

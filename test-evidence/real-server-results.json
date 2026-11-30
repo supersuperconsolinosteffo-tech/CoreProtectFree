@@ -4,328 +4,328 @@
     "api": "1.21-R0.1-SNAPSHOT",
     "client": "mineflayer (real protocol client)",
     "database": "SQLite WAL",
-    "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1"
+    "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49"
   },
   "results": [
     {
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 5340.4,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 5505.4,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T02-block-break-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 2729.9,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 2732.8,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T03-blockstate-fidelity",
       "status": "PASSED",
       "detail": "",
-      "ms": 4101.4,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 4142.0,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T04-rollback-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 10040.0,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 9793.2,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T05-restore-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 6504.8,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 6504.4,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T06-sequence-ordering-ABA",
       "status": "PASSED",
       "detail": "",
-      "ms": 26740.4,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 26711.1,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T07-conflict-skip-policy",
       "status": "PASSED",
       "detail": "",
-      "ms": 11369.5,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 10603.5,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T08-container-transactions",
       "status": "PASSED",
       "detail": "",
-      "ms": 6622.6,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 6628.7,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T09-lookup-filters",
       "status": "PASSED",
       "detail": "",
-      "ms": 99.7,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 94.7,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T10-undo-journal",
       "status": "PASSED",
       "detail": "",
-      "ms": 16299.4,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 16301.4,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T11-sign-text",
       "status": "PASSED",
       "detail": "",
-      "ms": 3832.7,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 3880.0,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T12-multiblock-door",
       "status": "PASSED",
       "detail": "",
-      "ms": 2983.6,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 2982.2,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T13-integrity-verify",
       "status": "PASSED",
       "detail": "",
-      "ms": 3564.2,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 3586.0,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T14-checkpoint-roundtrip",
       "status": "PASSED",
       "detail": "",
-      "ms": 16417.7,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 16418.6,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T15-permission-separation",
       "status": "PASSED",
       "detail": "",
-      "ms": 3260.8,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 3268.8,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T16-dashboard-security",
       "status": "PASSED",
       "detail": "",
       "ms": 0.4,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T17-i18n-completeness",
       "status": "PASSED",
       "detail": "",
-      "ms": 10.6,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 7.9,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T18-italian-locale-live",
       "status": "PASSED",
       "detail": "",
-      "ms": 3596.9,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 3588.5,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T19-inventory-restore",
       "status": "PASSED",
       "detail": "",
-      "ms": 2117.1,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 2119.0,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T20-queue-drain-shutdown",
       "status": "PASSED",
       "detail": "",
-      "ms": 3306.6,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 3280.8,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T21-multi-click-no-double-count",
       "status": "PASSED",
       "detail": "",
-      "ms": 4231.0,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 4230.5,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T22-worldedit-integration",
       "status": "PASSED",
       "detail": "",
-      "ms": 16112.8,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 16131.0,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T23-coreprotect-migration-real",
       "status": "PASSED",
       "detail": "",
-      "ms": 27051.5,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 26564.3,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T24-hash-chain-tamper-detection",
       "status": "PASSED",
       "detail": "",
-      "ms": 9836.7,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 9837.0,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T25-overwrite-permission-gate",
       "status": "PASSED",
       "detail": "",
-      "ms": 3771.5,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 3782.1,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T26-purge-safety",
       "status": "PASSED",
       "detail": "",
-      "ms": 6021.8,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 6017.9,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T27-unbounded-query-refusal",
       "status": "PASSED",
       "detail": "",
-      "ms": 2002.4,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 2002.3,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T28-crash-recovery",
       "status": "PASSED",
       "detail": "",
-      "ms": 22855.6,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "ms": 23444.2,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T28-note",
       "status": "PASSED",
-      "detail": "operation 17 interrupted in state RUNNING with 256 durable journal record(s); integrity_check=ok",
+      "detail": "operation 21 interrupted in state RUNNING with 512 durable journal record(s); integrity_check=ok",
       "ms": 0,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:40:23Z"
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:10:12Z"
     },
     {
       "test": "T29-note",
       "status": "PASSED",
-      "detail": "operation 17 kept 256 journal record(s) across the crash",
+      "detail": "operation 21 kept 512 journal record(s) across the crash",
       "ms": 0,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:43:26Z"
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:12:56Z"
     },
     {
       "test": "T29-recovery-after-crash",
       "status": "PASSED",
       "detail": "",
-      "ms": 9975.1,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:43:26Z"
+      "ms": 10007.2,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:12:56Z"
     },
     {
       "test": "T30-multiblock-partner-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 11010.6,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:43:26Z"
+      "ms": 10997.3,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:12:56Z"
     },
     {
       "test": "T31-version-subcommand",
       "status": "PASSED",
       "detail": "",
-      "ms": 63.3,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:43:26Z"
+      "ms": 85.9,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:12:56Z"
     },
     {
       "test": "T32-undo-inventory-owner-not-requester",
       "status": "PASSED",
       "detail": "",
-      "ms": 20470.4,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:43:26Z"
+      "ms": 20452.0,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:12:56Z"
     },
     {
       "test": "T33-nondefault-blockstate-fidelity-and-rollback",
       "status": "PASSED",
       "detail": "",
-      "ms": 32204.6,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:43:26Z"
+      "ms": 32220.1,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:12:56Z"
     },
     {
       "test": "T34-payload-format-coexistence",
       "status": "PASSED",
       "detail": "",
-      "ms": 302.0,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:43:26Z"
+      "ms": 314.7,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:12:56Z"
     },
     {
       "test": "T35-burst-no-loss-and-ordering",
       "status": "PASSED",
       "detail": "",
-      "ms": 36036.0,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:43:26Z"
+      "ms": 23933.2,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:12:56Z"
     },
     {
       "test": "T36-concurrent-actors-attribution",
       "status": "PASSED",
       "detail": "",
-      "ms": 19289.8,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:43:26Z"
+      "ms": 19226.0,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:12:56Z"
     },
     {
       "test": "T37-perf-counters-reconcile",
       "status": "PASSED",
       "detail": "",
-      "ms": 493.6,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:43:26Z"
+      "ms": 504.5,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:12:56Z"
     },
     {
       "test": "T38-shutdown-under-load-durability",
       "status": "PASSED",
       "detail": "",
-      "ms": 28070.1,
-      "jar_sha256": "9f2dbdc9460f3fc070ff1a7f321344c8e0813661d061753cc88ca990af1177d1",
-      "recorded_at": "2026-11-30T14:46:16Z"
+      "ms": 28036.3,
+      "jar_sha256": "a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49",
+      "recorded_at": "2026-11-30T17:13:29Z"
     }
   ]
 }

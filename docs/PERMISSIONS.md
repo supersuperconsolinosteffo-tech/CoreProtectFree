@@ -17,6 +17,7 @@ Each subcommand is gated by `chronicle.<subcommand>`.
 | `chronicle.history` | View operation history |
 | `chronicle.operations` | List running/finished operations |
 | `chronicle.status` | Plugin status and counters |
+| `chronicle.perf` | Read machine-readable pipeline performance counters | op |
 | `chronicle.version` | Plugin/schema/server version report | **true** (everyone) |
 | `chronicle.gui` | Open the read-only investigation GUI |
 | `chronicle.save` | Save a named query |

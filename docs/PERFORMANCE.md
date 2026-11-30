@@ -1,8 +1,62 @@
 # Performance
 
-> **Measured build:** these figures were recorded on **1.0.0**. They are kept
-> as-measured rather than relabelled; 1.0.1 changes recovery correctness, not the
-> capture or query paths, and has not been re-benchmarked.
+## 1.1.0 — current measurements
+
+Cycle 2 re-benchmarked on a workload that can actually resolve logging overhead. The
+historical harness was command-paced (~2,500 changes/s), so plugin work was hidden behind
+harness round-trips. Raising region height to 12 gives **153,600 changes per repetition**
+with identical round-trips, lifting throughput to ~9,600 events/s.
+
+Full data and method: [`benchmarks/cycle2/RESULTS.md`](../benchmarks/cycle2/RESULTS.md).
+
+| Metric (median of 3) | 1.0.1 | 1.1.0 | Change |
+|---|---|---|---|
+| Bytes allocated / event | 2,508.6 | 1,771.5 | **−29.4%** |
+| Marginal disk bytes / row | 354.2 | 254.6 | **−28.1%** |
+| Producer cost / event (seal + enqueue) | 0.513 µs | 0.117 µs | **−77.2%** |
+| Event table bytes (~463k rows) | 92.7 MB | 44.1 MB | **−52.5%** |
+| Actor lookup, newest 200 | 612.082 ms | 0.486 ms | **1,259× faster** |
+| Whole-process CPU ms / 1000 events | 67.63 | 64.52 | −4.6% (**noise**) |
+| Throughput events/s | 9,565 | 9,615 | +0.5% (**noise**) |
+
+**Whole-process CPU and throughput did not improve measurably.** The baseline JFR profile
+found Chronicle frames in only 4.21% of execution samples; the process is dominated by
+WorldEdit and Paper. The supported CPU claim is the producer-side one: Chronicle's own
+per-event work on the server thread fell 77.2%.
+
+Allocation is the JVM's exact per-thread counter, not JFR sampling. Both builds carried
+identical instrumentation, so measurement overhead is not credited to the optimisation.
+Query latency is unchanged (≤2%, measured with the server stopped, 21 reps, 154k rows
+returned per scan).
+
+### Compared with CoreProtect CE 24.1 (measured on 1.0.1, before optimisation)
+
+| Metric | Chronicle 1.0.1 | CoreProtect CE 24.1 |
+|---|---|---|
+| CPU ms / 1000 events | 87.96 | **70.12** |
+| Bytes / row | 344.8 | **84.9** |
+| Point lookup | **0.014 ms** | 29.512 ms |
+| Range scan | **15.615 ms** | 23.161 ms |
+
+Chronicle used ~1.27× the CPU and ~4.06× the disk, and queried far faster. After 1.1.0
+disk per row is ~254.6 B, still about **3.0×** CoreProtect's. **Chronicle is larger and
+does not claim parity**: CoreProtect stores material ids only and cannot restore block
+orientation; Chronicle stores full block state and can. A post-optimisation CoreProtect
+re-run was not performed, so no 1.1.0-vs-CoreProtect CPU claim is made.
+
+### Rejected optimisations
+
+Several plausible index changes were measured and rejected — replacing `(actor,time)`
+made an old narrow time window **12,945× slower**; dropping `ix_event_seq` made
+`ORDER BY seq` **1,220× slower**. See
+[`benchmarks/cycle2/STAGE3-INDEXES.md`](../benchmarks/cycle2/STAGE3-INDEXES.md).
+
+---
+
+## Historical: 1.0.0 measurements
+
+> Kept as-measured rather than relabelled. This workload could not resolve logging
+> overhead; it is retained for history, not as a current claim.
 
 Full methodology and raw data: [`benchmarks/METHODOLOGY.md`](../benchmarks/METHODOLOGY.md)
 and [`benchmarks/RESULTS.md`](../benchmarks/RESULTS.md). Every number below was measured.

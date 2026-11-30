@@ -103,3 +103,67 @@ Listed rather than hidden:
 | `RetentionService.purgeBefore` is instantiated ad hoc rather than owned by the composition root | Harder to test and to coordinate with running operations | **Partial** |
 | No `/chronicle version` subcommand | Version is available via `/chronicle status` | **Planned** |
 | Automatic resumption of interrupted operations | Interrupted operations are marked and preserved, not auto-resumed | **Planned** |
+
+---
+
+## Cycle 2 additions (1.1.0)
+
+### Payload encoding (`model/PayloadCodec`)
+
+The payload column is **self-describing**: its first byte is a format version.
+
+| Version | Written by | Encoding |
+|---|---|---|
+| 1 | ≤ 1.0.1 | Length-prefixed UTF key per entry, length-prefixed UTF strings, 8-byte longs |
+| 2 | 1.1.0+ | One-byte index for known keys, varint lengths and zig-zag integers, elided `minecraft:` namespace, canonical UUID text as 16 raw bytes |
+
+Both readers live in the same class; the v1 path is retained verbatim. **No migration
+rewrites payloads** — old and new rows coexist in one column. `KNOWN_KEYS` is a persisted
+contract: entries may be appended, never reordered or removed, and a unit test pins every
+index.
+
+Encoding uses a thread-local scratch buffer, so the only allocation is the exact-size
+result. The previous `ByteArrayOutputStream(64)` grew 64→128→256 for a 131-byte payload
+and copied again in `toByteArray()`; JFR measured it as the largest Chronicle allocation
+site (19.1%).
+
+### Default-state omission (`capture/Recorder`, `serialize/MaterialCache`)
+
+A block-data string equal to the material's default state carries no information beyond
+the material id, because `WorldApplier.targetImage` already reconstructs exactly that
+string when the payload omits it. `MaterialCache` caches both spellings —
+`getAsString()` and `getAsString(true)` — because capture (WorldEdit) uses the latter and
+restore uses the former. Anything not recognised as a default is stored verbatim, so a
+non-default state can never be dropped. T33 proves this with exact rollback.
+
+### Per-event allocation removed
+
+| Site | Before | After |
+|---|---|---|
+| `Recorder.base` | `world.getUID().toString()` + `getEnvironment().name()` per event | Identity cached per world UUID |
+| `ChronicleConfig.blockBlacklisted` | `getKey().toString()` + `List.contains` scan | `EnumSet` resolved once at load |
+| `BlockImage.materialKey` | `getKey().toString()` per call | Cached per material |
+| `EventStore.actorId` / `worldId` | Concatenated String key on every event, even on a cache hit | Single-entry field-comparing memo in front of the map |
+| `EventStore` activity fold | Concatenated String, then `split("\|")` + six `parseInt` | Typed `ActivityKey` record + consecutive-run fast path |
+| `WorldEditIntegration.record` | `LinkedHashMap` per block | One immutable map per edit session |
+
+### Measurement (`metrics/`)
+
+- `LatencyHistogram` — preallocated `AtomicLongArray`, sub-buckets per power of two
+  (~3% relative error), no allocation or lock on the write path. Percentiles are clamped
+  to the exactly-tracked maximum so bucket width can never inflate a reported percentile
+  above the largest sample.
+- `AllocationMeter` — exact HotSpot per-thread allocation counter. Read only when metrics
+  are requested, never on the capture or write path. Reports `supported:false` rather than
+  guessing on a JVM without the extension.
+- `LoggingPipeline` now records batch commit latency, capture-to-commit latency (including
+  queue wait), peak queue depth and producer-side enqueue cost, exposed by
+  `/chronicle perf`.
+
+### Schema v4 (`storage/Database`)
+
+Indexes only. `ix_event_op` becomes partial (`WHERE op >= 0`); `ix_event_actor_seq
+(actor, seq)` is added alongside `(actor, time)`. The migration is idempotent, the index
+swap is transactional, and the partial index is detected from stored DDL rather than the
+version marker so an interrupted migration self-repairs. See
+[`MIGRATION.md`](MIGRATION.md).

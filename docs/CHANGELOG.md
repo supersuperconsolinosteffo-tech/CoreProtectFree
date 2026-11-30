@@ -1,6 +1,74 @@
 # Changelog
 
-## 1.0.1 — current
+## 1.1.0 — current
+
+Performance release. **Schema v4** — indexes only; no table, column or row is altered, and
+a 1.0.1 database is migrated automatically on first start. Every existing record stays
+byte-identical, queryable and reversible.
+
+### Performance (measured, median of 3, fresh database)
+
+| Metric | 1.0.1 | 1.1.0 | Change |
+|---|---|---|---|
+| Bytes allocated / event | 2,508.6 | 1,771.5 | **−29.4%** |
+| Marginal disk bytes / row | 354.2 | 254.6 | **−28.1%** |
+| Producer cost / event | 0.513 µs | 0.117 µs | **−77.2%** |
+| Event table bytes (~463k rows) | 92.7 MB | 44.1 MB | **−52.5%** |
+| Actor lookup, newest 200 | 612.082 ms | 0.486 ms | **1,259× faster** |
+
+Whole-process CPU and throughput did **not** improve measurably; Chronicle frames were
+only 4.21% of baseline execution samples. No overall-server speedup is claimed.
+
+### Changed
+
+- **Payload format v2.** One-byte keys for known fields, varint lengths and integers,
+  elided `minecraft:` namespace, and canonical UUID text stored as 16 raw bytes. A
+  WorldEdit payload went 131 → 32 bytes. The format is self-describing: the version byte
+  is the first byte of every payload, so **v1 and v2 rows coexist in one column with no
+  schema change and no rewrite**. The v1 reader is retained verbatim.
+- **Default block-data strings are omitted** when provably equal to the material's default
+  state. `WorldApplier.targetImage` already reconstructs exactly that string from the
+  material id, so restore output is unchanged. Non-default states (orientation, open, lit,
+  waterlogged, …) are stored verbatim; T33 proves this end-to-end with exact rollback.
+- **Schema v4:** `ix_event_op` is now partial (`WHERE op >= 0`), and
+  `ix_event_actor_seq (actor, seq)` was added alongside `(actor, time)`. Queries touching
+  `op` now state `op >= 0` so the planner can use the partial index.
+- Per-event allocation removed from the capture path: material keys and default block-data
+  strings cached per material; world identity cached per world; actor/world lookups use a
+  field-comparing memo; the activity aggregate uses a typed key instead of a concatenated
+  String that was split and parsed back into six integers.
+
+### Added
+
+- **`/chronicle perf`** (permission `chronicle.perf`, default op): machine-readable
+  pipeline counters — queue depth and peak, batch and capture-to-commit latency
+  percentiles, drop/spill/failure counts, and exact per-thread allocation. `perf reset`
+  clears the windows without touching records.
+- Write-latency percentiles and queue-pressure metrics, which 1.0.1 could not report at
+  all (it exposed only `lastBatchMs`).
+- Offline verifiers: `tools/verify/CodecVerify.java` (22,136 checks),
+  `HistogramVerify.java` (210,233 checks), `MigrationVerify.java` (4,864 checks on a copy
+  of a real 1.0.1 database).
+- `tools/index_study.py`, `tools/storage_report.py`, `tools/payload.py` (an independent
+  payload decoder used by tests), `tools/instrument-baseline.py`.
+- Real-server tests T33–T38: non-default block-state fidelity with exact rollback, v1/v2
+  coexistence, an 8,192-block burst with exact accounting, two concurrent actors, perf
+  counter reconciliation, and burst durability across a graceful restart.
+
+### Upgrade notes
+
+- Drop in the jar and restart. The migration runs automatically and is **resumable**: an
+  interrupted migration is detected from the stored index DDL, not from the version
+  marker, and completed on the next start.
+- **Back up first**, as with any release. The migration only touches indexes, and the
+  verification proves row-level identity, but a backup is still the right practice.
+- Downgrade is data-safe: a 1.0.1 build reads every v4 record normally. Its unguarded
+  `WHERE op = ?` query would not use the partial index and would scan — a performance
+  difference on a rare query, not a correctness problem. **v2 payloads are not readable by
+  1.0.1**, so a downgrade after new events have been written loses access to those
+  payloads. Treat 1.1.0 as a one-way upgrade for newly captured data.
+
+## 1.0.1 — superseded
 
 Correctness release. **No schema change** — a 1.0.0 database is opened unchanged.
 

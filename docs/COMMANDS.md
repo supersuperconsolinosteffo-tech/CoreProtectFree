@@ -145,3 +145,42 @@ privacy settings immediately. Settings marked `[restart]` in `config.yml` (queue
 capacity, batch size, flush interval, saturation policy, pool size, table prefix) are
 **not** hot-applied, because changing them under a running writer would be unsafe;
 the command reports which keys were deferred.
+
+---
+
+## `/chronicle perf [reset]`
+
+Permission: `chronicle.perf` (default: op). Added in 1.1.0.
+
+Prints one JSON object with the pipeline's exact counters, for scripts and benchmarks:
+
+```
+/chronicle perf
+{"submitted":462691,"written":462691,"dropped":0,"spilled":0,"replayed":0,
+ "failed_batches":0,"queue_depth":0,"queue_peak":18200,"overflow_depth":0,
+ "batches":503,"enqueue_us":0.117,
+ "batch_ms":{"count":503,"mean":8.01,"p50":7.34,"p95":24.642,"p99":31.457,"max":40.977},
+ "persist_ms":{"count":503,"mean":144.171,"p50":92.275,"p95":419.43,"p99":486.539,"max":539.0},
+ "alloc":{"supported":true,"capture_bytes":461517544,"writer_bytes":81282352,
+          "total_bytes":542799896},
+ "schema":4}
+```
+
+| Field | Meaning |
+|---|---|
+| `queue_depth` / `queue_peak` | Current and highest observed queue depth. The peak survives the drain, so saturation is visible after the fact. |
+| `enqueue_us` | Mean producer-side `seal()` + `offer()` cost per event, in microseconds. This is the work that competes with the tick loop. |
+| `batch_ms` | Batch commit latency percentiles. |
+| `persist_ms` | Capture-to-commit latency, **including queue wait** — what a user perceives as "how long until my action is queryable". |
+| `alloc` | Exact per-thread allocated bytes from the JVM's thread-allocation counter, not JFR sampling. `supported:false` on a JVM without the extension. |
+| `dropped` / `spilled` / `failed_batches` | Loss and failure accounting. Non-zero `dropped` means records were lost and is always logged. |
+
+`perf reset` clears the latency windows, the peak queue depth and the allocation baseline.
+It never touches queued or stored records.
+
+Percentiles come from a preallocated lock-free histogram (~3% bucket error) and are
+clamped to the exactly-tracked maximum, so a reported percentile can never exceed the
+largest observed sample.
+
+**Caveat:** `capture_bytes` counts everything the server thread allocates, including
+WorldEdit's and Paper's own work — not only Chronicle's. `writer_bytes` is Chronicle-only.

@@ -200,7 +200,7 @@ but not sufficient; the local evidence covers the rest.
 
 ```bash
 JAVA_HOME="$PWD/.tools/jdk21-full" ./tools/build.sh
-cp build/Chronicle-1.0.1.jar .testserver/plugins/
+cp build/Chronicle-1.1.0.jar .testserver/plugins/
 
 (cd .testserver && ../.tools/jdk21-full/bin/java -Xms1G -Xmx1500M \
     -XX:+UseG1GC -jar paper.jar --nogui) &
@@ -217,3 +217,72 @@ python3 tools/testsuite.py T29
 T06 needs two bots. T23 needs a real CoreProtect database at
 `.testserver/plugins/CoreProtect/database.db`. T28 terminates the server and must run
 last; T29 runs after the restart.
+
+---
+
+## Cycle 2 verification (1.1.0)
+
+### Real-server suite: 38/38
+
+Run on jar `a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49`, schema v4,
+Paper 1.21-99, WorldEdit 7.3.9, two mineflayer bots. T01–T28 in one session, T29–T37 after
+the T28 crash restart, T38 last (it stops the server).
+
+New tests:
+
+| Test | What it proves |
+|---|---|
+| T33 | Six **non-default** block states (stairs facing/half, slab type, repeater delay/facing, log axis, dispenser facing/triggered) are proven non-default, captured with `bdBefore` present, and restored **exactly** by rollback. The direct guard on default-state omission. |
+| T34 | v1 and v2 payloads coexist in the live database and every version present decodes. |
+| T35 | An 8,192-block burst: exact record count, unique and monotonic sequence, one row per coordinate, zero drops, zero failed batches, ordered percentiles, and a queue peak proving the burst actually queued. |
+| T36 | Two concurrent actors: per-actor counts, materials never crossed, global ordering, distinct WorldEdit sessions. |
+| T37 | Perf counters reconcile with the database; percentiles ordered and clamped; reset clears windows without deleting records. |
+| T38 | A 3,456-block burst is fully durable across a graceful stop and restart, with integrity check. |
+
+T03 and T22 were rewritten. They previously grepped raw payload bytes for ASCII key names,
+which is meaningless under format v2 (one-byte key indices, 16-byte UUIDs). They now decode
+with `tools/payload.py` — an **independent** decoder written from the format description,
+not ported from the Java codec, which agrees with the Java decoder on all 95,257 real v1
+payloads in the archived production database. The replacements are stronger: T22 now
+asserts all 32 records share **one** canonical session UUID, where the old test only
+checked that a `session` key existed.
+
+**World assertions use the server as the oracle.** mineflayer's block cache goes stale
+after teleports, so fidelity checks use `/execute if block <pos> <state> run list`, which
+evaluates against the real world. A bare material in that predicate matches *any* state,
+so "this fixture is non-default" assertions spell out the default explicitly.
+
+### Offline verifiers (no JUnit needed)
+
+| Verifier | Checks | Covers |
+|---|---|---|
+| `tools/verify/CodecVerify.java` | **22,136** | Three real v1 payloads from a 1.0.1 production DB; v1→v2 re-encode losslessness; full 64-bit varint range + 20,000 random longs; 2,000 UUIDs plus look-alikes and upper-case text; 40,000 concurrent encodes across 8 threads; truncation rejected at **every** byte offset; unknown version/key/tag rejected; 200 KB blob and 50 KB string |
+| `tools/verify/HistogramVerify.java` | **210,233** | Every value inside its bucket bounds; buckets contiguous and monotonic across the long range; percentiles ordered and never above the exact maximum |
+| `tools/verify/MigrationVerify.java` | **4,864** | Migration of a real 1.0.1 DB copy: every event row byte-identical by SHA-256 over all 20 columns, all other tables identical, 5,000 v1 payloads decodable, both interrupted-migration orderings resumable, idempotent re-run, fresh DB at v4, source provably untouched |
+
+Run them with:
+
+```bash
+CP="build/classes:libs/sqlite-jdbc-3.46.0.0.jar:libs/slf4j-api-2.0.9.jar"
+.tools/jdk21-full/bin/java -cp "$CP" MigrationVerify \
+    .dbarchive/cycle2/chronicle-1.0.1-real.db /tmp/migtest
+```
+
+### Bugs these verifiers caught
+
+Two histogram bugs were found by **inspecting output**, not by a passing build: the bucket
+arithmetic produced p95 values above the observed maximum, and percentiles could overshoot
+the true max by one bucket width. Three test bugs were also caught: new tests appended
+after the `__main__` block never registered; T33 read block state outside mineflayer's
+reach and used unstable fixtures (redstone power decays, stairs `shape` normalises);
+T38 treated an empty RCON reply as a live server.
+
+### Not verified
+
+- MySQL/MariaDB: the v4 partial index is SQLite syntax; other dialects are untested.
+- Disk-full and DB-unavailable injection: the spill/replay path exists but was not forced
+  by filling a filesystem.
+- T38 observed the queue already drained (depth 0, peak 1,938) when `stop` was processed,
+  because WorldEdit's `//set` completes on the server thread first. It proves burst
+  durability across a graceful restart, **not** a stop with a deep queue.
+- Multi-hour soak; Folia; FAWE.

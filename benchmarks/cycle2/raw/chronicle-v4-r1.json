@@ -1,0 +1,220 @@
+{
+  "alloc_bytes_per_event": 4918.5,
+  "alloc_mb_per_million_events": 758.92,
+  "base_x": 20000,
+  "blocks_confirmed_by_worldedit": 153600,
+  "blocks_per_region": 19200,
+  "capture_bytes_per_event": 4374.7,
+  "config": "chronicle",
+  "cpu_count": 2,
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.60GHz",
+  "cpu_ms_per_1000_events": 115.65,
+  "cpu_seconds_total": 17.83,
+  "db_bytes": 37728256,
+  "db_bytes_after_checkpoint": 37736448,
+  "db_bytes_cumulative_per_row": 244.51,
+  "db_bytes_delta": 38734352,
+  "db_bytes_per_million_events": 251242788,
+  "db_bytes_per_row_marginal": 251.24,
+  "finished_at": "2026-11-30T14:48:03Z",
+  "idle_mspt": {
+    "avg": 1.6,
+    "max": 25.6,
+    "min": 3.5
+  },
+  "java": [
+    "openjdk version \"21.0.3\" 2024-04-16 LTS"
+  ],
+  "journal_mode": "wal",
+  "logged_throughput_per_s": 8420.7,
+  "mem_total_mb": 3939,
+  "paper": "Checking version, please wait...",
+  "per_region_ms": [
+    559.4,
+    201.8,
+    203.0,
+    297.4,
+    390.0,
+    453.8,
+    324.1,
+    269.6
+  ],
+  "pid": 33371,
+  "pipeline": {
+    "alloc": {
+      "capture_bytes": 675023368,
+      "supported": true,
+      "total_bytes": 758922912,
+      "writer_bytes": 83899544
+    },
+    "batch_ms": {
+      "count": 980,
+      "max": 76.142,
+      "mean": 5.156,
+      "p50": 0.475,
+      "p95": 22.544,
+      "p99": 37.749
+    },
+    "batches": 980,
+    "dropped": 0,
+    "enqueue_us": 1.52,
+    "failed_batches": 0,
+    "overflow_depth": 0,
+    "persist_ms": {
+      "count": 980,
+      "max": 652.0,
+      "mean": 68.482,
+      "p50": 1.016,
+      "p95": 394.265,
+      "p99": 620.757
+    },
+    "queue_depth": 0,
+    "queue_peak": 17200,
+    "replayed": 0,
+    "schema": 4,
+    "spilled": 0,
+    "submitted": 154300,
+    "written": 154300
+  },
+  "plugins": [
+    "Chronicle-1.0.1.jar",
+    "worldedit-bukkit-7.3.9.jar"
+  ],
+  "query_latency_after_checkpoint_ms": {
+    "point_lookup": {
+      "max_ms": 0.157,
+      "median_ms": 0.008,
+      "min_ms": 0.007,
+      "runs": 7
+    },
+    "range_scan": {
+      "max_ms": 11.685,
+      "median_ms": 10.236,
+      "min_ms": 9.749,
+      "runs": 7
+    },
+    "time_filtered": {
+      "max_ms": 9.85,
+      "median_ms": 9.386,
+      "min_ms": 9.184,
+      "runs": 7
+    }
+  },
+  "query_latency_ms": {
+    "point_lookup": {
+      "max_ms": 0.158,
+      "median_ms": 0.009,
+      "min_ms": 0.007,
+      "runs": 7
+    },
+    "range_scan": {
+      "max_ms": 15.459,
+      "median_ms": 10.494,
+      "min_ms": 9.826,
+      "runs": 7
+    },
+    "time_filtered": {
+      "max_ms": 10.106,
+      "median_ms": 9.504,
+      "min_ms": 9.218,
+      "runs": 7
+    }
+  },
+  "region_geometry": [
+    40,
+    12,
+    40
+  ],
+  "regions": 8,
+  "rows_after": 154300,
+  "rows_before": 129,
+  "rows_logged": 154171,
+  "rss_after_mb": 1618.9,
+  "rss_before_mb": 1570.1,
+  "samples": [
+    {
+      "avg": 0.9,
+      "max": 1820.4,
+      "min": 21.1
+    },
+    {
+      "cpu_s": 4.96,
+      "rss_mb": 1581.8
+    },
+    {
+      "avg": 0.9,
+      "max": 1820.4,
+      "min": 23.7
+    },
+    {
+      "cpu_s": 7.78,
+      "rss_mb": 1617.5
+    },
+    {
+      "avg": 0.9,
+      "max": 38.7,
+      "min": 4.6
+    },
+    {
+      "cpu_s": 9.26,
+      "rss_mb": 1617.6
+    },
+    {
+      "avg": 0.9,
+      "max": 38.7,
+      "min": 4.3
+    },
+    {
+      "cpu_s": 10.72,
+      "rss_mb": 1617.7
+    },
+    {
+      "avg": 1.6,
+      "max": 24.4,
+      "min": 3.9
+    },
+    {
+      "cpu_s": 12.51,
+      "rss_mb": 1618.0
+    },
+    {
+      "avg": 1.6,
+      "max": 24.4,
+      "min": 3.8
+    },
+    {
+      "cpu_s": 13.88,
+      "rss_mb": 1618.4
+    },
+    {
+      "avg": 1.6,
+      "max": 25.3,
+      "min": 3.8
+    },
+    {
+      "cpu_s": 15.49,
+      "rss_mb": 1618.7
+    },
+    {
+      "avg": 1.6,
+      "max": 123.3,
+      "min": 4.7
+    },
+    {
+      "cpu_s": 16.58,
+      "rss_mb": 1618.8
+    }
+  ],
+  "started_at": "2026-11-30T14:47:28Z",
+  "target_block_changes": 153600,
+  "tps_after": [
+    20.0,
+    20.0,
+    20.0
+  ],
+  "wal_bytes": 5281872,
+  "write_mspt_avg": 1.25,
+  "write_mspt_max": 1820.4,
+  "write_phase_seconds": 18.309,
+  "writer_bytes_per_event": 543.7
+}
