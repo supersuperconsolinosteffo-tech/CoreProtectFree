@@ -49,19 +49,21 @@ jobs:
             echo "Tool: SpotBugs 4.8.6.4, effort=Max, threshold=Low"
             echo
             if [ -f target/spotbugsXml.xml ]; then
-              TOTAL=$(grep -o '<BugInstance ' target/spotbugsXml.xml | wc -l)
+              TOTAL=$(tr '<' '\n' < target/spotbugsXml.xml | grep -c '^BugInstance ')
               echo "- Total findings: **$TOTAL**"
               echo
               echo "## Findings by category"
               echo
               echo '```'
-              grep -o 'category="[A-Z_]*"' target/spotbugsXml.xml | sort | uniq -c | sort -rn
+              tr '<' '\n' < target/spotbugsXml.xml | grep -o 'category="[^"]*"' \
+                | sort | uniq -c | sort -rn
               echo '```'
               echo
               echo "## Findings by type"
               echo
               echo '```'
-              grep -o 'type="[A-Z_0-9]*"' target/spotbugsXml.xml | sort | uniq -c | sort -rn | head -40
+              tr '<' '\n' < target/spotbugsXml.xml | grep '^BugInstance ' \
+                | grep -o 'type="[^"]*"' | sort | uniq -c | sort -rn | head -40
               echo '```'
             else
               echo "- Result: **WAS NOT RUN** (no SpotBugs output produced)"
