@@ -73,21 +73,25 @@ jobs:
             echo
             echo "## Totals"
             echo
-            python3 - <<'PY'
-            import glob, re
-            tests = failures = errors = skipped = 0
-            for f in glob.glob('target/surefire-reports/*.txt'):
-                s = open(f).read()
-                m = re.search(r'Tests run: (\d+), Failures: (\d+), Errors: (\d+), Skipped: (\d+)', s)
-                if m:
-                    a, b, c, d = map(int, m.groups())
-                    tests += a; failures += b; errors += c; skipped += d
-            print(f'- Tests run: **{tests}**')
-            print(f'- Failures: **{failures}**')
-            print(f'- Errors: **{errors}**')
-            print(f'- Skipped: **{skipped}**')
-            print(f'- Result: **{"PASSED" if tests and not failures and not errors else "FAILED"}**')
-            PY
+            if ls target/surefire-reports/*.txt >/dev/null 2>&1; then
+              awk '
+                match($0, /Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+/) {
+                  line = substr($0, RSTART, RLENGTH)
+                  gsub(/[^0-9,]/, "", line)
+                  split(line, n, ",")
+                  t += n[1]; f += n[2]; e += n[3]; s += n[4]
+                }
+                END {
+                  printf "- Tests run: **%d**\n", t
+                  printf "- Failures: **%d**\n", f
+                  printf "- Errors: **%d**\n", e
+                  printf "- Skipped: **%d**\n", s
+                  printf "- Result: **%s**\n", (t > 0 && f == 0 && e == 0) ? "PASSED" : "FAILED"
+                }
+              ' target/surefire-reports/*.txt
+            else
+              echo "- Result: **FAILED** (no surefire reports)"
+            fi
             echo
             echo "## Artifact"
             echo
