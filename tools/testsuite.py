@@ -1529,9 +1529,13 @@ def t33():
     for i, (state, default) in enumerate(cases):
         x, y, z = base + i * 2, FLOOR_Y + 1, z0
         material = state.split("[")[0]
-        setblock(x, y - 1, z, "minecraft:stone")
-        setblock(x, y, z, "air")
-        setblock(x, y, z, state)
+        # Fixtures are built over RCON, not by the player client. Eighteen chat commands
+        # fired back to back run into the server's command-spam limiting on a fast host,
+        # which silently dropped the last fixtures and made this test fail for reasons
+        # unrelated to the plugin. RCON is the console: synchronous, and not rate limited.
+        rcon(f"setblock {x} {y - 1} {z} minecraft:stone")
+        rcon(f"setblock {x} {y} {z} minecraft:air")
+        rcon(f"setblock {x} {y} {z} {state}")
         positions.append((x, y, z, state, material, default))
     time.sleep(0.8)
 
