@@ -35,6 +35,10 @@ public final class JfrSummary {
         long gcCount = 0;
         double gcPauseMs = 0;
         Map<String, Long> chronicleFrames = new HashMap<>();
+        Map<String, Long> chronicleAlloc = new HashMap<>();
+        Map<String, Long> chronicleAllocClass = new HashMap<>();
+        long chronicleAllocBytes = 0;
+        long chronicleSamples = 0;
 
         try (RecordingFile rf = new RecordingFile(file)) {
             while (rf.hasMoreEvents()) {
@@ -58,6 +62,7 @@ public final class JfrSummary {
                             String k = frame(f);
                             if (k.startsWith(filter)) {
                                 chronicleFrames.merge(k, 1L, Long::sum);
+                                chronicleSamples++;
                                 break;
                             }
                         }
@@ -83,6 +88,17 @@ public final class JfrSummary {
                             String key = frame(st.getFrames().get(0));
                             allocBytes.merge(key, w, Long::sum);
                             allocCount.merge(key, 1L, Long::sum);
+                            // Attribute to the nearest Chronicle frame: an allocation
+                            // inside the JDK still belongs to the caller that caused it.
+                            for (RecordedFrame f : st.getFrames()) {
+                                String k = frame(f);
+                                if (k.startsWith(filter)) {
+                                    chronicleAlloc.merge(k, w, Long::sum);
+                                    chronicleAllocClass.merge(cls, w, Long::sum);
+                                    chronicleAllocBytes += w;
+                                    break;
+                                }
+                            }
                         }
                     }
                     case "jdk.GCPhasePause", "jdk.YoungGarbageCollection",
@@ -110,6 +126,18 @@ public final class JfrSummary {
                 chronicleFrames, top, samples);
         print("Top allocation sites by weighted bytes", allocBytes, top, totalAlloc);
         print("Top allocated classes by weighted bytes", allocByClass, 20, totalAlloc);
+        System.out.println("\n== " + filter + " attribution");
+        System.out.println("  samples with a " + filter + " frame : " + chronicleSamples
+                + (samples > 0 ? String.format(" (%.2f%% of all samples)",
+                        100.0 * chronicleSamples / samples) : ""));
+        System.out.println("  allocated bytes attributed to " + filter + " : "
+                + chronicleAllocBytes
+                + (totalAlloc > 0 ? String.format(" (%.2f%% of sampled bytes)",
+                        100.0 * chronicleAllocBytes / totalAlloc) : ""));
+        print(filter + " allocation sites (nearest " + filter + " frame)",
+                chronicleAlloc, top, chronicleAllocBytes);
+        print("classes allocated under " + filter, chronicleAllocClass, 20,
+                chronicleAllocBytes);
     }
 
     private static void print(String title, Map<String, Long> m, int top, long total) {

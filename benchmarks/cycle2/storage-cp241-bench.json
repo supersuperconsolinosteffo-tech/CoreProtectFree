@@ -1,0 +1,318 @@
+{
+  "db": "/home/user/CoreProtectFree/.testserver/plugins/CoreProtect/database.db",
+  "file_bytes": 39116800,
+  "indexes": [
+    {
+      "columns": [
+        "type",
+        "time"
+      ],
+      "name": "block_type_index",
+      "partial": false,
+      "sql": "CREATE INDEX block_type_index ON co_block(type,time)",
+      "unique": true
+    },
+    {
+      "columns": [
+        "user",
+        "time"
+      ],
+      "name": "block_user_index",
+      "partial": false,
+      "sql": "CREATE INDEX block_user_index ON co_block(user,time)",
+      "unique": true
+    },
+    {
+      "columns": [
+        "wid",
+        "x",
+        "z",
+        "time"
+      ],
+      "name": "block_index",
+      "partial": false,
+      "sql": "CREATE INDEX block_index ON co_block(wid,x,z,time)",
+      "unique": true
+    }
+  ],
+  "journal_mode": "wal",
+  "objects": [
+    {
+      "bytes": 13500416,
+      "name": "co_block",
+      "pages": 3296
+    },
+    {
+      "bytes": 10174464,
+      "name": "block_index",
+      "pages": 2484
+    },
+    {
+      "bytes": 7892992,
+      "name": "block_type_index",
+      "pages": 1927
+    },
+    {
+      "bytes": 7348224,
+      "name": "block_user_index",
+      "pages": 1794
+    },
+    {
+      "bytes": 12288,
+      "name": "sqlite_schema",
+      "pages": 3
+    },
+    {
+      "bytes": 12288,
+      "name": "co_command",
+      "pages": 3
+    },
+    {
+      "bytes": 4096,
+      "name": "world_id_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "uuid_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "username_log_uuid_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "user_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "sign_user_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "sign_time_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "sign_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "session_user_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "session_time_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "session_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "session_action_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "material_map_id_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "item_user_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "item_type_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "item_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "entity_map_id_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "container_user_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "container_type_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "container_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "command_wid_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "command_user_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "command_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_world",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_version",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_username_log",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_user",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_skull",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_sign",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_session",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_material_map",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_item",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_entity_map",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_entity",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_database_lock",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_container",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_chat",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_blockdata_map",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "co_art_map",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chat_wid_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chat_user_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chat_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "blockdata_map_id_index",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "art_map_id_index",
+      "pages": 1
+    }
+  ],
+  "page_size": 4096,
+  "query_plans": {
+    "point": {
+      "plan": [
+        "SCAN co_block USING INDEX block_index",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "sql": "SELECT * FROM co_block WHERE x=? AND y=? AND z=? ORDER BY time DESC LIMIT 20"
+    },
+    "range": {
+      "plan": [
+        "SCAN co_block USING COVERING INDEX block_index"
+      ],
+      "sql": "SELECT COUNT(*) FROM co_block WHERE x BETWEEN ? AND ? AND z BETWEEN ? AND ?"
+    },
+    "time_filtered": {
+      "plan": [
+        "SCAN co_block USING COVERING INDEX block_index"
+      ],
+      "sql": "SELECT COUNT(*) FROM co_block WHERE time > ? AND x BETWEEN ? AND ?"
+    }
+  },
+  "rows": 460800,
+  "schema": "coreprotect",
+  "summary": {
+    "bytes_per_row": 84.9,
+    "dbstat_total_bytes": 39116800,
+    "event_table_bytes": 13500416,
+    "index_bytes": 0,
+    "index_pct": 0.0
+  },
+  "wal_bytes": 0
+}

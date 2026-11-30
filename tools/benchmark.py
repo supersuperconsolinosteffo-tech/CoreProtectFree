@@ -30,7 +30,14 @@ BOT_URL = "http://127.0.0.1:25580"
 RCON = [sys.executable, os.path.join(ROOT, "tools", "rcon.py")]
 
 FLOOR_Y = -60
-# 40 x 40 x 3 = 4800 block changes per region.
+# Region geometry. The default 40 x 3 x 40 = 4,800 changes per region is the
+# historical workload, kept so old results stay comparable.
+#
+# IMPORTANT: the write phase is paced by the harness (a teleport, two selection
+# commands and their reply waits per region), NOT by the plugins. At 4,800 changes
+# per region that fixed cost dominates and the harness cannot resolve a per-event
+# logging overhead. --dy raises the volume per command without adding any harness
+# round-trips, so plugin work dominates and CPU differences become measurable.
 REGION_DX, REGION_DY, REGION_DZ = 40, 3, 40
 BLOCKS_PER_REGION = REGION_DX * REGION_DY * REGION_DZ
 BASE_X, BASE_Z = 1000, 1000
@@ -150,6 +157,7 @@ def run(config, regions, out_dir, base_x=None, tag=None):
         "regions": regions,
         "blocks_per_region": BLOCKS_PER_REGION,
         "target_block_changes": regions * BLOCKS_PER_REGION,
+        "region_geometry": [REGION_DX, REGION_DY, REGION_DZ],
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "pid": pid,
     }
@@ -271,6 +279,13 @@ def run(config, regions, out_dir, base_x=None, tag=None):
     if result.get("rows_logged"):
         result["logged_throughput_per_s"] = round(
             result["rows_logged"] / write_seconds, 1)
+        n = result["rows_logged"]
+        # Normalised CPU: the comparable metric once volume differs between runs.
+        result["cpu_ms_per_1000_events"] = round(
+            1000.0 * result["cpu_seconds_total"] * 1000.0 / n, 2)
+        if result.get("db_bytes") is not None:
+            result["db_bytes_per_million_events"] = int(
+                result["db_bytes"] * 1_000_000 / max(1, rows_after or n))
 
     # ---- storage-layer query latency ------------------------------------
     # Equivalent selective query on each schema. This isolates the storage
@@ -367,11 +382,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config", choices=["baseline", "coreprotect", "chronicle"])
     ap.add_argument("--regions", type=int, default=8)
+    ap.add_argument("--dy", type=int, default=3,
+                    help="region height; raises block volume per command so plugin "
+                         "work dominates the fixed harness cost (default 3)")
     ap.add_argument("--out", default=os.path.join(ROOT, "benchmarks", "raw"))
     ap.add_argument("--base-x", type=int, default=None,
                     help="shift the load to fresh coordinates for a repeat run")
     ap.add_argument("--tag", default=None, help="suffix for the output file")
     args = ap.parse_args()
+    global REGION_DY, BLOCKS_PER_REGION
+    REGION_DY = max(1, args.dy)
+    BLOCKS_PER_REGION = REGION_DX * REGION_DY * REGION_DZ
     run(args.config, args.regions, args.out, args.base_x, args.tag)
 
 
