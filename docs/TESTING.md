@@ -1,0 +1,178 @@
+# Testing
+
+Every result below was produced by running the code. Nothing here is inferred from
+reading it. See [STATUS-LEGEND.md](STATUS-LEGEND.md) for what the labels mean.
+
+## Three layers
+
+| Layer | Where it runs | What it proves |
+|---|---|---|
+| Unit | GitHub Actions, Temurin 21, `mvn verify` | Pure logic: parsing, codecs, hashing, persisted ids |
+| Real-server integration | Paper 1.21-99, real protocol client | Capture, attribution, rollback, permissions, crash recovery |
+| CI integration | GitHub Actions, Paper 1.21 downloaded at run time | The same suite on a clean machine |
+
+Mocks are never substituted for the real server. The integration client is
+[mineflayer](https://github.com/PrismarineJS/mineflayer) speaking the real 1.21 protocol
+(`.testbot/bot.js`); the server sees an ordinary player, and assertions read both the
+live world (via the client) and the SQLite database (opened read-only).
+
+## Unit tests — 30 tests, PASSED
+
+Evidence: [`ci-reports/unit-tests.md`](../ci-reports/unit-tests.md), committed by CI.
+
+| Suite | Tests | Result |
+|---|---|---|
+| `dev.chronicle.command.TimeParserTest` | 9 | PASSED |
+| `dev.chronicle.model.PayloadCodecTest` | 9 | PASSED |
+| `dev.chronicle.model.PersistedIdTest` | 4 | PASSED |
+| `dev.chronicle.recovery.OperationJournalHashTest` | 8 | PASSED |
+| **Total** | **30** | **0 failures, 0 errors, 0 skipped** |
+
+What they pin:
+
+- Relative/compound/ranged time parsing, and refusal of garbage instead of a silent zero.
+- Payload round-trips for every supported type, unicode, 70 KB blobs; refusal of
+  unsupported types, foreign format versions and truncated input.
+- The numeric `Category`/`Action` ids written to every row. Renumbering them would
+  reinterpret existing history, so the values are frozen by assertion.
+- The audit chain: the chained hash ignores mutable counters (the concurrency fix),
+  the outcome seal covers them, and the legacy v1 formula still verifies migrated rows.
+
+## Real-server suite — 30 tests
+
+Run with `python3 tools/testsuite.py [name-filter...]`. Raw results:
+`build/test-results.json`.
+
+| Id | Scenario | Result |
+|---|---|---|
+| T01 | Block place captured with correct actor, coords, before/after | PASSED |
+| T02 | Block break captured | PASSED |
+| T03 | Block-state fidelity (facing) survives capture and restore | PASSED |
+| T04 | Basic rollback returns the world to its prior state | PASSED |
+| T05 | Basic restore re-applies rolled-back changes | PASSED |
+| T06 | Multi-actor A/B/A ordering: rolling back B leaves A's later change | PASSED |
+| T07 | Conflict policy SKIP leaves a newer unrelated change untouched | PASSED |
+| T08 | Container transactions recorded as signed net deltas | PASSED |
+| T09 | Lookup filters (actor, action, category, material, time) | PASSED |
+| T10 | Undo reverses a completed operation via the journal | PASSED |
+| T11 | Sign text captured and restored | PASSED |
+| T12 | Door break removes both halves in the world | PASSED |
+| T13 | Integrity verification: unique sequences, no orphans | PASSED |
+| T14 | Checkpoint create/restore round trip | PASSED |
+| T15 | Permission separation: inspect never grants rollback | PASSED |
+| T16 | Dashboard rejects unauthenticated and destructive requests | PASSED |
+| T17 | i18n completeness: every used key exists in both bundles | PASSED |
+| T18 | Italian locale renders live | PASSED |
+| T19 | Inventory/drop capture and slot-exact restore | PASSED |
+| T20 | Queue drains fully on graceful shutdown | PASSED |
+| T21 | Multi-click container interaction is not double-counted | PASSED |
+| T22 | WorldEdit edits captured, grouped and attributed | PASSED |
+| T23 | Real CoreProtect 24.1 migration; source untouched; sequences unique | PASSED |
+| T24 | Operation hash chain and outcome seals recompute independently | PASSED |
+| T25 | OVERWRITE is refused without the explicit permission | PASSED |
+| T26 | An unconfirmed purge deletes nothing | PASSED |
+| T27 | An unbounded query is refused rather than scanning history | PASSED |
+| T28 | `kill -9` mid-operation: database intact, journal durable | PASSED |
+| T29 | After restart: operation reconciled, chain intact, rollback still works | PASSED |
+| T30 | Both multi-block halves logged and restored | PASSED |
+
+### How the crash test actually works
+
+T28 builds a 4,800-block player-attributed WorldEdit edit, issues a global rollback,
+then **polls the database until the operation is genuinely `RUNNING` with durable
+journal records** before sending `SIGKILL`. An earlier version killed on a fixed
+delay and passed trivially because the kill landed during asynchronous planning;
+that version was replaced because it proved nothing.
+
+Observed on the recorded run: operation 16 interrupted in state `RUNNING` with
+**768 durable journal records**, `PRAGMA integrity_check = ok`. After restart the
+server logged `1 recovery operation(s) were interrupted by a previous shutdown`,
+T29 confirmed the state became `INTERRUPTED`, nothing stayed `RUNNING`, the hash
+chain still verified across the crash boundary, and a fresh rollback still worked.
+
+## Defects these tests found (all fixed)
+
+These were found by asserting on behaviour, not by reading code.
+
+1. **WorldEdit captured nothing.** The integration wrapped `EditSession` at
+   `Stage.BEFORE_HISTORY`. A 75-block `//set` logged 75 rows in CoreProtect and **0**
+   in Chronicle. Moved to `Stage.BEFORE_CHANGE`; after-state now comes from
+   `BukkitAdapter.adapt(block)` rather than reading the world back. → T22
+2. **Container double-counting.** Same-tick snapshots counted a multi-click
+   interaction twice. Fixed with chained snapshots. → T21
+3. **Whole-stack REMOVE+ADD on a count change.** Now a single signed delta. → T08
+4. **Audit chain broke under concurrency.** The chained hash covered counters that
+   `finish()` rewrites, orphaning a successor created mid-operation. Chain now covers
+   immutable identity; outcome sealed separately. Schema v2, with the v1 formula
+   retained so migrated rows keep their original tamper evidence. → T24, U:hash
+5. **Imported rows had `seq = 0`.** All 344 imported records shared sequence 0,
+   breaking global ordering and chronological recovery. The importer now merge-sorts
+   every source table by `(time, rowid)` and assigns real sequences. → T23
+6. **Migration failed on a real 24.1 database.** `co_sign` has no `rolled_back`
+   column and carries `line_5..8`, `color`, `waxed`, `face`. Projections are now built
+   from the columns actually present. → T23
+7. **`rowid` lookup threw on `co_username_log`.** SQLite labels `rowid` as `id` on
+   tables with an `INTEGER PRIMARY KEY`. Aliased explicitly and read positionally. → T23
+8. **Multi-block partner loss.** Breaking a door's lower half removed both halves but
+   logged only one; the upper half's history was unrecoverable. `MultiBlock.partner`
+   existed but was never called. → T30
+9. **Two query-plan defects** found by the benchmark, not the suite. See
+   [PERFORMANCE.md](PERFORMANCE.md).
+
+## Adversarial coverage
+
+| Scenario | Status |
+|---|---|
+| Hard crash mid-operation (`kill -9`) | **PASSED** (T28/T29) |
+| Graceful shutdown drains the queue | **PASSED** (T20) |
+| Permission bypass attempt (moderator → rollback) | **PASSED** (T15) |
+| Destructive policy without permission | **PASSED** (T25) |
+| Unconfirmed purge | **PASSED** (T26) |
+| Unbounded query | **PASSED** (T27) |
+| Unauthenticated dashboard access | **PASSED** (T16) |
+| Truncated / foreign-version payload | **PASSED** (U:PayloadCodec) |
+| Concurrent multi-actor edits | **PASSED** (T06) |
+| Queue saturation / spill replay | **WAS NOT RUN** — no automated test yet |
+| Disk full | **WAS NOT RUN** |
+| Database loss while running | **WAS NOT RUN** |
+| World unload mid-operation | **WAS NOT RUN** |
+| Missing/unloaded chunks during rollback | **WAS NOT RUN** — the timeout-and-skip path exists but is unasserted |
+| API flood | **WAS NOT RUN** |
+
+The unrun rows are gaps, not passes. They are listed rather than omitted.
+
+## Other CI jobs
+
+| Job | Evidence | Result |
+|---|---|---|
+| Maven compile + unit tests | `ci-reports/unit-tests.md` | PASSED |
+| Paper API matrix (1.21, 1.21.4, 1.21.8) | `ci-reports/compat-*.md` | PASSED (compile only) |
+| Formatting and hygiene | `ci-reports/formatting.md` | PASSED |
+| Dependency audit | `ci-reports/dependencies.md` | recorded |
+| Static analysis (SpotBugs) | `ci-reports/static-analysis.md` | findings recorded, see below |
+| Real-server integration in CI | `ci-reports/integration.md` | see the file for the current run |
+
+Compiling against a Paper API version is **not** runtime support. Only Paper 1.21-99
+has been exercised by the suite. See [COMPATIBILITY.md](COMPATIBILITY.md).
+
+## Reproducing the real-server suite
+
+```bash
+JAVA_HOME="$PWD/.tools/jdk21-full" ./tools/build.sh
+cp build/Chronicle-1.0.0.jar .testserver/plugins/
+
+(cd .testserver && ../.tools/jdk21-full/bin/java -Xms1G -Xmx1500M \
+    -XX:+UseG1GC -jar paper.jar --nogui) &
+(cd .testbot && node bot.js) &                                  # bot A, port 25580
+(cd .testbot && BOT_NAME=TestBotB BOT_CONTROL_PORT=25581 node bot.js) &   # bot B
+
+python3 tools/rcon.py "op TestBot"
+python3 tools/rcon.py "op TestBotB"
+python3 tools/testsuite.py            # T28 kills the server; run it last
+# restart the server, then:
+python3 tools/testsuite.py T29
+```
+
+T06 needs two bots. T23 needs a real CoreProtect database at
+`.testserver/plugins/CoreProtect/database.db`. T28 terminates the server and must run
+last; T29 runs after the restart.

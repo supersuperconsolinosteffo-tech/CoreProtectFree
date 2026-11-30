@@ -129,10 +129,18 @@ jobs:
         run: |
           git config user.name "chronicle-ci"
           git config user.email "actions@github.com"
+          # Several workflows commit evidence to the same branch; retry through races.
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase origin ${{ github.ref_name }} && break || sleep 5
+          done
           git add ci-reports/unit-tests.md
           if git diff --cached --quiet; then
             echo "evidence unchanged"
           else
             git commit -m "CI: unit test evidence for ${GITHUB_SHA::7} [skip ci]"
-            git push origin HEAD:${{ github.ref_name }}
+            for i in 1 2 3 4 5 6; do
+              git push origin HEAD:${{ github.ref_name }} && break || {
+                git pull --rebase origin ${{ github.ref_name }}; sleep 5;
+              }
+            done
           fi
