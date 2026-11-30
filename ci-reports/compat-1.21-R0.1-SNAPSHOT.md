@@ -1,6 +1,6 @@
 # Paper API compatibility: 1.21-R0.1-SNAPSHOT
 
-Run: 46505363474  Commit: d09adac2852a0ec163a438fc18d8d6587fcb70df
+Run: 46508592678  Commit: dc347802acce91a6109101842cf4328f200d7cda
 
 - Compiles: **PASSED**
 
