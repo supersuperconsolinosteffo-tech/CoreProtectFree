@@ -296,7 +296,14 @@ def assert_state_preserved(captured, live, label):
 
 
 def setblock(x, y, z, block):
-    bot("setblock", x=x, y=y, z=z, block=block)
+    """Build a fixture with a console command.
+
+    This was already a server-side /setblock issued by the opped bot, so it never fired
+    player events; RCON keeps exactly that semantics while being synchronous and exempt
+    from the server's command-spam limiting. Sending many fixtures through player chat
+    silently dropped the last ones on a fast host.
+    """
+    rcon(f"setblock {x} {y} {z} {block}")
 
 
 def approach(x, y, z):
@@ -310,11 +317,19 @@ def approach(x, y, z):
     never arrives. Poll until the client knows the target block rather than sleeping
     a fixed amount and hoping.
     """
-    bot("tp", x=x + 0.5, y=y, z=z + 2.5)
+    tx, ty, tz = x + 0.5, y, z + 2.5
+    bot("tp", x=tx, y=ty, z=tz)
     time.sleep(0.45)
-    deadline = time.time() + 5
+    deadline = time.time() + 8
     while time.time() < deadline:
-        if bot("block", x=x, y=y, z=z).get("name"):
+        # Wait for the teleport to have actually taken effect client-side. Starting a
+        # dig while the client still believes it is moving makes mineflayer abort it
+        # ("Digging aborted"), which is a harness artefact, not a capture failure.
+        pos = bot("pos").get("pos") or {}
+        settled = (abs(pos.get("x", 1e9) - tx) < 0.6
+                   and abs(pos.get("y", 1e9) - ty) < 1.2
+                   and abs(pos.get("z", 1e9) - tz) < 0.6)
+        if settled and bot("block", x=x, y=y, z=z).get("name"):
             return
         time.sleep(0.2)
 
