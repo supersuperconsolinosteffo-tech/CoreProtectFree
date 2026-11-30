@@ -342,8 +342,24 @@ def place(item, ref, face):
 
 
 def dig(x, y, z):
-    approach(x, y, z)
-    return bot("dig", x=x, y=y, z=z, timeout=90)
+    """Break a block as a real player, retrying only client-side observation errors.
+
+    'no block' and 'Digging aborted' mean mineflayer never started the break: its chunk
+    view was cold or it still believed it was moving. No server event was produced, so
+    retrying cannot double-log. A server rejection is returned unchanged, and the caller
+    still asserts the dig succeeded and the event was captured.
+    """
+    result = None
+    for _ in range(3):
+        approach(x, y, z)
+        result = bot("dig", x=x, y=y, z=z, timeout=90)
+        if result.get("ok"):
+            return result
+        err = str(result.get("error", "")).lower()
+        if "no block" not in err and "aborted" not in err:
+            return result
+        time.sleep(0.8)
+    return result
 
 
 def max_seq():
