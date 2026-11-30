@@ -1,287 +1,339 @@
-# Final report — Chronicle 1.0.1
+# Final report — Chronicle 1.1.0, performance cycle 2
 
 **Repository:** `supersuperconsolinosteffo-tech/CoreProtectFree`
 **Branch:** `arena/173607db-coreprotectfree`
-**Released tag:** `v1.0.1` (supersedes `v1.0.0`)
+**Baseline:** `v1.0.1` (`262a915d573cfb4804e984f54d1f205f1024afaf`)
 **Date:** 2026-11-30
 
-This report states what was built, what was **proven by running it**, and what was
-not. Every number below comes from an executed test, benchmark or CI job, and each
-one points at the file that holds the raw result. Nothing is inferred from reading
-code. Where a claim could not be verified, it is labelled rather than omitted.
+The previous cycle's report is preserved unchanged at
+[FINAL-REPORT-1.0.1.md](FINAL-REPORT-1.0.1.md).
 
-Status vocabulary is defined in [STATUS-LEGEND.md](STATUS-LEGEND.md):
-`TESTED` / `UNTESTED` / `PARTIAL` / `NO`.
-
----
-
-## 1. What was delivered
-
-**Chronicle** — an independent logging, investigation and recovery plugin for Paper
-1.21+, package `dev.chronicle`, **all features free**, no donation key, no network
-licence check, no paid tier.
-
-| Area | Delivered |
-|---|---|
-| Capture | blocks, block states, natural processes, multi-block partners, containers, inventories, items, entities, signs, chat, commands, sessions, usernames, interactions |
-| Investigation | inspector, lookup with filters, history, near, page, heatmap, top, GUI browser, saved queries |
-| Recovery | rollback, restore, undo, cancel, conflict policies, checkpoints, dry-run preview |
-| Integrity | global sequence, durable operation journal, hash chain + outcome seals, verification |
-| Operations | retention/auto-purge, graceful drain, migration from CoreProtect, read-only dashboard |
-| Interface | 23 subcommands, tab completion, EN + IT localisation, async-first public API |
-| Storage | SQLite (WAL) tested; MySQL/MariaDB implemented but untested |
-
-18 documents in [`docs/`](.), a rewritten [README](../README.md), and an
-evidence-backed [competitive matrix](../research/COMPETITIVE_MATRIX.md).
+Every number here comes from an executed benchmark, test or CI job, and points at the
+file holding the raw result. Where something could not be measured it is labelled, not
+omitted. Two claims are deliberately **not** made: that Chronicle is faster than
+CoreProtect, and that the whole server got faster. Neither is supported by the data.
 
 ---
 
-## 2. Verification summary
+## 1. Headline results
 
-| Layer | Result | Evidence |
-|---|---|---|
-| Unit tests | **30 / 30 PASSED** | [`ci-reports/unit-tests.md`](../ci-reports/unit-tests.md) |
-| Real-server tests | **32 / 32 PASSED** | [`test-evidence/real-server-results.json`](../test-evidence/real-server-results.json) |
-| CI integration (clean runner) | **26 / 26 PASSED** (26 of the 32; 6 need two bots or a kill/restart) | [`ci-reports/integration.md`](../ci-reports/integration.md) |
-| Paper API compile matrix | 1.21, 1.21.4, 1.21.8 **PASSED** | `ci-reports/compat-*.md` |
-| Formatting / hygiene | **PASSED** | [`ci-reports/formatting.md`](../ci-reports/formatting.md) |
-| Static analysis | **283** findings (was 285), triaged; the 2 lock risks are confirmed gone | [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md) |
-| Benchmark vs CoreProtect | measured, n=3 per config | [`benchmarks/RESULTS.md`](../benchmarks/RESULTS.md) |
-| Release artifacts | published with SHA-256 | GitHub releases `v1.0.0`, `v1.0.1` |
+Median of 3 repetitions, fresh database each run, identical instrumentation on both
+sides, 462,691 events per build. Raw JSON: `benchmarks/cycle2/raw/`.
 
-The real-server suite uses a **real Paper 1.21-99 server** and a **real protocol
-client** (mineflayer). No mocks. Assertions read both the live world through the
-client and the SQLite database opened read-only.
-
-The jar under test is pinned by hash in every recorded result:
-`bdd3a158bacc77f6ffbbacb5e11b3413778c33e9c682b566719b977e605159fe`.
-
----
-
-## 3. Twelve defects found by asserting on behaviour
-
-These were found by running the code and checking what it actually did — not by
-review. Each is fixed and has a regression test.
-
-| # | Defect | How it was found | Guard |
+| Metric | 1.0.1 | 1.1.0 | Change |
 |---|---|---|---|
-| 1 | WorldEdit captured **nothing** (wrong `EditSession` stage) | 75-block edit: CoreProtect 75 rows, Chronicle **0** | T22 |
-| 2 | Same-tick multi-click **double-counting** | N clicks each reported the full cumulative delta | T21 |
-| 3 | Whole-stack REMOVE+ADD for a count change | 1→2 logged as −1 and +2 instead of +1 | T08 |
-| 4 | Audit chain **broke under concurrency** | `finish()` rewrote fields the chain hashed | T24, U: |
-| 5 | Imported rows all had `seq = 0` | real CoreProtect database import | T23 |
-| 6 | Import **failed** on real CoreProtect 24.1 | `co_sign` has no `rolled_back` column | T23 |
-| 7 | `rowid` lookup threw on `INTEGER PRIMARY KEY` tables | only a live JDBC probe reproduced it | T23 |
-| 8 | Multi-block **partner loss** | breaking a door logged only the broken half | T30 |
-| 9 | Two **query-plan** defects | `EXPLAIN QUERY PLAN`: 9.967 ms → 0.008 ms point lookup | BENCH |
-| 10 | Write-path **deadlock risk** | SpotBugs: unlock ran after cleanup that could throw | [STATIC-ANALYSIS](STATIC-ANALYSIS.md) |
-| 11 | Inventory undo hit the **wrong player** | journal replay used the requester's name | T32 |
-| 12 | Manual purge **bypassed the interlock** | throwaway service left `running` false | code + status counters |
+| Bytes allocated / event | 2,508.60 | 1,771.50 | **−29.4%** |
+| Marginal disk bytes / row | 354.17 | 254.64 | **−28.1%** |
+| Producer cost / event (server thread) | 0.513 µs | 0.117 µs | **−77.2%** |
+| Event table size (~463k rows) | 92,729,344 B | 44,085,248 B | **−52.5%** |
+| Capture-thread allocation | 653.9 MB | 461.5 MB | −29.4% |
+| Writer-thread allocation | 116.2 MB | 81.3 MB | −30.4% |
+| Actor lookup, newest 200 | 612.082 ms | 0.486 ms | **1,259×** |
+| Whole-process CPU ms / 1000 events | 67.63 | 64.52 | −4.6% — **noise, not claimed** |
+| Throughput (events/s) | 9,565.4 | 9,614.9 | +0.5% — **noise, not claimed** |
 
-Defect 11 is the most serious correctness bug found late: an administrator undoing
-another player's inventory transaction would have had **their own inventory
-overwritten** with the other player's items. T32 asserts the undo really applied an
-INVENTORY journal record — an earlier version of that test passed vacuously by
-matching nothing, and was rewritten.
+**Why no whole-server speedup is claimed.** The baseline JFR profile put Chronicle frames
+in only **4.21%** of execution samples. The workload is dominated by WorldEdit applying
+153,600 blocks and by Paper's own block, lighting and chunk work. A 29% cut in Chronicle's
+allocation cannot move that total measurably on a 2-vCPU host, and it did not. The CPU
+claim that *is* supported is the producer-side one: the work done **on the server thread
+per captured event** fell 77.2%, measured with a timer around `seal()` + `offer()`. That
+is the part that competes with the tick loop.
 
----
+Full write-up: [benchmarks/cycle2/RESULTS.md](../benchmarks/cycle2/RESULTS.md).
 
-## 4. Crash safety — proven, not asserted
+## 2. Which jar produced which numbers
 
-T28 builds a 4,800-block player-attributed edit, starts a global rollback, then
-**polls the database until the operation is genuinely `RUNNING` with durable journal
-records** before sending `SIGKILL`. An earlier version killed on a fixed delay and
-passed trivially during asynchronous planning; it was replaced because it proved
-nothing.
+This matters and is easy to fudge, so it is stated explicitly.
 
-Observed: operation interrupted in state `RUNNING`, **768 durable journal records**,
-`PRAGMA integrity_check = ok`. After restart (T29): state became `INTERRUPTED`,
-nothing stayed `RUNNING`, the hash chain still verified across the crash boundary,
-and a fresh rollback still worked.
+| Build | sha256 | Role |
+|---|---|---|
+| 1.0.1 pristine | `bdd3a158bacc…` | Rebuilt from `checkpoint-baseline`, byte-identical to the released offline build |
+| 1.0.1 instrumented | `42b6f93b6e99…` | **Left side of every comparison** — 1.0.1 plus measurement only |
+| Optimised v4 | `9f2dbdc9460f…` | **The build actually benchmarked** (its `plugin.yml` still said 1.0.1) |
+| Released 1.1.0 | `7f7a4e7b006c…` | **The build actually verified** — 42/42 tests and all offline verifiers |
 
-**Interrupted operations are marked and preserved, not auto-resumed.** That is a
-deliberate limit, not an omission.
+Comparing an optimised build against an *uninstrumented* baseline would conflate the cost
+of measuring with the cost of the code, so the baseline carries the same counters.
 
----
+The benchmark jar and the released jar were compared entry by entry: **254 entries each,
+247 byte-identical**. The 7 differences are the version string, two help lines, the help
+array entry, and the two stage-5 failure-path fixes. `EventStore$ActivityKey` differs in
+**7 bytes, all inside `LineNumberTable`** — its bytecode is identical. The two changed
+storage methods (`appendSpill`, `replaySpill`) and the new `advanceSequencePast` have call
+sites that only execute on failure or recovery; in the benchmark runs
+`dropped = spilled = 0` across all 462,691 events, so none of them ran. The published
+figures belong to `9f2dbdc9460f…`, and the released jar adds only failure-path code to it.
 
-## 5. Performance — measured, with its limits stated
+## 3. What changed, and the evidence for each
 
-Load: 8 × 4,800 = **38,400 block changes per run**, three repetitions per config,
-fresh database for the first repetition. 2 vCPU / 3.8 GiB, Paper 1.21-99, Java 21.0.3.
-
-| Metric | No logger | CoreProtect CE 24.1 | Chronicle |
+| Change | Bottleneck evidence | Before → after | Risk and how it was bounded |
 |---|---|---|---|
-| Write wall s (median) | 15.085 | 15.094 | 15.092 |
-| MSPT (median) | 1.038 | 1.100 | 1.050 |
-| CPU s (median) | 5.14 | 6.97 | **8.52** |
-| Point lookup ms (median) | — | 2.096–2.297 | **0.008** |
-| Range lookup ms | — | ~2.25 | ~2.27 |
-| Database bytes | — | 3,317,760 | 12,042,240 |
+| `PayloadCodec` v2 (1-byte keys, varints, elided namespace, 16-byte UUIDs) | JFR: `PayloadCodec.encode` = **19.1%** of Chronicle allocation; `ByteArrayOutputStream(64)` grew 64→128→256 and copied again | WorldEdit payload 131 B → 53 B | Format is self-describing; v1 reader retained verbatim; `KNOWN_KEYS` append-only and pinned by a unit test; 22,136 codec checks + an **independent Python decoder** agreeing on all 95,257 real v1 payloads |
+| Default block-data omission | Same payload, 53 B → **32 B** | −39.6% on that payload | Only when provably equal to the material default, which `WorldApplier.targetImage` already reconstructs. T33 proves six **non-default** states are stored verbatim and restored exactly |
+| `MaterialCache`, world-identity cache, actor/world memos, typed `ActivityKey` | JFR: `BlockImage.of` 6.1%, `EventStore.lambda$2` 14.6%, `LogEvent.put` 5.4% | Allocation/event −29.4%; producer µs/event −77.2% | Caches are keyed on immutable identity; no behaviour change; all 50 capture handlers byte-identical to 1.0.1 |
+| Schema v4 indexes | `actor_no_time` query **612 ms** on a 463k-row database | **0.486 ms** | Indexes only, transactional, resumable; every event row proven byte-identical after migration |
+| `EnumSet` blacklist | `getKey().toString()` + list scan per event | Config lookup off the hot path | `config.yml` byte-identical to 1.0.1 — no default weakened |
 
-**Honest reading:**
+Rejected candidates, each with the measurement that killed it, are in
+[STAGE3-INDEXES.md](../benchmarks/cycle2/STAGE3-INDEXES.md) and summarised in §7.
 
-- Write-phase medians are within ~0.01 s. The harness is the bottleneck (~2,500
-  changes/s), so the correct conclusion is **"no difference detectable at this
-  load"**, *not* "zero overhead".
-- Chronicle uses **more CPU** than CoreProtect in this benchmark (8.52 s vs 6.97 s).
-  This is reported, not buried.
-- Chronicle's database is **3.63× larger**, the cost of storing block-state payloads
-  and the journal.
-- Point lookups are ~260× faster after the schema-v3 indexes, and stay flat on
-  repeats where CoreProtect degrades (r3: 6.951 / 5.644 / 6.368 ms).
+## 4. Storage
 
-Full procedure and its limits: [`benchmarks/METHODOLOGY.md`](../benchmarks/METHODOLOGY.md).
+`benchmarks/cycle2/storage-v4.json`, measured on archived copies with the server stopped.
 
----
-
-## 6. Competitive position
-
-CoreProtect's public source (v25.0) and its bundled documentation were the research
-input. **No Patreon build was downloaded, decompiled or inspected**; every statement
-about paid functionality comes from public docs that mark it as such.
-
-**Free here, paid there:** scheduled auto-purge (CoreProtect documents it as
-Patreon-only 24.0+). Chronicle's manual purge gate is tested (T26); the **scheduler
-itself is UNTESTED**.
-
-**Capabilities CoreProtect does not have:** global sequence ordering, explicit
-conflict policies, durable crash journal, hash-chain tamper evidence, checkpoints,
-read-only dashboard, read-only CoreProtect import.
-
-**Where CoreProtect is ahead or Chronicle is absent:**
-
-| Gap | Status |
-|---|---|
-| `/co migrate-db` backend migration | **NO** — Chronicle imports CP data, it does not migrate its own backend |
-| DuckDB / ClickHouse | **NO** |
-| PostgreSQL | **NO** |
-| Built-in timeline / time machine | **NO** — no such code exists |
-| Folia | **NO** — self-disables, deliberate |
-| FastAsyncWorldEdit | **NO** — softdepend only, capture unverified |
-| Client-mod networking, Fabric/Hytale ports | **NO** — out of scope |
-| MySQL / MariaDB | implemented, **UNTESTED** |
-| GUI, heatmaps, saved queries, top | implemented, **UNTESTED** |
-
-The matrix was corrected twice during this work: an earlier revision marked almost
-everything implemented with tests that did not exist. That was aspirational and has
-been replaced with 45 evidence-backed rows.
-
----
-
-## 7. Reproducibility and release
-
-- `tools/package.py` pins every zip entry to a fixed epoch and mode and walks entries
-  in sorted order. Two consecutive offline builds produce a **byte-identical jar**.
-- The Maven jar is the reference build used by CI and releases. It is **not**
-  byte-identical to the offline ECJ jar (different compiler and shading order), so
-  checksums are only comparable within one build path. This is stated in the README.
-- `release.yml` refuses to publish if the tag disagrees with the pom version, runs
-  `mvn verify`, generates a `.sha256` per jar, checks it with `sha256sum -c` before
-  upload, and writes release notes that state runtime vs compile-only coverage.
-
-### Release history
-
-**`v1.0.0` is superseded.** It was published before defects 11–13 were found. In
-particular it could overwrite an administrator's own inventory when undoing another
-player's inventory transaction. It is left published as the historical first build,
-with a note pointing at 1.0.1.
-
-| File | Bytes | SHA-256 |
+| Component | 1.0.1 | 1.1.0 |
 |---|---|---|
-| `Chronicle-1.0.0.jar` | 13,181,950 | `69599017e31aa10282796d1a3f03b49b649313dc628723dd5186f9fde7529e2d` |
+| Event table | 92,729,344 B | **44,085,248 B** (−52.5%) |
+| Indexes | 68,341,760 B | 69,664,768 B |
+| Whole file | 161,136,640 B | **113,815,552 B** (−29.4%) |
+| Bytes / row | 347.8 | **246.0** |
 
-**`v1.0.1` is the current release** (CI-verified):
+Indexes are now **61.2%** of the file. That is the honest trade: the payload work shrank
+the table by half, and the read-path work added an index. Five index variants were
+measured and rejected because they made some query shape dramatically worse (§7).
 
-| File | Bytes | SHA-256 |
-|---|---|---|
-| `Chronicle-1.0.1.jar` | 13,182,927 | `d64467f8dfa38bddfd63b574c0288dbad603069d482d8c5d4084458258ac3f18` |
-| `Chronicle-1.0.1.jar.sha256` | 86 | — |
-| `RELEASE-NOTES.md` | 803 | — |
+**Compression was not applied.** v2 already removes the redundancy a compressor would
+target; adding per-event CPU to squeeze bytes that are no longer there was not justified
+by any measurement.
 
-It carries the three correctness fixes, adds no schema change, and opens a 1.0.0
-database unchanged — verified by running the full 32-test suite against the existing
-1.0.0 database with no migration step.
+## 5. Migration and schema safety
 
-Verify any download with `sha256sum -c Chronicle-<version>.jar.sha256`.
+Schema **v4**, indexes only. No table, column or row is altered.
 
----
+`MigrationVerify` — **4,864 checks, 0 failures** — on a *copy* of a real, organically
+accumulated 1.0.1 database (95,278 events, 27,914,240 B, schema v3):
 
-## 8. CI infrastructure problems solved
+- version becomes 4; every event row **byte-identical** (SHA-256 over all 20 columns);
+- the other eight tables identical;
+- `PRAGMA integrity_check` = `ok`;
+- 5,000 real format-v1 payloads still decode;
+- **both** interrupted-migration orderings resume correctly;
+- a second `initialize()` is a no-op;
+- a fresh database is created at v4;
+- **the source file is re-hashed afterwards and was not modified.**
 
-The pipeline itself had defects that produced misleading results. Each was
-diagnosed and fixed rather than worked around:
+The same database was then migrated **live**, by the plugin, at the start of the 42-test
+run — so the tests exercised real v1 data under v4 rather than a synthetic fixture.
 
-| Problem | Root cause | Fix |
-|---|---|---|
-| Paper download failed | v3 key is `server:default`, and the body was truncated before `jq` | full body → jq → SHA-256 verify → v2 fallback |
-| SpotBugs tables empty | SpotBugs emits **single-quoted** XML attributes | `tr "'" '"'` before matching |
-| Test results overwritten | each invocation replaced the file | merge by test name, stamp jar hash + timestamp |
-| Jar hash meaningless | zip entries carried filesystem mtimes | fixed epoch/mode, sorted walk |
-| Evidence commit failed | pulled with a dirty tree, then deadlocked in a conflicted rebase | `tools/ci-commit-evidence.sh`: commit first, `rebase -X theirs`, abort before retry |
-| Bot install failed silently | no diagnostics | full npm logging + pinned-version fallback + load smoke check |
+That database grew 27,914,240 → 29,106,176 B (**+4.3%**) because of the added index. This
+is stated openly: the −28% disk figure is *marginal bytes per new row*, not a promise that
+an existing database shrinks. Existing rows are not rewritten.
 
-The evidence-commit script was verified locally against a bare remote for both a
-moved-tip rejection and a conflicting evidence file before being trusted in CI.
+**Downgrade.** A 1.0.1 build reads every v4 *row* normally (indexes only), but **cannot
+decode v2 payloads**. Once new events are written, 1.1.0 is a one-way upgrade for that
+data. Its unguarded `WHERE op = ?` would also scan instead of using the partial index —
+a performance difference on a rare query, not a correctness one.
 
----
+## 6. Two real bugs found by failure injection
 
-## 9. What is NOT verified
+Stage 5 attacked the running plugin with real mechanisms — another process holding
+SQLite's write lock, a `RAISE(ABORT)` trigger throwing inside the writer's transaction,
+and `/dev/full` returning genuine **ENOSPC**. Both defects below are **pre-existing since
+1.0.0**, not regressions from the optimisation work. They were invisible until something
+forced the failure path.
 
-Listed plainly, because a report that only lists successes is not useful:
+**6.1 A spill/replay restart re-issued sequence numbers.** The capture counter is seeded
+from `MAX(seq)` in the database, but spilled records never reached the database, so the
+seed sat below numbers already handed out. Measured on the pre-fix jar:
 
-- **MySQL/MariaDB**: dialect and pooling implemented, never run against a live server.
-- **Runtime support beyond Paper 1.21**: 1.21.4 and 1.21.8 are **compile-tested only**.
-- **Retention scheduler**: the manual gate is tested; the timed scheduler is not.
-- **GUI, heatmap, top, saved queries**: commands exist and run, no automated assertion.
-- **Public API**: used internally, no external-consumer test.
-- **Multi-server identity**: schema supports it, no two-server test.
-- **Queue saturation / spill replay, disk-full, database loss, world unload, API
-  flood**: no automated tests.
-- **Dashboard UI**: security is tested (T16), the interface is not.
-- **Imported container/item metadata**: preserved but **not restorable**; only block
-  material and block data restore.
-- **283 SpotBugs findings**: triaged with stated rationale, not suppressed.
-  Most are public-field and defensive-copy advice on hot paths; the genuinely
-  suspicious ones (14 possible-null paths, 4 dead-code findings) are recorded as open.
-
----
-
-## 10. How to reproduce
-
-```bash
-# Build (offline, byte-reproducible)
-JAVA_HOME=/path/to/jdk21 ./tools/build.sh
-sha256sum build/Chronicle-1.0.1.jar
-
-# Or the reference build
-mvn -B verify
-
-# Real-server suite
-cp build/Chronicle-1.0.1.jar .testserver/plugins/
-(cd .testserver && java -Xms1G -Xmx1500M -XX:+UseG1GC -jar paper.jar --nogui) &
-(cd .testbot && node bot.js) &                                        # bot A
-(cd .testbot && BOT_NAME=TestBotB BOT_CONTROL_PORT=25581 node bot.js) &  # bot B
-python3 tools/rcon.py "op TestBot" && python3 tools/rcon.py "op TestBotB"
-python3 tools/testsuite.py          # T28 kills the server; run it last
-# restart the server and bots, then:
-python3 tools/testsuite.py T29
+```
+replayed burst seq range : 95283 .. 95541  (256 records)
+first capture after replay: 95283          <-- already owned by a replayed record
+duplicate seq values      : 6              (619 in an earlier, longer episode)
 ```
 
-T06 and T32 need two bots. T23 needs a real CoreProtect database. T28 terminates the
-server; T29 runs after the restart.
+`seq` orders rollback, restore and `seq > ?` windows, so duplicates made that order
+ambiguous — a silent correctness problem in the plugin's core feature. Fixed by claiming
+replayed numbers monotonically before any new capture. **T42 fails on the pre-fix jar**
+(`new seq 95283 <= replayed seq 95541`) and passes after.
 
----
+**6.2 A full disk counted lost records as both saved and lost.** `spilled` was incremented
+before the buffered stream was flushed, so a failing close left records counted as
+`spilled` *and* `dropped`, and the counters could not reconcile. Now counted only after a
+successful flush, `sync()` and close — which also makes the spill durable against power
+loss rather than merely handed to the page cache. Failure path only.
 
-## 11. Document index
+A third, smaller defect: CI caught a malformed fixture in a unit test written during this
+cycle (a 38-character string where the test asserted 36). That test had never actually
+executed before — see §9.
 
-| | |
+Details: [STAGE5-FAILURE-INJECTION.md](../benchmarks/cycle2/STAGE5-FAILURE-INJECTION.md).
+
+## 7. Rejected optimisations
+
+Each was implemented or simulated and rejected **on measurement**, not on intuition.
+
+| Candidate | Why rejected |
 |---|---|
-| [Installation](INSTALLATION.md) | [Configuration](CONFIGURATION.md) |
-| [Commands](COMMANDS.md) | [Permissions](PERMISSIONS.md) |
-| [Rollback & restore](ROLLBACK_AND_RESTORE.md) | [Database](DATABASE.md) |
-| [Migration](MIGRATION.md) | [Integrations](INTEGRATIONS.md) |
-| [Compatibility](COMPATIBILITY.md) | [Performance](PERFORMANCE.md) |
-| [Security](SECURITY.md) | [Architecture](ARCHITECTURE.md) |
-| [API](API.md) | [Testing](TESTING.md) |
-| [Static analysis](STATIC-ANALYSIS.md) | [Troubleshooting](TROUBLESHOOTING.md) |
-| [Status legend](STATUS-LEGEND.md) | [Changelog](CHANGELOG.md) |
+| Replace `(actor,time)` with `(actor,seq)` | Old narrow window **0.010 → 129.451 ms (12,945× worse)** |
+| Drop `ix_event_loc` | Time-filtered x-range **1.9× slower** |
+| Narrow `ix_event_loc` to `(world,time)` | `world_only` **2.9× slower**, world+x-range **4.5× slower** |
+| Add `(world,seq)` | Old world window **50 → 130 ms** |
+| Drop `ix_event_seq` | `ORDER BY seq` **0.5 → 610 ms (1,220× worse)** |
+| Partial `ix_event_op` without guarding the query | Planner cannot use it: **0.006 → 134 ms**. Accepted only with `AND op >= 0` |
+| Compress every payload | v2 already removed the redundancy; would add per-event CPU for no measured gain |
+
+A apparent query "regression" during stage 2 was **disproved** by re-measuring idle with
+21 repetitions: it was contention from the running server on a 2-vCPU host, not the code.
+
+## 8. Verification
+
+| Suite | Result | Where |
+|---|---|---|
+| Real-server integration | **42/42**, one invocation, 834.9 s | `test-evidence/real-server-results.json` |
+| Payload codec | **22,136 checks, 0 failures** | local + CI `ci-reports/verifiers.md` |
+| Latency histogram | **210,233 checks, 0 failures** | local + CI `ci-reports/verifiers.md` |
+| Migration on a real 1.0.1 copy | **4,864 checks, 0 failures** | local (`MigrationVerify`) |
+| JUnit | **49/49** | CI `ci-reports/unit-tests.md` |
+| SpotBugs | 291 findings, **no CORRECTNESS category** | CI `ci-reports/static-analysis.md` |
+
+All 42 integration records carry the **same** jar hash, `7f7a4e7b006c…`, so the evidence
+file is machine-checkable proof that no test ran against a different build:
+
+```bash
+python3 - <<'EOF'
+import json
+rs=[r for r in json.load(open('test-evidence/real-server-results.json'))['results']
+    if not r['test'].endswith('-note')]
+assert len(rs)==42 and all(r['status']=='PASSED' for r in rs)
+assert {r['jar_sha256'] for r in rs}=={
+    '7f7a4e7b006c0834aaae10b454699c197eee3ea2d32233933502f1a29062a593'}
+print("42/42 on one jar")
+EOF
+```
+
+### The twelve-point audit
+
+Checked against the published `v1.0.1` tag, not against memory.
+
+| # | Question | Result |
+|---|---|---|
+| 1 | Any logging coverage removed? | **No.** All five capture listener classes are **byte-identical** to 1.0.1 (50 `@EventHandler` methods); only `Recorder.java` changed |
+| 2 | Any feature or command removed? | **No.** Subcommands 26 → 27 (`perf` added); the set difference is exactly `+perf` |
+| 3 | Any permission removed or weakened? | **No.** 38 → 39 (`chronicle.perf` added) |
+| 4 | Any default weakened? | **No.** `config.yml` is byte-identical to 1.0.1 |
+| 5 | Durability settings changed? | **No.** WAL, `synchronous=NORMAL`, `busy_timeout=10000`, `foreign_keys=true`, all unchanged; spill durability was *strengthened* with `sync()` |
+| 6 | Event ordering preserved? | **Yes**, and a real ordering bug was fixed (§6.1). T35/T38/T42 assert unique, monotonic `seq` and one row per coordinate |
+| 7 | Category/Action ids renumbered? | **No.** Both enums byte-identical |
+| 8 | Rollback/restore accuracy? | **Yes.** T04/T05/T33, with the **server** as the oracle (`execute if block … run list`), never the client's stale block cache |
+| 9 | Inventory attribution? | **Yes.** T32 (undo hits the owner, not the requester) and T36 (two concurrent actors, no crossing) |
+| 10 | Crash recovery? | **Yes.** T28 hard-kills mid-operation; T29 verifies INTERRUPTED state, sealed outcome hash and an unbroken hash chain across the crash |
+| 11 | Counters reconcile? | **Yes.** T37, plus T39/T40 (`dropped == 0`) and T41 (`spilled == 0`, every loss counted) |
+| 12 | Static analysis reviewed? | **Yes.** 283 → 291 findings, all in pre-existing categories; **no CORRECTNESS or MT_CORRECTNESS**, none high-priority. The +2 SQL findings are exactly the two new dynamic `CREATE INDEX` statements in `migrateTo4` (table prefix is configurable, not user input) |
+
+## 9. CI
+
+All jobs on commit `25fab168e42a34dcff6bea7d8cd7d94592aac4f2`:
+
+| Workflow | Run | Result |
+|---|---|---|
+| Build (JDK 21, unit tests + offline verifiers) | [46479398419](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46479398419) | success |
+| Integration (real Paper, 42 tests) | [46479398352](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46479398352) | see below |
+| Quality (SpotBugs) | [46479398511](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46479398511) | success |
+| Compatibility | [46479398688](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46479398688) | success |
+
+**A process failure worth recording.** Seven cycle-2 commits were written and believed
+pushed, but GitHub's pre-receive hook had rejected every one: `git add -A` had tracked
+four archived databases of 107–162 MB, over the 100 MB limit. The retry loop piped
+`git push` into `tail`, so `$?` was `tail`'s status and the failure was reported as
+success. **No cycle-2 code reached CI until this was found.** The commits were local-only,
+so their history was rewritten to drop the blobs (published `v1.0.0`/`v1.0.1` tags and
+commits untouched; a diff of the rewritten tree excluding `.dbarchive` is empty), the
+push loop now checks the real exit code, and the databases are gitignored with a
+committed manifest of their hashes and regeneration commands
+([DB-ARCHIVE.md](../benchmarks/cycle2/DB-ARCHIVE.md)).
+
+The consequence was real: the first CI run of the cycle immediately caught a unit-test
+fixture bug that had never been executed locally, because this toolchain has no JUnit.
+
+CI now runs a second bot, all 42 tests in one invocation, the two offline verifiers with
+their exit codes checked explicitly, and commits the machine-readable results including
+the hash of the jar the server actually loaded.
+
+## 10. CoreProtect comparison — measured, and not flattered
+
+Measured on **1.0.1, before optimisation**, CoreProtect-CE **24.1**, same host, same
+workload, 3 repetitions each:
+
+| Metric | Chronicle 1.0.1 | CoreProtect 24.1 |
+|---|---|---|
+| CPU ms / 1000 events | 87.96 | **70.12** |
+| Disk bytes / row | 344.8 | **84.9** |
+| Point lookup | **0.014 ms** | 29.512 ms |
+| Range scan | **15.615 ms** | 23.161 ms |
+
+After 1.1.0, Chronicle's marginal disk cost is ~254.6 B/row — still about **3.0×
+CoreProtect's**. **No parity or superiority claim is made.** The two plugins do not store
+the same thing: Chronicle keeps full block state and a hash-chained operation journal;
+CoreProtect keeps a material id. That is a capability difference, not an excuse, and the
+numbers are reported as they are.
+
+**No post-optimisation CoreProtect re-run was performed**, so the table above is explicitly
+a 1.0.1 comparison.
+
+## 11. Not verified
+
+- **Post-optimisation CoreProtect comparison** — only 1.0.1 was compared.
+- **MySQL/MariaDB** — the v4 partial index is SQLite syntax; the migration returns
+  conservatively on other dialects and that behaviour is untested.
+- **A full database filesystem** — `/dev/full` covered the spill sink and a write lock
+  covered an unavailable database; SQLite's own `SQLITE_FULL` path was not forced.
+- **Power loss** — `sync()` was added and `kill -9` is covered, but no physical power-cut
+  or device-mapper fault injection was run.
+- **A stop with a deep queue** — T38 found the queue already drained (peak 2,772, depth 0)
+  because WorldEdit's `//set` completes on the server thread first. It proves burst
+  durability across a graceful restart, not a stop mid-drain.
+- **Concurrent-player throughput scaling**, per-thread CPU split, rollback and
+  startup/shutdown timing as standalone benchmarks.
+- **Sustained multi-hour soak**, long-run fragmentation and VACUUM scheduling.
+- **Folia** (self-disables), **FAWE** (softdepend, untested), ClickHouse/DuckDB/PostgreSQL
+  and the CoreProtect client-mod protocol (all non-goals).
+- **async-profiler and JMH** were not available on this host; profiling used JFR plus exact
+  per-thread allocation counters and a preallocated latency histogram.
+
+## 12. Reproducing this
+
+```bash
+# Offline, byte-reproducible build (no network, ECJ + vendored JRE)
+JAVA_HOME="$PWD/.tools/jdk21-full" ./tools/build.sh
+
+# Reference build
+mvn -B -ntp verify
+
+# Real-server suite: 42 tests, one invocation, restarts itself
+python3 tools/testsuite.py
+
+# Offline verifiers
+javac -d build/verify -cp build/classes tools/verify/*.java
+java -cp build/verify:build/classes CodecVerify
+java -cp build/verify:build/classes HistogramVerify
+cp .dbarchive/cycle2/chronicle-1.0.1-real.db /tmp/copy.db   # NEVER the original
+java -cp build/verify:build/classes:libs/sqlite-jdbc-3.46.0.0.jar:libs/slf4j-api-2.0.9.jar \
+    MigrationVerify /tmp/copy.db /tmp/migwork
+
+# Benchmarks (fresh database each repetition, new base-x each run)
+./tools/bench-config.sh chronicle
+python3 tools/benchmark.py --regions 8 --dy 12 --base-x 20000 --tag v4 \
+    --out benchmarks/cycle2/raw/chronicle-v4-r1.json
+```
+
+Query timings must be taken with the server **stopped**, on a **copy**, after
+`PRAGMA wal_checkpoint(TRUNCATE)`. On this 2-vCPU host, in-run timings are contaminated
+by the server itself and produced a spurious 2× "regression" that vanished when re-measured
+idle.
+
+## 13. Document index
+
+| Document | Contents |
+|---|---|
+| [PERFORMANCE.md](PERFORMANCE.md) | 1.1.0 measured results; 1.0.0 kept as history |
+| [RESULTS.md](../benchmarks/cycle2/RESULTS.md) | Full cycle-2 write-up, spreads, jar identity |
+| [BASELINE.md](../benchmarks/cycle2/BASELINE.md) | The 1.0.1 baseline and how it was measured |
+| [STAGE1-2.md](../benchmarks/cycle2/STAGE1-2.md) | Allocation work, instrumentation, the disproved regression |
+| [STAGE3-INDEXES.md](../benchmarks/cycle2/STAGE3-INDEXES.md) | Index study, every rejected variant |
+| [STAGE5-FAILURE-INJECTION.md](../benchmarks/cycle2/STAGE5-FAILURE-INJECTION.md) | Failure injection and the two bugs it found |
+| [DB-ARCHIVE.md](../benchmarks/cycle2/DB-ARCHIVE.md) | Hashes and regeneration of the archived databases |
+| [DATABASE.md](DATABASE.md) · [MIGRATION.md](MIGRATION.md) | Schema v4 and the upgrade path |
+| [TESTING.md](TESTING.md) · [ARCHITECTURE.md](ARCHITECTURE.md) | Test inventory and design |
+| [FINAL-REPORT-1.0.1.md](FINAL-REPORT-1.0.1.md) | The previous cycle, preserved |

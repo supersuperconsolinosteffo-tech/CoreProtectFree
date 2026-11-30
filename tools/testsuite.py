@@ -266,9 +266,19 @@ def approach(x, y, z):
 
     The server enforces reach distance, so a test that acts on a distant block
     would be rejected. This keeps every action a genuine, in-range player action.
+
+    After a teleport the client must also have the destination chunk before it can
+    place against a block there; otherwise mineflayer waits for a blockUpdate that
+    never arrives. Poll until the client knows the target block rather than sleeping
+    a fixed amount and hoping.
     """
     bot("tp", x=x + 0.5, y=y, z=z + 2.5)
     time.sleep(0.45)
+    deadline = time.time() + 5
+    while time.time() < deadline:
+        if bot("block", x=x, y=y, z=z).get("name"):
+            return
+        time.sleep(0.2)
 
 
 def place(item, ref, face):
@@ -1406,6 +1416,7 @@ def main():
     for name, fn in selected:
         t0 = time.time()
         try:
+            ensure_ready()
             fn()
             status, detail = "PASSED", ""
         except Failure as e:
@@ -1871,41 +1882,84 @@ def start_server(timeout=240):
     raise Failure(f"server did not come back within {timeout}s")
 
 
-def start_bot(name, port, timeout=90):
-    url = f"http://127.0.0.1:{port}"
-    payload = json.dumps({"op": "ping"}).encode()
+def stop_bots():
+    """Kill both clients and let their ports go free.
 
-    def alive():
-        try:
-            req = urllib.request.Request(url, data=payload,
-                                         headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=5) as r:
-                return r.status == 200
-        except Exception:
-            return False
+    A bot only exits when mineflayer reports the connection ended. If a stale client is
+    still holding the control port when a new one is spawned, the new process dies on
+    EADDRINUSE and the server then kicks the old one for a duplicate login, leaving no
+    client at all. Killing them explicitly makes the restart deterministic.
+    """
+    subprocess.run(["pkill", "-f", "node bot.js"], check=False)
+    time.sleep(2)
 
-    if alive():
+
+def bot_ready(port):
+    """True only when the client has actually spawned into the world.
+
+    The control API starts listening before the Minecraft connection is established, so
+    an HTTP 200 alone is not readiness -- acting on it races the join and produces
+    'blockUpdate did not fire' timeouts. bot.js sets ready on the spawn event.
+    """
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{port}",
+                                     data=json.dumps({"op": "ping"}).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            data = json.loads(r.read().decode())
+        return bool(data.get("ready")) and data.get("pos") is not None
+    except Exception:
+        return False
+
+
+def start_bot(name, port, timeout=120):
+    if bot_ready(port):
         return
     _spawn(["node", "bot.js"], BOT_DIR, os.path.join(BOT_DIR, f"bot-{port}.out"),
            env={"BOT_NAME": name, "BOT_CONTROL_PORT": str(port)})
     deadline = time.time() + timeout
     while time.time() < deadline:
         time.sleep(2.0)
-        if alive():
-            time.sleep(3.0)          # let the spawn settle before teleporting
+        if bot_ready(port):
+            # The server must agree the player is online, not just the client.
+            wait_for(lambda: name in rcon("list"), 30, f"{name} to appear in /list")
+            time.sleep(3.0)          # let chunk data settle before teleporting
             return
-    raise Failure(f"bot {name} did not reconnect within {timeout}s")
+    raise Failure(f"bot {name} did not spawn within {timeout}s")
 
 
 def restart_server():
     """Stop, start, reconnect both real clients and restore their operator status."""
     stop_server()
+    stop_bots()
     start_server()
     start_bot("TestBot", 25580)
     start_bot("TestBotB", 25581)
     rcon("op TestBot")
     rcon("op TestBotB")
     time.sleep(1.0)
+
+
+def ensure_ready():
+    """Repair the harness between tests so one failure cannot cascade.
+
+    A test that legitimately fails is still recorded as FAILED; this only prevents a
+    dead server or client from turning every later test into a meaningless
+    'connection refused'.
+    """
+    if not server_alive():
+        print("       [harness] server is down; restarting")
+        restart_server()
+        return
+    for name, port in (("TestBot", 25580), ("TestBotB", 25581)):
+        if not bot_ready(port):
+            print(f"       [harness] {name} is not in the world; reconnecting")
+            stop_bots()
+            start_bot("TestBot", 25580)
+            start_bot("TestBotB", 25581)
+            rcon("op TestBot")
+            rcon("op TestBotB")
+            return
 
 
 def rw_db(timeout=20000):

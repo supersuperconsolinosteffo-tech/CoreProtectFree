@@ -117,6 +117,7 @@ See [docs/SECURITY.md](docs/SECURITY.md).
 | [Security](docs/SECURITY.md) | [Architecture](docs/ARCHITECTURE.md) |
 | [Testing](docs/TESTING.md) | [Changelog](docs/CHANGELOG.md) |
 | [Static analysis](docs/STATIC-ANALYSIS.md) | [**Final report**](docs/FINAL-REPORT.md) |
+| [Cycle-2 benchmark results](benchmarks/cycle2/RESULTS.md) | [Failure injection](benchmarks/cycle2/STAGE5-FAILURE-INJECTION.md) |
 
 ## Building
 
