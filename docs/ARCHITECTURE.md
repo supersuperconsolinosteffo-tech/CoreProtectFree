@@ -167,3 +167,34 @@ Indexes only. `ix_event_op` becomes partial (`WHERE op >= 0`); `ix_event_actor_s
 swap is transactional, and the partial index is detected from stored DDL rather than the
 version marker so an interrupted migration self-repairs. See
 [`MIGRATION.md`](MIGRATION.md).
+
+### Overflow durability and sequence ownership (`storage/LoggingPipeline`, `EventStore`)
+
+The failure path is part of the architecture, not an afterthought, and stage 5 changed
+two things there.
+
+**A spill is acknowledged only once it is on stable storage.** `appendSpill` writes the
+batch, then `flush()`es the buffer and `sync()`es the file descriptor *before* counting
+the records as spilled. If any of that fails, the records are counted as `dropped` and
+the loss is logged at SEVERE with the record count. Previously the counter was
+incremented inside the write loop, so a failing close — what a full disk does — left the
+same records counted as both saved and lost. The invariant the counters now satisfy is:
+
+```
+submitted = written + queued + spilled + dropped
+```
+
+with `spilled` meaning "durable in the spill file, awaiting replay" and `dropped` meaning
+"could not be saved anywhere, and the operator was told". This costs nothing in a healthy
+run: `appendSpill` is only reached after a batch has failed three times or the queue has
+overflowed.
+
+**Sequence numbers are owned by the capture counter, not by the database.** `seq` is
+assigned when the event is captured, and `initialize()` re-seeds the counter from
+`MAX(seq)` on startup. Spilled records never reached the database, so that seed can be
+below numbers already handed out. `replaySpill()` therefore calls
+`EventStore.advanceSequencePast(seq)` for every decoded record before any new capture can
+happen, using `AtomicLong.accumulateAndGet(seq + 1, Math::max)` so the floor only ever
+rises. Without it, a replay followed by new captures produced two rows with one `seq`,
+which is ambiguous for `ORDER BY seq` and wrong for `seq > ?` windows — the ordering that
+rollback and restore depend on. T42 pins this and fails on the pre-fix build.

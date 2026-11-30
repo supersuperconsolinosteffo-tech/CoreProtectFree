@@ -1434,11 +1434,26 @@ def main():
                     merged[r["test"]] = r
         except (ValueError, OSError):
             pass
-    jar = os.path.join(ROOT, "build", "Chronicle-1.1.0.jar")
+    # Hash the jar the server actually loaded, not a jar that merely happens to exist
+    # in a build directory. CI builds with Maven into target/, the offline toolchain
+    # builds into build/, and both deploy into the server's plugins directory.
+    import glob
+    import hashlib
+    candidates = []
+    for pattern in (os.path.join(SERVER, "plugins", "Chronicle-*.jar"),
+                    os.path.join(ROOT, "build", "Chronicle-*.jar"),
+                    os.path.join(ROOT, "target", "Chronicle-*.jar")):
+        found = [c for c in sorted(glob.glob(pattern))
+                 if not c.endswith(("-sources.jar", "-javadoc.jar"))]
+        if found:
+            candidates = found
+            break
+    jar = candidates[0] if candidates else None
     digest = None
-    if os.path.exists(jar):
-        import hashlib
+    if jar and os.path.exists(jar):
         digest = hashlib.sha256(open(jar, "rb").read()).hexdigest()
+    if len(candidates) > 1:
+        print(f"WARNING: {len(candidates)} Chronicle jars deployed; hashing {jar}")
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     for r in RESULTS:
         r["jar_sha256"] = digest
@@ -1448,6 +1463,7 @@ def main():
         json.dump({"environment": {"server": "Paper 1.21-99", "api": "1.21-R0.1-SNAPSHOT",
                                    "client": "mineflayer (real protocol client)",
                                    "database": "SQLite WAL",
+                                   "jar_path": jar,
                                    "jar_sha256": digest},
                    "results": [merged[k] for k in sorted(merged)]}, fh, indent=2)
     print(f"results written to {out} ({len(merged)} total recorded)")
