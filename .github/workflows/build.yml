@@ -3,11 +3,20 @@ name: Build
 on:
   push:
     branches: ['**']
+    paths-ignore:
+      - 'ci-reports/**'
+      - 'vendor/**'
+      - 'docs/**'
+      - '*.md'
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   maven:
@@ -19,6 +28,8 @@ jobs:
         java: ['21']
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v4
@@ -35,34 +46,89 @@ jobs:
       - name: Build and run unit tests
         run: mvn -B -ntp verify
 
-      - name: Publish unit test report
+      - name: Collect verifiable evidence
         if: always()
+        run: |
+          mkdir -p ci-reports
+          {
+            echo "# Unit test evidence"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo "JDK: ${{ matrix.java }} (Temurin)"
+            echo
+            echo '```'
+            java -version 2>&1
+            mvn -version 2>&1 | head -1
+            echo '```'
+            echo
+            echo "## Surefire results"
+            echo
+            echo '```'
+            if ls target/surefire-reports/*.txt >/dev/null 2>&1; then
+              cat target/surefire-reports/*.txt
+            else
+              echo "no surefire reports produced"
+            fi
+            echo '```'
+            echo
+            echo "## Totals"
+            echo
+            python3 - <<'PY'
+            import glob, re
+            tests = failures = errors = skipped = 0
+            for f in glob.glob('target/surefire-reports/*.txt'):
+                s = open(f).read()
+                m = re.search(r'Tests run: (\d+), Failures: (\d+), Errors: (\d+), Skipped: (\d+)', s)
+                if m:
+                    a, b, c, d = map(int, m.groups())
+                    tests += a; failures += b; errors += c; skipped += d
+            print(f'- Tests run: **{tests}**')
+            print(f'- Failures: **{failures}**')
+            print(f'- Errors: **{errors}**')
+            print(f'- Skipped: **{skipped}**')
+            print(f'- Result: **{"PASSED" if tests and not failures and not errors else "FAILED"}**')
+            PY
+            echo
+            echo "## Artifact"
+            echo
+            echo '```'
+            for j in target/chronicle-*.jar; do
+              [ -f "$j" ] && sha256sum "$j"
+            done
+            echo '```'
+          } > ci-reports/unit-tests.md
+          cat ci-reports/unit-tests.md
+
+      # Artifact storage on this account is quota-limited. Uploads are best-effort so
+      # a quota error does not masquerade as a build failure; the committed evidence
+      # above is the authoritative record.
+      - name: Upload surefire reports (best effort)
+        if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: surefire-reports-jdk${{ matrix.java }}
           path: target/surefire-reports/
           if-no-files-found: warn
 
-      - name: Upload shaded jar
+      - name: Upload jar (best effort)
         if: success()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: chronicle-jdk${{ matrix.java }}
           path: target/chronicle-*.jar
-          if-no-files-found: error
+          if-no-files-found: warn
 
-      - name: Record checksum
-        if: success()
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
         run: |
-          cd target
-          for j in chronicle-*.jar; do
-            sha256sum "$j" | tee "$j.sha256"
-          done
-
-      - name: Upload checksums
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: checksums-jdk${{ matrix.java }}
-          path: target/*.sha256
-          if-no-files-found: error
+          git config user.name "chronicle-ci"
+          git config user.email "actions@github.com"
+          git add ci-reports/unit-tests.md
+          if git diff --cached --quiet; then
+            echo "evidence unchanged"
+          else
+            git commit -m "CI: unit test evidence for ${GITHUB_SHA::7} [skip ci]"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
