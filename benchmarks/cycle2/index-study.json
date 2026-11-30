@@ -1,0 +1,1530 @@
+{
+  "source": ".dbarchive/cycle2/chronicle-stage2-fresh.db",
+  "variants": {
+    "actor_seq_added": {
+      "file_bytes": 106246144,
+      "objects": {
+        "chr_activity": 16384,
+        "chr_actor": 4096,
+        "chr_checkpoint": 4096,
+        "chr_event": 44101632,
+        "chr_material": 4096,
+        "chr_meta": 4096,
+        "chr_operation": 4096,
+        "chr_operation_record": 4096,
+        "chr_saved_query": 4096,
+        "chr_world": 4096,
+        "ix_event_actor": 7421952,
+        "ix_event_actor_seq": 5988352,
+        "ix_event_cat": 7417856,
+        "ix_event_loc": 11141120,
+        "ix_event_op": 4096,
+        "ix_event_seq": 5525504,
+        "ix_event_time": 6950912,
+        "ix_event_x_time": 8335360,
+        "ix_event_xyz": 9248768,
+        "ix_operation_created": 4096,
+        "ix_oprec_op": 4096,
+        "sqlite_autoindex_chr_activity_1": 12288,
+        "sqlite_autoindex_chr_actor_1": 4096,
+        "sqlite_autoindex_chr_checkpoint_1": 4096,
+        "sqlite_autoindex_chr_material_1": 4096,
+        "sqlite_autoindex_chr_meta_1": 4096,
+        "sqlite_autoindex_chr_saved_query_1": 4096,
+        "sqlite_autoindex_chr_world_1": 4096,
+        "sqlite_schema": 12288,
+        "sqlite_sequence": 4096
+      },
+      "queries": {
+        "actor_count_window": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_actor (actor=? AND time>? AND time<?)"
+          ],
+          "rows": 1
+        },
+        "actor_no_time": {
+          "median_ms": 0.486,
+          "min_ms": 0.467,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 200
+        },
+        "actor_old_window": {
+          "median_ms": 0.01,
+          "min_ms": 0.01,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>? AND time<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "actor_time": {
+          "median_ms": 417.827,
+          "min_ms": 394.368,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "box": {
+          "median_ms": 9.222,
+          "min_ms": 9.151,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "SEARCH w USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "by_op": {
+          "median_ms": 131.718,
+          "min_ms": 127.984,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 0
+        },
+        "by_op_guarded": {
+          "median_ms": 0.006,
+          "min_ms": 0.006,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_op (op=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 0
+        },
+        "category_time": {
+          "median_ms": 10.968,
+          "min_ms": 10.769,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_cat (category=? AND time>?)"
+          ],
+          "rows": 308508
+        },
+        "point_newest": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_xyz (x=? AND z=? AND y=?)"
+          ],
+          "rows": 0
+        },
+        "radius": {
+          "median_ms": 9.548,
+          "min_ms": 9.466,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "seq_order": {
+          "median_ms": 0.503,
+          "min_ms": 0.467,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "time_filtered_x": {
+          "median_ms": 26.708,
+          "min_ms": 25.973,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_x_time (x>? AND x<?)"
+          ],
+          "rows": 308508
+        },
+        "time_only": {
+          "median_ms": 0.535,
+          "min_ms": 0.465,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "world_old_window": {
+          "median_ms": 43.957,
+          "min_ms": 43.171,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "world_only": {
+          "median_ms": 230.835,
+          "min_ms": 215.115,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_time": {
+          "median_ms": 171.084,
+          "min_ms": 164.242,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_xrange": {
+          "median_ms": 38.673,
+          "min_ms": 36.338,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=? AND x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "x_range": {
+          "median_ms": 27.711,
+          "min_ms": 27.234,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_xyz (x>? AND x<?)"
+          ],
+          "rows": 462974
+        }
+      },
+      "rows": 462974
+    },
+    "actor_seq_only": {
+      "file_bytes": 98824192,
+      "objects": {
+        "chr_activity": 16384,
+        "chr_actor": 4096,
+        "chr_checkpoint": 4096,
+        "chr_event": 44101632,
+        "chr_material": 4096,
+        "chr_meta": 4096,
+        "chr_operation": 4096,
+        "chr_operation_record": 4096,
+        "chr_saved_query": 4096,
+        "chr_world": 4096,
+        "ix_event_actor_seq": 5988352,
+        "ix_event_cat": 7417856,
+        "ix_event_loc": 11141120,
+        "ix_event_op": 4096,
+        "ix_event_seq": 5525504,
+        "ix_event_time": 6950912,
+        "ix_event_x_time": 8335360,
+        "ix_event_xyz": 9248768,
+        "ix_operation_created": 4096,
+        "ix_oprec_op": 4096,
+        "sqlite_autoindex_chr_activity_1": 12288,
+        "sqlite_autoindex_chr_actor_1": 4096,
+        "sqlite_autoindex_chr_checkpoint_1": 4096,
+        "sqlite_autoindex_chr_material_1": 4096,
+        "sqlite_autoindex_chr_meta_1": 4096,
+        "sqlite_autoindex_chr_saved_query_1": 4096,
+        "sqlite_autoindex_chr_world_1": 4096,
+        "sqlite_schema": 12288,
+        "sqlite_sequence": 4096
+      },
+      "queries": {
+        "actor_count_window": {
+          "median_ms": 62.067,
+          "min_ms": 56.629,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 1
+        },
+        "actor_no_time": {
+          "median_ms": 0.488,
+          "min_ms": 0.466,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 200
+        },
+        "actor_old_window": {
+          "median_ms": 132.613,
+          "min_ms": 128.794,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 1
+        },
+        "actor_time": {
+          "median_ms": 0.563,
+          "min_ms": 0.479,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 200
+        },
+        "box": {
+          "median_ms": 14.969,
+          "min_ms": 9.816,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "SEARCH w USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "by_op": {
+          "median_ms": 144.779,
+          "min_ms": 128.808,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 0
+        },
+        "by_op_guarded": {
+          "median_ms": 0.006,
+          "min_ms": 0.006,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_op (op=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 0
+        },
+        "category_time": {
+          "median_ms": 15.82,
+          "min_ms": 12.165,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_cat (category=? AND time>?)"
+          ],
+          "rows": 308508
+        },
+        "point_newest": {
+          "median_ms": 0.007,
+          "min_ms": 0.007,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_xyz (x=? AND z=? AND y=?)"
+          ],
+          "rows": 0
+        },
+        "radius": {
+          "median_ms": 10.358,
+          "min_ms": 10.013,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "seq_order": {
+          "median_ms": 0.485,
+          "min_ms": 0.463,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "time_filtered_x": {
+          "median_ms": 31.753,
+          "min_ms": 26.407,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_x_time (x>? AND x<?)"
+          ],
+          "rows": 308508
+        },
+        "time_only": {
+          "median_ms": 0.733,
+          "min_ms": 0.574,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "world_old_window": {
+          "median_ms": 43.855,
+          "min_ms": 43.058,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "world_only": {
+          "median_ms": 221.832,
+          "min_ms": 213.493,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_time": {
+          "median_ms": 183.633,
+          "min_ms": 174.747,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_xrange": {
+          "median_ms": 38.992,
+          "min_ms": 35.686,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=? AND x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "x_range": {
+          "median_ms": 32.091,
+          "min_ms": 28.359,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_xyz (x>? AND x<?)"
+          ],
+          "rows": 462974
+        }
+      },
+      "rows": 462974
+    },
+    "additive": {
+      "file_bytes": 112230400,
+      "objects": {
+        "chr_activity": 16384,
+        "chr_actor": 4096,
+        "chr_checkpoint": 4096,
+        "chr_event": 44101632,
+        "chr_material": 4096,
+        "chr_meta": 4096,
+        "chr_operation": 4096,
+        "chr_operation_record": 4096,
+        "chr_saved_query": 4096,
+        "chr_world": 4096,
+        "ix_event_actor": 7421952,
+        "ix_event_actor_seq": 5988352,
+        "ix_event_cat": 7417856,
+        "ix_event_loc": 11141120,
+        "ix_event_op": 4096,
+        "ix_event_seq": 5525504,
+        "ix_event_time": 6950912,
+        "ix_event_world_seq": 5984256,
+        "ix_event_x_time": 8335360,
+        "ix_event_xyz": 9248768,
+        "ix_operation_created": 4096,
+        "ix_oprec_op": 4096,
+        "sqlite_autoindex_chr_activity_1": 12288,
+        "sqlite_autoindex_chr_actor_1": 4096,
+        "sqlite_autoindex_chr_checkpoint_1": 4096,
+        "sqlite_autoindex_chr_material_1": 4096,
+        "sqlite_autoindex_chr_meta_1": 4096,
+        "sqlite_autoindex_chr_saved_query_1": 4096,
+        "sqlite_autoindex_chr_world_1": 4096,
+        "sqlite_schema": 12288,
+        "sqlite_sequence": 4096
+      },
+      "queries": {
+        "actor_count_window": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_actor (actor=? AND time>? AND time<?)"
+          ],
+          "rows": 1
+        },
+        "actor_no_time": {
+          "median_ms": 0.5,
+          "min_ms": 0.473,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 200
+        },
+        "actor_old_window": {
+          "median_ms": 0.01,
+          "min_ms": 0.01,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>? AND time<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "actor_time": {
+          "median_ms": 425.571,
+          "min_ms": 395.034,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "box": {
+          "median_ms": 9.635,
+          "min_ms": 9.418,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "SEARCH w USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "by_op": {
+          "median_ms": 130.766,
+          "min_ms": 128.175,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 0
+        },
+        "by_op_guarded": {
+          "median_ms": 0.006,
+          "min_ms": 0.006,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_op (op=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 0
+        },
+        "category_time": {
+          "median_ms": 11.511,
+          "min_ms": 11.438,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_cat (category=? AND time>?)"
+          ],
+          "rows": 308508
+        },
+        "point_newest": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_xyz (x=? AND z=? AND y=?)"
+          ],
+          "rows": 0
+        },
+        "radius": {
+          "median_ms": 9.943,
+          "min_ms": 9.734,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "seq_order": {
+          "median_ms": 0.494,
+          "min_ms": 0.466,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "time_filtered_x": {
+          "median_ms": 28.212,
+          "min_ms": 26.739,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_x_time (x>? AND x<?)"
+          ],
+          "rows": 308508
+        },
+        "time_only": {
+          "median_ms": 0.497,
+          "min_ms": 0.469,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "world_old_window": {
+          "median_ms": 134.349,
+          "min_ms": 127.319,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_seq (world=?)"
+          ],
+          "rows": 1
+        },
+        "world_only": {
+          "median_ms": 0.495,
+          "min_ms": 0.472,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_seq (world=?)"
+          ],
+          "rows": 200
+        },
+        "world_time": {
+          "median_ms": 0.497,
+          "min_ms": 0.474,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_seq (world=?)"
+          ],
+          "rows": 200
+        },
+        "world_xrange": {
+          "median_ms": 36.887,
+          "min_ms": 35.638,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=? AND x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "x_range": {
+          "median_ms": 28.942,
+          "min_ms": 28.191,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_xyz (x>? AND x<?)"
+          ],
+          "rows": 462974
+        }
+      },
+      "rows": 462974
+    },
+    "as_is": {
+      "file_bytes": 112259072,
+      "objects": {
+        "chr_activity": 16384,
+        "chr_actor": 4096,
+        "chr_checkpoint": 4096,
+        "chr_event": 44101632,
+        "chr_material": 4096,
+        "chr_meta": 4096,
+        "chr_operation": 4096,
+        "chr_operation_record": 4096,
+        "chr_saved_query": 4096,
+        "chr_world": 4096,
+        "ix_event_actor": 8380416,
+        "ix_event_cat": 8441856,
+        "ix_event_loc": 12451840,
+        "ix_event_op": 5283840,
+        "ix_event_seq": 6299648,
+        "ix_event_time": 7942144,
+        "ix_event_x_time": 9101312,
+        "ix_event_xyz": 10145792,
+        "ix_operation_created": 4096,
+        "ix_oprec_op": 4096,
+        "sqlite_autoindex_chr_activity_1": 12288,
+        "sqlite_autoindex_chr_actor_1": 4096,
+        "sqlite_autoindex_chr_checkpoint_1": 4096,
+        "sqlite_autoindex_chr_material_1": 4096,
+        "sqlite_autoindex_chr_meta_1": 4096,
+        "sqlite_autoindex_chr_saved_query_1": 4096,
+        "sqlite_autoindex_chr_world_1": 4096,
+        "sqlite_schema": 12288,
+        "sqlite_sequence": 4096
+      },
+      "queries": {
+        "actor_count_window": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_actor (actor=? AND time>? AND time<?)"
+          ],
+          "rows": 1
+        },
+        "actor_no_time": {
+          "median_ms": 612.082,
+          "min_ms": 584.242,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "actor_old_window": {
+          "median_ms": 0.01,
+          "min_ms": 0.01,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>? AND time<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "actor_time": {
+          "median_ms": 410.194,
+          "min_ms": 384.888,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "box": {
+          "median_ms": 16.166,
+          "min_ms": 15.435,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "SEARCH w USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "by_op": {
+          "median_ms": 0.006,
+          "min_ms": 0.006,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_op (op=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 0
+        },
+        "by_op_guarded": {
+          "median_ms": 0.006,
+          "min_ms": 0.006,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_op (op=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 0
+        },
+        "category_time": {
+          "median_ms": 11.856,
+          "min_ms": 11.652,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_cat (category=? AND time>?)"
+          ],
+          "rows": 308508
+        },
+        "point_newest": {
+          "median_ms": 0.005,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_xyz (x=? AND z=? AND y=?)"
+          ],
+          "rows": 0
+        },
+        "radius": {
+          "median_ms": 10.994,
+          "min_ms": 9.901,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "seq_order": {
+          "median_ms": 0.488,
+          "min_ms": 0.469,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "time_filtered_x": {
+          "median_ms": 27.47,
+          "min_ms": 26.707,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_x_time (x>? AND x<?)"
+          ],
+          "rows": 308508
+        },
+        "time_only": {
+          "median_ms": 0.49,
+          "min_ms": 0.474,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "world_old_window": {
+          "median_ms": 50.362,
+          "min_ms": 43.975,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "world_only": {
+          "median_ms": 229.029,
+          "min_ms": 219.142,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_time": {
+          "median_ms": 181.098,
+          "min_ms": 169.522,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_xrange": {
+          "median_ms": 36.685,
+          "min_ms": 35.603,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=? AND x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "x_range": {
+          "median_ms": 34.955,
+          "min_ms": 29.13,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_xyz (x>? AND x<?)"
+          ],
+          "rows": 462974
+        }
+      },
+      "rows": 462974
+    },
+    "partial_op": {
+      "file_bytes": 100257792,
+      "objects": {
+        "chr_activity": 16384,
+        "chr_actor": 4096,
+        "chr_checkpoint": 4096,
+        "chr_event": 44101632,
+        "chr_material": 4096,
+        "chr_meta": 4096,
+        "chr_operation": 4096,
+        "chr_operation_record": 4096,
+        "chr_saved_query": 4096,
+        "chr_world": 4096,
+        "ix_event_actor": 7421952,
+        "ix_event_cat": 7417856,
+        "ix_event_loc": 11141120,
+        "ix_event_op": 4096,
+        "ix_event_seq": 5525504,
+        "ix_event_time": 6950912,
+        "ix_event_x_time": 8335360,
+        "ix_event_xyz": 9248768,
+        "ix_operation_created": 4096,
+        "ix_oprec_op": 4096,
+        "sqlite_autoindex_chr_activity_1": 12288,
+        "sqlite_autoindex_chr_actor_1": 4096,
+        "sqlite_autoindex_chr_checkpoint_1": 4096,
+        "sqlite_autoindex_chr_material_1": 4096,
+        "sqlite_autoindex_chr_meta_1": 4096,
+        "sqlite_autoindex_chr_saved_query_1": 4096,
+        "sqlite_autoindex_chr_world_1": 4096,
+        "sqlite_schema": 12288,
+        "sqlite_sequence": 4096
+      },
+      "queries": {
+        "actor_count_window": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_actor (actor=? AND time>? AND time<?)"
+          ],
+          "rows": 1
+        },
+        "actor_no_time": {
+          "median_ms": 617.718,
+          "min_ms": 582.654,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "actor_old_window": {
+          "median_ms": 0.01,
+          "min_ms": 0.01,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>? AND time<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "actor_time": {
+          "median_ms": 408.158,
+          "min_ms": 396.675,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "box": {
+          "median_ms": 9.771,
+          "min_ms": 9.424,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "SEARCH w USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "by_op": {
+          "median_ms": 134.417,
+          "min_ms": 131.124,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 0
+        },
+        "by_op_guarded": {
+          "median_ms": 0.006,
+          "min_ms": 0.006,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_op (op=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 0
+        },
+        "category_time": {
+          "median_ms": 11.28,
+          "min_ms": 11.058,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_cat (category=? AND time>?)"
+          ],
+          "rows": 308508
+        },
+        "point_newest": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_xyz (x=? AND z=? AND y=?)"
+          ],
+          "rows": 0
+        },
+        "radius": {
+          "median_ms": 9.85,
+          "min_ms": 9.695,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "seq_order": {
+          "median_ms": 0.487,
+          "min_ms": 0.468,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "time_filtered_x": {
+          "median_ms": 26.395,
+          "min_ms": 25.805,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_x_time (x>? AND x<?)"
+          ],
+          "rows": 308508
+        },
+        "time_only": {
+          "median_ms": 0.507,
+          "min_ms": 0.472,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "world_old_window": {
+          "median_ms": 43.557,
+          "min_ms": 42.841,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "world_only": {
+          "median_ms": 230.642,
+          "min_ms": 217.821,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_time": {
+          "median_ms": 174.708,
+          "min_ms": 166.184,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_xrange": {
+          "median_ms": 37.171,
+          "min_ms": 35.582,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=? AND x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "x_range": {
+          "median_ms": 28.796,
+          "min_ms": 27.902,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_xyz (x>? AND x<?)"
+          ],
+          "rows": 462974
+        }
+      },
+      "rows": 462974
+    },
+    "seq_trailing": {
+      "file_bytes": 93667328,
+      "objects": {
+        "chr_activity": 16384,
+        "chr_actor": 4096,
+        "chr_checkpoint": 4096,
+        "chr_event": 44101632,
+        "chr_material": 4096,
+        "chr_meta": 4096,
+        "chr_operation": 4096,
+        "chr_operation_record": 4096,
+        "chr_saved_query": 4096,
+        "chr_world": 4096,
+        "ix_event_actor_seq": 5988352,
+        "ix_event_cat": 7417856,
+        "ix_event_op": 4096,
+        "ix_event_seq": 5525504,
+        "ix_event_time": 6950912,
+        "ix_event_world_seq": 5984256,
+        "ix_event_x_time": 8335360,
+        "ix_event_xyz": 9248768,
+        "ix_operation_created": 4096,
+        "ix_oprec_op": 4096,
+        "sqlite_autoindex_chr_activity_1": 12288,
+        "sqlite_autoindex_chr_actor_1": 4096,
+        "sqlite_autoindex_chr_checkpoint_1": 4096,
+        "sqlite_autoindex_chr_material_1": 4096,
+        "sqlite_autoindex_chr_meta_1": 4096,
+        "sqlite_autoindex_chr_saved_query_1": 4096,
+        "sqlite_autoindex_chr_world_1": 4096,
+        "sqlite_schema": 12288,
+        "sqlite_sequence": 4096
+      },
+      "queries": {
+        "actor_count_window": {
+          "median_ms": 56.619,
+          "min_ms": 56.106,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 1
+        },
+        "actor_no_time": {
+          "median_ms": 0.527,
+          "min_ms": 0.471,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 200
+        },
+        "actor_old_window": {
+          "median_ms": 129.451,
+          "min_ms": 124.569,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 1
+        },
+        "actor_time": {
+          "median_ms": 0.503,
+          "min_ms": 0.473,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 200
+        },
+        "box": {
+          "median_ms": 11.951,
+          "min_ms": 9.571,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "SEARCH w USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "by_op": {
+          "median_ms": 135.793,
+          "min_ms": 128.208,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 0
+        },
+        "by_op_guarded": {
+          "median_ms": 0.009,
+          "min_ms": 0.006,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_op (op=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 0
+        },
+        "category_time": {
+          "median_ms": 11.625,
+          "min_ms": 11.475,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_cat (category=? AND time>?)"
+          ],
+          "rows": 308508
+        },
+        "point_newest": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_xyz (x=? AND z=? AND y=?)"
+          ],
+          "rows": 0
+        },
+        "radius": {
+          "median_ms": 10.587,
+          "min_ms": 9.976,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "seq_order": {
+          "median_ms": 0.58,
+          "min_ms": 0.47,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "time_filtered_x": {
+          "median_ms": 28.621,
+          "min_ms": 26.518,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_x_time (x>? AND x<?)"
+          ],
+          "rows": 308508
+        },
+        "time_only": {
+          "median_ms": 0.503,
+          "min_ms": 0.469,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "world_old_window": {
+          "median_ms": 134.74,
+          "min_ms": 126.903,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_seq (world=?)"
+          ],
+          "rows": 1
+        },
+        "world_only": {
+          "median_ms": 0.505,
+          "min_ms": 0.473,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_seq (world=?)"
+          ],
+          "rows": 200
+        },
+        "world_time": {
+          "median_ms": 0.502,
+          "min_ms": 0.474,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_seq (world=?)"
+          ],
+          "rows": 200
+        },
+        "world_xrange": {
+          "median_ms": 45.385,
+          "min_ms": 43.708,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_seq (world=?)"
+          ],
+          "rows": 200
+        },
+        "x_range": {
+          "median_ms": 35.348,
+          "min_ms": 30.982,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_xyz (x>? AND x<?)"
+          ],
+          "rows": 462974
+        }
+      },
+      "rows": 462974
+    },
+    "split_world": {
+      "file_bytes": 108507136,
+      "objects": {
+        "chr_activity": 16384,
+        "chr_actor": 4096,
+        "chr_checkpoint": 4096,
+        "chr_event": 44101632,
+        "chr_material": 4096,
+        "chr_meta": 4096,
+        "chr_operation": 4096,
+        "chr_operation_record": 4096,
+        "chr_saved_query": 4096,
+        "chr_world": 4096,
+        "ix_event_actor": 7421952,
+        "ix_event_actor_seq": 5988352,
+        "ix_event_cat": 7417856,
+        "ix_event_op": 4096,
+        "ix_event_seq": 5525504,
+        "ix_event_time": 6950912,
+        "ix_event_world_seq": 5984256,
+        "ix_event_world_time": 7417856,
+        "ix_event_x_time": 8335360,
+        "ix_event_xyz": 9248768,
+        "ix_operation_created": 4096,
+        "ix_oprec_op": 4096,
+        "sqlite_autoindex_chr_activity_1": 12288,
+        "sqlite_autoindex_chr_actor_1": 4096,
+        "sqlite_autoindex_chr_checkpoint_1": 4096,
+        "sqlite_autoindex_chr_material_1": 4096,
+        "sqlite_autoindex_chr_meta_1": 4096,
+        "sqlite_autoindex_chr_saved_query_1": 4096,
+        "sqlite_autoindex_chr_world_1": 4096,
+        "sqlite_schema": 12288,
+        "sqlite_sequence": 4096
+      },
+      "queries": {
+        "actor_count_window": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_actor (actor=? AND time>? AND time<?)"
+          ],
+          "rows": 1
+        },
+        "actor_no_time": {
+          "median_ms": 0.546,
+          "min_ms": 0.472,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor_seq (actor=?)"
+          ],
+          "rows": 200
+        },
+        "actor_old_window": {
+          "median_ms": 0.01,
+          "min_ms": 0.01,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>? AND time<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "actor_time": {
+          "median_ms": 405.96,
+          "min_ms": 393.695,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "box": {
+          "median_ms": 9.219,
+          "min_ms": 9.098,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "SEARCH w USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "by_op": {
+          "median_ms": 142.478,
+          "min_ms": 130.599,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 0
+        },
+        "by_op_guarded": {
+          "median_ms": 0.006,
+          "min_ms": 0.006,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_op (op=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 0
+        },
+        "category_time": {
+          "median_ms": 11.332,
+          "min_ms": 11.122,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_cat (category=? AND time>?)"
+          ],
+          "rows": 308508
+        },
+        "point_newest": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_xyz (x=? AND z=? AND y=?)"
+          ],
+          "rows": 0
+        },
+        "radius": {
+          "median_ms": 9.478,
+          "min_ms": 9.404,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "seq_order": {
+          "median_ms": 0.878,
+          "min_ms": 0.794,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "time_filtered_x": {
+          "median_ms": 26.773,
+          "min_ms": 26.413,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_x_time (x>? AND x<?)"
+          ],
+          "rows": 308508
+        },
+        "time_only": {
+          "median_ms": 0.506,
+          "min_ms": 0.468,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "world_old_window": {
+          "median_ms": 0.01,
+          "min_ms": 0.01,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_time (world=? AND time>? AND time<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "world_only": {
+          "median_ms": 0.611,
+          "min_ms": 0.495,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_seq (world=?)"
+          ],
+          "rows": 200
+        },
+        "world_time": {
+          "median_ms": 441.019,
+          "min_ms": 416.015,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_time (world=? AND time>?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_xrange": {
+          "median_ms": 44.707,
+          "min_ms": 42.715,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_world_seq (world=?)"
+          ],
+          "rows": 200
+        },
+        "x_range": {
+          "median_ms": 27.29,
+          "min_ms": 27.094,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_xyz (x>? AND x<?)"
+          ],
+          "rows": 462974
+        }
+      },
+      "rows": 462974
+    },
+    "vacuum_only": {
+      "file_bytes": 104878080,
+      "objects": {
+        "chr_activity": 16384,
+        "chr_actor": 4096,
+        "chr_checkpoint": 4096,
+        "chr_event": 44101632,
+        "chr_material": 4096,
+        "chr_meta": 4096,
+        "chr_operation": 4096,
+        "chr_operation_record": 4096,
+        "chr_saved_query": 4096,
+        "chr_world": 4096,
+        "ix_event_actor": 7421952,
+        "ix_event_cat": 7417856,
+        "ix_event_loc": 11141120,
+        "ix_event_op": 4624384,
+        "ix_event_seq": 5525504,
+        "ix_event_time": 6950912,
+        "ix_event_x_time": 8335360,
+        "ix_event_xyz": 9248768,
+        "ix_operation_created": 4096,
+        "ix_oprec_op": 4096,
+        "sqlite_autoindex_chr_activity_1": 12288,
+        "sqlite_autoindex_chr_actor_1": 4096,
+        "sqlite_autoindex_chr_checkpoint_1": 4096,
+        "sqlite_autoindex_chr_material_1": 4096,
+        "sqlite_autoindex_chr_meta_1": 4096,
+        "sqlite_autoindex_chr_saved_query_1": 4096,
+        "sqlite_autoindex_chr_world_1": 4096,
+        "sqlite_schema": 12288,
+        "sqlite_sequence": 4096
+      },
+      "queries": {
+        "actor_count_window": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_actor (actor=? AND time>? AND time<?)"
+          ],
+          "rows": 1
+        },
+        "actor_no_time": {
+          "median_ms": 641.888,
+          "min_ms": 609.52,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "actor_old_window": {
+          "median_ms": 0.02,
+          "min_ms": 0.014,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>? AND time<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "actor_time": {
+          "median_ms": 454.566,
+          "min_ms": 427.332,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_actor (actor=? AND time>?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "box": {
+          "median_ms": 10.231,
+          "min_ms": 9.568,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "SEARCH w USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "by_op": {
+          "median_ms": 0.01,
+          "min_ms": 0.01,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_op (op=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 0
+        },
+        "by_op_guarded": {
+          "median_ms": 0.011,
+          "min_ms": 0.009,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_op (op=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 0
+        },
+        "category_time": {
+          "median_ms": 14.956,
+          "min_ms": 12.215,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_cat (category=? AND time>?)"
+          ],
+          "rows": 308508
+        },
+        "point_newest": {
+          "median_ms": 0.004,
+          "min_ms": 0.004,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_xyz (x=? AND z=? AND y=?)"
+          ],
+          "rows": 0
+        },
+        "radius": {
+          "median_ms": 10.985,
+          "min_ms": 10.049,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_x_time (x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "seq_order": {
+          "median_ms": 0.727,
+          "min_ms": 0.502,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "time_filtered_x": {
+          "median_ms": 28.147,
+          "min_ms": 27.029,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_x_time (x>? AND x<?)"
+          ],
+          "rows": 308508
+        },
+        "time_only": {
+          "median_ms": 0.5,
+          "min_ms": 0.474,
+          "plan": [
+            "SCAN e USING INDEX ix_event_seq"
+          ],
+          "rows": 200
+        },
+        "world_old_window": {
+          "median_ms": 77.423,
+          "min_ms": 76.564,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 1
+        },
+        "world_only": {
+          "median_ms": 237.841,
+          "min_ms": 225.721,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_time": {
+          "median_ms": 179.438,
+          "min_ms": 172.274,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "world_xrange": {
+          "median_ms": 40.382,
+          "min_ms": 37.267,
+          "plan": [
+            "SEARCH e USING INDEX ix_event_loc (world=? AND x>? AND x<?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "rows": 200
+        },
+        "x_range": {
+          "median_ms": 29.615,
+          "min_ms": 28.83,
+          "plan": [
+            "SEARCH e USING COVERING INDEX ix_event_xyz (x>? AND x<?)"
+          ],
+          "rows": 462974
+        }
+      },
+      "rows": 462974
+    }
+  }
+}

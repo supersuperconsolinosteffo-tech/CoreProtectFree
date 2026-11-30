@@ -542,7 +542,12 @@ public final class EventStore {
             w.append(" AND e.reverted = 0");
         }
         if (q.operationId >= 0) {
-            w.append(" AND e.op = ?");
+            // "op >= 0" is redundant for correctness (operationId is already >= 0) but
+            // required for the planner: SQLite cannot prove that a bound parameter
+            // satisfies a partial index's WHERE clause, so without this literal the
+            // partial ix_event_op is unusable and the query degrades to a full scan
+            // (measured 0.006 ms -> 134 ms on 462,974 rows).
+            w.append(" AND e.op >= 0 AND e.op = ?");
             params.add(q.operationId);
         }
         if (!q.textIncludePrefixes.isEmpty()) {

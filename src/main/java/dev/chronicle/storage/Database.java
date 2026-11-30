@@ -24,7 +24,7 @@ import java.util.logging.Logger;
 public final class Database implements AutoCloseable {
 
     /** Current schema version. Bump and add a migration step for every structural change. */
-    public static final int SCHEMA_VERSION = 3;
+    public static final int SCHEMA_VERSION = 4;
 
     private final Logger log;
     private final SqlDialect dialect;
@@ -205,6 +205,9 @@ public final class Database implements AutoCloseable {
             if (current < 3) {
                 migrateTo3();
             }
+            if (current < 4) {
+                migrateTo4();
+            }
             writeStringMeta("schema_version", Integer.toString(SCHEMA_VERSION));
         }
     }
@@ -269,6 +272,88 @@ public final class Database implements AutoCloseable {
         });
         log.info("Added coordinate-leading and covering (x, time) event indexes "
                 + "(schema v3)");
+    }
+
+    /**
+     * v4 prunes the operation index and adds an actor/seq index.
+     *
+     * <p><b>No table, column or row changes.</b> Only indexes are touched, so every
+     * existing record stays byte-identical and queryable, and a downgrade to 1.0.1 reads
+     * the same rows (it simply sees an extra index and a partial one it can still use for
+     * {@code op = -1} scans).</p>
+     *
+     * <p>Evidence, measured on a copy of a real 462,974-row database
+     * ({@code benchmarks/cycle2/index-study.json}), against a VACUUM-only control so
+     * compaction is not misattributed to the index change:</p>
+     * <ul>
+     *   <li>{@code ix_event_op} held 4,620,288 bytes while zero rows had {@code op >= 0}.
+     *       A partial index removes them.</li>
+     *   <li>{@code WHERE actor=? ORDER BY seq DESC LIMIT 200} took 612 ms because
+     *       {@code (actor, time)} cannot supply the ordering, forcing a sort of every
+     *       matching row. Adding {@code (actor, seq)} made it 0.486 ms.</li>
+     *   <li>File size 112,259,072 -&gt; 106,246,144 bytes.</li>
+     * </ul>
+     *
+     * <p>Rejected alternatives, with the measurements that rejected them: replacing
+     * {@code (actor, time)} outright made a narrow old window go 0.010 ms -&gt; 129 ms and
+     * an actor count 0.004 ms -&gt; 56 ms; dropping the world index made a time-filtered
+     * x-range 1.9x slower; adding {@code (world, seq)} made an old world window
+     * 50 ms -&gt; 130 ms; dropping {@code ix_event_seq} made {@code ORDER BY seq}
+     * 0.5 ms -&gt; 610 ms.</p>
+     *
+     * <p><b>Resumability.</b> Every step is idempotent and the whole swap runs in one
+     * transaction, so an interrupted migration either completed or left the old index
+     * intact. The schema version is written only after this returns, so a crash at any
+     * point causes the migration to be attempted again on the next start. The partial
+     * index is detected from its stored SQL rather than from the version marker, so a
+     * database that was interrupted mid-swap is still repaired correctly.</p>
+     */
+    private void migrateTo4() {
+        // Step 1: additive, safe to run twice, and useful even if step 2 is interrupted.
+        writeAutoCommit(c -> {
+            try (Statement st = c.createStatement()) {
+                st.execute("CREATE INDEX IF NOT EXISTS ix_event_actor_seq ON "
+                        + table("event") + " (actor, seq)");
+            }
+            return null;
+        });
+        // Step 2: swap the full op index for a partial one, atomically.
+        if (!opIndexIsPartial()) {
+            write(c -> {
+                try (Statement st = c.createStatement()) {
+                    st.execute("DROP INDEX IF EXISTS ix_event_op");
+                    st.execute("CREATE INDEX ix_event_op ON " + table("event")
+                            + " (op) WHERE op >= 0");
+                }
+                return null;
+            });
+        }
+        log.info("Schema v4: ix_event_op is now partial (op >= 0) and ix_event_actor_seq "
+                + "was added; no rows or columns were changed");
+    }
+
+    /**
+     * True when {@code ix_event_op} already carries the {@code op >= 0} filter.
+     *
+     * <p>Read from the stored DDL so an interrupted swap is detected even if the schema
+     * version marker was never advanced. On dialects without {@code sqlite_master} the
+     * answer is conservatively false, which only causes an idempotent re-create.</p>
+     */
+    private boolean opIndexIsPartial() {
+        if (!dialect.isSqlite()) {
+            return false;
+        }
+        return read(c -> {
+            try (Statement st = c.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT sql FROM sqlite_master "
+                         + "WHERE type='index' AND name='ix_event_op'")) {
+                if (rs.next()) {
+                    String sql = rs.getString(1);
+                    return sql != null && sql.toLowerCase(java.util.Locale.ROOT).contains("where");
+                }
+                return false;
+            }
+        });
     }
 
     /** True when the named table already has the named column. */
@@ -378,10 +463,25 @@ public final class Database implements AutoCloseable {
         s.add("CREATE INDEX IF NOT EXISTS ix_event_loc ON " + table("event")
                 + " (world, x, z, y, time)");
         s.add("CREATE INDEX IF NOT EXISTS ix_event_actor ON " + table("event") + " (actor, time)");
+        // Trailing seq serves "newest first for this actor" without a sort. Kept
+        // alongside (actor, time), not instead of it: replacing the time index made a
+        // narrow old time window 7,800x slower because the planner had to walk past
+        // every newer row. With both, the planner seeks for an old window and scans in
+        // order for a newest-first page. Measured: 612 ms -> 0.486 ms, old window
+        // unchanged at 0.010 ms.
+        s.add("CREATE INDEX IF NOT EXISTS ix_event_actor_seq ON " + table("event")
+                + " (actor, seq)");
         s.add("CREATE INDEX IF NOT EXISTS ix_event_time ON " + table("event") + " (time)");
         s.add("CREATE INDEX IF NOT EXISTS ix_event_cat ON " + table("event") + " (category, time)");
         s.add("CREATE INDEX IF NOT EXISTS ix_event_seq ON " + table("event") + " (seq)");
-        s.add("CREATE INDEX IF NOT EXISTS ix_event_op ON " + table("event") + " (op)");
+        // Partial: only rows actually attached to a recovery operation. Every event
+        // that has never been rolled back carries op = -1, so a full index stores one
+        // entry per event to answer a query that matches none of them. Measured on a
+        // real 462,974-row database: 4,620,288 bytes for zero usable entries.
+        // Queries that use it must state "op >= 0" so the planner can prove the
+        // predicate implies the index filter; EventStore does exactly that.
+        s.add("CREATE INDEX IF NOT EXISTS ix_event_op ON " + table("event")
+                + " (op) WHERE op >= 0");
         // Coordinate-leading: serves lookups that do not constrain the world, and
         // carries seq so "newest first at this block" needs no separate sort.
         s.add("CREATE INDEX IF NOT EXISTS ix_event_xyz ON " + table("event")
