@@ -38,6 +38,25 @@ only 4.21% of baseline execution samples. No overall-server speedup is claimed.
   field-comparing memo; the activity aggregate uses a typed key instead of a concatenated
   String that was split and parsed back into six integers.
 
+### Fixed
+
+Both are pre-existing defects in the overflow path (present since 1.0.0), found by the
+new failure-injection tests. See `benchmarks/cycle2/STAGE5-FAILURE-INJECTION.md`.
+
+- **A spill/replay restart could issue the same sequence number twice.** The capture
+  counter was re-seeded from `MAX(seq)` in the database, but spilled records never
+  reached the database, so the seed sat below numbers already handed to records in the
+  spill file. After replay, new captures reused those numbers: a measured episode left
+  6 duplicate `seq` values (619 in an earlier, longer run). `seq` is the ordering key for
+  rollback, restore and `seq > ?` windows, so duplicates made that order ambiguous.
+  Replayed numbers are now claimed before any new capture, monotonically.
+- **A full disk reported lost records as both spilled and dropped.** `spilled` was
+  incremented before the buffered stream was flushed, so records that a failing close
+  then lost were counted as saved *and* as dropped, and the counters could not be
+  reconciled. Records are now counted as spilled only after a successful flush, `sync()`
+  and close — which also makes the spill durable against power loss rather than merely
+  handed to the page cache. Failure path only; the happy path is unchanged.
+
 ### Added
 
 - **`/chronicle perf`** (permission `chronicle.perf`, default op): machine-readable
@@ -54,6 +73,13 @@ only 4.21% of baseline execution samples. No overall-server speedup is claimed.
 - Real-server tests T33–T38: non-default block-state fidelity with exact rollback, v1/v2
   coexistence, an 8,192-block burst with exact accounting, two concurrent actors, perf
   counter reconciliation, and burst durability across a graceful restart.
+- Real-server failure-injection tests T39–T42: database held unwritable by another
+  process, a worker exception raised inside the writer's transaction, a genuinely full
+  spill sink (`/dev/full`, real ENOSPC), and sequence-uniqueness across a replay
+  restart. The recoverable cases must lose **zero** records; the unrecoverable case must
+  report every lost record at ERROR/SEVERE and keep the server up.
+- The suite now restarts the server itself after the tests that stop it, so all 42 tests
+  run in a single invocation, locally and in CI.
 
 ### Upgrade notes
 

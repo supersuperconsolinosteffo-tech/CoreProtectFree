@@ -46,6 +46,35 @@ jobs:
       - name: Build and run unit tests
         run: mvn -B -ntp verify
 
+      - name: Exhaustive offline verifiers
+        run: |
+          mkdir -p ci-reports target/verify
+          # These are brute-force property checks, far larger than the JUnit sample:
+          # every tag/varint/UUID boundary in the payload codec and every histogram
+          # bucket edge. They need no server and no database.
+          javac -d target/verify -cp target/classes \
+            tools/verify/CodecVerify.java tools/verify/HistogramVerify.java
+          # Both verifiers System.exit(1) on any failed check. Capture the exit codes
+          # explicitly: piping them straight into tee would mask a failure.
+          set +e
+          java -cp target/verify:target/classes CodecVerify > /tmp/codec.txt 2>&1; C=$?
+          java -cp target/verify:target/classes HistogramVerify > /tmp/hist.txt 2>&1; H=$?
+          set -e
+          {
+            echo "# Offline verifier evidence"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}  JDK: ${{ matrix.java }}"
+            echo
+            echo '```'
+            cat /tmp/codec.txt
+            echo
+            cat /tmp/hist.txt
+            echo
+            echo "exit codes: CodecVerify=$C HistogramVerify=$H"
+            echo '```'
+          } | tee ci-reports/verifiers.md
+          [ "$C" -eq 0 ] && [ "$H" -eq 0 ]
+
       - name: Collect verifiable evidence
         if: always()
         run: |
@@ -129,5 +158,5 @@ jobs:
         run: |
           bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
             "CI: unit test evidence for ${GITHUB_SHA::7} [skip ci]" \
-            ci-reports/unit-tests.md
+            ci-reports/unit-tests.md ci-reports/verifiers.md
 

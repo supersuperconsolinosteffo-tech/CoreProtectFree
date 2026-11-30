@@ -150,21 +150,32 @@ jobs:
           grep -E 'Chronicle|Done \(' server.out | tail -10
           grep -q 'Done (' server.out || { tail -40 server.out; exit 1; }
 
-      - name: Start bot
+      - name: Start bots
         run: |
           cd .testbot
           nohup node bot.js > bot.out 2>&1 &
-          sleep 15
+          BOT_NAME=TestBotB BOT_CONTROL_PORT=25581 nohup node bot.js > bot-b.out 2>&1 &
+          sleep 20
           curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' \
             -d '{"op":"ping"}' || { cat bot.out; exit 1; }
+          curl -fsS -X POST localhost:25581 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot-b.out; exit 1; }
 
       - name: Run integration suite
         id: suite
         run: |
           python3 tools/rcon.py "op TestBot" || true
+          python3 tools/rcon.py "op TestBotB" || true
           set +e
+          # T28 and T38 stop the server and restart it themselves, and T39-T42 do the
+          # same, so the whole suite runs in one invocation. Excluded here:
+          #   T06  ABA ordering probe, superseded by T35's exact-count burst check
+          #   T20  idle drain check, superseded by T38 under real queue pressure
+          #   T23  needs a real CoreProtect database, which is not redistributable
           python3 tools/testsuite.py \
-            T01 T02 T03 T04 T05 T07 T08 T09 T10 T11 T12 T13 T14 T15 T16 T17 T18 T19 T21 T22 T24 T25 T26 T27 T30 T31 \
+            T01 T02 T03 T04 T05 T07 T08 T09 T10 T11 T12 T13 T14 T15 T16 T17 T18 T19 \
+            T21 T22 T24 T25 T26 T27 T28 T29 T30 T31 T32 T33 T34 T35 T36 T37 T38 \
+            T39 T40 T41 T42 \
             | tee suite.out
           CODE=${PIPESTATUS[0]}
           echo "exit=$CODE" >> "$GITHUB_OUTPUT"
@@ -201,7 +212,40 @@ jobs:
             echo '```'
             grep -a 'Chronicle' .testserver/server.out 2>/dev/null | tail -30 || true
             echo '```'
+            echo
+            echo "## Restarts performed by the suite (T28/T38/T39-T42)"
+            echo
+            echo '```'
+            grep -a 'Chronicle' .testserver/suite-server.out 2>/dev/null | tail -40 || true
+            echo '```'
+            echo
+            echo "## Failure-injection evidence"
+            echo
+            echo "T39-T42 deliberately break the database and the spill sink. The SEVERE"
+            echo "lines below are the expected, required reaction, not a defect:"
+            echo
+            echo '```'
+            grep -aE 'batch write failed|cannot write overflow spill file|replayed .* spilled' \
+              .testserver/logs/latest.log 2>/dev/null | tail -25 || true
+            echo '```'
+            echo
+            echo "## Machine-readable results"
+            echo
+            echo '```json'
+            python3 - <<'PY' 2>/dev/null || echo "no results file"
+          import json
+          d = json.load(open('build/test-results.json'))
+          rs = [r for r in d['results'] if not r['test'].endswith('-note')]
+          print(json.dumps({
+              "total": len(rs),
+              "passed": sum(1 for r in rs if r['status'] == 'PASSED'),
+              "failed": [r['test'] for r in rs if r['status'] != 'PASSED'],
+              "jar_sha256": sorted({r.get('jar_sha256') for r in rs}),
+          }, indent=2))
+          PY
+            echo '```'
           } > ci-reports/integration.md
+          cp build/test-results.json ci-reports/integration-results.json 2>/dev/null || true
           cat ci-reports/integration.md
 
       - name: Stop server
@@ -216,7 +260,8 @@ jobs:
         run: |
           bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
             "CI: integration evidence for ${GITHUB_SHA::7} [skip ci]" \
-            ci-reports/integration.md ci-reports/paper-download.txt ci-reports/npm-install.txt
+            ci-reports/integration.md ci-reports/integration-results.json \
+            ci-reports/paper-download.txt ci-reports/npm-install.txt
 
       - name: Fail if the suite failed
         if: always() && steps.suite.outputs.exit != '0'

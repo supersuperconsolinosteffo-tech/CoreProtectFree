@@ -153,10 +153,15 @@ class PayloadFormatCompatTest {
     @Test
     @DisplayName("36-char strings that only look like UUIDs stay strings")
     void uuidLookalikesAreNotCompacted() {
-        // Wrong characters at the dash positions, and invalid hex inside.
+        // Every fixture must be exactly 36 characters, or the test would prove nothing
+        // about the length guard. The codec compacts only when the dashes sit at
+        // 8/13/18/23 AND UUID.fromString(x).toString().equals(x).
         List<String> tricky = List.of(
+                // Right shape, invalid hex.
                 "zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz",
-                "3b9992de2796-4051-88d0-38c43fbdc8fc-xx",
+                // 36 chars, but the first dash is at index 9, so it is not canonical.
+                "3b9992de2-796-4051-88d0-38c43fbdc8fc",
+                // A genuine all-zero UUID: compacted, and must still come back verbatim.
                 "00000000-0000-0000-0000-000000000000");
         for (String s : tricky) {
             assertEquals(36, s.length());

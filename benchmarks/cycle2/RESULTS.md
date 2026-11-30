@@ -41,7 +41,7 @@ Three builds, identical conditions, fresh database each time, 3 repetitions:
 | 1.0.1 pristine | `bdd3a158bacc…` | Rebuilt from `checkpoint-baseline`, **byte-identical** to the released offline build |
 | 1.0.1 instrumented | `42b6f93b6e99…` | 1.0.1 + measurement only (`tools/instrument-baseline.py`) |
 | Optimised, schema v4 (**the build actually benchmarked**) | `9f2dbdc9460f…` | All cycle-2 optimisations + the same measurement |
-| Released 1.1.0 (**the build actually verified**) | `a55c03a09eea…` | The above, version bumped to 1.1.0, plus one help line |
+| Released 1.1.0 (**the build actually verified**) | `7f7a4e7b006c…` | The above, version bumped to 1.1.0, plus one help line |
 
 The instrumented baseline is essential: comparing an optimised build against an
 uninstrumented one would conflate the cost of measuring with the cost of the code.
@@ -53,23 +53,36 @@ The benchmark repetitions were run **before** the version bump, on
 `Chronicle-1.0.1.jar` because its `plugin.yml` said 1.0.1. Its *code* is the v4 code
 that shipped as 1.1.0. The 38-test integration suite and all three offline verifiers
 were run on the released jar
-`a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49`.
+`7f7a4e7b006c0834aaae10b454699c197eee3ea2d32233933502f1a29062a593`.
 
-Rather than assert those are "the same", the two jars were compared entry by entry:
+Rather than assert those are "the same", the two jars were compared entry by entry.
+Both contain **254 entries**, neither has an entry the other lacks, and **247 are
+byte-identical**. The 7 that differ, and exactly why:
 
-- Both contain **254 entries**; neither has an entry the other lacks.
-- **250 entries are byte-identical**, including every class on the capture,
-  serialization, storage, query and migration paths.
-- Exactly **4 differ**: `plugin.yml` (the version string), `lang/en_US.yml` and
-  `lang/it_IT.yml` (a new `help.perf` line), and
-  `dev/chronicle/command/ChronicleCommand.class`.
-- That class grows by **22 bytes**, and walking its constant pool shows the *only*
-  added constant is the string `help.perf`; the descriptor multiset is unchanged.
-  The change is one more element in the help array.
+| Entry | Difference |
+|---|---|
+| `plugin.yml` | version string 1.0.1 → 1.1.0 |
+| `lang/en_US.yml`, `lang/it_IT.yml` | one new `help.perf` line |
+| `ChronicleCommand.class` | +22 B; the only added constant-pool entry is the string `help.perf` (one more element in the help array) |
+| `EventStore.class` | +270 B; adds `advanceSequencePast` (`AtomicLong.accumulateAndGet`) |
+| `LoggingPipeline.class` | +284 B; `flush`/`getFD`/`sync` in `appendSpill`, and the `advanceSequencePast` call in `replaySpill` |
+| `EventStore$ActivityKey.class` | **same size, 7 bytes differ, all inside `LineNumberTable`** (line 290 → 305, shifted by the javadoc added above it). Bytecode identical. |
 
-So the performance numbers describe the released code, and the correctness numbers
-describe the released jar. The version string in a benchmark filename is not evidence
-of which code ran; the entry-level comparison above is.
+The two storage classes differ because of the **stage-5 failure-path fixes**
+([STAGE5-FAILURE-INJECTION.md](STAGE5-FAILURE-INJECTION.md)), which were made after the
+benchmark repetitions ran. They are not on the measured path:
+
+- `appendSpill` is called only from `spillLoop`, i.e. only after a batch has already
+  failed three times or the queue has overflowed;
+- `advanceSequencePast` has exactly one call site, inside `replaySpill`;
+- `replaySpill` has exactly one call site, `ChroniclePlugin.onEnable`, and returns
+  immediately when no spill file exists.
+
+In a healthy run — which is what the benchmark measures, with `dropped = spilled = 0`
+across all 462,691 events — none of those three methods executes. The capture, encode
+and batch-write path that produced the numbers above is byte-identical between the two
+jars. This is a call-site argument, not a re-measurement: **the published figures belong
+to `9f2dbdc9460f…`**, and the released jar adds only failure-path code to it.
 
 - **Allocation** is the JVM's exact per-thread counter
   (`com.sun.management.ThreadMXBean.getThreadAllocatedBytes`), not JFR's sampled and
@@ -208,13 +221,13 @@ Each was implemented or simulated and rejected on measurement. Details and numbe
 
 | Suite | Result |
 |---|---|
-| Real-server integration | **38/38** on the released jar `a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49` (schema v4) |
+| Real-server integration | **42/42** on the released jar `7f7a4e7b006c0834aaae10b454699c197eee3ea2d32233933502f1a29062a593` (schema v4) |
 | Payload codec (`tools/verify/CodecVerify.java`) | **22,136 checks, 0 failures** |
 | Latency histogram (`tools/verify/HistogramVerify.java`) | **210,233 checks, 0 failures** |
 | Migration on a real 1.0.1 DB copy (`tools/verify/MigrationVerify.java`) | **4,864 checks, 0 failures** |
 
 All four were re-run against the final jar, not an earlier build. The suite result is
-recorded in `test-evidence/real-server-results.json`, where every one of the 38 records
+recorded in `test-evidence/real-server-results.json`, where every one of the 42 records
 carries that single jar hash — the file is machine-checkable evidence that no test was
 run against a different build:
 
@@ -223,10 +236,10 @@ python3 - <<'EOF'
 import json
 rs=[r for r in json.load(open('test-evidence/real-server-results.json'))['results']
     if not r['test'].endswith('-note')]
-assert len(rs)==38 and all(r['status']=='PASSED' for r in rs)
+assert len(rs)==42 and all(r['status']=='PASSED' for r in rs)
 assert {r['jar_sha256'] for r in rs}=={
-    'a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49'}
-print("38/38 on one jar")
+    '7f7a4e7b006c0834aaae10b454699c197eee3ea2d32233933502f1a29062a593'}
+print("42/42 on one jar")
 EOF
 ```
 
@@ -239,20 +252,36 @@ of all 95,278 rows), all other tables identical, 5,000 real v1 payloads still de
 both interrupted-migration orderings resumable, re-runs idempotent, and the source file
 untouched.
 
-New stress tests: an 8,192-block burst (exact counts, unique monotonic sequence, zero
-drops), two concurrent actors (no crossed attribution, distinct sessions), non-default
+The 42 tests ran in **one invocation, 834.9 s**, against a live copy of the real 1.0.1
+database that the plugin migrated v3 → v4 on startup — so the migration, v1/v2 payload
+coexistence and every behavioural guarantee were exercised on the same real data set.
+
+Stress tests: an 8,192-block burst (exact counts, unique monotonic sequence, zero drops),
+two concurrent actors (no crossed attribution, distinct sessions), non-default
 block-state fidelity with exact rollback, and durability of a 3,456-block burst across a
 graceful stop and restart.
+
+Failure injection ([STAGE5-FAILURE-INJECTION.md](STAGE5-FAILURE-INJECTION.md)): the
+database held unwritable by another process, a worker exception raised inside the
+writer's transaction, and a genuinely full spill sink (`/dev/full`, real ENOSPC). The
+recoverable cases lost **zero** records; the unrecoverable case reported every lost
+record at ERROR/SEVERE and kept the server up. **These tests found two real pre-existing
+bugs** — sequence numbers re-issued after a spill/replay restart, and a full disk
+counting lost records as both spilled and dropped — both fixed and covered by a test
+that fails on the pre-fix jar.
 
 ## Not verified
 
 - Post-optimisation CoreProtect CPU comparison (only 1.0.1 was compared).
 - MySQL/MariaDB: the v4 partial index is SQLite syntax; the migration returns
   conservatively on other dialects and the behaviour there is untested.
-- Disk-full and DB-unavailable failure injection: the spill/replay path exists and is
-  exercised by overflow, but was not forced by filling a filesystem.
+- A full **database** filesystem. `/dev/full` was used to make the spill sink return
+  real ENOSPC, and the database was made unwritable with a write lock; SQLite's own
+  `SQLITE_FULL` path was not forced end to end.
+- Power loss. `sync()` was added to the spill path, and `kill -9` is covered by T28, but
+  no physical power-cut or device-mapper fault injection was run.
 - Sustained multi-hour soak; Folia (self-disables); FAWE (softdepend, untested).
 - Long-run fragmentation and VACUUM scheduling.
-- `T38` observed the queue already drained (depth 0, peak 1,877) by the time `stop` was
+- `T38` observed the queue already drained (depth 0, peak 2,772) by the time `stop` was
   processed, because WorldEdit's `//set` completes on the server thread first. It proves
   burst durability across a graceful restart, **not** a stop with a deep queue.

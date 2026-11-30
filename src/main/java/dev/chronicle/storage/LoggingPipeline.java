@@ -285,17 +285,30 @@ public final class LoggingPipeline implements AutoCloseable {
             dropped.addAndGet(events.size());
             return;
         }
-        try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(
-                new FileOutputStream(spillFile, true), 32768))) {
-            for (LogEvent e : events) {
-                EventCodec.write(out, e);
-                spilled.incrementAndGet();
+        // Count records as spilled only once the bytes are actually on the disk.
+        // Incrementing inside the loop used to claim records that a failing flush or
+        // close then lost, so a full disk reported the same records as both "spilled"
+        // and "dropped" and the counters could not be reconciled.
+        try {
+            FileOutputStream file = new FileOutputStream(spillFile, true);
+            try (DataOutputStream out = new DataOutputStream(
+                    new BufferedOutputStream(file, 32768))) {
+                for (LogEvent e : events) {
+                    EventCodec.write(out, e);
+                }
+                // Push the buffer out and force it to stable storage before acknowledging.
+                // This is the failure path only, so the happy path pays nothing for it;
+                // without it a power loss could erase records already reported as safe.
+                out.flush();
+                file.getFD().sync();
             }
         } catch (IOException ex) {
             log.log(Level.SEVERE, "[Chronicle] cannot write overflow spill file; "
                     + events.size() + " records lost", ex);
             dropped.addAndGet(events.size());
+            return;
         }
+        spilled.addAndGet(events.size());
     }
 
     /** Replays a previously written spill file. Called during startup, before capture. */
@@ -312,6 +325,11 @@ public final class LoggingPipeline implements AutoCloseable {
         } catch (IOException e) {
             log.log(Level.WARNING, "[Chronicle] spill file is truncated or corrupt; "
                     + events.size() + " complete records recovered", e);
+        }
+        // Claim the replayed sequence numbers before anything new is captured, whether
+        // or not the insert below succeeds: the numbers were already handed out once.
+        for (LogEvent e : events) {
+            store.advanceSequencePast(e.seq);
         }
         int ok = 0;
         List<LogEvent> batch = new ArrayList<>(batchSize);

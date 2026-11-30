@@ -93,6 +93,21 @@ public final class EventStore {
         return sequence.getAndIncrement();
     }
 
+    /**
+     * Raises the sequence floor so a replayed record's number is never handed out again.
+     *
+     * <p>Sequence numbers are assigned at capture time, but {@link #initialize()} seeds
+     * the counter from {@code MAX(seq)} in the database. Spilled records never reached
+     * the database, so after a restart that seed is <em>below</em> numbers already given
+     * to records sitting in the spill file. Replaying them then left two records sharing
+     * one sequence number, which makes {@code ORDER BY seq} ambiguous and can put a row
+     * on the wrong side of a {@code seq > ?} window. Monotonic: this never lowers the
+     * counter, so it is safe to call per replayed record and from any thread.
+     */
+    public void advanceSequencePast(long seq) {
+        sequence.accumulateAndGet(seq + 1, Math::max);
+    }
+
     public long currentSequence() {
         return sequence.get();
     }

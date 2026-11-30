@@ -1150,7 +1150,9 @@ def t27():
 def t28():
     """A hard kill mid-operation leaves a recoverable, auditable journal.
 
-    Runs last because it terminates the server; restart it, then run T29.
+    The assertions below read the database while the JVM is dead, which is the only
+    way to prove the journal was durable before the kill. The server is then restarted
+    so T29 can check the recovery pass; the suite no longer needs a manual restart.
     """
     # Build a genuinely large, player-attributed edit so the rollback spans many
     # ticks and the kill lands mid-flight rather than before or after it.
@@ -1202,6 +1204,7 @@ def t28():
                         "detail": f"operation {op['id']} interrupted in state {op['state']} "
                                   f"with {n} durable journal record(s); integrity_check=ok",
                         "ms": 0})
+    restart_server()
 
 
 @test("T29-recovery-after-crash")
@@ -1740,7 +1743,8 @@ def t38():
     block in the volume must be present exactly once. This exercises the shutdown drain
     path under real queue pressure rather than on an idle pipeline.
 
-    Leaves the server STOPPED; the caller must restart it before further tests.
+    The durability assertions read the file while the server is down; it is restarted
+    at the end so later tests can continue.
     """
     bx, bz = 28000, 1000
     rcon(f"forceload add {bx - 8} {bz - 8} {bx + 48} {bz + 48}")
@@ -1788,7 +1792,440 @@ def t38():
     print(f"       queue depth at stop={depth.get('queue_depth') if depth else '?'}"
           f" peak={depth.get('queue_peak') if depth else '?'}"
           f" spill_bytes={spill_size}")
+    restart_server()
 
+# ------------------------------------------------- server / bot lifecycle helpers
+#
+# The failure-injection tests must stop and start the real server themselves: the
+# spill file is only replayed during startup, so "no data was lost" cannot be proven
+# without a genuine restart. These helpers spawn detached processes so the suite is
+# self-contained both locally and in CI.
+
+BOT_DIR = os.path.join(ROOT, ".testbot")
+SERVER_OUT = os.path.join(SERVER, "suite-server.out")
+LATEST_LOG = os.path.join(SERVER, "logs", "latest.log")
+SPILL = os.path.join(SERVER, "plugins", "Chronicle", "overflow.spill")
+
+
+def _spawn(cmd, cwd, logfile, env=None):
+    e = dict(os.environ)
+    e.update(env or {})
+    fh = open(logfile, "ab", buffering=0)
+    return subprocess.Popen(cmd, cwd=cwd, stdout=fh, stderr=subprocess.STDOUT,
+                            stdin=subprocess.DEVNULL, start_new_session=True, env=e)
+
+
+def server_alive():
+    return "players online" in rcon("list")
+
+
+def log_text():
+    try:
+        with open(LATEST_LOG, encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+    except OSError:
+        return ""
+
+
+def stop_server(timeout=120):
+    """Graceful stop, then make sure the JVM is really gone before touching files."""
+    if server_alive():
+        rcon("stop")
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            time.sleep(1.0)
+            if not server_alive():
+                break
+    subprocess.run(["pkill", "-9", "-f", "paper.jar"], check=False)
+    time.sleep(4)
+
+
+def start_server(timeout=240):
+    java = os.environ.get("CHRONICLE_JAVA")
+    if not java:
+        vendored = os.path.join(ROOT, ".tools", "jdk21-full", "bin", "java")
+        java = vendored if os.path.exists(vendored) else "java"
+    _spawn([java, "-Xms1G", "-Xmx1500M", "-XX:+UseG1GC", "-jar", "paper.jar", "--nogui"],
+           SERVER, SERVER_OUT)
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        time.sleep(2.0)
+        if server_alive():
+            return True
+    raise Failure(f"server did not come back within {timeout}s")
+
+
+def start_bot(name, port, timeout=90):
+    url = f"http://127.0.0.1:{port}"
+    payload = json.dumps({"op": "ping"}).encode()
+
+    def alive():
+        try:
+            req = urllib.request.Request(url, data=payload,
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status == 200
+        except Exception:
+            return False
+
+    if alive():
+        return
+    _spawn(["node", "bot.js"], BOT_DIR, os.path.join(BOT_DIR, f"bot-{port}.out"),
+           env={"BOT_NAME": name, "BOT_CONTROL_PORT": str(port)})
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        time.sleep(2.0)
+        if alive():
+            time.sleep(3.0)          # let the spawn settle before teleporting
+            return
+    raise Failure(f"bot {name} did not reconnect within {timeout}s")
+
+
+def restart_server():
+    """Stop, start, reconnect both real clients and restore their operator status."""
+    stop_server()
+    start_server()
+    start_bot("TestBot", 25580)
+    start_bot("TestBotB", 25581)
+    rcon("op TestBot")
+    rcon("op TestBotB")
+    time.sleep(1.0)
+
+
+def rw_db(timeout=20000):
+    """A read-write connection for fault injection. Never used on an archived original."""
+    conn = sqlite3.connect(DB, timeout=timeout / 1000.0, isolation_level=None)
+    conn.execute(f"PRAGMA busy_timeout={timeout}")
+    return conn
+
+
+def wait_for(predicate, timeout, label):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if predicate():
+            return True
+        time.sleep(0.5)
+    raise Failure(f"timed out after {timeout}s waiting for {label}")
+
+
+def burst(bx, bz, dx=16, dy=4, dz=16, material="minecraft:smooth_quartz"):
+    """A real WorldEdit volume, attributed to the real player. Returns its coordinates."""
+    rcon(f"forceload add {bx - 8} {bz - 8} {bx + dx + 8} {bz + dz + 8}")
+    rcon(f"fill {bx} {FLOOR_Y} {bz} {bx + dx - 1} {FLOOR_Y} {bz + dz - 1} minecraft:stone")
+    rcon(f"fill {bx} {FLOOR_Y + 1} {bz} {bx + dx - 1} {FLOOR_Y + dy} {bz + dz - 1} air")
+    time.sleep(0.8)
+    bot("tp", x=bx + 0.5, y=FLOOR_Y + 1, z=bz + dz + 2.5)
+    time.sleep(0.9)
+    pcmd(f"//pos1 {bx},{FLOOR_Y + 1},{bz}", wait=2000)
+    pcmd(f"//pos2 {bx + dx - 1},{FLOOR_Y + dy},{bz + dz - 1}", wait=2000)
+    reply = pcmd(f"//set {material}", wait=20000)
+    check(any("operation completed" in m.lower() for m in reply), f"//set failed: {reply}")
+    return dx * dy * dz
+
+
+def volume_rows(bx, bz, dx, dy, dz, after_seq):
+    return events("e.seq > ? AND e.cause = 'worldedit' AND e.x BETWEEN ? AND ?"
+                  " AND e.z BETWEEN ? AND ? AND e.y BETWEEN ? AND ?",
+                  (after_seq, bx, bx + dx - 1, bz, bz + dz - 1,
+                   FLOOR_Y + 1, FLOOR_Y + dy))
+
+
+def assert_volume_intact(found, expected, label):
+    eq(len(found), expected, f"{label}: every acknowledged block must be durable")
+    seqs = [f["seq"] for f in found]
+    eq(len(set(seqs)), len(seqs), f"{label}: no duplicate records")
+    eq(seqs, sorted(seqs), f"{label}: ordering preserved")
+    coords = {(f["x"], f["y"], f["z"]) for f in found}
+    eq(len(coords), expected, f"{label}: each coordinate exactly once")
+
+
+# ------------------------------------------------------- stage-5 failure injection
+
+
+@test("T39-db-unavailable-spill-and-replay")
+def t39():
+    """The database becomes unwritable mid-capture: nothing may be lost or silent.
+
+    A second process holds SQLite's write lock, which is exactly what an unavailable
+    or externally locked database looks like to the writer. The pipeline must retry,
+    give up loudly, spill durably, and replay on the next start with zero loss.
+    """
+    bx, bz, dx, dy, dz = 29000, 1000, 16, 4, 16
+    expected = dx * dy * dz
+    before = max_seq()
+    rows_before = scalar("SELECT COUNT(*) FROM chr_event")
+    log_mark = len(log_text())
+    counters_before = perf_counters() or {}
+    spill_before = os.path.getsize(SPILL) if os.path.exists(SPILL) else 0
+
+    lock = rw_db()
+    try:
+        lock.execute("BEGIN EXCLUSIVE")      # WAL: writers blocked, readers still work
+        got = burst(bx, bz, dx, dy, dz)
+        eq(got, expected, "burst size")
+        # Each batch costs 3 attempts x 10 s busy_timeout plus 100/200 ms backoff, and
+        # the writer forms several batches out of one burst, so wait for the *whole*
+        # burst to be accounted for rather than for the first batch to give up.
+        def accounted():
+            c = perf_counters() or {}
+            return (c.get("spilled", 0) - counters_before.get("spilled", 0)
+                    + c.get("dropped", 0) - counters_before.get("dropped", 0)) >= expected
+        wait_for(accounted, 300, "the whole blocked burst to be spilled")
+        counters = perf_counters() or {}
+        spilled = counters.get("spilled", 0) - counters_before.get("spilled", 0)
+        check(spilled >= expected,
+              f"every blocked record must spill: spilled {spilled} < {expected}")
+        eq(counters.get("dropped", 0) - counters_before.get("dropped", 0), 0,
+           "nothing may be dropped while the spill sink is healthy")
+        check(counters.get("failed_batches", 0) > counters_before.get("failed_batches", 0),
+              "the failure must be counted, not hidden")
+        text = log_text()[log_mark:]
+        check("batch write failed after 3 attempts" in text,
+              "the operator must be told the batch failed, with the retry count")
+        check("spilling" in text, "the log must say records were spilled")
+        spill_now = os.path.getsize(SPILL) if os.path.exists(SPILL) else 0
+        check(spill_now > spill_before, "the spill file must actually grow on disk")
+        # Readers are unaffected in WAL mode: the plugin must still serve queries.
+        # Compare a row count against a row count -- seq is a separate monotonic
+        # counter and is not interchangeable with COUNT(*) after a purge.
+        rows_now = scalar("SELECT COUNT(*) FROM chr_event")
+        check(rows_now is not None and rows_now >= rows_before,
+              f"read path must keep working while writes are blocked:"
+              f" {rows_now} < {rows_before}")
+    finally:
+        try:
+            lock.execute("ROLLBACK")
+        finally:
+            lock.close()
+
+    restart_server()
+    text = log_text()
+    check("replayed" in text and "spilled records" in text,
+          "startup must report the spill replay")
+    found = volume_rows(bx, bz, dx, dy, dz, before)
+    assert_volume_intact(found, expected, "after DB-unavailable replay")
+    eq({f["after_name"] for f in found}, {"minecraft:smooth_quartz"},
+       "replayed records must keep their material")
+    with db() as conn:
+        eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
+           "integrity after spill replay")
+    after = perf_counters() or {}
+    check(after.get("replayed", 0) >= expected,
+          f"replay counter must account for the records: {after.get('replayed')}")
+    eq(after.get("dropped", 0), 0, "no loss across the whole episode")
+    check(not os.path.exists(SPILL) or os.path.getsize(SPILL) == 0,
+          "the spill file must be consumed, not left pending")
+
+
+@test("T40-worker-exception-spill-and-replay")
+def t40():
+    """A worker raises mid-batch: the exception path must behave like the lock path.
+
+    A BEFORE INSERT trigger that RAISE(ABORT)s makes every insert throw a real
+    SQLException inside the writer's transaction. This is a genuine worker exception,
+    not a mock: the same catch/retry/spill code runs. The trigger is dropped afterwards
+    and the records must all come back on replay.
+    """
+    bx, bz, dx, dy, dz = 30000, 1000, 12, 4, 12
+    expected = dx * dy * dz
+    before = max_seq()
+    log_mark = len(log_text())
+    counters_before = perf_counters() or {}
+
+    fault = rw_db()
+    try:
+        fault.execute("CREATE TRIGGER chr_fault_inject BEFORE INSERT ON chr_event"
+                      " BEGIN SELECT RAISE(ABORT, 'chronicle fault injection'); END")
+        got = burst(bx, bz, dx, dy, dz, material="minecraft:polished_andesite")
+        eq(got, expected, "burst size")
+        wait_for(lambda: (perf_counters() or {}).get("spilled", 0)
+                 > counters_before.get("spilled", 0), 90, "records to spill")
+        counters = perf_counters() or {}
+        spilled = counters.get("spilled", 0) - counters_before.get("spilled", 0)
+        check(spilled >= expected,
+              f"every failed record must spill: spilled {spilled} < {expected}")
+        eq(counters.get("dropped", 0) - counters_before.get("dropped", 0), 0,
+           "a worker exception must not silently drop records")
+        text = log_text()[log_mark:]
+        check("batch write failed after 3 attempts" in text,
+              "the worker exception must be logged with its retry count")
+        check("chronicle fault injection" in text,
+              "the underlying SQLException must be logged, not swallowed")
+    finally:
+        try:
+            fault.execute("DROP TRIGGER IF EXISTS chr_fault_inject")
+        finally:
+            fault.close()
+
+    restart_server()
+    found = volume_rows(bx, bz, dx, dy, dz, before)
+    assert_volume_intact(found, expected, "after worker-exception replay")
+    eq({f["after_name"] for f in found}, {"minecraft:polished_andesite"},
+       "replayed records must keep their material")
+    with db() as conn:
+        eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
+           "integrity after worker-exception replay")
+    after = perf_counters() or {}
+    check(after.get("replayed", 0) >= expected,
+          f"replay counter must account for the records: {after.get('replayed')}")
+    eq(after.get("dropped", 0), 0, "no loss across the whole episode")
+    # Capture must be healthy again, with no leftover fault.
+    with db() as conn:
+        eq(conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE name='chr_fault_inject'")
+           .fetchone()[0], 0, "the injected fault must be gone")
+
+
+@test("T41-disk-full-fails-visibly")
+def t41():
+    """Disk full on the spill sink: loss is unavoidable, so it must be loud and counted.
+
+    `/dev/full` is a kernel device that returns ENOSPC on every write, so this is a
+    real disk-full errno on the real spill path, not a simulated exception. Combined
+    with a failing database it is the worst case: neither sink can accept records.
+    The plugin must stay up, log SEVERE naming the loss, and count every lost record
+    exactly once — `spilled` must not claim records that never reached the disk.
+    """
+    check(os.path.exists("/dev/full"), "/dev/full is required for a real ENOSPC injection")
+    bx, bz, dx, dy, dz = 31000, 1000, 8, 4, 8
+    expected = dx * dy * dz
+    log_mark = len(log_text())
+    counters_before = perf_counters() or {}
+
+    # Park any real spill file, then point the spill path at the full device.
+    parked = SPILL + ".parked"
+    if os.path.exists(SPILL):
+        os.replace(SPILL, parked)
+    os.symlink("/dev/full", SPILL)
+    fault = rw_db()
+    try:
+        fault.execute("CREATE TRIGGER chr_fault_inject BEFORE INSERT ON chr_event"
+                      " BEGIN SELECT RAISE(ABORT, 'chronicle fault injection'); END")
+        got = burst(bx, bz, dx, dy, dz, material="minecraft:cut_copper")
+        eq(got, expected, "burst size")
+        wait_for(lambda: (perf_counters() or {}).get("dropped", 0)
+                 > counters_before.get("dropped", 0), 90, "the loss to be reported")
+        counters = perf_counters() or {}
+        dropped = counters.get("dropped", 0) - counters_before.get("dropped", 0)
+        spilled = counters.get("spilled", 0) - counters_before.get("spilled", 0)
+        check(dropped >= expected,
+              f"every unsaveable record must be counted as lost: {dropped} < {expected}")
+        eq(spilled, 0,
+           "records that never reached the disk must not be counted as spilled")
+        text = log_text()[log_mark:]
+        loss_lines = [l for l in text.splitlines() if "cannot write overflow spill file" in l]
+        check(loss_lines, "the operator must be told the spill sink failed")
+        check(all("records lost" in l for l in loss_lines),
+              "the loss must be stated explicitly, not implied")
+        # java.util.logging SEVERE is rendered by Paper as "/ERROR]" on the logging
+        # thread. Assert the severity of the loss lines themselves, not that the word
+        # appears somewhere in the log.
+        check(all("/ERROR]" in l or "SEVERE" in l for l in loss_lines),
+              f"every loss must be logged at ERROR/SEVERE: {loss_lines[:2]}")
+        check(server_alive(), "the server must keep running through a full disk")
+        # The read path and the command surface must still answer.
+        check(perf_counters() is not None, "perf must still report while degraded")
+    finally:
+        try:
+            fault.execute("DROP TRIGGER IF EXISTS chr_fault_inject")
+        finally:
+            fault.close()
+        if os.path.islink(SPILL):
+            os.unlink(SPILL)
+        if os.path.exists(parked):
+            os.replace(parked, SPILL)
+
+    # Recovery: with both sinks healthy again, capture must resume with no residue.
+    restart_server()
+    tx, tz = bx + dx + 4, bz
+    rcon(f"forceload add {tx - 8} {tz - 8} {tx + 8} {tz + 8}")
+    setblock(tx, FLOOR_Y, tz, "minecraft:stone")
+    setblock(tx, FLOOR_Y + 1, tz, "air")
+    bot("give", item="minecraft:purpur_block", count=4)
+    time.sleep(0.4)
+    r = place("purpur_block", (tx, FLOOR_Y, tz), (0, 1, 0))
+    check(r.get("ok"), f"capture must resume after the disk-full episode: {r}")
+    flush()
+    check(scalar("SELECT COUNT(*) FROM chr_event WHERE x=? AND y=? AND z=?"
+                 " AND cause='place'", (tx, FLOOR_Y + 1, tz)) >= 1,
+          "the post-recovery placement must be logged")
+    with db() as conn:
+        eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
+           "integrity after a disk-full episode")
+
+
+@test("T42-sequence-monotonic-across-spill-replay")
+def t42():
+    """A spill/replay restart must not re-issue sequence numbers.
+
+    Sequence numbers are handed out at capture time, but the counter is re-seeded from
+    MAX(seq) in the database on startup. Spilled records never reached the database, so
+    that seed is below numbers already given to records in the spill file. Replaying
+    them and then capturing more used to produce two rows sharing one seq, which makes
+    ORDER BY seq ambiguous and puts rows on the wrong side of a `seq > ?` window.
+
+    This asserts global uniqueness before and after a real fault/replay episode, and
+    that post-replay captures sort strictly after everything replayed.
+    """
+    def dup_seqs():
+        return scalar("SELECT COUNT(*) FROM (SELECT seq FROM chr_event"
+                      " GROUP BY seq HAVING COUNT(*) > 1)")
+
+    eq(dup_seqs(), 0, "the database must start with unique sequence numbers")
+    bx, bz, dx, dy, dz = 32000, 1000, 8, 4, 8
+    expected = dx * dy * dz
+    counters_before = perf_counters() or {}
+
+    fault = rw_db()
+    try:
+        fault.execute("CREATE TRIGGER chr_fault_inject BEFORE INSERT ON chr_event"
+                      " BEGIN SELECT RAISE(ABORT, 'chronicle fault injection'); END")
+        burst(bx, bz, dx, dy, dz, material="minecraft:oxidized_copper")
+
+        def accounted():
+            c = perf_counters() or {}
+            return (c.get("spilled", 0) - counters_before.get("spilled", 0)
+                    + c.get("dropped", 0) - counters_before.get("dropped", 0)) >= expected
+        wait_for(accounted, 120, "the burst to spill")
+    finally:
+        try:
+            fault.execute("DROP TRIGGER IF EXISTS chr_fault_inject")
+        finally:
+            fault.close()
+
+    restart_server()
+    replayed_max = scalar("SELECT COALESCE(MAX(seq),0) FROM chr_event")
+    found = events("e.cause = 'worldedit' AND e.x BETWEEN ? AND ? AND e.z BETWEEN ? AND ?"
+                   " AND e.y BETWEEN ? AND ?",
+                   (bx, bx + dx - 1, bz, bz + dz - 1, FLOOR_Y + 1, FLOOR_Y + dy))
+    assert_volume_intact(found, expected, "after replay")
+    highest_replayed = max(f["seq"] for f in found)
+
+    # Capture genuinely new events after the replay and check where they sort.
+    tx, tz = bx + dx + 4, bz
+    rcon(f"forceload add {tx - 8} {tz - 8} {tx + 8} {tz + 8}")
+    fresh = []
+    for i in range(3):
+        setblock(tx + i, FLOOR_Y, tz, "minecraft:stone")
+        setblock(tx + i, FLOOR_Y + 1, tz, "air")
+    bot("give", item="minecraft:purpur_block", count=8)
+    time.sleep(0.4)
+    for i in range(3):
+        r = place("purpur_block", (tx + i, FLOOR_Y, tz), (0, 1, 0))
+        check(r.get("ok"), f"post-replay place failed: {r}")
+    flush()
+    fresh = events("e.x BETWEEN ? AND ? AND e.y = ? AND e.z = ? AND e.cause = 'place'",
+                   (tx, tx + 2, FLOOR_Y + 1, tz))
+    check(fresh, "post-replay captures must be logged")
+    lowest_new = min(f["seq"] for f in fresh)
+    check(lowest_new > highest_replayed,
+          f"a capture after replay must sort after every replayed record:"
+          f" new seq {lowest_new} <= replayed seq {highest_replayed}")
+    check(lowest_new > replayed_max - expected - 64,
+          "the counter must not have been re-seeded backwards")
+    eq(dup_seqs(), 0, "no sequence number may be issued twice across a spill/replay restart")
+    with db() as conn:
+        eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
+           "integrity after the replay episode")
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -215,18 +215,25 @@ python3 tools/testsuite.py T29
 ```
 
 T06 needs two bots. T23 needs a real CoreProtect database at
-`.testserver/plugins/CoreProtect/database.db`. T28 terminates the server and must run
-last; T29 runs after the restart.
+`.testserver/plugins/CoreProtect/database.db`. T28 hard-kills the server and
+restarts it before T29 checks the recovery pass; T38 and T39–T42 also restart it
+themselves, so the whole suite runs unattended.
 
 ---
 
 ## Cycle 2 verification (1.1.0)
 
-### Real-server suite: 38/38
+### Real-server suite: 42/42
 
-Run on jar `a55c03a09eeaf89d0490d7d11d4215f2f4b0bfe6068a8a690ef55a383d077e49`, schema v4,
-Paper 1.21-99, WorldEdit 7.3.9, two mineflayer bots. T01–T28 in one session, T29–T37 after
-the T28 crash restart, T38 last (it stops the server).
+Run on jar `7f7a4e7b006c0834aaae10b454699c197eee3ea2d32233933502f1a29062a593`, schema v4,
+Paper 1.21-99, WorldEdit 7.3.9, two mineflayer bots. **All 42 tests in one invocation,
+834.9 s.** The tests that stop the server (T28, T38) and the failure-injection tests
+(T39–T42) restart it and reconnect both bots themselves, so no manual phasing is needed.
+
+The run started from a **copy of the real 1.0.1 database** (95,278 events, schema v3,
+format-v1 payloads) which the plugin migrated to v4 on startup. Migration, v1/v2 payload
+coexistence and every behavioural guarantee were therefore exercised against real
+accumulated data, not a synthetic fixture.
 
 New tests:
 
@@ -238,6 +245,10 @@ New tests:
 | T36 | Two concurrent actors: per-actor counts, materials never crossed, global ordering, distinct WorldEdit sessions. |
 | T37 | Perf counters reconcile with the database; percentiles ordered and clamped; reset clears windows without deleting records. |
 | T38 | A 3,456-block burst is fully durable across a graceful stop and restart, with integrity check. |
+| T39 | The database is held unwritable by another process (`BEGIN EXCLUSIVE`) during a 1,024-block edit: every record spills, **zero** are dropped, the failure is logged with its retry count, the read path keeps answering, and after a restart all 1,024 coordinates are present exactly once. |
+| T40 | A `RAISE(ABORT)` trigger makes every insert throw a real `SQLException` inside the writer's transaction. Same guarantees as T39, plus the underlying exception must appear in the log rather than being swallowed. |
+| T41 | The spill sink is symlinked to `/dev/full` (real **ENOSPC**) while the database also fails. Loss is unavoidable, so the bar is visibility: every lost record counted in `dropped`, `spilled` stays 0, each loss logged at ERROR/SEVERE, server stays up, capture resumes afterwards. |
+| T42 | Global `seq` uniqueness before and after a fault/replay episode, and every post-replay capture sorting strictly after everything replayed. **Fails on the pre-fix jar**, which re-issued sequence numbers. |
 
 T03 and T22 were rewritten. They previously grepped raw payload bytes for ASCII key names,
 which is meaningless under format v2 (one-byte key indices, 16-byte UUIDs). They now decode
