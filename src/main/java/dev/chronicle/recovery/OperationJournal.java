@@ -36,7 +36,8 @@ public final class OperationJournal {
     public record Operation(long id, String uuid, String kind, String actor, String actorUuid,
                             long created, long started, long finished, String state,
                             String params, String summary, int applied, int skipped,
-                            int conflicts, String prevHash, String hash) {
+                            int conflicts, String prevHash, String hash, String outcomeHash,
+                            int hashVersion) {
     }
 
     public record JournalRecord(long id, long operationId, long eventId, int worldId,
@@ -60,11 +61,12 @@ public final class OperationJournal {
         long created = System.currentTimeMillis();
         return db.write(c -> {
             String prevHash = lastHash(c);
-            String hash = computeHash(prevHash, uuid, kind, actor, created, params, 0, 0, 0);
+            String hash = computeHash(prevHash, uuid, kind, actor, created, params);
             try (PreparedStatement ps = c.prepareStatement("INSERT INTO " + db.table("operation")
                     + " (uuid, kind, actor, actor_uuid, created, started, finished, state,"
-                    + " params, summary, applied, skipped, conflicts, prev_hash, hash)"
-                    + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", Statement.RETURN_GENERATED_KEYS)) {
+                    + " params, summary, applied, skipped, conflicts, prev_hash, hash,"
+                    + " hash_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,2)",
+                    Statement.RETURN_GENERATED_KEYS)) {
                 int i = 1;
                 ps.setString(i++, uuid);
                 ps.setString(i++, kind);
@@ -153,11 +155,11 @@ public final class OperationJournal {
             if (op == null) {
                 return null;
             }
-            String hash = computeHash(op.prevHash(), op.uuid(), op.kind(), op.actor(),
-                    op.created(), op.params(), applied, skipped, conflicts);
+            String outcome = computeOutcomeHash(op.uuid(), state, applied, skipped, conflicts,
+                    summary);
             try (PreparedStatement ps = c.prepareStatement("UPDATE " + db.table("operation")
                     + " SET state = ?, finished = ?, applied = ?, skipped = ?, conflicts = ?,"
-                    + " summary = ?, hash = ? WHERE id = ?")) {
+                    + " summary = ?, outcome_hash = ? WHERE id = ?")) {
                 int i = 1;
                 ps.setString(i++, state);
                 ps.setLong(i++, System.currentTimeMillis());
@@ -165,7 +167,7 @@ public final class OperationJournal {
                 ps.setInt(i++, skipped);
                 ps.setInt(i++, conflicts);
                 ps.setString(i++, summary == null ? "" : summary);
-                ps.setString(i++, hash);
+                ps.setString(i++, outcome);
                 ps.setLong(i, id);
                 ps.executeUpdate();
             }
@@ -202,7 +204,8 @@ public final class OperationJournal {
                         rs.getLong("started"), rs.getLong("finished"), rs.getString("state"),
                         rs.getString("params"), rs.getString("summary"), rs.getInt("applied"),
                         rs.getInt("skipped"), rs.getInt("conflicts"), rs.getString("prev_hash"),
-                        rs.getString("hash"));
+                        rs.getString("hash"), rs.getString("outcome_hash"),
+                        rs.getInt("hash_version"));
             }
         }
     }
@@ -296,13 +299,43 @@ public final class OperationJournal {
         return running.size();
     }
 
+    /**
+     * Chained hash over the immutable identity of an operation.
+     *
+     * <p>Deliberately excludes the applied/skipped/conflict counters: those are rewritten
+     * when the operation finishes, and including them would break the successor's
+     * predecessor link whenever two operations overlap. The mutable outcome is sealed
+     * separately by {@link #computeOutcomeHash}.</p>
+     */
     public static String computeHash(String prevHash, String uuid, String kind, String actor,
-                                     long created, String params, int applied, int skipped,
-                                     int conflicts) {
+                                     long created, String params) {
         String canonical = String.join("|", prevHash, uuid, kind, actor,
-                Long.toString(created), params == null ? "" : params,
-                Integer.toString(applied), Integer.toString(skipped),
-                Integer.toString(conflicts));
+                Long.toString(created), params == null ? "" : params);
+        return sha256(canonical);
+    }
+
+    /**
+     * The v1 chained formula, retained so operations written before schema v2 stay
+     * verifiable against the hash they were originally sealed with.
+     */
+    public static String computeHashV1(String prevHash, String uuid, String kind, String actor,
+                                       long created, String params, int applied, int skipped,
+                                       int conflicts) {
+        return sha256(String.join("|", prevHash, uuid, kind, actor, Long.toString(created),
+                params == null ? "" : params, Integer.toString(applied),
+                Integer.toString(skipped), Integer.toString(conflicts)));
+    }
+
+    /** Seals the final outcome of an operation. Not part of the predecessor chain. */
+    public static String computeOutcomeHash(String uuid, String state, int applied, int skipped,
+                                            int conflicts, String summary) {
+        String canonical = String.join("|", uuid, state, Integer.toString(applied),
+                Integer.toString(skipped), Integer.toString(conflicts),
+                summary == null ? "" : summary);
+        return sha256(canonical);
+    }
+
+    private static String sha256(String canonical) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(canonical.getBytes(StandardCharsets.UTF_8));
@@ -342,10 +375,22 @@ public final class OperationJournal {
             if (!expectedPrev.equals(op.prevHash())) {
                 return "operation " + op.id() + " has a broken predecessor link";
             }
-            String recomputed = computeHash(op.prevHash(), op.uuid(), op.kind(), op.actor(),
-                    op.created(), op.params(), op.applied(), op.skipped(), op.conflicts());
+            String recomputed = op.hashVersion() >= 2
+                    ? computeHash(op.prevHash(), op.uuid(), op.kind(), op.actor(),
+                            op.created(), op.params())
+                    : computeHashV1(op.prevHash(), op.uuid(), op.kind(), op.actor(),
+                            op.created(), op.params(), op.applied(), op.skipped(),
+                            op.conflicts());
             if (!recomputed.equals(op.hash())) {
                 return "operation " + op.id() + " hash mismatch (record was modified)";
+            }
+            // Rows written before schema v2 have no outcome seal; that is not corruption.
+            if (op.outcomeHash() != null && !op.outcomeHash().isEmpty()) {
+                String outcome = computeOutcomeHash(op.uuid(), op.state(), op.applied(),
+                        op.skipped(), op.conflicts(), op.summary());
+                if (!outcome.equals(op.outcomeHash())) {
+                    return "operation " + op.id() + " outcome mismatch (counters were modified)";
+                }
             }
             expectedPrev = op.hash();
         }

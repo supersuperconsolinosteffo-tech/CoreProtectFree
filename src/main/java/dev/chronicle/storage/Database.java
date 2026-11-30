@@ -24,7 +24,7 @@ import java.util.logging.Logger;
 public final class Database implements AutoCloseable {
 
     /** Current schema version. Bump and add a migration step for every structural change. */
-    public static final int SCHEMA_VERSION = 1;
+    public static final int SCHEMA_VERSION = 2;
 
     private final Logger log;
     private final SqlDialect dialect;
@@ -181,10 +181,69 @@ public final class Database implements AutoCloseable {
                     + "); refusing to start to avoid data loss");
         }
         if (current < SCHEMA_VERSION) {
-            // Future migrations are appended here, each guarded by its own version check.
             log.info("Migrating Chronicle schema " + current + " -> " + SCHEMA_VERSION);
+            if (current < 2) {
+                migrateTo2();
+            }
             writeStringMeta("schema_version", Integer.toString(SCHEMA_VERSION));
         }
+    }
+
+    /**
+     * v2 adds {@code operation.outcome_hash}.
+     *
+     * <p>Before v2 the chained hash covered the applied/skipped/conflict counters, which
+     * are rewritten when an operation finishes. If a second operation was created while
+     * the first was still running, it linked to the first operation's pre-completion
+     * hash, and completing the first broke the link. The chain now covers only immutable
+     * fields, and the mutable outcome is sealed separately in {@code outcome_hash}.
+     * Existing rows get a NULL outcome hash, which verification treats as "not sealed by
+     * this version" rather than as corruption.</p>
+     */
+    private void migrateTo2() {
+        if (hasColumn("operation", "outcome_hash")) {
+            return;
+        }
+        writeAutoCommit(c -> {
+            try (Statement st = c.createStatement()) {
+                st.execute("ALTER TABLE " + table("operation") + " ADD COLUMN outcome_hash "
+                        + (dialect.isSqlite() ? "TEXT" : "VARCHAR(64)"));
+                // Existing rows keep the v1 formula so their original tamper evidence is
+                // preserved. Re-sealing them under the new formula would launder any
+                // modification that had already happened.
+                st.execute("ALTER TABLE " + table("operation")
+                        + " ADD COLUMN hash_version INT NOT NULL DEFAULT 1");
+            }
+            return null;
+        });
+        log.info("Added operation.outcome_hash and hash_version (schema v2); "
+                + "pre-existing operations remain verifiable under the v1 hash formula");
+    }
+
+    /** True when the named table already has the named column. */
+    public boolean hasColumn(String tableName, String column) {
+        String full = table(tableName);
+        return read(c -> {
+            try {
+                if (dialect.isSqlite()) {
+                    try (Statement st = c.createStatement();
+                         ResultSet rs = st.executeQuery("PRAGMA table_info(" + full + ")")) {
+                        while (rs.next()) {
+                            if (column.equalsIgnoreCase(rs.getString(2))) {
+                                return true;
+                            }
+                        }
+                        return false;
+                    }
+                }
+                try (ResultSet rs = c.getMetaData().getColumns(c.getCatalog(), null, full,
+                        column)) {
+                    return rs.next();
+                }
+            } catch (SQLException e) {
+                return false;
+            }
+        });
     }
 
     public int readIntMeta(String key, int def) {
@@ -281,7 +340,8 @@ public final class Database implements AutoCloseable {
                 + " NOT NULL, params " + txt + ", summary " + txt + ","
                 + " applied INT NOT NULL DEFAULT 0, skipped INT NOT NULL DEFAULT 0,"
                 + " conflicts INT NOT NULL DEFAULT 0, prev_hash " + vc64
-                + " NOT NULL, hash " + vc64 + " NOT NULL)");
+                + " NOT NULL, hash " + vc64 + " NOT NULL, outcome_hash " + vc64 + ","
+                + " hash_version INT NOT NULL DEFAULT 2)");
         s.add("CREATE INDEX IF NOT EXISTS ix_operation_created ON "
                 + table("operation") + " (created)");
 

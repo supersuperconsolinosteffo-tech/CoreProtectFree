@@ -173,68 +173,111 @@ public final class CoreProtectMigration {
             String serverId = plugin.chronicleConfig().serverId;
             int batchSize = plugin.chronicleConfig().batchSize;
 
-            for (String table : TABLES) {
-                String full = prefix + table;
-                if (!hasTable(source, full)) {
-                    results.add(new TableResult(table, 0, 0, 0, "absent in source"));
-                    continue;
+            // Import in source-chronological order across all tables, so the assigned
+            // global sequence numbers reflect the original ordering. Reading table by
+            // table would sequence every block before every container regardless of
+            // when they happened, which would corrupt chronological recovery.
+            String sourceKey = "migration." + Integer.toHexString(path.hashCode()) + ".";
+            List<Cursor> cursors = new ArrayList<>();
+            Map<String, long[]> counters = new LinkedHashMap<>();
+            try {
+                for (String table : TABLES) {
+                    String full = prefix + table;
+                    counters.put(table, new long[3]); // scanned, imported, skipped
+                    if (!hasTable(source, full)) {
+                        continue;
+                    }
+                    String watermarkKey = sourceKey + prefix + table + ".rowid";
+                    long watermark = dryRun ? 0
+                            : plugin.database().readIntMeta(watermarkKey, 0);
+                    java.util.Set<String> columns = columnsOf(source, full);
+                    PreparedStatement ps = source.prepareStatement(
+                            selectFor(table, full, watermark, columns));
+                    ResultSet rs = ps.executeQuery();
+                    Cursor cursor = new Cursor(table, watermarkKey, watermark, columns, ps, rs);
+                    if (cursor.advance()) {
+                        cursors.add(cursor);
+                    } else {
+                        cursor.close();
+                    }
                 }
-                String watermarkKey = "migration." + prefix + table + ".rowid";
-                long watermark = dryRun ? 0 : plugin.database().readIntMeta(watermarkKey, 0);
-                long scanned = 0;
-                long imported = 0;
-                long skipped = 0;
-                long maxRowId = watermark;
-                String note = "";
+
                 List<LogEvent> batch = new ArrayList<>(batchSize);
-                String sql = selectFor(table, full, watermark);
-                try (PreparedStatement ps = source.prepareStatement(sql);
-                     ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        scanned++;
-                        long rowId = rs.getLong("rowid");
-                        maxRowId = Math.max(maxRowId, rowId);
-                        LogEvent event = convert(table, rs, rowId, users, worlds, materials,
-                                blockData, entities, serverId, prefix);
-                        if (event == null) {
-                            skipped++;
-                            continue;
-                        }
-                        if (dryRun) {
-                            imported++;
-                            continue;
-                        }
-                        batch.add(event);
-                        if (batch.size() >= batchSize) {
-                            imported += store.insertBatch(batch);
-                            batch.clear();
-                            plugin.database().writeStringMeta(watermarkKey,
-                                    String.valueOf(maxRowId));
-                            if (progress != null && scanned % 10_000 == 0) {
-                                long n = scanned;
-                                Bukkit.getScheduler().runTask(plugin, () ->
-                                        progress.sendMessage(plugin.messages()
-                                                .prefixed("migrate.progress", table, n)));
-                            }
+                long sinceProgress = 0;
+                while (!cursors.isEmpty()) {
+                    Cursor oldest = cursors.get(0);
+                    for (Cursor c : cursors) {
+                        if (c.time < oldest.time
+                                || (c.time == oldest.time && c.rowId < oldest.rowId)) {
+                            oldest = c;
                         }
                     }
-                } catch (SQLException e) {
-                    note = "read error: " + e.getMessage();
-                    warnings.add(table + ": " + e.getMessage());
+                    long[] counter = counters.get(oldest.table);
+                    counter[0]++;
+                    sinceProgress++;
+                    LogEvent event = convert(oldest.table, oldest.rs, oldest.columns,
+                            oldest.rowId, users, worlds, materials, blockData, entities,
+                            serverId, prefix);
+                    if (event == null) {
+                        counter[2]++;
+                    } else if (dryRun) {
+                        counter[1]++;
+                    } else {
+                        // Every imported record participates in the global sequence, so
+                        // queries and recovery order it correctly against live history.
+                        event.seq = store.nextSequence();
+                        batch.add(event);
+                        if (batch.size() >= batchSize) {
+                            counter[1] += store.insertBatch(batch);
+                            batch.clear();
+                            plugin.database().writeStringMeta(oldest.watermarkKey,
+                                    Long.toString(oldest.rowId));
+                        }
+                    }
+                    oldest.maxRowId = Math.max(oldest.maxRowId, oldest.rowId);
+                    if (!oldest.advance()) {
+                        cursors.remove(oldest);
+                        if (!dryRun) {
+                            plugin.database().writeStringMeta(oldest.watermarkKey,
+                                    Long.toString(oldest.maxRowId));
+                        }
+                        oldest.close();
+                    }
+                    if (progress != null && sinceProgress >= 10_000) {
+                        sinceProgress = 0;
+                        long n = counter[0];
+                        String name = oldest.table;
+                        Bukkit.getScheduler().runTask(plugin, () ->
+                                progress.sendMessage(plugin.messages()
+                                        .prefixed("migrate.progress", name, n)));
+                    }
                 }
                 if (!dryRun && !batch.isEmpty()) {
-                    imported += store.insertBatch(batch);
+                    store.insertBatch(batch);
                     batch.clear();
                 }
-                if (!dryRun && maxRowId > watermark) {
-                    plugin.database().writeStringMeta(watermarkKey, String.valueOf(maxRowId));
+                if (!dryRun) {
+                    for (Cursor c : cursors) {
+                        plugin.database().writeStringMeta(c.watermarkKey,
+                                Long.toString(c.maxRowId));
+                    }
                 }
-                if (table.equals("container") || table.equals("item")) {
-                    note = note.isEmpty() ? "metadata preserved as raw bytes, not restorable"
-                            : note;
+            } finally {
+                for (Cursor c : cursors) {
+                    c.close();
                 }
-                results.add(new TableResult(table, scanned, imported, skipped, note));
-                total += imported;
+            }
+
+            for (String table : TABLES) {
+                long[] counter = counters.get(table);
+                String note = "";
+                if (!hasTable(source, prefix + table)) {
+                    note = "absent in source";
+                } else if (table.equals("container") || table.equals("item")) {
+                    note = "metadata preserved as raw bytes, not restorable";
+                }
+                results.add(new TableResult(table, counter[0], counter[1], counter[2], note));
+                total += counter[1];
             }
             warnings.add("source CoreProtect version: " + version);
             warnings.add("container/item metadata is preserved verbatim but cannot be restored "
@@ -244,34 +287,134 @@ public final class CoreProtectMigration {
         }
     }
 
-    private static String selectFor(String table, String full, long watermark) {
-        String order = " ORDER BY rowid ASC";
-        return switch (table) {
-            case "block" -> "SELECT rowid, time, user, wid, x, y, z, type, data, meta, blockdata,"
-                    + " action, rolled_back FROM " + full + " WHERE rowid > " + watermark + order;
-            case "container" -> "SELECT rowid, time, user, wid, x, y, z, type, data, amount,"
-                    + " metadata, action, rolled_back FROM " + full + " WHERE rowid > " + watermark
-                    + order;
-            case "item" -> "SELECT rowid, time, user, wid, x, y, z, type, data, amount, action,"
-                    + " rolled_back FROM " + full + " WHERE rowid > " + watermark + order;
-            case "chat", "command" -> "SELECT rowid, time, user, wid, x, y, z, message FROM "
-                    + full + " WHERE rowid > " + watermark + order;
-            case "sign" -> "SELECT rowid, time, user, wid, x, y, z, action, line_1, line_2,"
-                    + " line_3, line_4, rolled_back FROM " + full + " WHERE rowid > " + watermark
-                    + order;
-            case "session" -> "SELECT rowid, time, user, wid, x, y, z, action FROM " + full
-                    + " WHERE rowid > " + watermark + order;
-            case "username_log" -> "SELECT rowid, time, uuid, user FROM " + full
-                    + " WHERE rowid > " + watermark + order;
-            case "entity_spawn" -> "SELECT rowid, time, uuid, wid, x, y, z, yaw, pitch, removed"
-                    + " FROM " + full + " WHERE rowid > " + watermark + order;
-            case "entity_interaction" -> "SELECT rowid, time, user, entity_spawn_rowid, wid,"
-                    + " x, y, z, type, action FROM " + full + " WHERE rowid > " + watermark + order;
-            default -> throw new IllegalArgumentException("unsupported table " + table);
-        };
+    /** One forward-only reader over a source table, ordered by time then rowid. */
+    private static final class Cursor {
+        final String table;
+        final String watermarkKey;
+        final java.util.Set<String> columns;
+        final PreparedStatement ps;
+        final ResultSet rs;
+        long maxRowId;
+        long time;
+        long rowId;
+
+        Cursor(String table, String watermarkKey, long watermark,
+               java.util.Set<String> columns, PreparedStatement ps, ResultSet rs) {
+            this.table = table;
+            this.watermarkKey = watermarkKey;
+            this.columns = columns;
+            this.ps = ps;
+            this.rs = rs;
+            this.maxRowId = watermark;
+        }
+
+        boolean advance() throws SQLException {
+            if (!rs.next()) {
+                return false;
+            }
+            // Read positionally: the projection order is fixed above, which is immune to
+            // driver column-label quirks.
+            rowId = rs.getLong(1);
+            time = rs.getLong(2);
+            return true;
+        }
+
+        void close() {
+            try {
+                rs.close();
+            } catch (SQLException ignored) {
+                // Closing a spent cursor is best effort.
+            }
+            try {
+                ps.close();
+            } catch (SQLException ignored) {
+                // Closing a spent statement is best effort.
+            }
+        }
     }
 
-    private static LogEvent convert(String table, ResultSet rs, long rowId,
+    /**
+     * Builds a projection using only columns the source actually has.
+     *
+     * <p>CoreProtect's schema has drifted between releases: 24.1's {@code co_sign} has no
+     * {@code rolled_back} column but does carry {@code line_5..line_8}, {@code color},
+     * {@code waxed} and {@code face} for hanging signs. Projecting a fixed column list
+     * made the import fail outright on a real database, so optional columns are
+     * included only when present.</p>
+     */
+    private static String selectFor(String table, String full, long watermark,
+                                    java.util.Set<String> columns) {
+        // The explicit alias matters: on tables with an INTEGER PRIMARY KEY (co_username_log,
+        // co_entity) SQLite reports the column label as "id", not "rowid", and the JDBC
+        // driver then fails a by-name lookup.
+        StringBuilder cols = new StringBuilder("rowid AS rowid, time");
+        java.util.List<String> wanted = switch (table) {
+            case "block" -> java.util.List.of("user", "wid", "x", "y", "z", "type", "data",
+                    "meta", "blockdata", "action", "rolled_back");
+            case "container" -> java.util.List.of("user", "wid", "x", "y", "z", "type", "data",
+                    "amount", "metadata", "action", "rolled_back");
+            case "item" -> java.util.List.of("user", "wid", "x", "y", "z", "type", "data",
+                    "amount", "action", "rolled_back");
+            case "chat", "command" -> java.util.List.of("user", "wid", "x", "y", "z", "message");
+            case "sign" -> java.util.List.of("user", "wid", "x", "y", "z", "action",
+                    "line_1", "line_2", "line_3", "line_4", "line_5", "line_6", "line_7",
+                    "line_8", "color", "color_secondary", "waxed", "face", "rolled_back");
+            case "session" -> java.util.List.of("user", "wid", "x", "y", "z", "action");
+            case "username_log" -> java.util.List.of("uuid", "user");
+            case "entity_spawn" -> java.util.List.of("uuid", "wid", "x", "y", "z", "yaw",
+                    "pitch", "removed");
+            case "entity_interaction" -> java.util.List.of("user", "entity_spawn_rowid",
+                    "wid", "x", "y", "z", "type", "action");
+            default -> throw new IllegalArgumentException("unsupported table " + table);
+        };
+        for (String column : wanted) {
+            if (columns.contains(column)) {
+                cols.append(", ").append(column);
+            }
+        }
+        return "SELECT " + cols + " FROM " + full + " WHERE rowid > " + watermark
+                + " ORDER BY time ASC, rowid ASC";
+    }
+
+    /** Column names of a source table, lower-cased. */
+    private static java.util.Set<String> columnsOf(Connection c, String full)
+            throws SQLException {
+        java.util.Set<String> columns = new java.util.HashSet<>();
+        try (Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("PRAGMA table_info(" + full + ")")) {
+            while (rs.next()) {
+                columns.add(rs.getString(2).toLowerCase(java.util.Locale.ROOT));
+            }
+        }
+        if (columns.isEmpty()) {
+            try (Statement st = c.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT * FROM " + full + " LIMIT 0")) {
+                java.sql.ResultSetMetaData md = rs.getMetaData();
+                for (int i = 1; i <= md.getColumnCount(); i++) {
+                    columns.add(md.getColumnName(i).toLowerCase(java.util.Locale.ROOT));
+                }
+            }
+        }
+        return columns;
+    }
+
+    private static int optInt(ResultSet rs, java.util.Set<String> cols, String name, int def)
+            throws SQLException {
+        return cols.contains(name) ? rs.getInt(name) : def;
+    }
+
+    private static String optString(ResultSet rs, java.util.Set<String> cols, String name)
+            throws SQLException {
+        return cols.contains(name) ? rs.getString(name) : null;
+    }
+
+    private static byte[] optBytes(ResultSet rs, java.util.Set<String> cols, String name)
+            throws SQLException {
+        return cols.contains(name) ? rs.getBytes(name) : null;
+    }
+
+    private static LogEvent convert(String table, ResultSet rs, java.util.Set<String> cols,
+                                    long rowId,
                                     Map<Integer, String[]> users, Map<Integer, String> worlds,
                                     Map<Integer, String> materials, Map<Integer, String> blockData,
                                     Map<Integer, String> entities, String serverId, String prefix)
@@ -333,15 +476,15 @@ public final class CoreProtectMigration {
                 if (data != null && !data.isEmpty()) {
                     event.put(action == 1 ? "bdAfter" : "bdBefore", data);
                 }
-                byte[] meta = rs.getBytes("meta");
+                byte[] meta = optBytes(rs, cols, "meta");
                 if (meta != null && meta.length > 0) {
                     event.put("cpMeta", meta);
                 }
-                byte[] rawBlockData = rs.getBytes("blockdata");
+                byte[] rawBlockData = optBytes(rs, cols, "blockdata");
                 if (rawBlockData != null && rawBlockData.length > 0) {
                     event.put("cpBlockData", rawBlockData);
                 }
-                event.reverted = rs.getInt("rolled_back") != 0;
+                event.reverted = optInt(rs, cols, "rolled_back", 0) != 0;
             }
             case "container" -> {
                 event.category = Category.CONTAINER;
@@ -350,11 +493,11 @@ public final class CoreProtectMigration {
                 String material = materials.getOrDefault(rs.getInt("type"), "minecraft:air");
                 event.matAfter = material;
                 event.amount = rs.getInt("amount") * (action == 1 ? 1 : -1);
-                byte[] metadata = rs.getBytes("metadata");
+                byte[] metadata = optBytes(rs, cols, "metadata");
                 if (metadata != null && metadata.length > 0) {
                     event.put("cpItem", metadata);
                 }
-                event.reverted = rs.getInt("rolled_back") != 0;
+                event.reverted = optInt(rs, cols, "rolled_back", 0) != 0;
             }
             case "item" -> {
                 event.category = Category.ITEM;
@@ -365,12 +508,12 @@ public final class CoreProtectMigration {
                 };
                 event.matAfter = materials.getOrDefault(rs.getInt("type"), "minecraft:air");
                 event.amount = rs.getInt("amount");
-                byte[] data = rs.getBytes("data");
+                byte[] data = optBytes(rs, cols, "data");
                 if (data != null && data.length > 0) {
                     event.put("cpItem", data);
                 }
                 event.put("cpItemAction", action);
-                event.reverted = rs.getInt("rolled_back") != 0;
+                event.reverted = optInt(rs, cols, "rolled_back", 0) != 0;
             }
             case "chat" -> {
                 event.category = Category.CHAT;
@@ -387,8 +530,9 @@ public final class CoreProtectMigration {
                 int action = rs.getInt("action");
                 event.action = action == 2 ? Action.EDIT : Action.PLACE;
                 StringBuilder text = new StringBuilder();
-                for (int i = 1; i <= 4; i++) {
-                    String line = rs.getString("line_" + i);
+                // 24.1 stores eight lines: four per face on hanging/double-sided signs.
+                for (int i = 1; i <= 8; i++) {
+                    String line = optString(rs, cols, "line_" + i);
                     if (line != null && !line.isEmpty()) {
                         if (text.length() > 0) {
                             text.append('\n');
@@ -397,8 +541,14 @@ public final class CoreProtectMigration {
                         event.put("cpSignLine" + i, line);
                     }
                 }
+                for (String attr : new String[] {"color", "color_secondary", "waxed", "face"}) {
+                    if (cols.contains(attr)) {
+                        event.put("cpSign" + Character.toUpperCase(attr.charAt(0))
+                                + attr.substring(1), optString(rs, cols, attr));
+                    }
+                }
                 event.message = text.toString();
-                event.reverted = rs.getInt("rolled_back") != 0;
+                event.reverted = optInt(rs, cols, "rolled_back", 0) != 0;
             }
             case "session" -> {
                 event.category = Category.SESSION;

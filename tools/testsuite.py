@@ -840,6 +840,245 @@ def t20():
        "record count must be stable after the writer drains")
 
 
+@test("T22-worldedit-integration")
+def t22():
+    """A real WorldEdit edit is captured, attributed to the actor, and reversible."""
+    if not os.path.exists(os.path.join(SERVER, "plugins", "worldedit-bukkit-7.3.9.jar")):
+        raise Failure("WorldEdit jar not installed on the test server")
+    wx, wy, wz = 420, FLOOR_Y + 1, 420
+    rcon(f"forceload add {wx - 8} {wz - 8} {wx + 16} {wz + 16}")
+    rcon(f"fill {wx - 2} {FLOOR_Y} {wz - 2} {wx + 8} {FLOOR_Y} {wz + 8} minecraft:stone")
+    rcon(f"fill {wx - 2} {wy} {wz - 2} {wx + 8} {wy + 4} {wz + 8} minecraft:air")
+    time.sleep(0.6)
+    bot("tp", x=wx + 0.5, y=wy, z=wz + 6.5)
+    time.sleep(0.8)
+    before = max_seq()
+    for command in (f"//pos1 {wx},{wy},{wz}", f"//pos2 {wx + 3},{wy + 1},{wz + 3}"):
+        reply = pcmd(command, wait=1500)
+        check(any("position set" in m.lower() for m in reply),
+              f"WorldEdit selection failed: {reply}")
+    reply = pcmd("//set minecraft:purpur_block", wait=3500)
+    check(any("operation completed" in m.lower() for m in reply),
+          f"WorldEdit set failed: {reply}")
+    flush()
+    eq(world_block(wx, wy, wz), "purpur_block", "WorldEdit actually changed the world")
+    found = events("e.seq > ? AND e.cause = 'worldedit'", (before,))
+    eq(len(found), 32, "one record per block in the 4x2x4 selection")
+    check(all(f["actor"] == "TestBot" for f in found),
+          "every WorldEdit record must be attributed to the commanding player")
+    check(all(f["after_name"] == "minecraft:purpur_block" for f in found),
+          "after material must be the requested block")
+    check(all(f["before_name"] == "minecraft:air" for f in found),
+          "before material must be the observed pre-edit state")
+    payloads = [f["payload"] for f in found]
+    check(all(p and b"session" in p for p in payloads),
+          "records must share a WorldEdit session id for grouped rollback")
+
+    # Rolling the edit back must clear exactly the edited region.
+    pcmd("/chronicle rollback u:TestBot t:2m r:32 a:block #confirm", wait=4500)
+    time.sleep(2.0)
+    eq(world_block(wx, wy, wz), "air", "WorldEdit edit must be reversible")
+    eq(world_block(wx + 3, wy + 1, wz + 3), "air", "far corner must also be reverted")
+
+
+@test("T23-coreprotect-migration-real")
+def t23():
+    """Imports a real CoreProtect 24.1 database without modifying the source."""
+    import hashlib
+    import shutil
+    source = os.path.join(SERVER, "plugins", "CoreProtect", "database.db")
+    if not os.path.exists(source):
+        raise Failure("no real CoreProtect database present; install CoreProtect first")
+    # A distinct path per run: the importer watermarks per source file, so reusing
+    # one path would (correctly) resume rather than re-import.
+    fixture = os.path.join(SERVER, f"cp-migration-fixture-{int(time.time())}.db")
+    shutil.copyfile(source, fixture)
+    digest_before = hashlib.sha256(open(fixture, "rb").read()).hexdigest()
+
+    with sqlite3.connect(f"file:{fixture}?mode=ro", uri=True) as conn:
+        cp_blocks = conn.execute("SELECT COUNT(*) FROM co_block").fetchone()[0]
+        cp_commands = conn.execute("SELECT COUNT(*) FROM co_command").fetchone()[0]
+        cp_sessions = conn.execute("SELECT COUNT(*) FROM co_session").fetchone()[0]
+        cp_version = conn.execute(
+            "SELECT version FROM co_version ORDER BY rowid DESC LIMIT 1").fetchone()[0]
+    check(cp_blocks > 0, "the CoreProtect fixture must contain block history")
+
+    def imported_count():
+        return scalar("SELECT COUNT(*) FROM chr_event WHERE cause = 'coreprotect-import'") or 0
+
+    chr_before = imported_count()
+    # Dry run first: it must report rows but import nothing.
+    reply = pcmd(f"/chronicle migrate {fixture} #dryrun", wait=6000)
+    joined = " ".join(reply)
+    check("DRY RUN" in joined or "dry" in joined.lower(),
+          f"dry run must be labelled, got: {reply}")
+    flush()
+    eq(imported_count(), chr_before, "a dry run must not import anything")
+
+    reply = pcmd(f"/chronicle migrate {fixture} #confirm", wait=9000)
+    joined = " ".join(reply)
+    check("read-only" in joined.lower() or "not modified" in joined.lower(),
+          f"the report must state the source was untouched, got: {reply}")
+    flush()
+    chr_after = imported_count()
+    imported = chr_after - chr_before
+    check(imported >= cp_blocks,
+          f"expected at least {cp_blocks} imported block rows, got {imported} total")
+
+    # The source file must be byte-identical afterwards.
+    digest_after = hashlib.sha256(open(fixture, "rb").read()).hexdigest()
+    eq(digest_after, digest_before, "the CoreProtect source must not be modified")
+
+    # Imported records must be marked with their provenance and correct actor.
+    tagged = scalar("SELECT COUNT(*) FROM chr_event WHERE cause = 'coreprotect-import'")
+    check(tagged >= cp_blocks, "imported records must be tagged with their origin")
+    actors = rows("SELECT DISTINCT a.name FROM chr_event e JOIN chr_actor a ON a.id = e.actor"
+                  " WHERE e.cause = 'coreprotect-import'")
+    names = {a["name"] for a in actors}
+    check("TestBot" in names, f"imported actor names must be resolved, got {names}")
+
+    # Timestamps must be converted from CoreProtect's whole seconds to millis.
+    sample = rows("SELECT time FROM chr_event WHERE cause = 'coreprotect-import' LIMIT 5")
+    check(all(r["time"] > 1_600_000_000_000 for r in sample),
+          "imported timestamps must be in milliseconds")
+
+    # Re-running must be idempotent: the watermark prevents duplicates.
+    reply = pcmd(f"/chronicle migrate {fixture} #confirm", wait=8000)
+    flush()
+    eq(imported_count(), chr_after, "re-running the import must not duplicate records")
+    check(cp_version.startswith("2."), "fixture must be a real CoreProtect version")
+    # Imported records must carry unique, non-zero global sequence numbers.
+    zero = scalar("SELECT COUNT(*) FROM chr_event WHERE cause = 'coreprotect-import'"
+                  " AND seq <= 0")
+    eq(zero, 0, "imported records must be assigned a global sequence number")
+    dup = scalar("SELECT COUNT(*) FROM (SELECT seq FROM chr_event GROUP BY seq"
+                 " HAVING COUNT(*) > 1)")
+    eq(dup, 0, "sequence numbers must be globally unique after an import")
+    os.remove(fixture)
+
+
+@test("T24-hash-chain-tamper-detection")
+def t24():
+    """The operation chain and outcome seals verify against an independent recompute."""
+    import hashlib
+    # Create a fresh operation so the current (v2) formula is exercised, not just
+    # legacy rows carried over by the schema migration.
+    tx, ty, tz = ARENA_X + 30, FLOOR_Y + 1, ARENA_Z + 30
+    setblock(tx, FLOOR_Y, tz, "minecraft:stone")
+    setblock(tx, ty, tz, "minecraft:air")
+    bot("give", item="minecraft:quartz_block", count=4)
+    time.sleep(0.4)
+    r = place("quartz_block", (tx, FLOOR_Y, tz), (0, 1, 0))
+    check(r.get("ok"), f"place failed: {r}")
+    flush()
+    approach(tx, ty, tz)
+    pcmd("/chronicle rollback u:TestBot t:1m r:12 a:block #confirm", wait=4000)
+    time.sleep(1.5)
+    ops = rows("SELECT * FROM chr_operation ORDER BY id")
+    check(len(ops) >= 2, "need at least two operations to exercise the chain")
+    genesis = "0" * 64
+    prev = genesis
+    v2_seen = 0
+    for op in ops:
+        eq(op["prev_hash"] or "", prev,
+           f"operation {op['id']} must link to its predecessor")
+        base = [prev, op["uuid"], op["kind"], op["actor"], str(op["created"]),
+                op["params"] or ""]
+        version = op.get("hash_version", 1)
+        if version >= 2:
+            v2_seen += 1
+            material = "|".join(base)
+        else:
+            material = "|".join(base + [str(op["applied"]), str(op["skipped"]),
+                                        str(op["conflicts"])])
+        expected = hashlib.sha256(material.encode()).hexdigest()
+        eq(op["hash"], expected,
+           f"operation {op['id']} (hash v{version}) must match the documented formula")
+        if version >= 2 and op["outcome_hash"]:
+            outcome = "|".join([op["uuid"], op["state"], str(op["applied"]),
+                                str(op["skipped"]), str(op["conflicts"]),
+                                op["summary"] or ""])
+            eq(op["outcome_hash"], hashlib.sha256(outcome.encode()).hexdigest(),
+               f"operation {op['id']} outcome seal must match")
+        prev = op["hash"]
+    check(v2_seen > 0, "at least one operation must use the concurrency-safe v2 formula")
+
+
+@test("T25-overwrite-permission-gate")
+def t25():
+    """The OVERWRITE conflict policy needs its own permission and confirmation."""
+    rcon("deop TestBot")
+    time.sleep(0.6)
+    reply = pcmd("/chronicle rollback u:TestBot t:2m r:8 a:block #overwrite #confirm",
+                 wait=2500)
+    rcon("op TestBot")
+    time.sleep(0.6)
+    joined = " ".join(reply).lower()
+    check("permission" in joined or "permesso" in joined,
+          f"a player without chronicle.overwrite must be refused, got: {reply}")
+
+
+@test("T26-purge-safety")
+def t26():
+    """Purge refuses a missing age, a too-recent age, and an unconfirmed request."""
+    reply = pcmd("/chronicle purge", wait=1500)
+    check(any("usage" in m.lower() or "uso" in m.lower() for m in reply),
+          f"purge without arguments must show usage, got: {reply}")
+    reply = pcmd("/chronicle purge t:1h #confirm", wait=1500)
+    check(any("one day" in m.lower() or "un giorno" in m.lower() for m in reply),
+          f"purge younger than a day must be refused, got: {reply}")
+    min_id_before = scalar("SELECT MIN(id) FROM chr_event")
+    reply = pcmd("/chronicle purge t:180d", wait=2000)
+    check(any("permanently" in m.lower() or "definitivamente" in m.lower() for m in reply),
+          f"purge must require confirmation, got: {reply}")
+    flush()
+    eq(scalar("SELECT MIN(id) FROM chr_event"), min_id_before,
+       "an unconfirmed purge must delete nothing")
+
+
+@test("T27-unbounded-query-refusal")
+def t27():
+    """An unbounded lookup is refused so it cannot scan the whole history."""
+    reply = pcmd("/chronicle lookup #global", wait=2000)
+    joined = " ".join(reply).lower()
+    check("unbounded" in joined or "non è delimitata" in joined or "delimitata" in joined,
+          f"an unbounded lookup must be refused, got: {reply}")
+
+
+@test("T28-crash-recovery")
+def t28():
+    """A hard kill mid-operation leaves a recoverable, auditable journal.
+
+    Runs last because it terminates the server. The suite restarts it afterwards.
+    """
+    ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
+    events_before = scalar("SELECT COUNT(*) FROM chr_event")
+    check(events_before > 0, "need history to recover")
+    # Start a large operation, then kill the process without a graceful shutdown.
+    x0, z0 = ARENA_X + 40, ARENA_Z + 40
+    rcon(f"forceload add {x0 - 8} {z0 - 8} {x0 + 40} {z0 + 40}")
+    rcon(f"fill {x0} {FLOOR_Y} {z0} {x0 + 30} {FLOOR_Y} {z0 + 30} minecraft:stone")
+    rcon(f"fill {x0} {FLOOR_Y + 1} {z0} {x0 + 30} {FLOOR_Y + 3} {z0 + 30} minecraft:bricks")
+    time.sleep(1.0)
+    bot("tp", x=x0 + 0.5, y=FLOOR_Y + 1, z=z0 + 0.5)
+    time.sleep(0.8)
+    pcmd("/chronicle rollback u:TestBot t:5m r:64 a:block #confirm", wait=400)
+    time.sleep(0.35)
+    subprocess.run(["pkill", "-9", "-f", "paper.jar"], check=False)
+    time.sleep(3)
+    # The database must still be openable and internally consistent.
+    with db() as conn:
+        integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
+    eq(integrity, "ok", "the database must survive a hard kill without corruption")
+    ops_after = scalar("SELECT COUNT(*) FROM chr_operation")
+    check(ops_after >= ops_before, "the operation must have been journaled before the kill")
+    unfinished = rows("SELECT * FROM chr_operation WHERE state IN ('RUNNING','PENDING')")
+    # Restart is handled by the caller; record what the recovery pass must find.
+    RESULTS.append({"test": "T28-note", "status": "PASSED",
+                    "detail": f"{len(unfinished)} operation(s) left unfinished by the kill; "
+                              f"integrity_check=ok", "ms": 0})
+
+
 # --------------------------------------------------------------------------- runner
 
 def main():

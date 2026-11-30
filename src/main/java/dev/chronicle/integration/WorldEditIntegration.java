@@ -21,10 +21,10 @@ import org.bukkit.plugin.Plugin;
 /**
  * WorldEdit / FastAsyncWorldEdit attribution.
  *
- * <p>Wraps the edit session's extent at {@code BEFORE_HISTORY} so Chronicle observes the
- * final block state of every change, attributed to the player who ran the command rather
- * than to a nearby bystander. All records from one edit share a session id so an operator
- * can query or roll back an entire {@code //set} as a unit.</p>
+ * <p>Wraps the edit session's extent at {@code BEFORE_CHANGE}, the last point before edits
+ * reach the world, so Chronicle observes every applied change attributed to the player who
+ * ran the command rather than to a nearby bystander. All records from one edit share a
+ * session id so an operator can query or roll back an entire {@code //set} as a unit.</p>
  *
  * <p>Only the stable public WorldEdit extent API is used; no internals are touched. If the
  * API shape differs at runtime the integration detaches itself and core logging continues
@@ -73,7 +73,10 @@ public final class WorldEditIntegration {
 
         @Subscribe
         public void onEditSession(EditSessionEvent event) {
-            if (event.getStage() != EditSession.Stage.BEFORE_HISTORY) {
+            // BEFORE_CHANGE is the last wrapping point before edits reach the world.
+            // Wrapping at BEFORE_HISTORY does not observe the applied changes, because
+            // later stages replace the extent that actually performs the writes.
+            if (event.getStage() != EditSession.Stage.BEFORE_CHANGE) {
                 return;
             }
             if (event.getWorld() == null) {
@@ -138,7 +141,12 @@ public final class WorldEditIntegration {
             boolean result = super.setBlock(location, block);
             if (result) {
                 try {
-                    BlockImage after = BlockImage.of(world.getBlockAt(x, y, z));
+                    // The requested state is authoritative. Reading the Bukkit block
+                    // back is not reliable here: WorldEdit may buffer or reorder the
+                    // write, so the world can still show the old state at this point.
+                    org.bukkit.block.data.BlockData data = BukkitAdapter.adapt(block);
+                    BlockImage after = BlockImage.of(data.getMaterial(),
+                            data.getAsString(true));
                     record(x, y, z, before, after);
                 } catch (Throwable t) {
                     plugin.getLogger().warning("WorldEdit capture failed: " + t);
