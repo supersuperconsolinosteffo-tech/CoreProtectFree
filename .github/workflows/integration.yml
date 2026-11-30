@@ -119,10 +119,22 @@ jobs:
 
       - name: Install bot client
         run: |
-          mkdir -p .testbot
+          mkdir -p .testbot ci-reports
           cd .testbot
-          npm init -y >/dev/null 2>&1
-          npm install mineflayer --no-audit --no-fund
+          node --version > ../ci-reports/npm-install.txt 2>&1
+          npm --version >> ../ci-reports/npm-install.txt 2>&1
+          npm init -y >> ../ci-reports/npm-install.txt 2>&1 || true
+          if ! npm install mineflayer --no-audit --no-fund >> ../ci-reports/npm-install.txt 2>&1; then
+            echo "== latest mineflayer failed; trying a pinned version ==" \
+              >> ../ci-reports/npm-install.txt
+            npm install mineflayer@4.20.1 --no-audit --no-fund \
+              >> ../ci-reports/npm-install.txt 2>&1 || {
+                tail -60 ../ci-reports/npm-install.txt; exit 1; }
+          fi
+          node -e "require('mineflayer'); console.log('mineflayer loads OK')" \
+            >> ../ci-reports/npm-install.txt 2>&1 || {
+              tail -60 ../ci-reports/npm-install.txt; exit 1; }
+          tail -20 ../ci-reports/npm-install.txt
 
       - name: Start server
         run: |
@@ -172,6 +184,12 @@ jobs:
             cat suite.out 2>/dev/null || echo "suite produced no output"
             echo '```'
             echo
+            echo "## Bot client install log"
+            echo
+            echo '```'
+            tail -50 ci-reports/npm-install.txt 2>/dev/null || echo "no install log"
+            echo '```'
+            echo
             echo "## Paper download log"
             echo
             echo '```'
@@ -201,7 +219,8 @@ jobs:
           for i in 1 2 3 4 5 6; do
             git pull --rebase origin ${{ github.ref_name }} && break || sleep 5
           done
-          git add ci-reports/integration.md ci-reports/paper-download.txt
+          git add ci-reports/integration.md ci-reports/paper-download.txt \
+            ci-reports/npm-install.txt
           git diff --cached --quiet || {
             git commit -m "CI: integration evidence for ${GITHUB_SHA::7} [skip ci]"
             for i in 1 2 3 4 5 6; do
