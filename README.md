@@ -23,7 +23,7 @@ fork, and no CoreProtect code is copied.
 | Storage | SQLite (tested), MySQL/MariaDB (implemented, untested) |
 | Unit tests | **30 passed** — [evidence](ci-reports/unit-tests.md) |
 | Real-server tests | **32 passed** on Paper 1.21-99 — [details](docs/TESTING.md) |
-| Languages | English, Italian (150 keys each) |
+| Languages | English, Italian (156 keys each) |
 | Licence | Free, all features |
 
 ## What it does
@@ -115,6 +115,7 @@ See [docs/SECURITY.md](docs/SECURITY.md).
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Compatibility](docs/COMPATIBILITY.md) |
 | [Security](docs/SECURITY.md) | [Architecture](docs/ARCHITECTURE.md) |
 | [Testing](docs/TESTING.md) | [Changelog](docs/CHANGELOG.md) |
+| [Static analysis](docs/STATIC-ANALYSIS.md) | [**Final report**](docs/FINAL-REPORT.md) |
 
 ## Building
 

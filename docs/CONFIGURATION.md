@@ -145,7 +145,7 @@ named `world` never collide.
 ## Localization
 
 `plugins/Chronicle/lang/en_US.yml` and `it_IT.yml`. Both bundles contain the same
-**150 keys**; **T17** asserts every key used in code exists in both, and **T18** verifies
+**156 keys**; **T17** asserts every key used in code exists in both, and **T18** verifies
 Italian renders on a live server. There are no hardcoded user-facing strings.
 
 Message templates are escaped before MiniMessage parsing, so player-supplied text

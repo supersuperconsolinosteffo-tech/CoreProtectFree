@@ -30,7 +30,7 @@ unlocks or artificial restrictions.
 - Retention and manual purge — equivalent to CoreProtect's donation-gated auto-purge,
   free here.
 - Public async API with explicit threading contracts.
-- Full English and Italian localization (150 keys each, no hardcoded messages).
+- Full English and Italian localization (156 keys each, no hardcoded messages).
 - WorldEdit 7.3.9 integration, tested.
 - SQLite (WAL) backend; MySQL/MariaDB implemented but untested.
 

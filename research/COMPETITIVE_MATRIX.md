@@ -129,7 +129,7 @@ See [docs/TESTING.md](../docs/TESTING.md) for the full pass/fail/not-run table.
 | WorldEdit integration | Yes | Yes, 7.3.9 | Parity | TESTED | T22, BENCH |
 | CoreProtect data import | No | Read-only importer | Additional capability | TESTED | T23 |
 | Automatic purging | **Patreon 24.0+** | Free, scheduled | Parity with paid | PARTIAL | T26 proves the manual gate; the scheduler is UNTESTED |
-| Localization | Many languages | EN + IT, 150 keys | Parity (subset) | TESTED | T17, T18 |
+| Localization | Many languages | EN + IT, 156 keys | Parity (subset) | TESTED | T17, T18 |
 | Graceful shutdown drain | Yes | Yes | Parity | TESTED | T20 |
 | Lookup filters | Yes | actor/time/world/radius/material/category/action | Parity | PARTIAL | T09 covers the main filters; text `f:` UNTESTED |
 | SQLite backend | Yes | WAL | Parity | TESTED | every Txx |
