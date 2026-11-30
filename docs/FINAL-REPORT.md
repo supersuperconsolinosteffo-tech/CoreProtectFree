@@ -190,10 +190,17 @@ with a note pointing at 1.0.1.
 |---|---|---|
 | `Chronicle-1.0.0.jar` | 13,181,950 | `69599017e31aa10282796d1a3f03b49b649313dc628723dd5186f9fde7529e2d` |
 
-**`v1.0.1` is the current release** — see the release page for its CI-verified
-checksum. It carries the three correctness fixes, adds no schema change, and opens a
-1.0.0 database unchanged (verified: the 32-test suite ran against the existing 1.0.0
-database without migration).
+**`v1.0.1` is the current release** (CI-verified):
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `Chronicle-1.0.1.jar` | 13,182,927 | `d64467f8dfa38bddfd63b574c0288dbad603069d482d8c5d4084458258ac3f18` |
+| `Chronicle-1.0.1.jar.sha256` | 86 | — |
+| `RELEASE-NOTES.md` | 803 | — |
+
+It carries the three correctness fixes, adds no schema change, and opens a 1.0.0
+database unchanged — verified by running the full 32-test suite against the existing
+1.0.0 database with no migration step.
 
 Verify any download with `sha256sum -c Chronicle-<version>.jar.sha256`.
 

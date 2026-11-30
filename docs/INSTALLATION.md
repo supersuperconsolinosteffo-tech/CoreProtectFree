@@ -1,5 +1,14 @@
 # Installation
 
+## Upgrading from 1.0.0
+
+Replace the jar and restart. **No schema change and no migration step** — 1.0.1 opens
+a 1.0.0 database unchanged. Remove the old `Chronicle-1.0.0.jar` from `plugins/` so
+two versions are not loaded at once.
+
+1.0.0 is superseded: undoing another player's inventory transaction could overwrite
+the administrator's own inventory. Upgrade rather than staying on it.
+
 ## Requirements
 
 | Item | Requirement |
