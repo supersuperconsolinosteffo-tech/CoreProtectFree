@@ -94,6 +94,9 @@ permissions:
   chronicle.status:
     description: View pipeline and performance counters.
     default: op
+  chronicle.version:
+    description: View the plugin, schema and server version.
+    default: true
   chronicle.heatmap:
     description: View aggregated activity heatmaps.
     default: op

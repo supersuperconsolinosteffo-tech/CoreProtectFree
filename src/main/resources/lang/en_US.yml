@@ -193,3 +193,9 @@ gui:
   filter: "<gray>Category filter: <yellow>{0}</yellow></gray>"
   window: "<gray>Time window: <yellow>{0}</yellow> (click to change)</gray>"
   close: "<red>Close</red>"
+
+version:
+  header: "<aqua>Chronicle {0}</aqua>"
+  schema: "<gray>Schema version:</gray> <white>{0}</white> <gray>Storage:</gray> <white>{1}</white>"
+  server: "<gray>Server:</gray> <white>{0} {1}</white>"
+  integrations: "<gray>Integrations:</gray> <white>{0}</white> <gray>Server id:</gray> <white>{1}</white>"

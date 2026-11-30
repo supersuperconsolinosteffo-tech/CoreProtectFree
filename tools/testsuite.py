@@ -1154,6 +1154,29 @@ def t29():
     eq(after, "minecraft:air", "rollback must still work after crash recovery")
 
 
+@test("T31-version-subcommand")
+def t31():
+    """`/chronicle version` must report the real running build, not a hard-coded string.
+
+    Administrators need the plugin version, schema version and server implementation
+    to file a usable bug report. Checks the reported schema matches the constant the
+    storage layer actually migrated to, and that both aliases resolve.
+    """
+    out = rcon("chronicle version")
+    check("Chronicle" in out, "version must name the plugin")
+    check("1.0.0" in out, "version must report the plugin version")
+    src = open(os.path.join(ROOT, "src", "main", "java", "dev", "chronicle",
+                            "storage", "Database.java"), encoding="utf-8").read()
+    m = re.search(r"SCHEMA_VERSION\s*=\s*(\d+)", src)
+    check(m is not None, "SCHEMA_VERSION constant must exist")
+    check(f"Schema version:" in out and m.group(1) in out,
+          "reported schema version must match Database.SCHEMA_VERSION")
+    check("Paper" in out, "version must report the server implementation")
+    alias = rcon("chr ver")
+    check("Chronicle" in alias and "Schema version:" in alias,
+          "the 'chr ver' alias must produce the same report")
+
+
 @test("T30-multiblock-partner-capture")
 def t30():
     """Both halves of a door must be logged and restored, not just the broken one.

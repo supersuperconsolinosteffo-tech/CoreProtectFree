@@ -1,0 +1,148 @@
+name: Release
+
+# Builds the plugin, verifies it, and attaches the jar plus its SHA-256 to a GitHub
+# release. Manual dispatch or a v* tag; never runs on ordinary pushes.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish release artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Resolve version
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          POM=$(mvn -B -ntp help:evaluate -Dexpression=project.version -q -DforceStdout)
+          echo "pom=$POM" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG pom=$POM"
+          # A release tag must not silently ship a different version than it names.
+          if [ "v$POM" != "$TAG" ]; then
+            echo "::error::tag $TAG does not match pom version $POM"
+            exit 1
+          fi
+
+      - name: Build and run unit tests
+        run: mvn -B -ntp verify
+
+      - name: Collect artifacts and checksums
+        run: |
+          mkdir -p release
+          cp target/Chronicle-*.jar release/
+          cd release
+          for f in Chronicle-*.jar; do
+            sha256sum "$f" > "$f.sha256"
+          done
+          sha256sum -c ./*.sha256
+          ls -la
+          {
+            echo "# Chronicle ${{ steps.ver.outputs.tag }}"
+            echo
+            echo "## Artifacts"
+            echo
+            echo '| File | Bytes | SHA-256 |'
+            echo '|---|---|---|'
+            for f in Chronicle-*.jar; do
+              echo "| \`$f\` | $(stat -c%s "$f") | \`$(cut -d' ' -f1 "$f.sha256")\` |"
+            done
+            echo
+            echo "## Provenance"
+            echo
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Workflow run: ${GITHUB_RUN_ID}"
+            echo "- Built with: Temurin JDK 21, Maven \`verify\` (unit tests must pass)"
+            echo
+            echo "Verify a download with:"
+            echo
+            echo '```sh'
+            echo 'sha256sum -c Chronicle-*.jar.sha256'
+            echo '```'
+            echo
+            echo "## What this release is verified against"
+            echo
+            echo "See \`docs/TESTING.md\` and \`test-evidence/real-server-results.json\` in"
+            echo "this commit for the real-server suite results, and \`docs/COMPATIBILITY.md\`"
+            echo "for which Paper versions are compile-tested versus runtime-tested."
+            echo
+            echo "Runtime-tested: Paper 1.21 only. Compile-tested: 1.21, 1.21.4, 1.21.8."
+            echo "Folia is not supported; the plugin disables itself there."
+          } > RELEASE-NOTES.md
+          cat RELEASE-NOTES.md
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: chronicle-release
+          path: release/*
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          # Re-running a release must replace the assets, not fail on an existing tag.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+            gh release edit "$TAG" --notes-file release/RELEASE-NOTES.md
+          else
+            gh release create "$TAG" release/* \
+              --title "Chronicle $TAG" \
+              --notes-file release/RELEASE-NOTES.md \
+              --target "$GITHUB_SHA"
+          fi
+          gh release view "$TAG" --json assets \
+            -q '.assets[] | "\(.name) \(.size) bytes"'
+
+      - name: Record release evidence in the repository
+        if: always()
+        run: |
+          mkdir -p ci-reports
+          {
+            echo "# Release evidence"
+            echo
+            echo "Run: ${GITHUB_RUN_ID}  Commit: ${GITHUB_SHA}"
+            echo "Tag: ${{ steps.ver.outputs.tag }}"
+            echo
+            if [ -d release ]; then
+              echo '```'
+              (cd release && sha256sum Chronicle-*.jar 2>/dev/null) || echo "no jar built"
+              echo '```'
+            else
+              echo "release directory absent: the build did not reach packaging"
+            fi
+          } > ci-reports/release.md
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: release evidence for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/release.md

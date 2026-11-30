@@ -22,7 +22,7 @@ fork, and no CoreProtect code is copied.
 | Platform | Paper 1.21+ (Java 21) |
 | Storage | SQLite (tested), MySQL/MariaDB (implemented, untested) |
 | Unit tests | **30 passed** — [evidence](ci-reports/unit-tests.md) |
-| Real-server tests | **30 passed** on Paper 1.21-99 — [details](docs/TESTING.md) |
+| Real-server tests | **31 passed** on Paper 1.21-99 — [details](docs/TESTING.md) |
 | Languages | English, Italian (150 keys each) |
 | Licence | Free, all features |
 

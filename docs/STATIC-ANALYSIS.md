@@ -93,5 +93,5 @@ These are recorded as open rather than dismissed:
 
 A clean SpotBugs run is not proof of correctness, and 285 findings is not proof of
 brokenness. The behavioural evidence is the [test suite](TESTING.md): 30 unit tests and
-30 real-server tests, including a hard-crash recovery test. Static analysis found one
+31 real-server tests, including a hard-crash recovery test. Static analysis found one
 serious latent deadlock risk that no test had exposed; that is exactly what it is for.

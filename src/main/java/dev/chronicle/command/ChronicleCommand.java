@@ -42,7 +42,7 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
     private static final List<String> SUBCOMMANDS = List.of(
             "help", "inspect", "lookup", "rollback", "restore", "undo", "history", "operations",
             "cancel", "status", "reload", "purge", "verify", "heatmap", "top", "checkpoint",
-            "save", "saved", "page", "near", "migrate", "gui");
+            "save", "saved", "page", "near", "migrate", "gui", "version");
 
     private static final List<String> PARAM_KEYS =
             List.of("u:", "t:", "r:", "a:", "i:", "e:", "f:", "w:", "s:", "l:", "op:", "q:");
@@ -105,6 +105,7 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
                 case "near" -> near(sender, rest);
                 case "migrate" -> migrate(sender, rest);
                 case "gui" -> gui(sender);
+                case "version", "ver", "v" -> version(sender);
                 default -> sender.sendMessage(msg().prefixed("error.unknown-subcommand", sub));
             }
         } catch (Throwable t) {
@@ -1144,6 +1145,28 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
         return out;
     }
 
+    /**
+     * Reports the exact running build: plugin version, schema version, storage dialect
+     * and the server implementation. Deliberately readable by everyone - it exposes no
+     * player data and is the first thing an administrator needs when reporting a bug.
+     */
+    private void version(CommandSender sender) {
+        if (!sender.hasPermission("chronicle.version")) {
+            sender.sendMessage(msg().prefixed("error.no-permission"));
+            return;
+        }
+        var desc = plugin.getDescription();
+        sender.sendMessage(msg().prefixed("version.header", desc.getVersion()));
+        sender.sendMessage(msg().prefixed("version.schema",
+                dev.chronicle.storage.Database.SCHEMA_VERSION,
+                plugin.chronicleConfig().databaseType));
+        sender.sendMessage(msg().prefixed("version.server",
+                plugin.getServer().getName(), plugin.getServer().getVersion()));
+        sender.sendMessage(msg().prefixed("version.integrations",
+                plugin.worldEditIntegration() != null ? "WorldEdit" : "none",
+                plugin.chronicleConfig().serverId));
+    }
+
     private static String permissionFor(String sub) {
         return switch (sub) {
             case "inspect" -> "chronicle.inspect";
@@ -1162,6 +1185,7 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
             case "save", "saved" -> "chronicle.saved";
             case "migrate" -> "chronicle.migrate";
             case "gui" -> "chronicle.gui";
+            case "version" -> "chronicle.version";
             default -> "chronicle.help";
         };
     }

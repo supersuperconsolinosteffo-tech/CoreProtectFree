@@ -38,7 +38,7 @@ What they pin:
 - The audit chain: the chained hash ignores mutable counters (the concurrency fix),
   the outcome seal covers them, and the legacy v1 formula still verifies migrated rows.
 
-## Real-server suite — 30 tests
+## Real-server suite — 31 tests
 
 Run with `python3 tools/testsuite.py [name-filter...]`. Raw results:
 `build/test-results.json`.
@@ -75,6 +75,7 @@ Run with `python3 tools/testsuite.py [name-filter...]`. Raw results:
 | T28 | `kill -9` mid-operation: database intact, journal durable | PASSED |
 | T29 | After restart: operation reconciled, chain intact, rollback still works | PASSED |
 | T30 | Both multi-block halves logged and restored | PASSED |
+| T31 | `version` reports the real build and schema; aliases resolve | PASSED |
 
 ### How the crash test actually works
 

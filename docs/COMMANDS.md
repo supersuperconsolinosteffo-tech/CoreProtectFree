@@ -59,9 +59,12 @@ region, not world files, player data or plugins.
 | `/chronicle reload` | Re-read config (safe during operations; see below) |
 | `/chronicle purge t:<age>` | Delete history older than an age (**destructive**) |
 | `/chronicle migrate path:<file>` | Import CoreProtect history |
+| `/chronicle version` | Plugin version, schema version, storage backend, server build, active integrations |
 
-There is **no `/chronicle version` subcommand** in this version; use
-`/chronicle status`, which reports the plugin version, backend and schema version.
+`/chronicle version` (aliases `ver`, `v`) is readable by **everyone** by default
+(`chronicle.version: true`). It exposes no player data and is the first thing to
+include in a bug report. `/chronicle status` remains the operator-only view with
+live pipeline and performance counters.
 
 ## Parameters
 
