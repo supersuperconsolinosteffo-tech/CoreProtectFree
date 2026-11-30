@@ -182,18 +182,18 @@ has been exercised by the suite. See [COMPATIBILITY.md](COMPATIBILITY.md).
 
 The CI integration job downloads Paper at run time (build 130, SHA-256 verified),
 builds the jar with Maven, starts a flat offline server, connects a real mineflayer
-client and runs **26 of the 31 tests**. Five are excluded because they need state a
+client and runs **26 of the 32 tests**. Six are excluded because they need state a
 disposable runner does not have:
 
 | Excluded | Why |
 |---|---|
-| T06 | Needs a second bot process; CI starts one |
+| T06, T32 | Need a second bot process; CI starts one |
 | T20 | Asserts queue drain on a graceful shutdown that CI performs after the suite |
 | T23 | Needs a real CoreProtect 24.1 database; the fixture is generated locally |
 | T28, T29 | Kill the JVM and require a restart mid-suite |
 
-Those five are covered by the local run against the same jar
-(`test-evidence/real-server-results.json`, 31/31). CI passing is therefore necessary
+Those six are covered by the local run against the same jar
+(`test-evidence/real-server-results.json`, 32/32). CI passing is therefore necessary
 but not sufficient; the local evidence covers the rest.
 
 ## Reproducing the real-server suite
