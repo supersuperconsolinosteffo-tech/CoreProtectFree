@@ -68,6 +68,18 @@ public final class LoggingPipeline implements AutoCloseable {
     private final AtomicLong lastBatchNanos = new AtomicLong();
     private final AtomicLong lastWarnAt = new AtomicLong();
 
+    // ---- cycle-2 instrumentation -------------------------------------------
+    // The 1.0.1 pipeline exposed only lastBatchMillis, so write-latency percentiles and
+    // queue pressure could not be measured at all. These are recorded with a
+    // preallocated lock-free histogram: no allocation and no lock on the write path.
+    private final dev.chronicle.metrics.LatencyHistogram batchLatency =
+            new dev.chronicle.metrics.LatencyHistogram();
+    private final dev.chronicle.metrics.LatencyHistogram persistLatency =
+            new dev.chronicle.metrics.LatencyHistogram();
+    private final AtomicLong peakQueueDepth = new AtomicLong();
+    private final AtomicLong batches = new AtomicLong();
+    private final AtomicLong enqueueNanos = new AtomicLong();
+
     public LoggingPipeline(Logger log, EventStore store, File spillFile, int capacity,
                            int batchSize, long flushIntervalMs, SaturationPolicy policy,
                            long blockTimeoutMs) {
@@ -105,9 +117,13 @@ public final class LoggingPipeline implements AutoCloseable {
             dropped.incrementAndGet();
             return;
         }
+        long t0 = System.nanoTime();
         event.seal();
+        enqueueNanos.addAndGet(System.nanoTime() - t0);
         submitted.incrementAndGet();
         if (queue.offer(event)) {
+            int depth = queue.size();
+            peakQueueDepth.accumulateAndGet(depth, Math::max);
             return;
         }
         switch (policy) {
@@ -146,6 +162,8 @@ public final class LoggingPipeline implements AutoCloseable {
     }
 
     private void writerLoop() {
+        dev.chronicle.metrics.AllocationMeter.register(
+                dev.chronicle.metrics.AllocationMeter.Role.WRITER);
         List<LogEvent> batch = new ArrayList<>(batchSize);
         while (running.get() || !queue.isEmpty()) {
             try {
@@ -191,7 +209,26 @@ public final class LoggingPipeline implements AutoCloseable {
             try {
                 store.insertBatch(batch);
                 written.addAndGet(batch.size());
-                lastBatchNanos.set(System.nanoTime() - start);
+                long elapsed = System.nanoTime() - start;
+                lastBatchNanos.set(elapsed);
+                batchLatency.record(elapsed);
+                batches.incrementAndGet();
+                // End-to-end latency: from the moment the oldest record in this batch
+                // was captured to the moment its transaction committed. LogEvent.time is
+                // wall-clock millis, so this includes queue wait, which is what a user
+                // actually perceives as "how long until my action is queryable".
+                long oldest = Long.MAX_VALUE;
+                for (LogEvent e : batch) {
+                    if (e.time < oldest) {
+                        oldest = e.time;
+                    }
+                }
+                if (oldest != Long.MAX_VALUE) {
+                    long e2e = System.currentTimeMillis() - oldest;
+                    if (e2e >= 0) {
+                        persistLatency.record(e2e * 1_000_000L);
+                    }
+                }
                 return;
             } catch (Throwable t) {
                 attempt++;
@@ -353,6 +390,40 @@ public final class LoggingPipeline implements AutoCloseable {
 
     public long failedBatchCount() {
         return failedBatches.get();
+    }
+
+    /** Batch commit latency distribution since start (or the last reset). */
+    public dev.chronicle.metrics.LatencyHistogram.Summary batchLatency() {
+        return batchLatency.summary();
+    }
+
+    /** Capture-to-commit latency distribution, including queue wait. */
+    public dev.chronicle.metrics.LatencyHistogram.Summary persistLatency() {
+        return persistLatency.summary();
+    }
+
+    /** Highest queue depth observed. Saturation is visible even after it drains. */
+    public long peakQueueDepth() {
+        return peakQueueDepth.get();
+    }
+
+    public long batchCount() {
+        return batches.get();
+    }
+
+    /** Mean producer-side seal+offer cost in microseconds. */
+    public double enqueueMicros() {
+        long n = submitted.get();
+        return n == 0 ? 0.0 : enqueueNanos.get() / (double) n / 1000.0;
+    }
+
+    /** Clears latency/peak counters. Diagnostic only; never touches queued records. */
+    public void resetLatencyMetrics() {
+        batchLatency.reset();
+        persistLatency.reset();
+        peakQueueDepth.set(0);
+        batches.set(0);
+        enqueueNanos.set(0);
     }
 
     public double lastBatchMillis() {

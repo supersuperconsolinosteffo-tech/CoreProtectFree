@@ -1,0 +1,180 @@
+{
+  "base_x": 22000,
+  "blocks_confirmed_by_worldedit": 153600,
+  "blocks_per_region": 19200,
+  "config": "chronicle",
+  "cpu_count": 2,
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.60GHz",
+  "cpu_ms_per_1000_events": 62.85,
+  "cpu_seconds_total": 9.73,
+  "db_bytes": 107094016,
+  "db_bytes_after_checkpoint": 107110400,
+  "db_bytes_cumulative_per_row": 344.89,
+  "db_bytes_delta": 54811920,
+  "db_bytes_per_million_events": 354061585,
+  "db_bytes_per_row_marginal": 354.06,
+  "finished_at": "2026-11-30T13:50:00Z",
+  "idle_mspt": {
+    "avg": 1.2,
+    "max": 7.2,
+    "min": 1.8
+  },
+  "java": [
+    "openjdk version \"21.0.3\" 2024-04-16 LTS"
+  ],
+  "journal_mode": "wal",
+  "logged_throughput_per_s": 9714.8,
+  "mem_total_mb": 3939,
+  "paper": "This server is running Paper version 1.21-99-master@f1f01a1 (2024-07-19T19:43:35Z) (Implementing API version 1.21-R0.1-SNAPSHOT)\nError obtaining version information",
+  "per_region_ms": [
+    220.8,
+    278.4,
+    215.8,
+    327.9,
+    202.3,
+    326.2,
+    363.0,
+    257.5
+  ],
+  "pid": 27582,
+  "plugins": [
+    "Chronicle-1.0.1.jar",
+    "worldedit-bukkit-7.3.9.jar"
+  ],
+  "query_latency_after_checkpoint_ms": {
+    "point_lookup": {
+      "max_ms": 0.167,
+      "median_ms": 0.007,
+      "min_ms": 0.007,
+      "runs": 7
+    },
+    "range_scan": {
+      "max_ms": 19.127,
+      "median_ms": 11.289,
+      "min_ms": 10.05,
+      "runs": 7
+    },
+    "time_filtered": {
+      "max_ms": 9.542,
+      "median_ms": 9.45,
+      "min_ms": 9.383,
+      "runs": 7
+    }
+  },
+  "query_latency_ms": {
+    "point_lookup": {
+      "max_ms": 0.16,
+      "median_ms": 0.008,
+      "min_ms": 0.007,
+      "runs": 7
+    },
+    "range_scan": {
+      "max_ms": 20.667,
+      "median_ms": 10.174,
+      "min_ms": 9.84,
+      "runs": 7
+    },
+    "time_filtered": {
+      "max_ms": 11.712,
+      "median_ms": 9.71,
+      "min_ms": 9.568,
+      "runs": 7
+    }
+  },
+  "region_geometry": [
+    40,
+    12,
+    40
+  ],
+  "regions": 8,
+  "rows_after": 310512,
+  "rows_before": 155703,
+  "rows_logged": 154809,
+  "rss_after_mb": 1677.4,
+  "rss_before_mb": 1677.3,
+  "samples": [
+    {
+      "avg": 1.2,
+      "max": 20.0,
+      "min": 1.9
+    },
+    {
+      "cpu_s": 0.75,
+      "rss_mb": 1677.3
+    },
+    {
+      "avg": 1.2,
+      "max": 20.0,
+      "min": 2.2
+    },
+    {
+      "cpu_s": 1.87,
+      "rss_mb": 1677.3
+    },
+    {
+      "avg": 1.2,
+      "max": 101.9,
+      "min": 3.6
+    },
+    {
+      "cpu_s": 2.86,
+      "rss_mb": 1677.3
+    },
+    {
+      "avg": 1.3,
+      "max": 101.9,
+      "min": 3.7
+    },
+    {
+      "cpu_s": 4.05,
+      "rss_mb": 1677.3
+    },
+    {
+      "avg": 1.3,
+      "max": 101.9,
+      "min": 3.3
+    },
+    {
+      "cpu_s": 5.1,
+      "rss_mb": 1677.3
+    },
+    {
+      "avg": 1.2,
+      "max": 13.6,
+      "min": 2.5
+    },
+    {
+      "cpu_s": 6.3,
+      "rss_mb": 1677.4
+    },
+    {
+      "avg": 1.2,
+      "max": 14.3,
+      "min": 2.6
+    },
+    {
+      "cpu_s": 7.57,
+      "rss_mb": 1677.4
+    },
+    {
+      "avg": 1.0,
+      "max": 14.3,
+      "min": 2.3
+    },
+    {
+      "cpu_s": 8.58,
+      "rss_mb": 1677.4
+    }
+  ],
+  "started_at": "2026-11-30T13:49:32Z",
+  "target_block_changes": 153600,
+  "tps_after": [
+    20.0,
+    20.0,
+    20.0
+  ],
+  "wal_bytes": 5459032,
+  "write_mspt_avg": 1.2,
+  "write_mspt_max": 101.9,
+  "write_phase_seconds": 15.935
+}

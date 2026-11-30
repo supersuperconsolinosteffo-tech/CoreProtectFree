@@ -1,0 +1,369 @@
+{
+  "db": "/home/user/CoreProtectFree/.testserver/plugins/Chronicle/chronicle.db",
+  "event_columns": {
+    "cause": {
+      "distinct": 3,
+      "non_null": 463495,
+      "total_bytes": 4157980
+    },
+    "message": {
+      "distinct": 0,
+      "non_null": 0,
+      "total_bytes": 0
+    },
+    "payload": {
+      "distinct": 25,
+      "non_null": 463494,
+      "total_bytes": 59417544
+    },
+    "seq": {
+      "distinct": 463495,
+      "non_null": 463495,
+      "total_bytes": 2669865
+    },
+    "server": {
+      "distinct": 1,
+      "non_null": 463495,
+      "total_bytes": 3707960
+    },
+    "time": {
+      "distinct": 4149,
+      "non_null": 463495,
+      "total_bytes": 6025435
+    },
+    "x": {
+      "distinct": 960,
+      "non_null": 463495,
+      "total_bytes": 2317475
+    },
+    "y": {
+      "distinct": 13,
+      "non_null": 463495,
+      "total_bytes": 1390485
+    },
+    "z": {
+      "distinct": 40,
+      "non_null": 463495,
+      "total_bytes": 1853980
+    }
+  },
+  "file_bytes": 161136640,
+  "indexes": [
+    {
+      "columns": [
+        "x",
+        "time"
+      ],
+      "name": "ix_event_x_time",
+      "partial": false,
+      "sql": "CREATE INDEX ix_event_x_time ON chr_event (x, time)",
+      "unique": true
+    },
+    {
+      "columns": [
+        "x",
+        "z",
+        "y",
+        "seq"
+      ],
+      "name": "ix_event_xyz",
+      "partial": false,
+      "sql": "CREATE INDEX ix_event_xyz ON chr_event (x, z, y, seq)",
+      "unique": true
+    },
+    {
+      "columns": [
+        "op"
+      ],
+      "name": "ix_event_op",
+      "partial": false,
+      "sql": "CREATE INDEX ix_event_op ON chr_event (op)",
+      "unique": true
+    },
+    {
+      "columns": [
+        "seq"
+      ],
+      "name": "ix_event_seq",
+      "partial": false,
+      "sql": "CREATE INDEX ix_event_seq ON chr_event (seq)",
+      "unique": true
+    },
+    {
+      "columns": [
+        "category",
+        "time"
+      ],
+      "name": "ix_event_cat",
+      "partial": false,
+      "sql": "CREATE INDEX ix_event_cat ON chr_event (category, time)",
+      "unique": true
+    },
+    {
+      "columns": [
+        "time"
+      ],
+      "name": "ix_event_time",
+      "partial": false,
+      "sql": "CREATE INDEX ix_event_time ON chr_event (time)",
+      "unique": true
+    },
+    {
+      "columns": [
+        "actor",
+        "time"
+      ],
+      "name": "ix_event_actor",
+      "partial": false,
+      "sql": "CREATE INDEX ix_event_actor ON chr_event (actor, time)",
+      "unique": true
+    },
+    {
+      "columns": [
+        "world",
+        "x",
+        "z",
+        "y",
+        "time"
+      ],
+      "name": "ix_event_loc",
+      "partial": false,
+      "sql": "CREATE INDEX ix_event_loc ON chr_event (world, x, z, y, time)",
+      "unique": true
+    }
+  ],
+  "journal_mode": "wal",
+  "objects": [
+    {
+      "bytes": 92729344,
+      "name": "chr_event",
+      "pages": 22639
+    },
+    {
+      "bytes": 12521472,
+      "name": "ix_event_loc",
+      "pages": 3057
+    },
+    {
+      "bytes": 10264576,
+      "name": "ix_event_xyz",
+      "pages": 2506
+    },
+    {
+      "bytes": 9084928,
+      "name": "ix_event_x_time",
+      "pages": 2218
+    },
+    {
+      "bytes": 8450048,
+      "name": "ix_event_cat",
+      "pages": 2063
+    },
+    {
+      "bytes": 8429568,
+      "name": "ix_event_actor",
+      "pages": 2058
+    },
+    {
+      "bytes": 7950336,
+      "name": "ix_event_time",
+      "pages": 1941
+    },
+    {
+      "bytes": 6307840,
+      "name": "ix_event_seq",
+      "pages": 1540
+    },
+    {
+      "bytes": 5287936,
+      "name": "ix_event_op",
+      "pages": 1291
+    },
+    {
+      "bytes": 16384,
+      "name": "chr_activity",
+      "pages": 4
+    },
+    {
+      "bytes": 12288,
+      "name": "sqlite_schema",
+      "pages": 3
+    },
+    {
+      "bytes": 12288,
+      "name": "sqlite_autoindex_chr_activity_1",
+      "pages": 3
+    },
+    {
+      "bytes": 4096,
+      "name": "sqlite_sequence",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "sqlite_autoindex_chr_world_1",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "sqlite_autoindex_chr_saved_query_1",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "sqlite_autoindex_chr_meta_1",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "sqlite_autoindex_chr_material_1",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "sqlite_autoindex_chr_checkpoint_1",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "sqlite_autoindex_chr_actor_1",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "ix_oprec_op",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "ix_operation_created",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chr_world",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chr_saved_query",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chr_operation_record",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chr_operation",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chr_meta",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chr_material",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chr_checkpoint",
+      "pages": 1
+    },
+    {
+      "bytes": 4096,
+      "name": "chr_actor",
+      "pages": 1
+    }
+  ],
+  "op_distribution": {
+    "rows_reverted": 0,
+    "rows_with_op": 0
+  },
+  "page_size": 4096,
+  "payload_stats": {
+    "all": {
+      "avg_bytes": 128.19,
+      "count": 463494,
+      "max_bytes": 132,
+      "total_bytes": 59417544
+    }
+  },
+  "query_plans": {
+    "actor_time": {
+      "plan": [
+        "SEARCH chr_event USING INDEX ix_event_actor (actor=? AND time>?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "sql": "SELECT * FROM chr_event WHERE actor=? AND time > ? ORDER BY seq DESC LIMIT 50"
+    },
+    "by_op": {
+      "plan": [
+        "SEARCH chr_event USING INDEX ix_event_op (op=?)"
+      ],
+      "sql": "SELECT * FROM chr_event WHERE op=?"
+    },
+    "category_time": {
+      "plan": [
+        "SEARCH chr_event USING COVERING INDEX ix_event_cat (category=? AND time>?)"
+      ],
+      "sql": "SELECT COUNT(*) FROM chr_event WHERE category=? AND time > ?"
+    },
+    "point": {
+      "plan": [
+        "SEARCH chr_event USING INDEX ix_event_xyz (x=? AND z=? AND y=?)"
+      ],
+      "sql": "SELECT * FROM chr_event WHERE x=? AND y=? AND z=? ORDER BY seq DESC LIMIT 20"
+    },
+    "point_world": {
+      "plan": [
+        "SEARCH chr_event USING INDEX ix_event_xyz (x=? AND z=? AND y=?)"
+      ],
+      "sql": "SELECT * FROM chr_event WHERE world=? AND x=? AND y=? AND z=? ORDER BY seq DESC LIMIT 20"
+    },
+    "range": {
+      "plan": [
+        "SEARCH chr_event USING COVERING INDEX ix_event_xyz (x>? AND x<?)"
+      ],
+      "sql": "SELECT COUNT(*) FROM chr_event WHERE x BETWEEN ? AND ? AND z BETWEEN ? AND ?"
+    },
+    "reverted_scan": {
+      "plan": [
+        "SCAN chr_event"
+      ],
+      "sql": "SELECT COUNT(*) FROM chr_event WHERE reverted=1"
+    },
+    "seq_order": {
+      "plan": [
+        "SCAN chr_event USING INDEX ix_event_seq"
+      ],
+      "sql": "SELECT * FROM chr_event ORDER BY seq DESC LIMIT 50"
+    },
+    "time_filtered": {
+      "plan": [
+        "SEARCH chr_event USING COVERING INDEX ix_event_x_time (x>? AND x<?)"
+      ],
+      "sql": "SELECT COUNT(*) FROM chr_event WHERE time > ? AND x BETWEEN ? AND ?"
+    },
+    "time_only": {
+      "plan": [
+        "SEARCH chr_event USING COVERING INDEX ix_event_time (time>?)"
+      ],
+      "sql": "SELECT COUNT(*) FROM chr_event WHERE time > ?"
+    }
+  },
+  "rows": 463495,
+  "schema": "chronicle",
+  "summary": {
+    "bytes_per_row": 347.7,
+    "dbstat_total_bytes": 161136640,
+    "event_table_bytes": 92729344,
+    "index_bytes": 68341760,
+    "index_pct": 42.4
+  },
+  "wal_bytes": 0
+}

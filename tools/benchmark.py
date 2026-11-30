@@ -133,6 +133,28 @@ def count_rows(config):
         return None
 
 
+def perf(config, reset=False):
+    """Read the plugin's exact pipeline counters. Chronicle only; CoreProtect has no
+    equivalent surface, so its latency/allocation figures stay unavailable rather than
+    being estimated from whole-process CPU."""
+    if config != "chronicle":
+        return None
+    try:
+        raw = rcon("chronicle perf reset" if reset else "chronicle perf")
+    except Exception:
+        return None
+    if not raw:
+        return None
+    for line in raw.splitlines():
+        line = line.strip()
+        if line.startswith("{") and line.endswith("}"):
+            try:
+                return json.loads(line)
+            except json.JSONDecodeError:
+                continue
+    return None
+
+
 def flush(config):
     if config == "chronicle":
         rcon("chronicle status")
@@ -196,6 +218,16 @@ def run(config, regions, out_dir, base_x=None, tag=None):
     flush(config)
 
     rows_before = count_rows(config)
+    # Bytes before the write phase. The storage metric must be marginal: dividing a
+    # cumulative file size by total rows reports the whole database's average, which is
+    # meaningless when repetitions append to one file (it produced 343 MB/1M events).
+    _p0 = db_path(config)
+    bytes_before = 0
+    if _p0 and os.path.exists(_p0):
+        bytes_before = os.path.getsize(_p0)
+        _w0 = _p0 + "-wal"
+        bytes_before += os.path.getsize(_w0) if os.path.exists(_w0) else 0
+    perf(config, reset=True)
     rss0, cpu0 = proc_sample(pid)
     idle_mspt = mspt()
     result["idle_mspt"] = idle_mspt
@@ -266,6 +298,29 @@ def run(config, regions, out_dir, base_x=None, tag=None):
     result["rss_after_mb"] = round(rss1, 1)
     result["cpu_seconds_total"] = round(cpu1 - cpu0, 3)
     result["tps_after"] = tps()
+    # Read counters after the drain so written/submitted reflect the whole phase.
+    flush(config)
+    p1 = perf(config)
+    if p1:
+        result["pipeline"] = p1
+        n_ev = p1.get("written") or 0
+        alloc = p1.get("alloc") or {}
+        if alloc.get("supported") and n_ev > 0:
+            cap = alloc.get("capture_bytes", -1)
+            wr = alloc.get("writer_bytes", -1)
+            if cap >= 0:
+                result["capture_bytes_per_event"] = round(cap / n_ev, 1)
+            if wr >= 0:
+                result["writer_bytes_per_event"] = round(wr / n_ev, 1)
+            if cap >= 0 and wr >= 0:
+                result["alloc_bytes_per_event"] = round((cap + wr) / n_ev, 1)
+                result["alloc_mb_per_million_events"] = round(
+                    (cap + wr) / 1_000_000.0, 2)
+        else:
+            result["alloc_bytes_per_event"] = None
+            result["alloc_unavailable_reason"] = (
+                "JVM thread-allocation counter unsupported"
+                if not alloc.get("supported") else "no events written")
     rows_after = count_rows(config)
     result["rows_before"] = rows_before
     result["rows_after"] = rows_after
@@ -284,8 +339,15 @@ def run(config, regions, out_dir, base_x=None, tag=None):
         result["cpu_ms_per_1000_events"] = round(
             1000.0 * result["cpu_seconds_total"] * 1000.0 / n, 2)
         if result.get("db_bytes") is not None:
-            result["db_bytes_per_million_events"] = int(
-                result["db_bytes"] * 1_000_000 / max(1, rows_after or n))
+            # Marginal bytes written by THIS run / rows written by THIS run. WAL is
+            # included because uncheckpointed pages are real bytes on disk.
+            total_now = result["db_bytes"] + result.get("wal_bytes", 0)
+            delta = total_now - bytes_before
+            result["db_bytes_delta"] = delta
+            result["db_bytes_per_row_marginal"] = round(delta / n, 2)
+            result["db_bytes_per_million_events"] = int(delta * 1_000_000 / n)
+            result["db_bytes_cumulative_per_row"] = round(
+                result["db_bytes"] / max(1, rows_after or n), 2)
 
     # ---- storage-layer query latency ------------------------------------
     # Equivalent selective query on each schema. This isolates the storage

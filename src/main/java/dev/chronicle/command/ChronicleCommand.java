@@ -42,7 +42,7 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
     private static final List<String> SUBCOMMANDS = List.of(
             "help", "inspect", "lookup", "rollback", "restore", "undo", "history", "operations",
             "cancel", "status", "reload", "purge", "verify", "heatmap", "top", "checkpoint",
-            "save", "saved", "page", "near", "migrate", "gui", "version");
+            "save", "saved", "page", "near", "migrate", "gui", "version", "perf");
 
     private static final List<String> PARAM_KEYS =
             List.of("u:", "t:", "r:", "a:", "i:", "e:", "f:", "w:", "s:", "l:", "op:", "q:");
@@ -93,6 +93,7 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
                 case "operations", "ops" -> operations(sender, rest);
                 case "cancel" -> cancel(sender, rest);
                 case "status", "stats" -> status(sender);
+                case "perf" -> perf(sender, rest.length > 0 ? rest[0] : "");
                 case "reload" -> reload(sender);
                 case "purge" -> purge(sender, rest);
                 case "verify", "integrity" -> verify(sender, rest);
@@ -1182,6 +1183,53 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
                 plugin.chronicleConfig().serverId));
     }
 
+    /**
+     * Machine-readable performance counters, one JSON object per line.
+     *
+     * <p>Exists so the benchmark harness can read queue pressure, write-latency
+     * percentiles and exact allocation instead of inferring them from whole-process CPU.
+     * {@code perf reset} clears the latency windows between measurement phases.</p>
+     */
+    private void perf(CommandSender sender, String rest) {
+        if (!sender.hasPermission("chronicle.perf")) {
+            sender.sendMessage(msg().prefixed("error.no-permission"));
+            return;
+        }
+        var pipeline = plugin.pipeline();
+        if (rest != null && rest.trim().equalsIgnoreCase("reset")) {
+            pipeline.resetLatencyMetrics();
+            dev.chronicle.metrics.AllocationMeter.reset();
+            sender.sendMessage("{\"reset\":true}");
+            return;
+        }
+        var b = pipeline.batchLatency();
+        var e = pipeline.persistLatency();
+        var alloc = dev.chronicle.metrics.AllocationMeter.snapshot();
+        StringBuilder sb = new StringBuilder(512);
+        sb.append('{');
+        sb.append("\"submitted\":").append(pipeline.submittedCount()).append(',');
+        sb.append("\"written\":").append(pipeline.writtenCount()).append(',');
+        sb.append("\"dropped\":").append(pipeline.droppedCount()).append(',');
+        sb.append("\"spilled\":").append(pipeline.spilledCount()).append(',');
+        sb.append("\"replayed\":").append(pipeline.replayedCount()).append(',');
+        sb.append("\"failed_batches\":").append(pipeline.failedBatchCount()).append(',');
+        sb.append("\"queue_depth\":").append(pipeline.queueDepth()).append(',');
+        sb.append("\"queue_peak\":").append(pipeline.peakQueueDepth()).append(',');
+        sb.append("\"overflow_depth\":").append(pipeline.overflowDepth()).append(',');
+        sb.append("\"batches\":").append(pipeline.batchCount()).append(',');
+        sb.append("\"enqueue_us\":").append(round(pipeline.enqueueMicros())).append(',');
+        sb.append("\"batch_ms\":").append(b.toJson()).append(',');
+        sb.append("\"persist_ms\":").append(e.toJson()).append(',');
+        sb.append("\"alloc\":").append(alloc.toJson()).append(',');
+        sb.append("\"schema\":").append(dev.chronicle.storage.Database.SCHEMA_VERSION);
+        sb.append('}');
+        sender.sendMessage(sb.toString());
+    }
+
+    private static double round(double v) {
+        return Math.round(v * 1000.0) / 1000.0;
+    }
+
     private static String permissionFor(String sub) {
         return switch (sub) {
             case "inspect" -> "chronicle.inspect";
@@ -1201,6 +1249,7 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
             case "migrate" -> "chronicle.migrate";
             case "gui" -> "chronicle.gui";
             case "version" -> "chronicle.version";
+            case "perf" -> "chronicle.perf";
             default -> "chronicle.help";
         };
     }

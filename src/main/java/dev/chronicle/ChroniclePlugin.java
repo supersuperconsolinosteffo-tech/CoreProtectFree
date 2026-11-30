@@ -113,6 +113,8 @@ public final class ChroniclePlugin extends JavaPlugin {
 
         attribution = new Attribution();
         recorder = new Recorder(getLogger(), pipeline, attribution, config.serverId, config);
+        // onEnable runs on the server thread, which is also the capture thread.
+        recorder.registerCaptureThread();
         journal = new OperationJournal(database);
         int interrupted = journal.recoverInterrupted();
         if (interrupted > 0) {

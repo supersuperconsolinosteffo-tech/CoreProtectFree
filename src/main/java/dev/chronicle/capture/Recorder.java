@@ -66,6 +66,15 @@ public final class Recorder {
         }
     }
 
+    /**
+     * Registers the server thread with the allocation meter. Called once from the
+     * plugin's enable path so capture allocation can be measured exactly.
+     */
+    public void registerCaptureThread() {
+        dev.chronicle.metrics.AllocationMeter.register(
+                dev.chronicle.metrics.AllocationMeter.Role.CAPTURE);
+    }
+
     public void updateConfig(ChronicleConfig config) {
         this.config = config;
     }
