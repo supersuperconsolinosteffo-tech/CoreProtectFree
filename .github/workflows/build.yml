@@ -1,0 +1,68 @@
+name: Build
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  maven:
+    name: Maven compile + unit tests (JDK ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['21']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Show toolchain
+        run: |
+          java -version
+          mvn -version
+
+      - name: Build and run unit tests
+        run: mvn -B -ntp verify
+
+      - name: Publish unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports-jdk${{ matrix.java }}
+          path: target/surefire-reports/
+          if-no-files-found: warn
+
+      - name: Upload shaded jar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chronicle-jdk${{ matrix.java }}
+          path: target/chronicle-*.jar
+          if-no-files-found: error
+
+      - name: Record checksum
+        if: success()
+        run: |
+          cd target
+          for j in chronicle-*.jar; do
+            sha256sum "$j" | tee "$j.sha256"
+          done
+
+      - name: Upload checksums
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checksums-jdk${{ matrix.java }}
+          path: target/*.sha256
+          if-no-files-found: error
