@@ -1,0 +1,88 @@
+name: Compatibility
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'ci-reports/**'
+      - 'vendor/**'
+      - '*.md'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-matrix:
+    name: Compile against Paper ${{ matrix.paper }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        paper: ['1.21-R0.1-SNAPSHOT', '1.21.4-R0.1-SNAPSHOT', '1.21.8-R0.1-SNAPSHOT']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compile against ${{ matrix.paper }}
+        id: compile
+        run: |
+          set +e
+          mvn -B -ntp -DskipTests -Dpaper.version=${{ matrix.paper }} compile \
+            > compile-${{ matrix.paper }}.log 2>&1
+          CODE=$?
+          echo "exit=$CODE" >> "$GITHUB_OUTPUT"
+          tail -30 compile-${{ matrix.paper }}.log
+          exit 0
+
+      - name: Record result
+        if: always()
+        run: |
+          mkdir -p ci-reports
+          {
+            echo "# Paper API compatibility: ${{ matrix.paper }}"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo
+            if [ "${{ steps.compile.outputs.exit }}" = "0" ]; then
+              echo "- Compiles: **PASSED**"
+            else
+              echo "- Compiles: **FAILED**"
+              echo
+              echo '```'
+              grep -E 'ERROR|error:' compile-${{ matrix.paper }}.log | head -30
+              echo '```'
+            fi
+            echo
+            echo "> Compiling against an API is a necessary but not sufficient condition"
+            echo "> for runtime support. Only Paper 1.21-99 has been exercised on a real"
+            echo "> server by the integration suite. See docs/COMPATIBILITY.md."
+          } > "ci-reports/compat-${{ matrix.paper }}.md"
+          cat "ci-reports/compat-${{ matrix.paper }}.md"
+
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          git config user.name "chronicle-ci"
+          git config user.email "actions@github.com"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin ${{ github.ref_name }} && break || sleep 5
+          done
+          git add "ci-reports/compat-${{ matrix.paper }}.md"
+          git diff --cached --quiet || {
+            git commit -m "CI: compatibility evidence ${{ matrix.paper }} [skip ci]"
+            for i in 1 2 3 4 5; do
+              git push origin HEAD:${{ github.ref_name }} && break || {
+                git pull --rebase origin ${{ github.ref_name }}; sleep 5;
+              }
+            done
+          }

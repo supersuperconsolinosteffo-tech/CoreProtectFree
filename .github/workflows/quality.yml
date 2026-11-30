@@ -1,0 +1,183 @@
+name: Quality
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'ci-reports/**'
+      - 'vendor/**'
+      - '*.md'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-analysis:
+    name: Static analysis (SpotBugs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compile
+        run: mvn -B -ntp -DskipTests compile
+
+      - name: Run SpotBugs
+        run: |
+          mvn -B -ntp com.github.spotbugs:spotbugs-maven-plugin:4.8.6.4:spotbugs \
+            -Dspotbugs.effort=Max -Dspotbugs.threshold=Low -Dspotbugs.failOnError=false
+        continue-on-error: true
+
+      - name: Summarise findings
+        if: always()
+        run: |
+          mkdir -p ci-reports
+          {
+            echo "# Static analysis evidence"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo "Tool: SpotBugs 4.8.6.4, effort=Max, threshold=Low"
+            echo
+            if [ -f target/spotbugsXml.xml ]; then
+              TOTAL=$(grep -o '<BugInstance ' target/spotbugsXml.xml | wc -l)
+              echo "- Total findings: **$TOTAL**"
+              echo
+              echo "## Findings by category"
+              echo
+              echo '```'
+              grep -o 'category="[A-Z_]*"' target/spotbugsXml.xml | sort | uniq -c | sort -rn
+              echo '```'
+              echo
+              echo "## Findings by type"
+              echo
+              echo '```'
+              grep -o 'type="[A-Z_0-9]*"' target/spotbugsXml.xml | sort | uniq -c | sort -rn | head -40
+              echo '```'
+            else
+              echo "- Result: **WAS NOT RUN** (no SpotBugs output produced)"
+            fi
+          } > ci-reports/static-analysis.md
+          cat ci-reports/static-analysis.md
+
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          git config user.name "chronicle-ci"
+          git config user.email "actions@github.com"
+          git pull --rebase origin ${{ github.ref_name }} || true
+          git add ci-reports/static-analysis.md
+          git diff --cached --quiet || {
+            git commit -m "CI: static analysis evidence for ${GITHUB_SHA::7} [skip ci]"
+            git push origin HEAD:${{ github.ref_name }}
+          }
+
+  formatting:
+    name: Formatting and hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check source hygiene
+        run: |
+          mkdir -p ci-reports
+          FAIL=0
+          {
+            echo "# Formatting and hygiene evidence"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo
+            echo "| Check | Result |"
+            echo "|---|---|"
+
+            TABS=$(grep -rlP '\t' src/main/java src/test/java 2>/dev/null | wc -l)
+            echo "| Java files containing tab characters | $TABS (expect 0) |"
+            [ "$TABS" -eq 0 ] || FAIL=1
+
+            TRAIL=$(grep -rlE ' +$' src/main/java src/test/java 2>/dev/null | wc -l)
+            echo "| Java files with trailing whitespace | $TRAIL (expect 0) |"
+            [ "$TRAIL" -eq 0 ] || FAIL=1
+
+            LONG=$(awk 'length($0) > 120 {c++} END {print c+0}' $(find src/main/java -name '*.java'))
+            echo "| Lines over 120 columns | $LONG |"
+
+            NONL=$(for f in $(find src -name '*.java' -o -name '*.yml'); do
+                     [ -n "$(tail -c1 "$f")" ] && echo "$f"; done | wc -l)
+            echo "| Files missing a final newline | $NONL (expect 0) |"
+            [ "$NONL" -eq 0 ] || FAIL=1
+
+            CRLF=$(grep -rlU $'\r' src 2>/dev/null | wc -l)
+            echo "| Files with CRLF line endings | $CRLF (expect 0) |"
+            [ "$CRLF" -eq 0 ] || FAIL=1
+
+            echo
+            echo "- Result: **$([ "$FAIL" -eq 0 ] && echo PASSED || echo FAILED)**"
+          } > ci-reports/formatting.md
+          cat ci-reports/formatting.md
+          exit $FAIL
+
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          git config user.name "chronicle-ci"
+          git config user.email "actions@github.com"
+          git pull --rebase origin ${{ github.ref_name }} || true
+          git add ci-reports/formatting.md
+          git diff --cached --quiet || {
+            git commit -m "CI: formatting evidence for ${GITHUB_SHA::7} [skip ci]"
+            git push origin HEAD:${{ github.ref_name }}
+          }
+
+  dependencies:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Resolve and report the dependency tree
+        run: |
+          mkdir -p ci-reports
+          mvn -B -ntp dependency:tree -DoutputFile=ci-reports/dependency-tree.txt
+          mvn -B -ntp dependency:analyze -DignoreNonCompile=true \
+            > ci-reports/dependency-analyze.txt 2>&1 || true
+          {
+            echo "# Dependency evidence"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo
+            echo "## Resolved compile/runtime tree"
+            echo
+            echo '```'
+            cat ci-reports/dependency-tree.txt
+            echo '```'
+            echo
+            echo "## Unused / undeclared analysis"
+            echo
+            echo '```'
+            sed -n '/Unused declared/,/BUILD/p' ci-reports/dependency-analyze.txt | head -40
+            echo '```'
+          } > ci-reports/dependencies.md
+          cat ci-reports/dependencies.md
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          git config user.name "chronicle-ci"
+          git config user.email "actions@github.com"
+          git pull --rebase origin ${{ github.ref_name }} || true
+          git add ci-reports/dependencies.md ci-reports/dependency-tree.txt ci-reports/dependency-analyze.txt
+          git diff --cached --quiet || {
+            git commit -m "CI: dependency evidence for ${GITHUB_SHA::7} [skip ci]"
+            git push origin HEAD:${{ github.ref_name }}
+          }
