@@ -1,42 +1,10 @@
 # Real-server integration evidence
 
-Run: 46419502954  Commit: 60a16ef6940b2b852c6ded331694c3103530111e
-Paper: 1.21 build 130
+Run: 46421724631  Commit: 5196b9dea385ec946c75f81ba1d7711888fabdd8
+Paper: 1.21 build 
 
 ```
-Chronicle real-server suite: 26 tests
-server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
-bot=http://127.0.0.1:25580
-------------------------------------------------------------------------
-[PASS] T01-block-place-capture (6806ms)
-[PASS] T02-block-break-capture (2720ms)
-[PASS] T03-blockstate-fidelity (4286ms)
-[PASS] T04-rollback-basic (10813ms)
-[PASS] T05-restore-basic (6505ms)
-[PASS] T07-conflict-skip-policy (11605ms)
-[PASS] T08-container-transactions (7638ms)
-[PASS] T09-lookup-filters (1ms)
-[PASS] T10-undo-journal (17296ms)
-[PASS] T11-sign-text (4919ms)
-[PASS] T12-multiblock-door (2987ms)
-[PASS] T13-integrity-verify (3032ms)
-[PASS] T14-checkpoint-roundtrip (16415ms)
-[PASS] T15-permission-separation (3271ms)
-[PASS] T16-dashboard-security (0ms)
-[PASS] T17-i18n-completeness (6ms)
-[PASS] T18-italian-locale-live (3612ms)
-[PASS] T19-inventory-restore (2109ms)
-[PASS] T21-multi-click-no-double-count (5268ms)
-[PASS] T22-worldedit-integration (17411ms)
-[PASS] T24-hash-chain-tamper-detection (9837ms)
-[PASS] T25-overwrite-permission-gate (3776ms)
-[PASS] T26-purge-safety (6008ms)
-[PASS] T27-unbounded-query-refusal (2001ms)
-[PASS] T31-version-subcommand (64ms)
-[PASS] T30-multiblock-partner-capture (10996ms)
-------------------------------------------------------------------------
-26/26 passed in 159.4s
-results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (26 total recorded)
+suite produced no output
 ```
 
 ## Bot client install log
@@ -68,14 +36,4 @@ v3 build=130 url=https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03c
 ## Server log (Chronicle lines)
 
 ```
-[12:33:23 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.0.0.jar'...
-[12:33:26 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.0.0.jar' in 3019ms.
- - Chronicle (1.0.0), WorldEdit (7.3.9+6959-7adf70b)
-[12:33:41 INFO]: [Chronicle] Loading server plugin Chronicle v1.0.0
-[12:33:52 INFO]: [Chronicle] Enabling Chronicle v1.0.0
-[12:33:52 INFO]: [Chronicle] Chronicle schema created at version 3 (SQLITE)
-[12:33:52 INFO]: [Chronicle] WorldEdit integration attached.
-[12:33:52 INFO]: [Chronicle] Chronicle 1.0.0 enabled in 625ms (backend=sqlite, server-id=server-1, locale=en_US)
-[12:35:50 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
-[12:35:52 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
 ```
