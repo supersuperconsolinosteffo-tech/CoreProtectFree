@@ -5,336 +5,336 @@
     "client": "mineflayer (real protocol client)",
     "database": "SQLite WAL",
     "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle-1.1.0.jar",
-    "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a"
+    "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199"
   },
   "results": [
     {
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 13169.4,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 7122.9,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T02-block-break-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 9048.1,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 2755.2,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T03-blockstate-fidelity",
       "status": "PASSED",
       "detail": "",
-      "ms": 5114.9,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 5128.6,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T04-rollback-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 10806.3,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 10850.0,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T05-restore-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 6530.4,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 6540.5,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T07-conflict-skip-policy",
       "status": "PASSED",
       "detail": "",
-      "ms": 11624.0,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 11655.4,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T08-container-transactions",
       "status": "PASSED",
       "detail": "",
-      "ms": 7631.5,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 7638.4,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T09-lookup-filters",
       "status": "PASSED",
       "detail": "",
-      "ms": 27.1,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 30.5,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T10-undo-journal",
       "status": "PASSED",
       "detail": "",
-      "ms": 17321.0,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 17312.9,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T11-sign-text",
       "status": "PASSED",
       "detail": "",
-      "ms": 4875.2,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 4860.6,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T12-multiblock-door",
       "status": "PASSED",
       "detail": "",
-      "ms": 3005.4,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 3032.0,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T13-integrity-verify",
       "status": "PASSED",
       "detail": "",
-      "ms": 3073.7,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 3064.7,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T14-checkpoint-roundtrip",
       "status": "PASSED",
       "detail": "",
-      "ms": 16436.8,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 16444.7,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T15-permission-separation",
       "status": "PASSED",
       "detail": "",
-      "ms": 3301.6,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 3319.0,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T16-dashboard-security",
       "status": "PASSED",
       "detail": "",
-      "ms": 33.5,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 34.3,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T17-i18n-completeness",
       "status": "PASSED",
       "detail": "",
-      "ms": 44.3,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 42.6,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T18-italian-locale-live",
       "status": "PASSED",
       "detail": "",
-      "ms": 3618.0,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 3630.1,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T19-inventory-restore",
       "status": "PASSED",
       "detail": "",
-      "ms": 2131.6,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 2136.7,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T21-multi-click-no-double-count",
       "status": "PASSED",
       "detail": "",
-      "ms": 5248.8,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 5299.3,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T22-worldedit-integration",
       "status": "PASSED",
       "detail": "",
-      "ms": 16179.7,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 17706.8,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T24-hash-chain-tamper-detection",
       "status": "PASSED",
       "detail": "",
-      "ms": 9855.7,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 9892.5,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T25-overwrite-permission-gate",
       "status": "PASSED",
       "detail": "",
-      "ms": 3786.4,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 3820.3,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T26-purge-safety",
       "status": "PASSED",
       "detail": "",
-      "ms": 6031.7,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 6049.9,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T27-unbounded-query-refusal",
       "status": "PASSED",
       "detail": "",
-      "ms": 2045.7,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 2031.4,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T28-crash-recovery",
       "status": "PASSED",
       "detail": "",
-      "ms": 64051.0,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 69348.2,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T28-note",
       "status": "PASSED",
       "detail": "operation 7 interrupted in state RUNNING with 256 durable journal record(s); integrity_check=ok",
       "ms": 0,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T29-note",
       "status": "PASSED",
       "detail": "operation 7 kept 256 journal record(s) across the crash",
       "ms": 0,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T29-recovery-after-crash",
       "status": "PASSED",
       "detail": "",
-      "ms": 11152.7,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 11326.9,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T30-multiblock-partner-capture",
-      "status": "FAILED",
-      "detail": "URLError: <urlopen error [Errno 111] Connection refused>",
-      "ms": 2182.5,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 18583.8,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T31-version-subcommand",
       "status": "PASSED",
       "detail": "",
-      "ms": 103.2,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 95.7,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T32-undo-inventory-owner-not-requester",
       "status": "PASSED",
       "detail": "",
-      "ms": 21479.9,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 21452.9,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T33-nondefault-blockstate-fidelity-and-rollback",
       "status": "FAILED",
-      "detail": "URLError: <urlopen error [Errno 111] Connection refused>",
-      "ms": 12235.9,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "detail": "fixture at 346,-59,320 must hold minecraft:oak_log[axis=x]",
+      "ms": 5594.1,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T34-payload-format-coexistence",
       "status": "PASSED",
       "detail": "",
-      "ms": 12155.3,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 2048.2,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T35-burst-no-loss-and-ordering",
       "status": "FAILED",
-      "detail": "URLError: <urlopen error [Errno 111] Connection refused>",
-      "ms": 13234.9,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "detail": "//set failed: ['TestBot joined the game', 'TestBotB left the game', 'TestBotB joined the game', 'TestBot joined the game', 'TestBotB left the game', 'TestBotB joined the game', 'TestBot joined the game', 'TestBotB left the game', 'TestBotB joined the game']",
+      "ms": 21728.6,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T36-concurrent-actors-attribution",
-      "status": "FAILED",
-      "detail": "second bot not running on 25581 (<urlopen error [Errno 111] Connection refused>); start BOT_NAME=TestBotB",
-      "ms": 12138.4,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 33971.2,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T37-perf-counters-reconcile",
       "status": "PASSED",
       "detail": "",
-      "ms": 12611.3,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "ms": 529.7,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T38-shutdown-under-load-durability",
-      "status": "FAILED",
-      "detail": "URLError: <urlopen error [Errno 111] Connection refused>",
-      "ms": 13163.7,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 70696.7,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T39-db-unavailable-spill-and-replay",
-      "status": "FAILED",
-      "detail": "URLError: <urlopen error [Errno 111] Connection refused>",
-      "ms": 13136.4,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 167634.0,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T40-worker-exception-spill-and-replay",
-      "status": "FAILED",
-      "detail": "URLError: <urlopen error [Errno 111] Connection refused>",
-      "ms": 13147.1,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 72468.3,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T41-disk-full-fails-visibly",
-      "status": "FAILED",
-      "detail": "URLError: <urlopen error [Errno 111] Connection refused>",
-      "ms": 13148.1,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 77106.8,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     },
     {
       "test": "T42-sequence-monotonic-across-spill-replay",
-      "status": "FAILED",
-      "detail": "URLError: <urlopen error [Errno 111] Connection refused>",
-      "ms": 13201.8,
-      "jar_sha256": "02b21ab1d2594901eb9f31aa32249436462964baded1d7414e42b03c299a594a",
-      "recorded_at": "2026-11-30T18:34:33Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 86813.8,
+      "jar_sha256": "a8889f59cf0ce9f5a3be1daff065ee28486a1eb9edb2265b19733a0a40a10199",
+      "recorded_at": "2026-11-30T19:00:39Z"
     }
   ]
 }
