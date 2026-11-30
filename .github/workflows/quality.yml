@@ -81,20 +81,10 @@ jobs:
       - name: Commit evidence
         if: always() && github.event_name != 'pull_request'
         run: |
-          git config user.name "chronicle-ci"
-          git config user.email "actions@github.com"
-          for i in 1 2 3 4 5 6; do
-            git pull --rebase origin ${{ github.ref_name }} && break || sleep 5
-          done
-          git add ci-reports/static-analysis.md
-          git diff --cached --quiet || {
-            git commit -m "CI: static analysis evidence for ${GITHUB_SHA::7} [skip ci]"
-            for i in 1 2 3 4 5 6; do
-              git push origin HEAD:${{ github.ref_name }} && break || {
-                git pull --rebase origin ${{ github.ref_name }}; sleep 5;
-              }
-            done
-          }
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: static analysis evidence for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/static-analysis.md
+
 
   formatting:
     name: Formatting and hygiene
@@ -142,20 +132,10 @@ jobs:
       - name: Commit evidence
         if: always() && github.event_name != 'pull_request'
         run: |
-          git config user.name "chronicle-ci"
-          git config user.email "actions@github.com"
-          for i in 1 2 3 4 5 6; do
-            git pull --rebase origin ${{ github.ref_name }} && break || sleep 5
-          done
-          git add ci-reports/formatting.md
-          git diff --cached --quiet || {
-            git commit -m "CI: formatting evidence for ${GITHUB_SHA::7} [skip ci]"
-            for i in 1 2 3 4 5 6; do
-              git push origin HEAD:${{ github.ref_name }} && break || {
-                git pull --rebase origin ${{ github.ref_name }}; sleep 5;
-              }
-            done
-          }
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: formatting evidence for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/formatting.md
+
 
   dependencies:
     name: Dependency audit
@@ -194,17 +174,7 @@ jobs:
       - name: Commit evidence
         if: always() && github.event_name != 'pull_request'
         run: |
-          git config user.name "chronicle-ci"
-          git config user.email "actions@github.com"
-          for i in 1 2 3 4 5 6; do
-            git pull --rebase origin ${{ github.ref_name }} && break || sleep 5
-          done
-          git add ci-reports/dependencies.md ci-reports/dependency-tree.txt ci-reports/dependency-analyze.txt
-          git diff --cached --quiet || {
-            git commit -m "CI: dependency evidence for ${GITHUB_SHA::7} [skip ci]"
-            for i in 1 2 3 4 5 6; do
-              git push origin HEAD:${{ github.ref_name }} && break || {
-                git pull --rebase origin ${{ github.ref_name }}; sleep 5;
-              }
-            done
-          }
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: dependency evidence for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/dependencies.md ci-reports/dependency-tree.txt ci-reports/dependency-analyze.txt
+

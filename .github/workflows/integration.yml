@@ -214,21 +214,9 @@ jobs:
       - name: Commit evidence
         if: always()
         run: |
-          git config user.name "chronicle-ci"
-          git config user.email "actions@github.com"
-          for i in 1 2 3 4 5 6; do
-            git pull --rebase origin ${{ github.ref_name }} && break || sleep 5
-          done
-          git add ci-reports/integration.md ci-reports/paper-download.txt \
-            ci-reports/npm-install.txt
-          git diff --cached --quiet || {
-            git commit -m "CI: integration evidence for ${GITHUB_SHA::7} [skip ci]"
-            for i in 1 2 3 4 5 6; do
-              git push origin HEAD:${{ github.ref_name }} && break || {
-                git pull --rebase origin ${{ github.ref_name }}; sleep 5;
-              }
-            done
-          }
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: integration evidence for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/integration.md ci-reports/paper-download.txt ci-reports/npm-install.txt
 
       - name: Fail if the suite failed
         if: always() && steps.suite.outputs.exit != '0'

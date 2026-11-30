@@ -72,17 +72,6 @@ jobs:
       - name: Commit evidence
         if: always() && github.event_name != 'pull_request'
         run: |
-          git config user.name "chronicle-ci"
-          git config user.email "actions@github.com"
-          for i in 1 2 3 4 5; do
-            git pull --rebase origin ${{ github.ref_name }} && break || sleep 5
-          done
-          git add "ci-reports/compat-${{ matrix.paper }}.md"
-          git diff --cached --quiet || {
-            git commit -m "CI: compatibility evidence ${{ matrix.paper }} [skip ci]"
-            for i in 1 2 3 4 5; do
-              git push origin HEAD:${{ github.ref_name }} && break || {
-                git pull --rebase origin ${{ github.ref_name }}; sleep 5;
-              }
-            done
-          }
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: compatibility evidence ${{ matrix.paper }} [skip ci]" \
+            "ci-reports/compat-${{ matrix.paper }}.md"
