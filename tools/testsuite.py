@@ -146,12 +146,33 @@ def events(where="1=1", args=(), order="seq"):
         f" WHERE {where} ORDER BY e.{order}", args)
 
 
-def flush(wait=1.2):
-    """Give the async writer time to drain. Verified, not assumed."""
-    deadline = time.time() + wait + 6
+def flush(wait=1.2, timeout=45):
+    """Wait until the writer has actually drained, using the plugin's own counters.
+
+    Watching COUNT(*) for three identical samples was not a drain signal: between two
+    batches the count is briefly flat while the queue still holds records, so the helper
+    could return early and the next assertion would report a 'missing' record that
+    arrived a moment later. On a loaded CI runner that race showed up in several tests.
+
+    /chronicle perf exposes submitted, written and queue_depth. Drained means everything
+    submitted has been written and nothing is queued or overflowing. The row count is
+    still checked afterwards, so a counter that lies cannot make this pass.
+    """
+    deadline = time.time() + timeout
+    drained = False
+    while time.time() < deadline:
+        c = perf_counters()
+        if c and c.get("queue_depth", 1) == 0 and c.get("overflow_depth", 1) == 0 \
+                and c.get("written", 0) >= c.get("submitted", 1):
+            drained = True
+            break
+        time.sleep(0.2)
+    # Settle the database view as well: the counters are updated by the writer thread,
+    # and a reader can still be a moment behind.
     last = -1
     stable = 0
-    while time.time() < deadline:
+    settle = time.time() + (wait + 6)
+    while time.time() < settle:
         time.sleep(0.25)
         try:
             current = scalar("SELECT COUNT(*) FROM chr_event")
@@ -164,6 +185,9 @@ def flush(wait=1.2):
         else:
             stable = 0
             last = current
+    if not drained:
+        print("       [harness] writer did not report a drained queue within "
+              f"{timeout}s; assertions may be premature")
     return last
 
 
