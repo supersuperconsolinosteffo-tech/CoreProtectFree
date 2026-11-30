@@ -204,8 +204,18 @@ def arena_setup():
 
 
 def world_block(x, y, z):
-    result = bot("block", x=x, y=y, z=z)
-    return result.get("name")
+    """The client's view of a block, polled until the chunk has actually arrived.
+
+    mineflayer returns None for a chunk it has not received yet, which is not the same
+    as 'air' and must never be read as one. After a client reconnect the cache is cold,
+    so a single read could report None for a block that is really there.
+    """
+    deadline = time.time() + 8
+    while True:
+        name = bot("block", x=x, y=y, z=z).get("name")
+        if name is not None or time.time() >= deadline:
+            return name
+        time.sleep(0.5)
 
 
 def server_state_is(x, y, z, state):
@@ -1403,8 +1413,12 @@ def t30():
     approach(dx, dy, dz)
     pcmd("/chronicle rollback u:TestBot t:1m r:12 a:block #confirm", wait=4000)
     time.sleep(1.5)
-    eq(world_block(dx, dy, dz), "oak_door", "lower half restored")
-    eq(world_block(dx, dy + 1, dz), "oak_door", "upper half must be restored too")
+    # The server is the oracle for the restored door: a cold client cache after a
+    # reconnect reported None here in CI, which is not evidence about the world.
+    check(server_state_is(dx, dy, dz, "minecraft:oak_door[half=lower]"),
+          "lower half restored")
+    check(server_state_is(dx, dy + 1, dz, "minecraft:oak_door[half=upper]"),
+          "upper half must be restored too")
 
 
 # --------------------------------------------------------------------------- runner
@@ -2287,6 +2301,11 @@ def t42():
     eq(dup_seqs(), 0, "the database must start with unique sequence numbers")
     bx, bz, dx, dy, dz = 32000, 1000, 8, 4, 8
     expected = dx * dy * dz
+    before = max_seq()
+    # Bound new rows by insert id, NOT by seq: the defect under test is precisely that
+    # seq can go backwards, so filtering on seq would hide it. id is the table's
+    # rowid and increases on every insert regardless of the sequence counter.
+    id_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_event")
     counters_before = perf_counters() or {}
 
     fault = rw_db()
@@ -2299,7 +2318,9 @@ def t42():
             c = perf_counters() or {}
             return (c.get("spilled", 0) - counters_before.get("spilled", 0)
                     + c.get("dropped", 0) - counters_before.get("dropped", 0)) >= expected
-        wait_for(accounted, 120, "the burst to spill")
+        # Same budget as T39: each batch costs 3 x 10 s busy_timeout, and a loaded CI
+        # runner forms more, smaller batches than an idle local host.
+        wait_for(accounted, 300, "the burst to spill")
     finally:
         try:
             fault.execute("DROP TRIGGER IF EXISTS chr_fault_inject")
@@ -2308,9 +2329,11 @@ def t42():
 
     restart_server()
     replayed_max = scalar("SELECT COALESCE(MAX(seq),0) FROM chr_event")
-    found = events("e.cause = 'worldedit' AND e.x BETWEEN ? AND ? AND e.z BETWEEN ? AND ?"
-                   " AND e.y BETWEEN ? AND ?",
-                   (bx, bx + dx - 1, bz, bz + dz - 1, FLOOR_Y + 1, FLOOR_Y + dy))
+    # Restrict to this episode: the arena is reused across runs, and counting every
+    # record ever written there would double on a second run against the same database.
+    found = events("e.seq > ? AND e.cause = 'worldedit' AND e.x BETWEEN ? AND ?"
+                   " AND e.z BETWEEN ? AND ? AND e.y BETWEEN ? AND ?",
+                   (before, bx, bx + dx - 1, bz, bz + dz - 1, FLOOR_Y + 1, FLOOR_Y + dy))
     assert_volume_intact(found, expected, "after replay")
     highest_replayed = max(f["seq"] for f in found)
 
@@ -2327,8 +2350,9 @@ def t42():
         r = place("purpur_block", (tx + i, FLOOR_Y, tz), (0, 1, 0))
         check(r.get("ok"), f"post-replay place failed: {r}")
     flush()
-    fresh = events("e.x BETWEEN ? AND ? AND e.y = ? AND e.z = ? AND e.cause = 'place'",
-                   (tx, tx + 2, FLOOR_Y + 1, tz))
+    fresh = events("e.id > ? AND e.x BETWEEN ? AND ? AND e.y = ? AND e.z = ?"
+                   " AND e.cause = 'place'",
+                   (id_before, tx, tx + 2, FLOOR_Y + 1, tz))
     check(fresh, "post-replay captures must be logged")
     lowest_new = min(f["seq"] for f in fresh)
     check(lowest_new > highest_replayed,

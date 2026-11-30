@@ -251,6 +251,22 @@ CI now runs a second bot, all 42 tests in one invocation, the two offline verifi
 their exit codes checked explicitly, and commits the machine-readable results including
 the hash of the jar the server actually loaded.
 
+**Getting the suite green in CI took four iterations, all harness defects, none in the
+plugin.** They are listed because "it passes on my machine" is exactly the failure mode
+this cycle is supposed to eliminate, and because each one was invisible locally on a
+slower 2-vCPU host:
+
+| # | Symptom in CI | Real cause | Fix |
+|---|---|---|---|
+| 1 | T29 onward: `blockUpdate did not fire`, then `connection refused` | The bot's HTTP control API answers before the Minecraft join completes, so a 200 from `ping` was treated as readiness | Require `ready=true` **and** a position, confirm the server lists the player, and require readiness to be stable |
+| 2 | T29 still failed at the same coordinate | `arena_setup` forceloaded to `ARENA_X+32`, but T29 acts at `ARENA_X+55`; forceloaded chunks persist across a restart, so that region was simply not loaded after the crash | Forceload the full range the suite uses (`+72`) |
+| 3 | Bot died before T30; logs showed `KICKED invalid_player_movement` and a protodef `PartialReadError` | The client exited on any disconnect, and CI had drifted to Paper build 130 while the evidence was produced on build 99 | Client reconnects instead of exiting; CI pins build 99 (`PAPER_PIN_BUILD` overrides) |
+| 4 | Bots flapped: `joined the game` / `left the game` repeating instead of WorldEdit replies | The previous fix swallowed `uncaughtException`, so a second client survived `EADDRINUSE` with no control API and fought the first for the same player name | Fail fast on a control-API error, stand down on a duplicate-login kick, and stop clients by pidfile |
+| 5 | T33 fixture assertion failed at a *different* fixture each run | Eighteen `/setblock` commands fired back-to-back through the player client hit the server's command-spam limiting on a fast host | Build fixtures over RCON: synchronous, not rate-limited, assertions unchanged |
+
+None of these weakened a test. The assertions are the same or stronger; what changed is
+that the harness now waits for real readiness instead of assuming it.
+
 ## 10. CoreProtect comparison — measured, and not flattered
 
 Measured on **1.0.1, before optimisation**, CoreProtect-CE **24.1**, same host, same
