@@ -34,3 +34,8 @@ __pycache__/
 
 # Local bot client used by the real-server suite (node_modules is huge)
 .testbot/
+
+# Test bot harness: source is tracked, its dependencies are not
+.testbot/*
+!.testbot/bot.js
+!.testbot/README.md

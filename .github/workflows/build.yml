@@ -96,7 +96,7 @@ jobs:
             echo "## Artifact"
             echo
             echo '```'
-            for j in target/chronicle-*.jar; do
+            for j in target/Chronicle-*.jar; do
               [ -f "$j" ] && sha256sum "$j"
             done
             echo '```'
@@ -121,7 +121,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: chronicle-jdk${{ matrix.java }}
-          path: target/chronicle-*.jar
+          path: target/Chronicle-*.jar
           if-no-files-found: warn
 
       - name: Commit evidence

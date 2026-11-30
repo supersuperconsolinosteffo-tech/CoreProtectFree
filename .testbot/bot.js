@@ -1,0 +1,185 @@
+// Real Minecraft client used by the Chronicle test suite.
+// Joins the offline-mode Paper server as an actual player so that block breaks,
+// placements, container interactions and commands generate genuine server events.
+const mineflayer = require('mineflayer')
+
+const NAME = process.env.BOT_NAME || 'TestBot'
+const HOST = process.env.BOT_HOST || '127.0.0.1'
+const PORT = parseInt(process.env.BOT_PORT || '25565', 10)
+
+const bot = mineflayer.createBot({
+  host: HOST,
+  port: PORT,
+  username: NAME,
+  version: '1.21',
+  auth: 'offline',
+  hideErrors: false
+})
+
+let ready = false
+const log = (...a) => console.log('[bot]', ...a)
+
+bot.on('login', () => log('login as', bot.username))
+bot.on('error', e => log('ERROR', e.message))
+bot.on('kicked', r => log('KICKED', JSON.stringify(r)))
+bot.on('end', r => { log('END', r); process.exit(0) })
+const chatLog = []
+bot.on('messagestr', m => { chatLog.push({ t: Date.now(), m }); if (chatLog.length > 500) chatLog.shift(); log('CHAT', m) })
+
+bot.once('spawn', async () => {
+  ready = true
+  log('spawned at', bot.entity.position.toString())
+  // Ask the server to op us so permission-gated commands can be exercised.
+  process.stdin.resume()
+})
+
+// Line protocol on stdin: one JSON command per line, one JSON result per line.
+const out = obj => process.stdout.write('@@' + JSON.stringify(obj) + '\n')
+
+async function handle(cmd) {
+  const id = cmd.id
+  try {
+    switch (cmd.op) {
+      case 'ping':
+        return out({ id, ok: true, ready, pos: bot.entity ? bot.entity.position : null })
+      case 'chat':
+        bot.chat(cmd.text)
+        return out({ id, ok: true })
+      case 'cmd': {
+        // Run a command as the real player, with the player's real position,
+        // then return everything the server sent back within the wait window.
+        const start = Date.now()
+        bot.chat(cmd.text.startsWith('/') ? cmd.text : '/' + cmd.text)
+        await sleep(cmd.wait || 1500)
+        return out({ id, ok: true, messages: chatLog.filter(c => c.t >= start).map(c => c.m) })
+      }
+      case 'messages':
+        return out({ id, ok: true, messages: chatLog.slice(-(cmd.limit || 50)).map(c => c.m) })
+      case 'pos':
+        return out({ id, ok: true, pos: bot.entity.position, health: bot.health, food: bot.food })
+      case 'tp':
+        bot.chat(`/tp ${bot.username} ${cmd.x} ${cmd.y} ${cmd.z}`)
+        await sleep(600)
+        return out({ id, ok: true, pos: bot.entity.position })
+      case 'setblock':
+        // Server-side setblock: does NOT fire player events. Used only to build fixtures.
+        bot.chat(`/setblock ${cmd.x} ${cmd.y} ${cmd.z} ${cmd.block}`)
+        await sleep(150)
+        return out({ id, ok: true })
+      case 'give':
+        bot.chat(`/give ${bot.username} ${cmd.item} ${cmd.count || 1}`)
+        await sleep(300)
+        return out({ id, ok: true })
+      case 'gamemode':
+        bot.chat(`/gamemode ${cmd.mode} ${bot.username}`)
+        await sleep(200)
+        return out({ id, ok: true })
+      case 'place': {
+        // Genuine player block placement against a reference face.
+        const ref = bot.blockAt(new (require('vec3').Vec3)(cmd.rx, cmd.ry, cmd.rz))
+        if (!ref) return out({ id, ok: false, error: 'no reference block' })
+        const Vec3 = require('vec3').Vec3
+        const face = new Vec3(cmd.fx, cmd.fy, cmd.fz)
+        const item = bot.inventory.items().find(i => i.name === cmd.item)
+        if (!item) return out({ id, ok: false, error: 'item not in inventory: ' + cmd.item })
+        await bot.equip(item, 'hand')
+        await bot.placeBlock(ref, face)
+        await sleep(200)
+        return out({ id, ok: true })
+      }
+      case 'dig': {
+        const Vec3 = require('vec3').Vec3
+        const target = bot.blockAt(new Vec3(cmd.x, cmd.y, cmd.z))
+        if (!target) return out({ id, ok: false, error: 'no block' })
+        await bot.dig(target, true)
+        await sleep(200)
+        return out({ id, ok: true })
+      }
+      case 'block': {
+        const Vec3 = require('vec3').Vec3
+        const b = bot.blockAt(new Vec3(cmd.x, cmd.y, cmd.z))
+        return out({ id, ok: true, name: b ? b.name : null })
+      }
+      case 'openContainer': {
+        const Vec3 = require('vec3').Vec3
+        const b = bot.blockAt(new Vec3(cmd.x, cmd.y, cmd.z))
+        if (!b) return out({ id, ok: false, error: 'no block' })
+        const win = await bot.openContainer(b)
+        bot._chronicleWindow = win
+        return out({ id, ok: true, type: win.type, slots: win.slots.length })
+      }
+      case 'deposit': {
+        const win = bot._chronicleWindow
+        if (!win) return out({ id, ok: false, error: 'no window open' })
+        const item = win.findInventoryItem(require('minecraft-data')(bot.version).itemsByName[cmd.item].id, null)
+        if (!item) return out({ id, ok: false, error: 'item not held' })
+        await win.deposit(item.type, null, cmd.count || 1)
+        await sleep(200)
+        return out({ id, ok: true })
+      }
+      case 'withdraw': {
+        const win = bot._chronicleWindow
+        if (!win) return out({ id, ok: false, error: 'no window open' })
+        const item = win.containerItems().find(i => i.name === cmd.item)
+        if (!item) return out({ id, ok: false, error: 'item not in container' })
+        await win.withdraw(item.type, null, cmd.count || 1)
+        await sleep(200)
+        return out({ id, ok: true })
+      }
+      case 'closeWindow':
+        if (bot._chronicleWindow) { bot._chronicleWindow.close(); bot._chronicleWindow = null }
+        return out({ id, ok: true })
+      case 'inventory':
+        return out({ id, ok: true, items: bot.inventory.items().map(i => ({ name: i.name, count: i.count, slot: i.slot })) })
+      case 'drop': {
+        const item = bot.inventory.items().find(i => i.name === cmd.item)
+        if (!item) return out({ id, ok: false, error: 'not held' })
+        await bot.toss(item.type, null, cmd.count || 1)
+        await sleep(300)
+        return out({ id, ok: true })
+      }
+      case 'quit':
+        bot.quit()
+        return out({ id, ok: true })
+      default:
+        return out({ id, ok: false, error: 'unknown op ' + cmd.op })
+    }
+  } catch (e) {
+    return out({ id, ok: false, error: String(e && e.message || e) })
+  }
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+
+// HTTP control API so the Python test driver can issue real player actions.
+const http = require('http')
+const CONTROL_PORT = parseInt(process.env.BOT_CONTROL_PORT || '25580', 10)
+let seq = 0
+const server = http.createServer((req, res) => {
+  if (req.method !== 'POST') {
+    res.writeHead(405).end('POST only')
+    return
+  }
+  let body = ''
+  req.on('data', c => { body += c })
+  req.on('end', async () => {
+    let cmd
+    try { cmd = JSON.parse(body || '{}') } catch (e) {
+      res.writeHead(400).end(JSON.stringify({ ok: false, error: 'bad json' }))
+      return
+    }
+    cmd.id = ++seq
+    const chunks = []
+    const capture = line => { if (line.startsWith('@@')) chunks.push(line.slice(2)) }
+    const origWrite = process.stdout.write.bind(process.stdout)
+    process.stdout.write = (data, ...rest) => { capture(String(data)); return origWrite(data, ...rest) }
+    try {
+      await handle(cmd)
+    } finally {
+      process.stdout.write = origWrite
+    }
+    const payload = chunks.length ? chunks[chunks.length - 1] : JSON.stringify({ ok: false, error: 'no result' })
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(payload)
+  })
+})
+server.listen(CONTROL_PORT, '0.0.0.0', () => log('control API on', CONTROL_PORT))
