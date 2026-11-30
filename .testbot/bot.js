@@ -36,7 +36,16 @@ function connect () {
   })
   bot.on('login', () => log('login as', bot.username))
   bot.on('error', e => log('ERROR', e.message))
-  bot.on('kicked', r => log('KICKED', JSON.stringify(r)))
+  bot.on('kicked', r => {
+    const why = JSON.stringify(r)
+    log('KICKED', why)
+    // Another client with the same name took our place. Reconnecting would kick it
+    // back and the two would fight forever, so stand down instead.
+    if (/duplicate_login|logged in from another location/i.test(why)) {
+      log('duplicate login; standing down')
+      quitting = true
+    }
+  })
   bot.on('messagestr', m => {
     chatLog.push({ t: Date.now(), m })
     if (chatLog.length > 500) chatLog.shift()
@@ -222,4 +231,21 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(payload)
   })
 })
-server.listen(CONTROL_PORT, '0.0.0.0', () => log('control API on', CONTROL_PORT))
+// A second client must never come up without a control API: the driver would see the
+// port answering from the old process while a new, invisible client fought it for the
+// same player name. Fail fast and loudly instead.
+server.on('error', e => {
+  log('CONTROL API ERROR', e.message)
+  process.exit(1)
+})
+// Pidfile so the driver can stop exactly this client rather than pattern-matching
+// every process that mentions the bot.
+const pidFile = require('path').join(__dirname, `bot-${CONTROL_PORT}.pid`)
+server.listen(CONTROL_PORT, '0.0.0.0', () => {
+  log('control API on', CONTROL_PORT)
+  try { require('fs').writeFileSync(pidFile, String(process.pid)) } catch (e) {}
+})
+const cleanup = () => { try { require('fs').unlinkSync(pidFile) } catch (e) {} }
+process.on('exit', cleanup)
+process.on('SIGTERM', () => { cleanup(); process.exit(0) })
+process.on('SIGINT', () => { cleanup(); process.exit(0) })

@@ -1919,9 +1919,33 @@ def bot_ready(port):
         return False
 
 
+def _kill_bot(port):
+    """Stop exactly the client owning this control port, using its pidfile."""
+    pidfile = os.path.join(BOT_DIR, f"bot-{port}.pid")
+    try:
+        with open(pidfile, encoding="utf-8") as fh:
+            pid = int(fh.read().strip())
+    except (OSError, ValueError):
+        return
+    import signal
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.kill(pid, sig)
+        except OSError:
+            return
+        time.sleep(1.0)
+        try:
+            os.kill(pid, 0)
+        except OSError:
+            return
+
+
 def start_bot(name, port, timeout=120):
     if bot_ready(port):
         return
+    # Never spawn a second client for a port that already has one: it would come up
+    # without a control API and fight the first for the same player name.
+    _kill_bot(port)
     _spawn(["node", "bot.js"], BOT_DIR, os.path.join(BOT_DIR, f"bot-{port}.out"),
            env={"BOT_NAME": name, "BOT_CONTROL_PORT": str(port)})
     deadline = time.time() + timeout
@@ -1973,11 +1997,8 @@ def ensure_ready():
             continue
         except Failure:
             print(f"       [harness] {name} did not return; respawning")
-            stop_bots()
-            start_bot("TestBot", 25580)
-            start_bot("TestBotB", 25581)
-            rcon("op TestBot")
-            rcon("op TestBotB")
+            start_bot(name, port)
+            rcon(f"op {name}")
             return
 
 
