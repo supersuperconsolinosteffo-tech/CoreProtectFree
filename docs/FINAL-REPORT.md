@@ -1,8 +1,8 @@
-# Final report — Chronicle 1.0.0
+# Final report — Chronicle 1.0.1
 
 **Repository:** `supersuperconsolinosteffo-tech/CoreProtectFree`
 **Branch:** `arena/173607db-coreprotectfree`
-**Released tag:** `v1.0.0`
+**Released tag:** `v1.0.1` (supersedes `v1.0.0`)
 **Date:** 2026-11-30
 
 This report states what was built, what was **proven by running it**, and what was
@@ -47,14 +47,14 @@ evidence-backed [competitive matrix](../research/COMPETITIVE_MATRIX.md).
 | Formatting / hygiene | **PASSED** | [`ci-reports/formatting.md`](../ci-reports/formatting.md) |
 | Static analysis | **283** findings (was 285), triaged; the 2 lock risks are confirmed gone | [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md) |
 | Benchmark vs CoreProtect | measured, n=3 per config | [`benchmarks/RESULTS.md`](../benchmarks/RESULTS.md) |
-| Release artifacts | published with SHA-256 | GitHub release `v1.0.0` |
+| Release artifacts | published with SHA-256 | GitHub releases `v1.0.0`, `v1.0.1` |
 
 The real-server suite uses a **real Paper 1.21-99 server** and a **real protocol
 client** (mineflayer). No mocks. Assertions read both the live world through the
 client and the SQLite database opened read-only.
 
 The jar under test is pinned by hash in every recorded result:
-`7a9e7f4d3bff9556840f6107e6e4d19054e2f3970b43613c005c013d7342cc6e`.
+`bdd3a158bacc77f6ffbbacb5e11b3413778c33e9c682b566719b977e605159fe`.
 
 ---
 
@@ -179,15 +179,23 @@ been replaced with 45 evidence-backed rows.
   `mvn verify`, generates a `.sha256` per jar, checks it with `sha256sum -c` before
   upload, and writes release notes that state runtime vs compile-only coverage.
 
-**Published `v1.0.0` assets** (CI-verified):
+### Release history
+
+**`v1.0.0` is superseded.** It was published before defects 11–13 were found. In
+particular it could overwrite an administrator's own inventory when undoing another
+player's inventory transaction. It is left published as the historical first build,
+with a note pointing at 1.0.1.
 
 | File | Bytes | SHA-256 |
 |---|---|---|
 | `Chronicle-1.0.0.jar` | 13,181,950 | `69599017e31aa10282796d1a3f03b49b649313dc628723dd5186f9fde7529e2d` |
-| `Chronicle-1.0.0.jar.sha256` | 86 | — |
-| `RELEASE-NOTES.md` | 803 | — |
 
-Verify with `sha256sum -c Chronicle-1.0.0.jar.sha256`.
+**`v1.0.1` is the current release** — see the release page for its CI-verified
+checksum. It carries the three correctness fixes, adds no schema change, and opens a
+1.0.0 database unchanged (verified: the 32-test suite ran against the existing 1.0.0
+database without migration).
+
+Verify any download with `sha256sum -c Chronicle-<version>.jar.sha256`.
 
 ---
 
@@ -236,13 +244,13 @@ Listed plainly, because a report that only lists successes is not useful:
 ```bash
 # Build (offline, byte-reproducible)
 JAVA_HOME=/path/to/jdk21 ./tools/build.sh
-sha256sum build/Chronicle-1.0.0.jar
+sha256sum build/Chronicle-1.0.1.jar
 
 # Or the reference build
 mvn -B verify
 
 # Real-server suite
-cp build/Chronicle-1.0.0.jar .testserver/plugins/
+cp build/Chronicle-1.0.1.jar .testserver/plugins/
 (cd .testserver && java -Xms1G -Xmx1500M -XX:+UseG1GC -jar paper.jar --nogui) &
 (cd .testbot && node bot.js) &                                        # bot A
 (cd .testbot && BOT_NAME=TestBotB BOT_CONTROL_PORT=25581 node bot.js) &  # bot B

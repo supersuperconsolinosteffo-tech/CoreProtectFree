@@ -1237,7 +1237,7 @@ def t31():
     """
     out = rcon("chronicle version")
     check("Chronicle" in out, "version must name the plugin")
-    check("1.0.0" in out, "version must report the plugin version")
+    check("1.0.1" in out, "version must report the plugin version")
     src = open(os.path.join(ROOT, "src", "main", "java", "dev", "chronicle",
                             "storage", "Database.java"), encoding="utf-8").read()
     m = re.search(r"SCHEMA_VERSION\s*=\s*(\d+)", src)
@@ -1330,7 +1330,7 @@ def main():
                     merged[r["test"]] = r
         except (ValueError, OSError):
             pass
-    jar = os.path.join(ROOT, "build", "Chronicle-1.0.0.jar")
+    jar = os.path.join(ROOT, "build", "Chronicle-1.0.1.jar")
     digest = None
     if os.path.exists(jar):
         import hashlib

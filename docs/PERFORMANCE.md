@@ -1,5 +1,9 @@
 # Performance
 
+> **Measured build:** these figures were recorded on **1.0.0**. They are kept
+> as-measured rather than relabelled; 1.0.1 changes recovery correctness, not the
+> capture or query paths, and has not been re-benchmarked.
+
 Full methodology and raw data: [`benchmarks/METHODOLOGY.md`](../benchmarks/METHODOLOGY.md)
 and [`benchmarks/RESULTS.md`](../benchmarks/RESULTS.md). Every number below was measured.
 

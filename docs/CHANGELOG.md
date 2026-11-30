@@ -1,6 +1,38 @@
 # Changelog
 
-## 1.0.0 — unreleased
+## 1.0.1 — current
+
+Correctness release. **No schema change** — a 1.0.0 database is opened unchanged.
+
+### Fixed
+
+- **Inventory undo could overwrite the wrong player's inventory.** Journal replay fell
+  back to the name of whoever ran `/chronicle undo` when the journal record carried no
+  event, so an administrator undoing another player's inventory transaction had their
+  **own** inventory replaced with the other player's items. The owner is now resolved
+  from the original event id; an unresolvable owner is skipped, never guessed. (T32)
+- **Inventory changes were settled one tick late.** `runTask` fires on the following
+  tick, widening the attribution window by up to 50 ms, so a hopper or another plugin
+  mutating the same inventory could be blamed on the clicking player. Settling now uses
+  Paper's `ServerTickEndEvent`, with the scheduled task kept only as a fallback.
+- **Manual purge bypassed the retention interlock.** The command constructed a throwaway
+  `RetentionService`, leaving the running flag false and the purged-since-start counter
+  untouched, so a scheduled purge could overlap a manual one and `/chronicle status`
+  never reflected manual deletions. Both paths now share one instance guarded by an
+  atomic interlock; a busy purge reports a clear message instead of throwing.
+
+### Verified
+
+30/30 unit tests, **32/32 real-server tests** (T32 added), 26/26 CI integration tests on
+a clean runner, SpotBugs 283 findings with `MT_CORRECTNESS` empty. The 1.0.0 benchmark
+figures are retained as-measured and have not been re-run.
+
+## 1.0.0 — superseded by 1.0.1
+
+**Superseded.** This build predates the three fixes above; in particular, undoing
+another player's inventory transaction could overwrite an administrator's own
+inventory. Use 1.0.1. It already contained the write-lock fix, `/chronicle version`,
+the release workflow and the reproducible offline jar.
 
 First public release. Everything is free: no donation keys, licence checks, paid
 unlocks or artificial restrictions.
