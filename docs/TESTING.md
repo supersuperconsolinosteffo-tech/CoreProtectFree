@@ -155,10 +155,28 @@ The unrun rows are gaps, not passes. They are listed rather than omitted.
 | Formatting and hygiene | `ci-reports/formatting.md` | PASSED |
 | Dependency audit | `ci-reports/dependencies.md` | recorded |
 | Static analysis (SpotBugs) | `ci-reports/static-analysis.md` | 285 findings, triaged in [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md); the 2 unreleased-lock paths were a real deadlock risk and are fixed |
-| Real-server integration in CI | `ci-reports/integration.md` | see the file for the current run |
+| Real-server integration in CI | `ci-reports/integration.md` | **PASSED** on a clean runner, Paper 1.21 build 130 downloaded at run time (24/24 before T30/T31 were added to the CI list; see the file for the current run) |
 
 Compiling against a Paper API version is **not** runtime support. Only Paper 1.21-99
 has been exercised by the suite. See [COMPATIBILITY.md](COMPATIBILITY.md).
+
+### What CI runs, and what it cannot
+
+The CI integration job downloads Paper at run time (build 130, SHA-256 verified),
+builds the jar with Maven, starts a flat offline server, connects a real mineflayer
+client and runs **26 of the 31 tests**. Five are excluded because they need state a
+disposable runner does not have:
+
+| Excluded | Why |
+|---|---|
+| T06 | Needs a second bot process; CI starts one |
+| T20 | Asserts queue drain on a graceful shutdown that CI performs after the suite |
+| T23 | Needs a real CoreProtect 24.1 database; the fixture is generated locally |
+| T28, T29 | Kill the JVM and require a restart mid-suite |
+
+Those five are covered by the local run against the same jar
+(`test-evidence/real-server-results.json`, 31/31). CI passing is therefore necessary
+but not sufficient; the local evidence covers the rest.
 
 ## Reproducing the real-server suite
 
