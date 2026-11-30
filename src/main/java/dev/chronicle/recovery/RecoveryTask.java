@@ -244,8 +244,20 @@ public final class RecoveryTask extends BukkitRunnable {
             return WorldApplier.Result.skipped("container gone");
         }
         if (item.category() == Category.INVENTORY) {
-            Player player = Bukkit.getPlayerExact(item.event() == null
-                    ? lastActorName : item.event().actorName());
+            // The inventory owner is the actor of the ORIGINAL event, never the player
+            // who typed /chronicle undo. Falling back to the requesting administrator
+            // would overwrite the admin's own inventory with someone else's items.
+            String owner = item.event() != null ? item.event().actorName() : null;
+            if (owner == null && eventResolver != null && rec != null) {
+                EventRow original = eventResolver.apply(rec.eventId());
+                if (original != null) {
+                    owner = original.actorName();
+                }
+            }
+            if (owner == null || owner.isBlank()) {
+                return WorldApplier.Result.skipped("inventory owner unknown");
+            }
+            Player player = Bukkit.getPlayerExact(owner);
             if (player == null) {
                 return WorldApplier.Result.skipped("player offline");
             }
@@ -256,10 +268,14 @@ public final class RecoveryTask extends BukkitRunnable {
         return WorldApplier.Result.skipped("category not undoable");
     }
 
-    private String lastActorName = "";
+    private java.util.function.Function<Long, EventRow> eventResolver;
 
-    public void setActorName(String name) {
-        this.lastActorName = name == null ? "" : name;
+    /**
+     * Resolves the original event behind a journal record, so an undo can identify the
+     * true owner of an inventory change instead of assuming it was the requester.
+     */
+    public void setEventResolver(java.util.function.Function<Long, EventRow> resolver) {
+        this.eventResolver = resolver;
     }
 
     private WorldApplier.Result applyEvent(World world, WorkItem item) {

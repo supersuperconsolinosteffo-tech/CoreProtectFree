@@ -38,7 +38,7 @@ What they pin:
 - The audit chain: the chained hash ignores mutable counters (the concurrency fix),
   the outcome seal covers them, and the legacy v1 formula still verifies migrated rows.
 
-## Real-server suite — 31 tests
+## Real-server suite — 32 tests
 
 Run with `python3 tools/testsuite.py [name-filter...]`. Raw results:
 `build/test-results.json`.
@@ -76,6 +76,7 @@ Run with `python3 tools/testsuite.py [name-filter...]`. Raw results:
 | T29 | After restart: operation reconciled, chain intact, rollback still works | PASSED |
 | T30 | Both multi-block halves logged and restored | PASSED |
 | T31 | `version` reports the real build and schema; aliases resolve | PASSED |
+| T32 | Undoing another player's inventory change never touches the requester | PASSED |
 
 ### How the crash test actually works
 
@@ -119,7 +120,24 @@ These were found by asserting on behaviour, not by reading code.
    existed but was never called. → T30
 9. **Two query-plan defects** found by the benchmark, not the suite. See
    [PERFORMANCE.md](PERFORMANCE.md).
-10. **Latent write-path deadlock** found by SpotBugs, not by a test. The global write
+10. **Inventory undo targeted the wrong player.** Journal replay fell back to the
+    name of whoever typed `/chronicle undo` when the journal record carried no event,
+    so an administrator undoing someone else's inventory transaction would have their
+    **own** inventory overwritten with the other player's items. The owner is now
+    resolved from the original event id; an unresolvable owner is skipped, never
+    guessed. → T32, which asserts the undo really applied an INVENTORY journal record
+    so it cannot pass by matching nothing.
+11. **Inventory settle point was one tick late.** `runTask` runs on the *next* tick,
+    widening the observation window by up to 50 ms; a hopper or another plugin
+    mutating the same inventory in between would be attributed to the clicking
+    player. Settling now happens on Paper's `ServerTickEndEvent`, with the scheduled
+    task kept only as a fallback.
+12. **Manual purge bypassed the retention interlock.** The command built a throwaway
+    `RetentionService`, so `running` stayed false and the purged-since-start counter
+    never moved: a scheduled purge could overlap a manual one and `/chronicle status`
+    was blind to manual deletions. Both paths now share one instance with an atomic
+    interlock, and a busy purge reports `purge.busy` instead of throwing.
+13. **Latent write-path deadlock** found by SpotBugs, not by a test. The global write
     lock was released *after* connection cleanup, so a throwing rollback or pool release
     would skip the unlock and silently stop all logging. The unlock now sits in its own
     outer `finally`. See [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md).

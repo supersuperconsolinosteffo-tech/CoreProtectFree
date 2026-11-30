@@ -30,7 +30,8 @@ public final class RetentionService {
     private BukkitTask task;
     private final AtomicLong purgedSinceStart = new AtomicLong();
     private volatile long nextRunAt;
-    private volatile boolean running;
+    private final java.util.concurrent.atomic.AtomicBoolean running =
+            new java.util.concurrent.atomic.AtomicBoolean();
 
     public RetentionService(Plugin plugin, Database db, ChronicleConfig config, Messages messages) {
         this.plugin = plugin;
@@ -92,7 +93,7 @@ public final class RetentionService {
     }
 
     private void tick() {
-        if (!config.retentionEnabled || running) {
+        if (!config.retentionEnabled || running.get()) {
             return;
         }
         if (System.currentTimeMillis() < nextRunAt) {
@@ -105,7 +106,9 @@ public final class RetentionService {
             return;
         }
         long cutoff = System.currentTimeMillis() - keepMs;
-        running = true;
+        if (!running.compareAndSet(false, true)) {
+            return;
+        }
         plugin.getLogger().info("Retention purge starting (removing records older than "
                 + config.retentionKeep + ")");
         ((dev.chronicle.ChroniclePlugin) plugin).dbExecutor().execute(() -> {
@@ -118,7 +121,7 @@ public final class RetentionService {
             } catch (Throwable t) {
                 plugin.getLogger().severe("Retention purge failed: " + t);
             } finally {
-                running = false;
+                running.set(false);
             }
         });
     }
@@ -164,6 +167,30 @@ public final class RetentionService {
         return total;
     }
 
+    /**
+     * Runs an operator-requested purge through the same accounting and interlock as the
+     * scheduled one.
+     *
+     * <p>The manual command used to build a throwaway {@code RetentionService}, which left
+     * {@code running} false and the purged-since-start counter untouched: a scheduled
+     * purge could start concurrently with a manual one, and {@code /chronicle status}
+     * never reflected manual deletions. Both paths now share this instance.</p>
+     *
+     * @throws IllegalStateException if a purge is already in progress
+     */
+    public long purgeManual(long cutoff, int chunkSize) {
+        if (!running.compareAndSet(false, true)) {
+            throw new IllegalStateException("a purge is already running");
+        }
+        try {
+            long removed = purgeBefore(cutoff, chunkSize);
+            purgedSinceStart.addAndGet(removed);
+            return removed;
+        } finally {
+            running.set(false);
+        }
+    }
+
     public long purgedSinceStart() {
         return purgedSinceStart.get();
     }
@@ -173,6 +200,6 @@ public final class RetentionService {
     }
 
     public boolean isRunning() {
-        return running;
+        return running.get();
     }
 }

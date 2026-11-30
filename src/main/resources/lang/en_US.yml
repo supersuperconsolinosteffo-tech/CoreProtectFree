@@ -117,6 +117,8 @@ purge:
   started: "<gray>Purging records older than {0}...</gray>"
   matched: "<gray>{0} records matched for deletion.</gray>"
   done: "<green>Purge complete: {0} records removed.</green>"
+  busy: "<yellow>A purge is already running. Wait for it to finish before starting another.</yellow>"
+  failed: "<red>Purge failed: {0}</red>"
 
 verify:
   started: "<gray>Running {0} integrity verification...</gray>"

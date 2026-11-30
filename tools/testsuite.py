@@ -1154,6 +1154,79 @@ def t29():
     eq(after, "minecraft:air", "rollback must still work after crash recovery")
 
 
+@test("T32-undo-inventory-owner-not-requester")
+def t32():
+    """Undoing another player's inventory change must not touch the requester.
+
+    Regression: journal replay resolved the inventory owner as the player who typed
+    /chronicle undo when the journal record carried no event, so an administrator
+    undoing someone else's inventory transaction would have their OWN inventory
+    overwritten with the other player's items. The owner is now resolved from the
+    original event id, and an unresolvable owner is skipped rather than guessed.
+
+    The test asserts the undo actually applied an INVENTORY journal record, so it
+    cannot pass by matching nothing.
+    """
+    cx, cy, cz = ARENA_X + 40, FLOOR_Y + 1, ARENA_Z + 44
+    setblock(cx, cy, cz, "minecraft:chest")
+    time.sleep(0.4)
+
+    # B deposits a distinctive item into the chest. The bottom-inventory half of the
+    # click is a category-INVENTORY record owned by TestBotB.
+    botb("give", item="minecraft:golden_carrot", count=7)
+    time.sleep(0.6)
+    approach_b(cx, cy, cz)
+    opened = botb("openContainer", x=cx, y=cy, z=cz, timeout=60)
+    check(opened.get("ok"), f"bot B could not open the chest: {opened}")
+    before = max_seq()
+    dep = botb("deposit", item="golden_carrot", count=7, timeout=60)
+    check(dep.get("ok"), f"bot B deposit failed: {dep}")
+    time.sleep(0.6)
+    botb("closeWindow")
+    flush()
+
+    inv = events("e.seq > ? AND e.category = 2", (before,))
+    b_inv = [x for x in inv if x["actor"] == "TestBotB"]
+    check(b_inv, "bot B's deposit must produce an INVENTORY record owned by TestBotB")
+
+    # A is the administrator. Snapshot A's inventory before touching anything.
+    a_before = sorted((i["name"], i["count"]) for i in bot("inventory")["items"])
+    check(not any(n == "golden_carrot" for n, _ in a_before),
+          "precondition: the administrator must not already hold the item")
+
+    approach(cx, cy, cz)
+    pcmd("/chronicle rollback u:TestBotB t:2m a:inventory #confirm", wait=5000)
+    time.sleep(1.5)
+    flush()
+
+    conn = db()
+    op = conn.execute("SELECT id, applied FROM chr_operation"
+                      " WHERE kind='ROLLBACK' ORDER BY id DESC LIMIT 1").fetchone()
+    check(op is not None, "the rollback must have created an operation")
+    check(op["applied"] > 0,
+          "the rollback must have applied at least one change, or this test proves nothing")
+    journaled = conn.execute(
+        "SELECT COUNT(*) n FROM chr_operation_record WHERE op = ? AND category = 2"
+        " AND applied = 1", (op["id"],)).fetchone()["n"]
+    check(journaled > 0,
+          "the operation must have a durable INVENTORY journal record to undo")
+
+    pcmd(f"/chronicle undo {op['id']} #confirm", wait=5000)
+    time.sleep(1.5)
+    flush()
+
+    undo = conn.execute("SELECT id, applied, skipped FROM chr_operation"
+                        " WHERE kind='UNDO' ORDER BY id DESC LIMIT 1").fetchone()
+    check(undo is not None and undo["applied"] + undo["skipped"] > 0,
+          "the undo must have processed the journaled INVENTORY record")
+
+    a_after = sorted((i["name"], i["count"]) for i in bot("inventory")["items"])
+    check(not any(n == "golden_carrot" for n, _ in a_after),
+          "undoing B's inventory transaction must never place B's items into the "
+          "administrator's inventory")
+    eq(a_after, a_before, "the requester's inventory must be unchanged by the undo")
+
+
 @test("T31-version-subcommand")
 def t31():
     """`/chronicle version` must report the real running build, not a hard-coded string.

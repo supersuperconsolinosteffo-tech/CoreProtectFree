@@ -22,7 +22,7 @@ fork, and no CoreProtect code is copied.
 | Platform | Paper 1.21+ (Java 21) |
 | Storage | SQLite (tested), MySQL/MariaDB (implemented, untested) |
 | Unit tests | **30 passed** — [evidence](ci-reports/unit-tests.md) |
-| Real-server tests | **31 passed** on Paper 1.21-99 — [details](docs/TESTING.md) |
+| Real-server tests | **32 passed** on Paper 1.21-99 — [details](docs/TESTING.md) |
 | Languages | English, Italian (150 keys each) |
 | Licence | Free, all features |
 
@@ -155,7 +155,7 @@ sha256sum -c Chronicle-1.0.0.jar.sha256
 
 ## Development story
 
-Nine real defects were found by asserting on behaviour rather than reading code —
+Twelve real defects were found by asserting on behaviour rather than reading code —
 including WorldEdit capturing **zero** edits while CoreProtect captured all of them,
 imported rows sharing sequence 0, and a door's unbroken half never being logged. Each is
 fixed and covered by a regression test. They are listed in

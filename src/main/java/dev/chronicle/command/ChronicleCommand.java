@@ -630,11 +630,26 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
         }), plugin.dbExecutor()).thenAccept(count -> sync(() -> {
             sender.sendMessage(msg().prefixed("purge.matched", count));
             CompletableFuture.supplyAsync(() -> {
-                var retention = new dev.chronicle.retention.RetentionService(plugin,
-                        plugin.database(), plugin.chronicleConfig(), plugin.messages());
-                return retention.purgeBefore(cutoff, plugin.chronicleConfig().retentionChunkSize);
-            }, plugin.dbExecutor()).thenAccept(removed -> sync(() ->
-                    sender.sendMessage(msg().prefixed("purge.done", removed))));
+                return plugin.retention().purgeManual(cutoff,
+                        plugin.chronicleConfig().retentionChunkSize);
+            }, plugin.dbExecutor()).handle((removed, error) -> {
+                sync(() -> {
+                    if (error != null) {
+                        Throwable cause = error instanceof java.util.concurrent.CompletionException
+                                && error.getCause() != null ? error.getCause() : error;
+                        if (cause instanceof IllegalStateException) {
+                            sender.sendMessage(msg().prefixed("purge.busy"));
+                        } else {
+                            sender.sendMessage(msg().prefixed("purge.failed",
+                                    String.valueOf(cause.getMessage())));
+                            plugin.getLogger().warning("manual purge failed: " + cause);
+                        }
+                        return;
+                    }
+                    sender.sendMessage(msg().prefixed("purge.done", removed));
+                });
+                return null;
+            });
         }));
     }
 

@@ -315,6 +315,16 @@ public final class ChroniclePlugin extends JavaPlugin {
         return metrics;
     }
 
+    /**
+     * The single retention service, shared by the scheduler and the manual purge command.
+     * Constructing a second instance per command would bypass its running-state flag and
+     * its purged-since-start counter, letting a manual purge overlap a scheduled one and
+     * leaving the statistics blind to manual deletions.
+     */
+    public dev.chronicle.retention.RetentionService retention() {
+        return retention;
+    }
+
     public dev.chronicle.integration.WorldEditIntegration worldEditIntegration() {
         return worldEdit;
     }

@@ -187,7 +187,7 @@ public final class RecoveryEngine {
                 messages, () -> active.remove(opId));
         task.setWorldIdResolver(world -> store.resolveWorldId(config.serverId, world.getName()));
         task.setRevertMarker((ids, reverted) -> store.markReverted(ids, reverted));
-        task.setActorName(actorName);
+        task.setEventResolver(store::byId);
         active.put(opId, task);
         task.begin();
         return task;
@@ -225,7 +225,7 @@ public final class RecoveryEngine {
                 config.chunkLoadTimeoutMs, messages, () -> active.remove(opId));
         task.setWorldIdResolver(world -> store.resolveWorldId(config.serverId, world.getName()));
         task.setRevertMarker((ids, reverted) -> store.markReverted(ids, reverted));
-        task.setActorName(actorName);
+        task.setEventResolver(store::byId);
         active.put(opId, task);
         task.begin();
         return task;

@@ -55,6 +55,28 @@ unlocks or artificial restrictions.
 9. **Two query-plan defects** found by the benchmark: a full index scan on point lookups
    (9.967 ms → 0.008 ms) and a regression on time-filtered counts (13.012 ms → 1.839 ms
    after a covering index). Both indexes ship in schema v3.
+10. **Write-path deadlock risk** found by SpotBugs: the global write lock was released
+    *after* connection cleanup, so a throwing rollback or pool release would skip the
+    unlock and silently stop all logging. The unlock now sits in its own outer `finally`.
+11. **Inventory undo targeted the wrong player** — journal replay used the name of
+    whoever typed `/chronicle undo` when the record carried no event, so undoing another
+    player's inventory transaction would overwrite the *administrator's* inventory.
+    The owner is now resolved from the original event id, or the change is skipped.
+12. **Inventory settle point was one tick late** — `runTask` fires on the next tick,
+    widening the attribution window by up to 50 ms. Settling now uses Paper's
+    `ServerTickEndEvent`, with the scheduled task as a fallback only.
+13. **Manual purge bypassed the retention interlock** — the command built a throwaway
+    service, so a scheduled purge could overlap it and status counters missed manual
+    deletions. One shared instance, an atomic interlock, and a `purge.busy` message.
+
+### Added after the first release candidate
+
+- `/chronicle version` (aliases `ver`, `v`), readable by everyone, reporting plugin
+  version, schema version, storage backend, server build and active integrations.
+- `release.yml`: tag/pom version agreement gate, `mvn verify`, per-jar SHA-256 checked
+  with `sha256sum -c` before upload, generated notes stating runtime vs compile-only
+  coverage.
+- Byte-reproducible offline jar (`tools/package.py` pins entry timestamps and modes).
 
 ### Known limitations at release
 
@@ -64,7 +86,6 @@ unlocks or artificial restrictions.
 - MySQL/MariaDB: implemented, **untested**.
 - Imported CoreProtect container/item metadata: preserved but **not restorable**.
 - Interrupted operations are marked and preserved, **not auto-resumed**.
-- No `/chronicle version` subcommand; use `/chronicle status`.
 - Queue saturation/spill replay, disk-full, DB-loss, world-unload and API-flood
   scenarios have **no automated tests**.
 - The public API has no external-consumer test.

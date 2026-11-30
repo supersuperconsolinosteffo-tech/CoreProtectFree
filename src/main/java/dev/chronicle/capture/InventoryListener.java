@@ -1,5 +1,6 @@
 package dev.chronicle.capture;
 
+import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import dev.chronicle.model.Action;
 import java.util.ArrayList;
 import java.util.List;
@@ -91,12 +92,31 @@ public final class InventoryListener implements Listener {
         scheduleTick();
     }
 
+    /**
+     * Arranges for the pending interactions to be settled.
+     *
+     * <p>The authoritative settle point is {@link ServerTickEndEvent}, which fires at the
+     * end of the tick the click happened in. A {@code runTask} callback runs on the
+     * <em>next</em> tick, which widened the observation window by up to 50 ms: a hopper
+     * or another plugin mutating the same inventory in between would be attributed to
+     * the clicking player. The scheduled task is kept only as a backstop for servers
+     * that do not fire the tick-end event; {@code settlePending} clears the queue, so
+     * whichever runs first wins and the second is a no-op.</p>
+     */
     private void scheduleTick() {
         if (tickScheduled) {
             return;
         }
         tickScheduled = true;
         plugin.getServer().getScheduler().runTask(plugin, this::resolvePending);
+    }
+
+    /** True end-of-tick settle point on Paper. */
+    @EventHandler
+    public void onTickEnd(ServerTickEndEvent event) {
+        if (!pending.isEmpty()) {
+            resolvePending();
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -112,7 +132,8 @@ public final class InventoryListener implements Listener {
 
     /**
      * Compares snapshots against the settled inventories and emits one record per changed
-     * slot. Runs on the server thread at the end of the tick in which the click happened.
+     * slot. Runs on the server thread at the end of the tick in which the click happened
+     * (via {@link ServerTickEndEvent}), or on the following tick as a fallback.
      */
     public void resolvePending() {
         tickScheduled = false;
