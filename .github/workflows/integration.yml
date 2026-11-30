@@ -52,9 +52,20 @@ jobs:
             -o /tmp/paper-v3.json 2>>"$LOG" || true
           head -c 600 /tmp/paper-v3.json >> "$LOG" 2>/dev/null || true
           echo >> "$LOG"
-          URL=$(jq -r '.[0].downloads["server:default"].url // empty' /tmp/paper-v3.json 2>/dev/null)
-          BUILD=$(jq -r '.[0].id // empty' /tmp/paper-v3.json 2>/dev/null)
-          SHA=$(jq -r '.[0].downloads["server:default"].checksums.sha256 // empty' /tmp/paper-v3.json 2>/dev/null)
+          # Pin the build the suite was verified against. "Latest stable" drifts, and a
+          # newer server build changed item-component encoding enough to break the
+          # mineflayer client with a protodef PartialReadError, which killed the bot and
+          # cascaded through every later test. Reproducibility beats novelty here.
+          WANT="${PAPER_PIN_BUILD:-99}"
+          SEL=$(jq -c --argjson want "$WANT" '[.[] | select(.id == $want)] | first // empty' \
+            /tmp/paper-v3.json 2>/dev/null)
+          if [ -z "$SEL" ]; then
+            echo "pinned build $WANT unavailable; falling back to latest stable" >> "$LOG"
+            SEL=$(jq -c '.[0]' /tmp/paper-v3.json 2>/dev/null)
+          fi
+          URL=$(echo "$SEL" | jq -r '.downloads["server:default"].url // empty' 2>/dev/null)
+          BUILD=$(echo "$SEL" | jq -r '.id // empty' 2>/dev/null)
+          SHA=$(echo "$SEL" | jq -r '.downloads["server:default"].checksums.sha256 // empty' 2>/dev/null)
           echo "v3 build=$BUILD url=$URL" >> "$LOG"
           if [ -n "$URL" ]; then
             curl -fsSL -H "User-Agent: $UA" -o .testserver/paper.jar "$URL" && OK=1

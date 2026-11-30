@@ -7,31 +7,56 @@ const NAME = process.env.BOT_NAME || 'TestBot'
 const HOST = process.env.BOT_HOST || '127.0.0.1'
 const PORT = parseInt(process.env.BOT_PORT || '25565', 10)
 
-const bot = mineflayer.createBot({
-  host: HOST,
-  port: PORT,
-  username: NAME,
-  version: '1.21',
-  auth: 'offline',
-  hideErrors: false
-})
-
+let bot = null
 let ready = false
+let quitting = false
+let attempts = 0
 const log = (...a) => console.log('[bot]', ...a)
-
-bot.on('login', () => log('login as', bot.username))
-bot.on('error', e => log('ERROR', e.message))
-bot.on('kicked', r => log('KICKED', JSON.stringify(r)))
-bot.on('end', r => { log('END', r); process.exit(0) })
 const chatLog = []
-bot.on('messagestr', m => { chatLog.push({ t: Date.now(), m }); if (chatLog.length > 500) chatLog.shift(); log('CHAT', m) })
 
-bot.once('spawn', async () => {
-  ready = true
-  log('spawned at', bot.entity.position.toString())
-  // Ask the server to op us so permission-gated commands can be exercised.
-  process.stdin.resume()
-})
+// A protocol parse error must not take the whole client down: the server is still
+// running and the next packet may be fine. Log it and keep the control API alive.
+process.on('uncaughtException', e => log('UNCAUGHT', e && e.message || e))
+process.on('unhandledRejection', e => log('UNHANDLED', e && e.message || e))
+
+// The server can kick a freshly spawned client for invalid_player_movement while it
+// settles, and a crash-recovery test kills the server outright. Exiting on 'end' turned
+// either into a dead harness and a cascade of 'connection refused' failures, so the
+// client reconnects instead. The control API stays up throughout; `ready` tracks the
+// live connection so the driver can tell the difference.
+function connect () {
+  ready = false
+  bot = mineflayer.createBot({
+    host: HOST,
+    port: PORT,
+    username: NAME,
+    version: '1.21',
+    auth: 'offline',
+    hideErrors: false
+  })
+  bot.on('login', () => log('login as', bot.username))
+  bot.on('error', e => log('ERROR', e.message))
+  bot.on('kicked', r => log('KICKED', JSON.stringify(r)))
+  bot.on('messagestr', m => {
+    chatLog.push({ t: Date.now(), m })
+    if (chatLog.length > 500) chatLog.shift()
+    log('CHAT', m)
+  })
+  bot.on('end', r => {
+    ready = false
+    log('END', r)
+    if (quitting) process.exit(0)
+    if (++attempts > 40) { log('giving up after', attempts, 'attempts'); process.exit(1) }
+    setTimeout(connect, 2000)
+  })
+  bot.once('spawn', async () => {
+    ready = true
+    attempts = 0
+    log('spawned at', bot.entity.position.toString())
+    process.stdin.resume()
+  })
+}
+connect()
 
 // Line protocol on stdin: one JSON command per line, one JSON result per line.
 const out = obj => process.stdout.write('@@' + JSON.stringify(obj) + '\n')
@@ -153,6 +178,7 @@ async function handle(cmd) {
         return out({ id, ok: true })
       }
       case 'quit':
+        quitting = true
         bot.quit()
         return out({ id, ok: true })
       default:

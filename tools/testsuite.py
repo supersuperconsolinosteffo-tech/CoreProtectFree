@@ -1895,7 +1895,9 @@ def stop_bots():
     EADDRINUSE and the server then kicks the old one for a duplicate login, leaving no
     client at all. Killing them explicitly makes the restart deterministic.
     """
-    subprocess.run(["pkill", "-f", "node bot.js"], check=False)
+    # Anchor the pattern: an unanchored -f match also hits any shell whose command line
+    # merely mentions the bot, including the one driving the suite.
+    subprocess.run(["pkill", "-f", r"^node bot\.js"], check=False)
     time.sleep(2)
 
 
@@ -1925,12 +1927,17 @@ def start_bot(name, port, timeout=120):
     deadline = time.time() + timeout
     while time.time() < deadline:
         time.sleep(2.0)
+        if not bot_ready(port):
+            continue
+        # The server must agree the player is online, not just the client.
+        wait_for(lambda: name in rcon("list"), 30, f"{name} to appear in /list")
+        time.sleep(3.0)              # let chunk data settle before teleporting
+        # A freshly spawned client can be kicked for invalid_player_movement while it
+        # settles. Require readiness to be stable, and let the client's own reconnect
+        # bring it back rather than declaring victory on the first successful ping.
         if bot_ready(port):
-            # The server must agree the player is online, not just the client.
-            wait_for(lambda: name in rcon("list"), 30, f"{name} to appear in /list")
-            time.sleep(3.0)          # let chunk data settle before teleporting
             return
-    raise Failure(f"bot {name} did not spawn within {timeout}s")
+    raise Failure(f"bot {name} did not stay in the world within {timeout}s")
 
 
 def restart_server():
@@ -1957,8 +1964,15 @@ def ensure_ready():
         restart_server()
         return
     for name, port in (("TestBot", 25580), ("TestBotB", 25581)):
-        if not bot_ready(port):
-            print(f"       [harness] {name} is not in the world; reconnecting")
+        if bot_ready(port):
+            continue
+        # The client reconnects by itself after a kick or a server restart. Give it a
+        # chance before killing anything, so the harness does not fight the reconnect.
+        try:
+            wait_for(lambda: bot_ready(port), 25, f"{name} to come back")
+            continue
+        except Failure:
+            print(f"       [harness] {name} did not return; respawning")
             stop_bots()
             start_bot("TestBot", 25580)
             start_bot("TestBotB", 25581)
