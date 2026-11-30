@@ -104,33 +104,43 @@ public final class Database implements AutoCloseable {
     /** Runs mutating work under the global write lock, inside a transaction. */
     public <T> T write(SqlWork<T> work) {
         writeLock.lock();
-        Connection c = null;
-        boolean ok = false;
+        // The unlock lives in its own finally, outside all connection cleanup. If a
+        // rollback, setAutoCommit or pool release ever threw, an unlock placed after
+        // them would be skipped and every subsequent write would deadlock silently.
         try {
-            c = pool.borrow();
-            c.setAutoCommit(false);
-            T result = work.apply(c);
-            c.commit();
-            ok = true;
-            return result;
-        } catch (SQLException e) {
-            throw new StorageException("write failed: " + e.getMessage(), e);
-        } finally {
-            if (c != null) {
-                if (!ok) {
+            Connection c = null;
+            boolean ok = false;
+            try {
+                c = pool.borrow();
+                c.setAutoCommit(false);
+                T result = work.apply(c);
+                c.commit();
+                ok = true;
+                return result;
+            } catch (SQLException e) {
+                throw new StorageException("write failed: " + e.getMessage(), e);
+            } finally {
+                if (c != null) {
+                    if (!ok) {
+                        try {
+                            c.rollback();
+                        } catch (SQLException | RuntimeException e) {
+                            log.log(Level.WARNING, "rollback failed", e);
+                        }
+                    }
                     try {
-                        c.rollback();
-                    } catch (SQLException e) {
-                        log.log(Level.WARNING, "rollback failed", e);
+                        c.setAutoCommit(true);
+                    } catch (SQLException | RuntimeException ignored) {
+                        // Connection is returned to the pool which re-validates it.
+                    }
+                    try {
+                        pool.release(c);
+                    } catch (RuntimeException e) {
+                        log.log(Level.WARNING, "connection release failed", e);
                     }
                 }
-                try {
-                    c.setAutoCommit(true);
-                } catch (SQLException ignored) {
-                    // Connection is returned to the pool which re-validates it.
-                }
-                pool.release(c);
             }
+        } finally {
             writeLock.unlock();
         }
     }
@@ -138,14 +148,21 @@ public final class Database implements AutoCloseable {
     /** Runs mutating work under the write lock without opening a transaction. */
     public <T> T writeAutoCommit(SqlWork<T> work) {
         writeLock.lock();
-        Connection c = null;
         try {
-            c = pool.borrow();
-            return work.apply(c);
-        } catch (SQLException e) {
-            throw new StorageException("write failed: " + e.getMessage(), e);
+            Connection c = null;
+            try {
+                c = pool.borrow();
+                return work.apply(c);
+            } catch (SQLException e) {
+                throw new StorageException("write failed: " + e.getMessage(), e);
+            } finally {
+                try {
+                    pool.release(c);
+                } catch (RuntimeException e) {
+                    log.log(Level.WARNING, "connection release failed", e);
+                }
+            }
         } finally {
-            pool.release(c);
             writeLock.unlock();
         }
     }

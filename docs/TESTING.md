@@ -118,6 +118,10 @@ These were found by asserting on behaviour, not by reading code.
    existed but was never called. → T30
 9. **Two query-plan defects** found by the benchmark, not the suite. See
    [PERFORMANCE.md](PERFORMANCE.md).
+10. **Latent write-path deadlock** found by SpotBugs, not by a test. The global write
+    lock was released *after* connection cleanup, so a throwing rollback or pool release
+    would skip the unlock and silently stop all logging. The unlock now sits in its own
+    outer `finally`. See [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md).
 
 ## Adversarial coverage
 
@@ -149,7 +153,7 @@ The unrun rows are gaps, not passes. They are listed rather than omitted.
 | Paper API matrix (1.21, 1.21.4, 1.21.8) | `ci-reports/compat-*.md` | PASSED (compile only) |
 | Formatting and hygiene | `ci-reports/formatting.md` | PASSED |
 | Dependency audit | `ci-reports/dependencies.md` | recorded |
-| Static analysis (SpotBugs) | `ci-reports/static-analysis.md` | findings recorded, see below |
+| Static analysis (SpotBugs) | `ci-reports/static-analysis.md` | 285 findings, triaged in [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md); the 2 unreleased-lock paths were a real deadlock risk and are fixed |
 | Real-server integration in CI | `ci-reports/integration.md` | see the file for the current run |
 
 Compiling against a Paper API version is **not** runtime support. Only Paper 1.21-99
