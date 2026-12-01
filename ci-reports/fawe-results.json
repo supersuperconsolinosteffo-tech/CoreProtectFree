@@ -1,68 +1,69 @@
 {
   "environment": {
-    "server": "Paper 1.21-99",
+    "server": "Paper 1.21 (build recorded in CI evidence)",
     "api": "1.21-R0.1-SNAPSHOT",
     "client": "mineflayer (real protocol client)",
     "database": "SQLite WAL",
+    "engine": "sqlite",
     "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle-1.2.0.jar",
-    "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399"
+    "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2"
   },
   "results": [
     {
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 7379.1,
-      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T17:04:31Z"
+      "ms": 7417.8,
+      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
+      "recorded_at": "2026-12-01T20:48:02Z"
     },
     {
       "test": "T43-fawe-capture-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 21130.4,
-      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T17:04:31Z"
+      "ms": 21879.0,
+      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
+      "recorded_at": "2026-12-01T20:48:02Z"
     },
     {
       "test": "T44-fawe-large-cuboid",
       "status": "PASSED",
       "detail": "",
-      "ms": 31852.2,
-      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T17:04:31Z"
+      "ms": 32336.0,
+      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
+      "recorded_at": "2026-12-01T20:48:02Z"
     },
     {
       "test": "T45-fawe-replace",
       "status": "PASSED",
       "detail": "",
-      "ms": 26270.5,
-      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T17:04:31Z"
+      "ms": 25436.1,
+      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
+      "recorded_at": "2026-12-01T20:48:02Z"
     },
     {
       "test": "T46-fawe-multiplayer-attribution",
       "status": "PASSED",
       "detail": "",
-      "ms": 23138.4,
-      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T17:04:31Z"
+      "ms": 25263.3,
+      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
+      "recorded_at": "2026-12-01T20:48:02Z"
     },
     {
       "test": "T47-fawe-no-double-logging",
       "status": "PASSED",
       "detail": "",
-      "ms": 14955.2,
-      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T17:04:31Z"
+      "ms": 14697.1,
+      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
+      "recorded_at": "2026-12-01T20:48:02Z"
     },
     {
       "test": "T48-fawe-container-safety",
       "status": "PASSED",
       "detail": "",
-      "ms": 42092.8,
-      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T17:04:31Z"
+      "ms": 46905.4,
+      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
+      "recorded_at": "2026-12-01T20:48:02Z"
     }
   ]
 }
