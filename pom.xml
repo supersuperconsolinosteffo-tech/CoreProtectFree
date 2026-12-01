@@ -6,7 +6,7 @@
 
   <groupId>dev.chronicle</groupId>
   <artifactId>chronicle</artifactId>
-  <version>1.1.1</version>
+  <version>1.2.0</version>
   <packaging>jar</packaging>
 
   <name>Chronicle</name>
@@ -34,7 +34,7 @@
          from the jar CI ran the integration suite against purely because of build time,
          and a published checksum could not be tied to the tested artifact. Honoured by
          maven-jar-plugin and maven-shade-plugin. -->
-    <project.build.outputTimestamp>2026-11-30T00:00:00Z</project.build.outputTimestamp>
+    <project.build.outputTimestamp>2026-12-01T00:00:00Z</project.build.outputTimestamp>
   </properties>
 
   <repositories>

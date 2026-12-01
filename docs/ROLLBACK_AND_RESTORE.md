@@ -65,9 +65,60 @@ boundary, and a fresh rollback still worked.
 
 ### What crash recovery does *not* do
 
-It does **not** automatically resume or auto-reverse the interrupted operation. It
-preserves the journal and marks the state so an administrator can inspect
-(`/chronicle history`) and decide. Automatic resumption is **Planned**, not implemented.
+It does **not** automatically resume or auto-reverse anything on startup. It preserves the
+journal and marks the state so an administrator can inspect (`/chronicle history`) and
+decide. Nothing is replayed without an explicit command.
+
+## Resuming an interrupted operation
+
+`/chronicle resume <operation-id> [#confirm]` applies the **verified remainder** of an
+interrupted operation. It requires `chronicle.undo`.
+
+It does not replay the journal. For every block record it reads the current world state
+and compares it against both recorded images:
+
+| Current world holds | Meaning | Action |
+|---|---|---|
+| the recorded **after** image | the change was already applied | **skipped**, counted as `alreadyApplied` |
+| the recorded **before** image | the change never landed | applied, in journal order |
+| **neither** | something else changed this position | **conflict** — the whole resume is refused |
+
+A single conflict blocks the entire resume, with the position and both expected materials
+printed. The administrator can then resolve it manually or reverse the operation with
+`/chronicle undo <id>`. Overwriting an unrelated edit is never the default.
+
+Block-entity equality compares the captured tile bytes as well as material and block data,
+so a chest of the right type but the wrong contents is **not** treated as already applied.
+
+### What resume will not do
+
+- **Container, inventory and entity records are not resumed.** Their effect cannot be
+  established from one observable world property, so they are reported as
+  `not verifiable` and the resume is refused rather than guessed at. Inspect them with
+  `/chronicle history <id>`.
+- Records with a missing journal image are reported, not reconstructed.
+- An unloaded world or an out-of-bounds coordinate is a conflict, not a silent skip.
+- Only an `INTERRUPTED` operation can be resumed. Any other state is reported with a
+  pointer to `/chronicle history`.
+
+### Idempotency
+
+Two independent layers:
+
+1. Every attempt is journalled as its own `RESUME` operation, **including one that applies
+   nothing**, so the attempt is visible in history. The original operation is closed out
+   only after the remainder has been applied, so a second `resume` finds a state that is no
+   longer `INTERRUPTED` and declines.
+2. Even if the state were still `INTERRUPTED`, verification would find every change already
+   present, report `0 pending`, and apply nothing.
+
+If everything is already present, `resume` marks the operation completed and says so
+without touching the world.
+
+### Threading
+
+The journal read runs on the database executor; the world comparison runs on the server
+thread. Neither waits on the other's work, and no Bukkit state is read from the executor.
 
 ## Idempotency and retry safety
 
@@ -99,7 +150,8 @@ double-counted.
 | Limit | Status |
 |---|---|
 | Imported CoreProtect container/item metadata is preserved as raw bytes but **not restorable** | **Partial** — see [MIGRATION.md](MIGRATION.md) |
-| Automatic resumption of an interrupted operation | **Planned** |
+| Automatic resumption on startup | **Not implemented, by design** — resume is explicit and verified (`/chronicle resume`) |
+| Resuming container/inventory/entity records | **Not implemented** — reported as not verifiable rather than guessed |
 | Rollback across a world that has been unloaded mid-operation | **Implemented, untested** |
 | Missing-chunk skip path | **Implemented, untested** (the timeout exists; no assertion) |
 | `resolvePending` runs on the next tick rather than a true end-of-tick callback | **Partial** — see [ARCHITECTURE.md](ARCHITECTURE.md) |

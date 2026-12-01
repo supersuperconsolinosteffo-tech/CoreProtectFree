@@ -74,9 +74,12 @@ class PipelineIdleTest {
         // blocking the pipeline's own bookkeeping.
         try (Connection blocker = DriverManager.getConnection("jdbc:sqlite:"
                 + file.getAbsolutePath())) {
+            // Standard JDBC transaction control rather than raw BEGIN/COMMIT, which some
+            // driver versions reject while autoCommit is true. The UPDATE takes the WAL
+            // write lock, which is what blocks the pipeline's writer.
+            blocker.setAutoCommit(false);
             try (Statement st = blocker.createStatement()) {
                 st.execute("PRAGMA busy_timeout=15000");
-                st.execute("BEGIN IMMEDIATE");
                 st.execute("UPDATE chr_meta SET v = v WHERE k = 'schema_version'");
             }
 
@@ -84,16 +87,17 @@ class PipelineIdleTest {
                 pipeline.submit(event(pipeline.nextSequence(), i));
             }
 
-            // Wait until the writer has actually drained the queue into a batch. This is
-            // the state the old implementation mistook for idle.
+            // Wait until the writer has drained a batch and is inside its transaction.
+            // The queue is NOT expected to be empty: with the writer blocked on the lock it
+            // cannot drain further, and asserting otherwise was this test's own first
+            // defect. What matters is that a batch is in flight, which is the state the old
+            // implementation mistook for idle once the queues happened to look empty.
             long deadline = System.currentTimeMillis() + 15_000;
-            while (System.currentTimeMillis() < deadline
-                    && (pipeline.queueDepth() > 0 || pipeline.inFlightCount() == 0)) {
+            while (System.currentTimeMillis() < deadline && pipeline.inFlightCount() == 0) {
                 Thread.sleep(10);
             }
             assertTrue(pipeline.inFlightCount() > 0,
                     "writer never entered a batch; the test would be vacuous");
-            assertEquals(0, pipeline.queueDepth(), "queue should have been drained");
 
             assertFalse(pipeline.awaitIdle(400),
                     "awaitIdle reported idle while a batch was still committing");
@@ -104,9 +108,7 @@ class PipelineIdleTest {
                     "the accounting invariant must hold at every instant, including"
                             + " mid-transaction");
 
-            try (Statement st = blocker.createStatement()) {
-                st.execute("COMMIT");
-            }
+            blocker.commit();
         }
 
         assertTrue(pipeline.awaitIdle(30_000), "pipeline never became idle after release");
