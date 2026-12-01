@@ -5,48 +5,48 @@
     "client": "mineflayer (real protocol client)",
     "database": "SQLite WAL",
     "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle-1.2.0.jar",
-    "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891"
+    "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399"
   },
   "results": [
     {
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 13290.3,
-      "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
-      "recorded_at": "2026-12-01T16:21:09Z"
+      "ms": 7182.0,
+      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
+      "recorded_at": "2026-12-01T16:29:30Z"
     },
     {
       "test": "T49-note",
       "status": "PASSED",
       "detail": "operation 1: 27648 planned rows, 768 applied, 26880 pending at the moment of resume",
       "ms": 0,
-      "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
-      "recorded_at": "2026-12-01T16:21:09Z"
+      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
+      "recorded_at": "2026-12-01T16:29:30Z"
     },
     {
       "test": "T49-resume-after-crash",
-      "status": "FAILED",
-      "detail": "the rollback command was never accepted: ['[Chronicle] Planning rollback...']",
-      "ms": 17966.4,
-      "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
-      "recorded_at": "2026-12-01T16:21:49Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 91838.0,
+      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
+      "recorded_at": "2026-12-01T16:29:30Z"
     },
     {
       "test": "T50-resume-idempotent",
       "status": "FAILED",
-      "detail": "T49 must have completed a resume for this test to mean anything",
-      "ms": 1058.6,
-      "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
-      "recorded_at": "2026-12-01T16:21:49Z"
+      "detail": "the refusal must be explained to the operator, not silently ignored",
+      "ms": 7142.4,
+      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
+      "recorded_at": "2026-12-01T16:31:03Z"
     },
     {
       "test": "T51-resume-refuses-conflict",
       "status": "FAILED",
-      "detail": "the rollback command was never accepted: ['[Chronicle] Planning rollback...']",
-      "ms": 21394.5,
-      "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
-      "recorded_at": "2026-12-01T16:21:49Z"
+      "detail": "a conflicting position must refuse the resume with an explanation. operations: #4 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796142419785 w:world r:104 a:[block]'; #3 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796142326524 w:world r:104 a:[block]'; #2 RESUME COMPLETED applied=27648 skipped=0 conflicts=0 params='resume-of:1'; #1 ROLLBACK COMPLETED applied=27648 skipped=0 conflicts=0 params='u:TestBot since:1796142227122 w:world r:104 a:[block]'",
+      "ms": 85857.5,
+      "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
+      "recorded_at": "2026-12-01T16:31:03Z"
     }
   ]
 }
