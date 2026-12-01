@@ -370,30 +370,45 @@ def place(item, ref, face):
 
 
 def dig(x, y, z):
-    """Break a block as a real player, retrying only client-side observation errors.
+    """Break a block as a real player, with the server as the oracle for success.
 
-    'no block' and 'Digging aborted' mean mineflayer never started the break: its chunk
-    view was cold or it still believed it was moving. No server event was produced, so
-    retrying cannot double-log. A server rejection is returned unchanged, and the caller
-    still asserts the dig succeeded and the event was captured.
+    The client's `ok` flag is not evidence: `bot.dig()` resolves happily against a stale
+    cached target without breaking anything, and conversely reports 'no block' on a
+    retry whose first attempt actually worked. So after every attempt the world is
+    checked with `/execute if block`, and the dig is reported successful only once the
+    block is really gone.
+
+    Retrying is safe against double-capture: the only condition retried is 'the block is
+    still there', which means no break event was produced. Between attempts the bot steps
+    outside view distance and back, because re-teleporting to the same spot resends no
+    chunks and would leave a stale client cache stuck forever.
+
+    A genuine server rejection is returned unchanged for the caller to report.
     """
     result = None
-    for _ in range(3):
+    for attempt in range(3):
+        if attempt:
+            # The client can believe 'air' while the server still holds the block (its
+            # dig animation completed, the update never arrived). Re-teleporting to the
+            # same spot is a no-op and resends nothing, so step outside view distance
+            # and back to force the chunk to be resent before trying again.
+            bot("tp", x=x + 0.5, y=y + 40, z=z + 200.5)
+            time.sleep(0.8)
         approach(x, y, z)
         result = bot("dig", x=x, y=y, z=z, timeout=90)
-        if result.get("ok"):
-            # ok:true only means the client finished its dig animation. Confirm against
-            # the server that the block is actually gone before reporting success:
-            # a stale cached target let bot.dig() resolve without breaking anything,
-            # which surfaced later as a confusing 'lower half removed' assertion.
-            if wait_server_block(x, y, z, "minecraft:air", timeout=6.0):
-                return result
-            result = {"ok": False, "error": "no block (dig did not change the world)"}
+        # The server decides whether the break happened, not the client's ok flag.
+        # bot.dig() resolves happily on a stale cached target without breaking anything,
+        # and it also reports failure on a retry whose first attempt actually worked
+        # (the block is gone, so there is nothing left to dig). Checking the world after
+        # every attempt handles both, and makes a retry idempotent.
+        if wait_server_block(x, y, z, "minecraft:air", timeout=6.0):
+            return {"ok": True, "id": result.get("id"), "verified": True}
         err = str(result.get("error", "")).lower()
-        if "no block" not in err and "aborted" not in err:
+        if not result.get("ok") and "no block" not in err and "aborted" not in err:
             return result
         time.sleep(0.8)
-    return result
+    return {"ok": False, "error": "dig did not remove the block (server oracle)",
+            "last": result}
 
 
 def max_seq():
