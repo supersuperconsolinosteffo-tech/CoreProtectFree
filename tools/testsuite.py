@@ -2831,7 +2831,11 @@ def _recent_ops(limit=6):
     return "; ".join(out) or "<no operations>"
 
 
-def _crash_mid_rollback(x0, z0, span, height=3):
+RESUME_SPAN = 96          # 96 x 96 x 3 = 27648 blocks, under the 32768 `if blocks` ceiling
+RESUME_HEIGHT = 3
+
+
+def _crash_mid_rollback(x0, z0, span=RESUME_SPAN, height=RESUME_HEIGHT):
     """Build a large edit, start its rollback, and kill -9 while the applier is running.
 
     Returns (operation_id, geometry) after the server has been restarted. The polling loop
@@ -2868,8 +2872,22 @@ def _crash_mid_rollback(x0, z0, span, height=3):
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     # A bounded radius, not #global: the selection must cover only this region, so earlier
     # tests and retries cannot inflate the plan and starve the poll window.
-    replies = pcmd(f"/chronicle rollback u:TestBot t:3m r:{span} a:block #confirm", wait=1500)
+    cmd = f"/chronicle rollback u:TestBot t:3m r:{span + 8} a:block #confirm"
+    replies = pcmd(cmd, wait=1200)
     print(f"       [crash] rollback replies: {replies}")
+    if not any("started" in m for m in replies):
+        # A command issued while the client is still joining is swallowed: the only reply
+        # is the join message. Make the client ready and issue it once more rather than
+        # mistaking a lost command for a stuck applier.
+        print("       [crash] rollback was not accepted; making the client ready and retrying")
+        wait_for(lambda: bot_ready(25580), 40, "TestBot to be ready")
+        rcon("op TestBot")
+        bot("tp", x=centre_x + 0.5, y=y0 + 1, z=centre_z + 0.5)
+        time.sleep(1.0)
+        replies = pcmd(cmd, wait=2500)
+        print(f"       [crash] rollback retry replies: {replies}")
+    check(any("started" in m for m in replies),
+          f"the rollback command was never accepted: {replies}")
     deadline = time.time() + 90
     running = None
     killed = False
@@ -2916,6 +2934,8 @@ def _crash_mid_rollback(x0, z0, span, height=3):
             # made every pending position look already-applied.
             rcon(f"forceload add {x0 - 16} {z0 - 16} {x1 + 16} {z1 + 16}")
             time.sleep(1.5)
+            wait_for(lambda: bot_ready(25580), 40, "TestBot to be ready after the crash")
+            rcon("op TestBot")
     op_id = running["id"]
     check(scalar("SELECT COUNT(*) FROM chr_operation") > ops_before,
           "the rollback must have been journalled")
@@ -2965,7 +2985,7 @@ def t49():
     established from the journal's own flags and confirmed against the server at a few
     positions from each class.
     """
-    op_id, geo = _crash_mid_rollback(700, 700, 56)
+    op_id, geo = _crash_mid_rollback(700, 700)
     x0, y0, z0, x1, y1, z1 = geo
     applied, total, pending = _plan_split(op_id)
     print(f"       [resume] op={op_id} plan={total} applied={applied} pending={len(pending)}")
@@ -2981,8 +3001,9 @@ def t49():
     odd = [r for r in pending if _norm(r["target"]) != "minecraft:air"]
     eq(len(odd), 0, f"every rollback target must be air for a bulk comparison, got {odd[:3]}")
 
-    ref = _air_reference(1900, FLOOR_Y + 1, 1900, 56, 3)
-    still_bricks = server_state_is(x0 + 28, y0, z0 + 28, "minecraft:bricks")
+    ref = _air_reference(2400, FLOOR_Y + 1, 2400, RESUME_SPAN, RESUME_HEIGHT)
+    still_bricks = server_state_is(x0 + RESUME_SPAN // 2, y0,
+                                   z0 + RESUME_SPAN // 2, "minecraft:bricks")
     print(f"       [resume] region fully air={_region_is_air(x0, y0, z0, x1, y1, z1, ref)}"
           f" centre still bricks={still_bricks}")
     check(not _region_is_air(x0, y0, z0, x1, y1, z1, ref),
@@ -3054,8 +3075,9 @@ def t50():
           f"the resume must name the operation it resumed, got {params!r}")
     op_id = int(params.split("resume-of:")[1].split()[0].strip())
 
-    geo = (700, FLOOR_Y + 1, 700, 755, FLOOR_Y + 3, 755)
-    ref = (1900, FLOOR_Y + 1, 1900)
+    geo = (700, FLOOR_Y + 1, 700, 700 + RESUME_SPAN - 1, FLOOR_Y + RESUME_HEIGHT,
+           700 + RESUME_SPAN - 1)
+    ref = (2400, FLOOR_Y + 1, 2400)
     check(_region_is_air(*geo, ref), "T49 must have left the region fully rolled back")
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
@@ -3083,7 +3105,7 @@ def t51():
     which is exactly the case where blindly replaying the journal would destroy an
     unrelated edit.
     """
-    op_id, geo = _crash_mid_rollback(800, 800, 56)
+    op_id, geo = _crash_mid_rollback(1200, 1200)
     x0, y0, z0, x1, y1, z1 = geo
     applied, total, pending = _plan_split(op_id)
     check(total >= 500, f"need a substantial plan, got {total}")
