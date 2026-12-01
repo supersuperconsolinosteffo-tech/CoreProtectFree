@@ -5,64 +5,64 @@
     "client": "mineflayer (real protocol client)",
     "database": "SQLite WAL",
     "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle-1.1.1.jar",
-    "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20"
+    "jar_sha256": "467c8ede73640cd026a710be21ca4647e02652d2c833c36fc546ecbfb1b56cb3"
   },
   "results": [
     {
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 11634.5,
-      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
-      "recorded_at": "2026-12-01T13:54:15Z"
+      "ms": 7396.9,
+      "jar_sha256": "467c8ede73640cd026a710be21ca4647e02652d2c833c36fc546ecbfb1b56cb3",
+      "recorded_at": "2026-12-01T14:01:46Z"
     },
     {
       "test": "T43-fawe-capture-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 21126.2,
-      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
-      "recorded_at": "2026-12-01T13:54:15Z"
+      "ms": 21856.7,
+      "jar_sha256": "467c8ede73640cd026a710be21ca4647e02652d2c833c36fc546ecbfb1b56cb3",
+      "recorded_at": "2026-12-01T14:01:46Z"
     },
     {
       "test": "T44-fawe-large-cuboid",
-      "status": "FAILED",
-      "detail": "the edit must span multiple chunks, saw 1",
-      "ms": 20691.5,
-      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
-      "recorded_at": "2026-12-01T13:54:48Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 29052.1,
+      "jar_sha256": "467c8ede73640cd026a710be21ca4647e02652d2c833c36fc546ecbfb1b56cb3",
+      "recorded_at": "2026-12-01T14:01:46Z"
     },
     {
       "test": "T45-fawe-replace",
       "status": "PASSED",
       "detail": "",
-      "ms": 24435.3,
-      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
-      "recorded_at": "2026-12-01T13:54:15Z"
+      "ms": 24954.3,
+      "jar_sha256": "467c8ede73640cd026a710be21ca4647e02652d2c833c36fc546ecbfb1b56cb3",
+      "recorded_at": "2026-12-01T14:01:46Z"
     },
     {
       "test": "T46-fawe-multiplayer-attribution",
       "status": "PASSED",
       "detail": "",
-      "ms": 24695.6,
-      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
-      "recorded_at": "2026-12-01T13:54:15Z"
+      "ms": 23677.7,
+      "jar_sha256": "467c8ede73640cd026a710be21ca4647e02652d2c833c36fc546ecbfb1b56cb3",
+      "recorded_at": "2026-12-01T14:01:46Z"
     },
     {
       "test": "T47-fawe-no-double-logging",
-      "status": "FAILED",
-      "detail": "status must report the FAWE integration: '[Chronicle] Chronicle 1.1.1 backend=sqlite server=server-1\\n[Chronicle] submitted=2616 written=2616 queue=0 overflow=0 dropped=0 spilled=0 replayed=0\\n[Chronicle] rate=1.09/s lastBatch=0.41ms mspt=0.68 heap=871/2048MB\\n[Chronicle] filtered=0 failedBatches=0 pool=1\\n[Chronicle]   block: 2614\\n[Chronicle]   session: 2\\n[Chronicle] running operations=0 active inspectors=0'",
-      "ms": 12422.9,
-      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
-      "recorded_at": "2026-12-01T13:54:48Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 13674.8,
+      "jar_sha256": "467c8ede73640cd026a710be21ca4647e02652d2c833c36fc546ecbfb1b56cb3",
+      "recorded_at": "2026-12-01T14:01:46Z"
     },
     {
       "test": "T48-fawe-container-safety",
       "status": "PASSED",
       "detail": "",
-      "ms": 41582.1,
-      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
-      "recorded_at": "2026-12-01T13:54:15Z"
+      "ms": 41587.6,
+      "jar_sha256": "467c8ede73640cd026a710be21ca4647e02652d2c833c36fc546ecbfb1b56cb3",
+      "recorded_at": "2026-12-01T14:01:46Z"
     }
   ]
 }
