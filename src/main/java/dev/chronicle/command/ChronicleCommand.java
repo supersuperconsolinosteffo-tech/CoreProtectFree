@@ -40,7 +40,7 @@ import org.bukkit.entity.Player;
 public final class ChronicleCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBCOMMANDS = List.of(
-            "help", "inspect", "lookup", "rollback", "restore", "undo", "history", "operations",
+            "help", "inspect", "lookup", "rollback", "restore", "undo", "resume", "history", "operations",
             "cancel", "status", "reload", "purge", "verify", "heatmap", "top", "checkpoint",
             "save", "saved", "page", "near", "migrate", "gui", "version", "perf");
 
@@ -90,6 +90,7 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
                 case "restore", "rs" -> recovery(sender, rest, RecoveryPlan.Kind.RESTORE);
                 case "undo" -> undo(sender, rest);
                 case "history", "h" -> history(sender, rest);
+                case "resume" -> resume(sender, rest);
                 case "operations", "ops" -> operations(sender, rest);
                 case "cancel" -> cancel(sender, rest);
                 case "status", "stats" -> status(sender);
@@ -504,6 +505,90 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
                     actorUuid);
             sender.sendMessage(msg().prefixed("undo.started", task.operationId(), id,
                     items.size()));
+        }));
+    }
+
+    /**
+     * Resumes an operation interrupted by a shutdown, after verifying the world.
+     *
+     * <p>Never replays the journal blindly. The plan reports what the world already has,
+     * what it is missing, and what conflicts; a conflict blocks the resume entirely rather
+     * than overwriting an unrelated edit. Re-running the command is safe: anything already
+     * applied is recognised and skipped.</p>
+     */
+    private void resume(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("chronicle.undo")) {
+            sender.sendMessage(msg().prefixed("error.no-permission"));
+            return;
+        }
+        if (args.length == 0) {
+            sender.sendMessage(Component.text(
+                    "Usage: /chronicle resume <operation-id> [#confirm]", net.kyori.adventure.text.format.NamedTextColor.GRAY));
+            return;
+        }
+        long id;
+        try {
+            id = Long.parseLong(args[0]);
+        } catch (NumberFormatException e) {
+            sender.sendMessage(msg().prefixed("error.parse", "operation id must be a number"));
+            return;
+        }
+        boolean confirmed = args.length > 1 && args[1].equalsIgnoreCase("#confirm");
+        String actorName = sender instanceof Player p ? p.getName() : "@console";
+        String actorUuid = sender instanceof Player p ? p.getUniqueId().toString() : "";
+        plugin.recovery().planResume(id).thenAccept(plan -> sync(() -> {
+            if (plan == null) {
+                sender.sendMessage(msg().prefixed("undo.unknown-operation", id));
+                return;
+            }
+            sender.sendMessage(Component.text("Operation " + id + " (" + plan.state() + "): "
+                    + plan.items().size() + " pending, " + plan.alreadyApplied()
+                    + " already applied, " + plan.conflicts() + " conflicts, "
+                    + plan.unsupported() + " not verifiable"));
+            for (String detail : plan.details()) {
+                sender.sendMessage(Component.text("  - " + detail));
+            }
+            if (!dev.chronicle.recovery.OperationJournal.STATE_INTERRUPTED.equals(plan.state())) {
+                sender.sendMessage(Component.text(
+                        "Only an INTERRUPTED operation can be resumed. This one is "
+                        + plan.state() + "; use /chronicle history " + id + " to inspect it."));
+                return;
+            }
+            if (plan.conflicts() > 0) {
+                sender.sendMessage(Component.text(
+                        "Refusing to resume: the world no longer matches the journal at the"
+                        + " positions above. Resolve them, or roll the operation back with"
+                        + " /chronicle undo " + id + "."));
+                return;
+            }
+            if (plan.unsupported() > 0) {
+                sender.sendMessage(Component.text(
+                        "Refusing to resume: " + plan.unsupported() + " record(s) cannot be"
+                        + " verified automatically. Inspect them with /chronicle history "
+                        + id + " before deciding."));
+                return;
+            }
+            if (plan.items().isEmpty()) {
+                // Nothing left to apply: close the operation out without touching the world.
+                plugin.recovery().markResumed(id, 0);
+                sender.sendMessage(Component.text(
+                        "Every recorded change is already present in the world. Operation "
+                        + id + " marked completed; nothing was re-applied."));
+                return;
+            }
+            if (plan.items().size() > plugin.recovery().confirmThreshold() && !confirmed) {
+                sender.sendMessage(msg().prefixed("recovery.confirm-required",
+                        plan.items().size()));
+                sender.sendMessage(msg().component("recovery.confirm-button",
+                                plan.items().size())
+                        .clickEvent(ClickEvent.runCommand("/chronicle resume " + id + " #confirm")));
+                return;
+            }
+            dev.chronicle.recovery.RecoveryTask task = plugin.recovery()
+                    .executeResume(plan, sender, actorName, actorUuid);
+            sender.sendMessage(Component.text("Resume started as operation "
+                    + task.operationId() + ", applying " + plan.items().size()
+                    + " verified change(s) from operation " + id + "."));
         }));
     }
 
@@ -1057,7 +1142,8 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
             }
             return out;
         }
-        if (sub.equals("undo") || sub.equals("cancel") || sub.equals("history")) {
+        if (sub.equals("undo") || sub.equals("resume") || sub.equals("cancel")
+                || sub.equals("history")) {
             if (args.length == 2) {
                 for (OperationJournal.Operation op : plugin.journal().recent(10)) {
                     out.add(String.valueOf(op.id()));
@@ -1238,7 +1324,7 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
             case "lookup", "near", "page", "top" -> "chronicle.lookup";
             case "rollback" -> "chronicle.rollback";
             case "restore" -> "chronicle.restore";
-            case "undo" -> "chronicle.undo";
+            case "undo", "resume" -> "chronicle.undo";
             case "history", "operations" -> "chronicle.history";
             case "cancel" -> "chronicle.cancel";
             case "status" -> "chronicle.status";

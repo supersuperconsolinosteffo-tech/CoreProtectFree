@@ -2499,5 +2499,291 @@ def t42():
         eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
            "integrity after the replay episode")
 
+# ---------------------------------------------------------------- FAWE integration
+#
+# These run only on a server where FastAsyncWorldEdit is installed INSTEAD of
+# WorldEdit. FAWE replaces WorldEdit's EditSession and event bus, so the two are
+# never installed together; the plugin attaches exactly one editor integration.
+#
+# Every assertion distinguishes the stages: the world oracle proves the edit was
+# applied, the row count proves it was captured, the payload proves attribution and
+# grouping, and a second world oracle read after rollback proves it was reversed.
+
+FAWE_JAR = "FastAsyncWorldEdit-Paper-2.16.3.jar"
+
+
+def fawe_required():
+    if not os.path.exists(os.path.join(SERVER, "plugins", FAWE_JAR)):
+        raise Failure(f"{FAWE_JAR} not installed on the test server")
+
+
+def fawe_prepare(wx, wz, span, height=1, floor=True):
+    """Force-load a remote area, lay a floor and clear the working volume."""
+    rcon(f"forceload add {wx - 8} {wz - 8} {wx + span + 8} {wz + span + 8}")
+    if floor:
+        rcon(f"fill {wx - 2} {FLOOR_Y} {wz - 2} {wx + span + 2} {FLOOR_Y}"
+             f" {wz + span + 2} minecraft:stone")
+    rcon(f"fill {wx - 2} {FLOOR_Y + 1} {wz - 2} {wx + span + 2}"
+         f" {FLOOR_Y + height + 2} {wz + span + 2} minecraft:air")
+    time.sleep(0.8)
+
+
+def fawe_select(x1, y1, z1, x2, y2, z2):
+    pcmd(f"//pos1 {x1},{y1},{z1}", wait=1800)
+    pcmd(f"//pos2 {x2},{y2},{z2}", wait=1800)
+
+
+def fawe_wait_edit(x, y, z, state, timeout=30.0):
+    """FAWE applies edits asynchronously; the server, not the client, is the oracle."""
+    if not wait_server_block(x, y, z, state, timeout=timeout):
+        raise Failure(f"FAWE edit never reached the world: {x},{y},{z} != {state}")
+
+
+@test("T43-fawe-capture-basic")
+def t43():
+    """A real FAWE edit is captured with before/after state, actor and one session."""
+    fawe_required()
+    wx, wy, wz = 1520, FLOOR_Y + 1, 1520
+    fawe_prepare(wx, wz, 3, height=2)
+    bot("tp", x=wx + 0.5, y=wy, z=wz + 6.5)
+    time.sleep(1.2)
+    before = max_seq()
+    fawe_select(wx, wy, wz, wx + 3, wy + 1, wz + 3)
+    pcmd("//set minecraft:purpur_block", wait=5000)
+    fawe_wait_edit(wx, wy, wz, "minecraft:purpur_block")
+    fawe_wait_edit(wx + 3, wy + 1, wz + 3, "minecraft:purpur_block")
+    flush()
+
+    found = events("e.seq > ? AND e.cause = 'fawe'", (before,))
+    eq(len(found), 32, "one record per block in the 4x2x4 FAWE selection")
+    check(all(f["actor"] == "TestBot" for f in found),
+          "every FAWE record must be attributed to the commanding player")
+    check(all(f["after_name"] == "minecraft:purpur_block" for f in found),
+          "after material must be the requested block")
+    check(all(f["before_name"] == "minecraft:air" for f in found),
+          "before material must be the real pre-edit state, not a guess")
+    check(all(f["world"] == "world" for f in found), "world must be recorded")
+    positions = {(f["x"], f["y"], f["z"]) for f in found}
+    eq(len(positions), 32, "no position may be recorded twice")
+    for f in found:
+        check(wx <= f["x"] <= wx + 3 and wz <= f["z"] <= wz + 3
+              and wy <= f["y"] <= wy + 1, f"record outside the selection: {f['x']},"
+              f"{f['y']},{f['z']}")
+    decoded_rows = [decoded(f) for f in found]
+    check(all(d.get("source") == "fawe" for d in decoded_rows),
+          "every record must be marked source=fawe")
+    sessions = {d.get("session") for d in decoded_rows}
+    eq(len(sessions), 1, "all 32 records must share ONE FAWE session id")
+    import re as _re
+    session = next(iter(sessions))
+    check(session and _re.fullmatch(
+        r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", session),
+        f"session must be a canonical UUID, got {session!r}")
+    # Ordering: sequences are strictly increasing and unique across the batch.
+    seqs = [f["seq"] for f in found]
+    eq(len(set(seqs)), 32, "FAWE capture must not reuse a sequence number")
+
+    pcmd("/chronicle rollback u:TestBot t:2m r:12 a:block #confirm", wait=6000)
+    time.sleep(2.5)
+    fawe_wait_edit(wx, wy, wz, "minecraft:air")
+    fawe_wait_edit(wx + 3, wy + 1, wz + 3, "minecraft:air")
+
+
+@test("T44-fawe-large-cuboid")
+def t44():
+    """A multi-chunk FAWE batch is captured completely, without duplicates or misses."""
+    fawe_required()
+    wx, wy, wz = 1600, FLOOR_Y + 1, 1600
+    span = 15   # 16 x 3 x 16 = 768 blocks, spanning at least four chunks
+    fawe_prepare(wx, wz, span, height=3)
+    bot("tp", x=wx + 0.5, y=wy, z=wz + 20.5)
+    time.sleep(1.2)
+    before = max_seq()
+    fawe_select(wx, wy, wz, wx + span, wy + 2, wz + span)
+    pcmd("//set minecraft:bricks", wait=8000)
+    fawe_wait_edit(wx, wy, wz, "minecraft:bricks", timeout=45)
+    fawe_wait_edit(wx + span, wy + 2, wz + span, "minecraft:bricks", timeout=45)
+    flush(timeout=90)
+
+    expected = (span + 1) * 3 * (span + 1)
+    found = events("e.seq > ? AND e.cause = 'fawe'", (before,))
+    eq(len(found), expected, "every block of the multi-chunk cuboid must be captured")
+    eq(len({(f["x"], f["y"], f["z"]) for f in found}), expected,
+       "no block may be captured twice")
+    eq(len({f["seq"] for f in found}), expected, "sequence numbers must be unique")
+    check(all(f["actor"] == "TestBot" for f in found), "attribution must survive batching")
+    check(all(f["after_name"] == "minecraft:bricks" for f in found),
+          "after state must be the requested block for every record")
+    chunks = {(f["x"] >> 4, f["z"] >> 4) for f in found}
+    check(len(chunks) >= 4, f"the edit must span multiple chunks, saw {len(chunks)}")
+    eq(len({decoded(f).get("session") for f in found}), 1,
+       "a multi-chunk edit is still one session")
+
+    pcmd("/chronicle rollback u:TestBot t:3m r:24 a:block #confirm", wait=9000)
+    time.sleep(3.0)
+    fawe_wait_edit(wx, wy, wz, "minecraft:air", timeout=45)
+    fawe_wait_edit(wx + span, wy + 2, wz + span, "minecraft:air", timeout=45)
+    fawe_wait_edit(wx + 8, wy + 1, wz + 8, "minecraft:air", timeout=45)
+
+
+@test("T45-fawe-replace")
+def t45():
+    """//replace records the true before state, and rollback restores it."""
+    fawe_required()
+    wx, wy, wz = 1700, FLOOR_Y + 1, 1700
+    fawe_prepare(wx, wz, 7)
+    rcon(f"fill {wx} {wy} {wz} {wx + 7} {wy} {wz + 7} minecraft:stone")
+    # A control block the mask must not touch.
+    rcon(f"setblock {wx + 7} {wy} {wz + 7} minecraft:gold_block")
+    time.sleep(0.8)
+    bot("tp", x=wx + 0.5, y=wy, z=wz + 12.5)
+    time.sleep(1.2)
+    before = max_seq()
+    fawe_select(wx, wy, wz, wx + 7, wy, wz + 7)
+    pcmd("//replace minecraft:stone minecraft:bricks", wait=6000)
+    fawe_wait_edit(wx, wy, wz, "minecraft:bricks", timeout=30)
+    flush()
+
+    found = events("e.seq > ? AND e.cause = 'fawe'", (before,))
+    eq(len(found), 63, "only the 63 stone blocks match the mask, not the gold control")
+    check(all(f["before_name"] == "minecraft:stone" for f in found),
+          "before state must be the observed stone, not air")
+    check(all(f["after_name"] == "minecraft:bricks" for f in found),
+          "after state must be bricks")
+    check(not any(f["x"] == wx + 7 and f["z"] == wz + 7 for f in found),
+          "the masked-out control block must not be recorded")
+    check(server_state_is(wx + 7, wy, wz + 7, "minecraft:gold_block"),
+          "the control block must be untouched in the world")
+
+    pcmd("/chronicle rollback u:TestBot t:2m r:16 a:block #confirm", wait=7000)
+    time.sleep(2.5)
+    fawe_wait_edit(wx, wy, wz, "minecraft:stone", timeout=30)
+    fawe_wait_edit(wx + 6, wy, wz + 6, "minecraft:stone", timeout=30)
+    check(server_state_is(wx + 7, wy, wz + 7, "minecraft:gold_block"),
+          "rollback must not disturb the control block")
+
+
+@test("T46-fawe-multiplayer-attribution")
+def t46():
+    """Two players editing concurrently keep separate actors and sessions."""
+    fawe_required()
+    ax, ay, az = 1800, FLOOR_Y + 1, 1800
+    bx, bz = 1860, 1860
+    fawe_prepare(ax, az, 3, height=1)
+    fawe_prepare(bx, bz, 3, height=1)
+    bot("tp", x=ax + 0.5, y=ay, z=az + 6.5)
+    botb("tp", x=bx + 0.5, y=ay, z=bz + 6.5)
+    time.sleep(1.5)
+    before = max_seq()
+
+    fawe_select(ax, ay, az, ax + 3, ay, az + 3)
+    pcmd("//set minecraft:redstone_block", wait=5000)
+    fawe_wait_edit(ax, ay, az, "minecraft:redstone_block", timeout=30)
+
+    pcmdb(f"//pos1 {bx},{ay},{bz}", wait=1800)
+    pcmdb(f"//pos2 {bx + 3},{ay},{bz + 3}", wait=1800)
+    pcmdb("//set minecraft:lapis_block", wait=5000)
+    fawe_wait_edit(bx, ay, bz, "minecraft:lapis_block", timeout=30)
+    flush()
+
+    found = events("e.seq > ? AND e.cause = 'fawe'", (before,))
+    eq(len(found), 32, "two 4x1x4 edits produce exactly 32 records")
+    a_rows = [f for f in found if f["after_name"] == "minecraft:redstone_block"]
+    b_rows = [f for f in found if f["after_name"] == "minecraft:lapis_block"]
+    eq(len(a_rows), 16, "first player's edit must be 16 records")
+    eq(len(b_rows), 16, "second player's edit must be 16 records")
+    check(all(f["actor"] == "TestBot" for f in a_rows),
+          "first edit must be attributed to TestBot only")
+    check(all(f["actor"] == "TestBotB" for f in b_rows),
+          "second edit must be attributed to TestBotB only")
+    sa = {decoded(f).get("session") for f in a_rows}
+    sb = {decoded(f).get("session") for f in b_rows}
+    eq(len(sa), 1, "first edit is one session")
+    eq(len(sb), 1, "second edit is one session")
+    check(sa.isdisjoint(sb), "two players' edits must not share a session id")
+
+
+@test("T47-fawe-no-double-logging")
+def t47():
+    """FAWE capture must not also produce WorldEdit records for the same edit."""
+    fawe_required()
+    wx, wy, wz = 1900, FLOOR_Y + 1, 1900
+    fawe_prepare(wx, wz, 3, height=1)
+    bot("tp", x=wx + 0.5, y=wy, z=wz + 6.5)
+    time.sleep(1.2)
+    before = max_seq()
+    we_before = scalar("SELECT COUNT(*) FROM chr_event WHERE cause = 'worldedit'")
+    fawe_select(wx, wy, wz, wx + 3, wy, wz + 3)
+    pcmd("//set minecraft:emerald_block", wait=5000)
+    fawe_wait_edit(wx, wy, wz, "minecraft:emerald_block", timeout=30)
+    flush()
+
+    fawe_rows = events("e.seq > ? AND e.cause = 'fawe'", (before,))
+    eq(len(fawe_rows), 16, "exactly one record per block")
+    we_after = scalar("SELECT COUNT(*) FROM chr_event WHERE cause = 'worldedit'")
+    eq(we_after, we_before, "no WorldEdit records may be produced under FAWE")
+    eq(len({(f["x"], f["y"], f["z"]) for f in fawe_rows}), 16,
+       "no position may appear twice")
+    # The plugin must have attached the FAWE integration, not the WorldEdit one.
+    status = rcon("chronicle status")
+    check("fawe" in status.lower() or "FAWE" in status,
+          f"status must report the FAWE integration: {status!r}")
+
+
+@test("T48-fawe-container-safety")
+def t48():
+    """A FAWE edit over a container is refused on rollback, never silently emptied."""
+    fawe_required()
+    wx, wy, wz = 2000, FLOOR_Y + 1, 2000
+    fawe_prepare(wx, wz, 4)
+    rcon(f"setblock {wx} {wy} {wz} minecraft:chest[facing=north]")
+    rcon(f"item replace block {wx} {wy} {wz} container.0 with minecraft:diamond 5")
+    time.sleep(0.8)
+    check(server_state_is(wx, wy, wz, "minecraft:chest"), "fixture chest must exist")
+    bot("tp", x=wx + 0.5, y=wy, z=wz + 5.5)
+    time.sleep(1.2)
+    before = max_seq()
+    fawe_select(wx, wy, wz, wx, wy, wz)
+    pcmd("//set minecraft:air", wait=5000)
+    fawe_wait_edit(wx, wy, wz, "minecraft:air", timeout=30)
+    flush()
+
+    found = events("e.seq > ? AND e.cause = 'fawe'", (before,))
+    eq(len(found), 1, "the single overwritten chest must be captured")
+    eq(found[0]["before_name"], "minecraft:chest", "before state must be the chest")
+    eq(found[0]["after_name"], "minecraft:air", "after state must be air")
+    d = decoded(found[0])
+    check(d.get("tileBeforeUnknown") in (True, 1),
+          f"the record must flag that the original contents were not captured: {d}")
+
+    pcmd("/chronicle rollback u:TestBot t:2m r:6 a:block #confirm", wait=6000)
+    time.sleep(2.5)
+    # The refusal must leave the world alone: an "empty chest" here would be data loss
+    # dressed up as a successful restore.
+    check(server_state_is(wx, wy, wz, "minecraft:air"),
+          "rollback must refuse the block, not place an empty chest")
+    op = rows("SELECT state, applied, skipped, conflicts FROM chr_operation"
+              " ORDER BY id DESC LIMIT 1")
+    check(op, "the rollback must be journalled")
+    check(op[0]["conflicts"] >= 1,
+          f"the refusal must be reported as a conflict: {dict(op[0])}")
+
+    # The converse direction is safe and must still work: stone -> chest is reversible
+    # because the restore target carries no block entity.
+    rcon(f"setblock {wx + 2} {wy} {wz + 2} minecraft:stone")
+    time.sleep(0.5)
+    before2 = max_seq()
+    fawe_select(wx + 2, wy, wz + 2, wx + 2, wy, wz + 2)
+    pcmd("//set minecraft:chest", wait=5000)
+    fawe_wait_edit(wx + 2, wy, wz + 2, "minecraft:chest", timeout=30)
+    flush()
+    rows2 = events("e.seq > ? AND e.cause = 'fawe'", (before2,))
+    eq(len(rows2), 1, "the stone -> chest edit must be captured")
+    eq(rows2[0]["before_name"], "minecraft:stone", "before state must be stone")
+    pcmd("/chronicle rollback u:TestBot t:1m r:6 a:block #confirm", wait=6000)
+    time.sleep(2.5)
+    fawe_wait_edit(wx + 2, wy, wz + 2, "minecraft:stone", timeout=30)
+
+
 if __name__ == "__main__":
     sys.exit(main())

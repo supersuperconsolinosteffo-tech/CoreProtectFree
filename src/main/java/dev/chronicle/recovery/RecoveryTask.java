@@ -230,17 +230,28 @@ public final class RecoveryTask extends BukkitRunnable {
     private WorldApplier.Result applyJournal(World world, WorkItem item) {
         OperationJournal.JournalRecord rec = item.journal();
         if (item.category() == Category.BLOCK) {
-            BlockImage before = WorldApplier.decodeImage(rec.before());
-            return WorldApplier.applyBlock(world, rec.x(), rec.y(), rec.z(), before);
+            // Undo walks back to the before image; resume walks forward to the after
+            // image. Both come from the journal, so neither re-queries history and
+            // neither can pick up a different record than the one originally applied.
+            byte[] raw = item.rollback() ? rec.before() : rec.after();
+            if (raw == null) {
+                return WorldApplier.Result.skipped("no journaled image for this direction");
+            }
+            BlockImage target = WorldApplier.decodeImage(raw);
+            return WorldApplier.applyBlock(world, rec.x(), rec.y(), rec.z(), target);
         }
         if (item.category() == Category.CONTAINER) {
             org.bukkit.block.BlockState state = world.getBlockAt(rec.x(), rec.y(), rec.z())
                     .getState();
             if (state instanceof org.bukkit.block.Container container) {
+                byte[] raw = item.rollback() ? rec.before() : rec.after();
+                if (raw == null) {
+                    return WorldApplier.Result.skipped("no journaled image for this direction");
+                }
                 byte[] current = WorldApplier.encodeInventory(container.getInventory());
-                WorldApplier.restoreInventory(container.getInventory(), rec.before());
+                WorldApplier.restoreInventory(container.getInventory(), raw);
                 container.update(true, false);
-                return new WorldApplier.Result(true, current, rec.before(), "");
+                return new WorldApplier.Result(true, current, raw, "");
             }
             return WorldApplier.Result.skipped("container gone");
         }
@@ -262,11 +273,15 @@ public final class RecoveryTask extends BukkitRunnable {
             if (player == null) {
                 return WorldApplier.Result.skipped("player offline");
             }
+            byte[] raw = item.rollback() ? rec.before() : rec.after();
+            if (raw == null) {
+                return WorldApplier.Result.skipped("no journaled image for this direction");
+            }
             byte[] current = WorldApplier.encodeInventory(player.getInventory());
-            WorldApplier.restoreInventory(player.getInventory(), rec.before());
-            return new WorldApplier.Result(true, current, rec.before(), "");
+            WorldApplier.restoreInventory(player.getInventory(), raw);
+            return new WorldApplier.Result(true, current, raw, "");
         }
-        return WorldApplier.Result.skipped("category not undoable");
+        return WorldApplier.Result.skipped("category not reversible from the journal");
     }
 
     private java.util.function.Function<Long, EventRow> eventResolver;

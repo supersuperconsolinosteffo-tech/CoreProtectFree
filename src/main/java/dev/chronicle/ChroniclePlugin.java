@@ -120,7 +120,10 @@ public final class ChroniclePlugin extends JavaPlugin {
         int interrupted = journal.recoverInterrupted();
         if (interrupted > 0) {
             getLogger().warning(interrupted + " recovery operation(s) were interrupted by a "
-                    + "previous shutdown. Use /chronicle history to inspect and undo them.");
+                    + "previous shutdown. Their journal records were preserved and nothing "
+                    + "was replayed automatically. Use /chronicle operations to list them, "
+                    + "/chronicle resume <id> to verify the world and apply only the "
+                    + "missing remainder, or /chronicle undo <id> to reverse them.");
         }
         recoveryEngine = new RecoveryEngine(this, eventStore, journal, dbExecutor, messages, config);
         inspector = new InspectorService(this, eventStore, messages);

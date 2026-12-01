@@ -182,6 +182,7 @@ public final class DatabaseCompatVerify {
             e.put("tileBefore", tile);
             e.put("session", "round-trip");
             e.put("count", 1234567);
+            e.seal();
             store.insertBatch(List.of(e));
             QuerySpec q = new QuerySpec();
             q.actors.add("bob");
@@ -377,6 +378,7 @@ public final class DatabaseCompatVerify {
                 e.seq = i + 1;
                 e.put("bdBefore", "minecraft:stone");
                 e.put("marker", i);
+                e.seal();
                 batch.add(e);
             }
             oldStore.insertBatch(batch);
@@ -630,11 +632,16 @@ public final class DatabaseCompatVerify {
             EventStore s = storeRef[0];
             LogEvent e = event("compat", "frank", 70000, 1_700_000_400_000L);
             e.seq = s.nextSequence();
+            e.put("afterReconnect", Boolean.TRUE);
+            e.seal();
             s.insertBatch(List.of(e));
             QuerySpec q = new QuerySpec();
             q.actors.add("frank");
             q.limit = 5;
-            require(s.query(q).size() == 1, "post-recovery write not queryable");
+            List<EventRow> recovered = s.query(q);
+            require(recovered.size() == 1, "post-recovery write not queryable");
+            require(Boolean.TRUE.equals(recovered.get(0).data().get("afterReconnect")),
+                    "post-recovery payload did not survive");
             System.out.println("      killed " + killed + " server connections, write recovered");
         });
 
@@ -880,6 +887,7 @@ public final class DatabaseCompatVerify {
             for (Map.Entry<String, Object> en : payload.entrySet()) {
                 e.put(en.getKey(), en.getValue());
             }
+            e.seal();
             s.insertBatch(List.of(e));
             QuerySpec q = new QuerySpec();
             q.actors.add("lara");

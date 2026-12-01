@@ -259,7 +259,7 @@ public final class Database implements AutoCloseable {
     }
 
     /** One index, with the filter that only some engines can store. */
-    private record IndexSpec(String name, String table, String columns, String filter) {
+    record IndexSpec(String name, String table, String columns, String filter) {
     }
 
     /**
@@ -272,23 +272,34 @@ public final class Database implements AutoCloseable {
      */
     private void ensureIndex(Connection c, IndexSpec ix) throws SQLException {
         String full = table(ix.table());
-        if (dialect.supportsIndexIfNotExists()) {
-            String ddl = "CREATE INDEX IF NOT EXISTS " + ix.name() + " ON " + full
-                    + " (" + ix.columns() + ")";
-            if (ix.filter() != null && dialect.supportsPartialIndex()) {
-                ddl += " WHERE " + ix.filter();
-            }
-            try (Statement st = c.createStatement()) {
-                st.execute(ddl);
-            }
-            return;
-        }
-        if (indexExists(c, ix.name(), full)) {
+        if (!dialect.supportsIndexIfNotExists() && indexExists(c, ix.name(), full)) {
             return;
         }
         try (Statement st = c.createStatement()) {
-            st.execute("CREATE INDEX " + ix.name() + " ON " + full + " (" + ix.columns() + ")");
+            st.execute(indexDdl(ix));
         }
+    }
+
+    /**
+     * The exact CREATE INDEX statement for this dialect.
+     *
+     * <p>Separated from execution so the portability rule can be asserted without a
+     * database: MySQL must never receive {@code IF NOT EXISTS} or a {@code WHERE} filter,
+     * and SQLite must keep its partial {@code op} index. Package-private for the unit
+     * test that guards exactly that.</p>
+     */
+    String indexDdl(IndexSpec ix) {
+        String full = table(ix.table());
+        StringBuilder ddl = new StringBuilder("CREATE INDEX ");
+        if (dialect.supportsIndexIfNotExists()) {
+            ddl.append("IF NOT EXISTS ");
+        }
+        ddl.append(ix.name()).append(" ON ").append(full).append(" (").append(ix.columns())
+                .append(")");
+        if (ix.filter() != null && dialect.supportsPartialIndex()) {
+            ddl.append(" WHERE ").append(ix.filter());
+        }
+        return ddl.toString();
     }
 
     /** Catalog probe that works on MySQL and MariaDB without dialect-specific SQL. */
@@ -650,7 +661,7 @@ public final class Database implements AutoCloseable {
      * lists are created without filters, so the plans are available but the space saving
      * from the partial {@code op} index is not.</p>
      */
-    private List<IndexSpec> indexSpecs() {
+    List<IndexSpec> indexSpecs() {
         List<IndexSpec> s = new ArrayList<>();
         s.add(new IndexSpec("ix_event_loc", "event", "world, x, z, y, time", null));
         s.add(new IndexSpec("ix_event_actor", "event", "actor, time", null));

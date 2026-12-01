@@ -1,0 +1,282 @@
+name: FAWE integration
+
+# Real Paper server with FastAsyncWorldEdit installed INSTEAD of WorldEdit.
+#
+# FAWE replaces WorldEdit's EditSession, EditSessionBuilder and event bus, so the two
+# plugins are never installed together. This job verifies the dedicated FAWE
+# batch-processor integration end to end: the world oracle proves the edit applied,
+# the row count proves it was captured, the payload proves attribution and grouping,
+# and a second world oracle read after rollback proves it was reversed.
+#
+# The FAWE version is pinned and checksum-verified. Compatibility is claimed only for
+# the version this job actually runs.
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'ci-reports/**'
+      - 'vendor/**'
+      - 'docs/**'
+      - '*.md'
+      - 'benchmarks/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fawe-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FAWE_VERSION: '2.16.3'
+  FAWE_SHA256: 'ee8c30a18bfc0909cb708f45a6d33c64c3e47b48b5b10d98673987b2cbdc3bce'
+
+jobs:
+  fawe-server:
+    name: Paper + FAWE 2.16.3
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build plugin
+        run: mvn -B -ntp -DskipTests package
+
+      - name: Download Paper 1.21 (pinned build)
+        run: |
+          mkdir -p .testserver/plugins ci-reports
+          UA='chronicle-ci/1.0'
+          LOG=ci-reports/fawe-paper-download.txt
+          : > "$LOG"
+          OK=0
+          curl -sS -H "User-Agent: $UA" \
+            "https://fill.papermc.io/v3/projects/paper/versions/1.21/builds?channel=STABLE" \
+            -o /tmp/paper-v3.json 2>>"$LOG" || true
+          WANT="${PAPER_PIN_BUILD:-99}"
+          SEL=$(jq -c --argjson want "$WANT" '[.[] | select(.id == $want)] | first // empty' \
+            /tmp/paper-v3.json 2>/dev/null)
+          if [ -z "$SEL" ]; then
+            echo "pinned build $WANT unavailable; falling back to latest stable" >> "$LOG"
+            SEL=$(jq -c '.[0]' /tmp/paper-v3.json 2>/dev/null)
+          fi
+          URL=$(echo "$SEL" | jq -r '.downloads["server:default"].url // empty' 2>/dev/null)
+          BUILD=$(echo "$SEL" | jq -r '.id // empty' 2>/dev/null)
+          SHA=$(echo "$SEL" | jq -r '.downloads["server:default"].checksums.sha256 // empty' 2>/dev/null)
+          echo "build=$BUILD url=$URL" >> "$LOG"
+          if [ -n "$URL" ]; then
+            curl -fsSL -H "User-Agent: $UA" -o .testserver/paper.jar "$URL" && OK=1
+            if [ "$OK" -eq 1 ] && [ -n "$SHA" ]; then
+              echo "$SHA  .testserver/paper.jar" | sha256sum -c - >> "$LOG" 2>&1 || OK=0
+            fi
+            [ "$OK" -eq 1 ] && echo "PAPER_BUILD=$BUILD" >> "$GITHUB_ENV"
+          fi
+          if [ "$OK" -ne 1 ] || [ ! -s .testserver/paper.jar ]; then
+            echo "Paper download FAILED" >> "$LOG"; cat "$LOG"; exit 1
+          fi
+          ls -la .testserver/paper.jar | tee -a "$LOG"
+
+      - name: Download FastAsyncWorldEdit (pinned, checksum-verified)
+        run: |
+          LOG=ci-reports/fawe-download.txt
+          : > "$LOG"
+          NAME="FastAsyncWorldEdit-Paper-${FAWE_VERSION}.jar"
+          URL="https://github.com/IntellectualSites/FastAsyncWorldEdit/releases/download/${FAWE_VERSION}/${NAME}"
+          echo "url=$URL" >> "$LOG"
+          curl -fsSL -o ".testserver/plugins/${NAME}" "$URL" 2>>"$LOG" || {
+            echo "FAWE download FAILED" >> "$LOG"; cat "$LOG"; exit 1; }
+          echo "${FAWE_SHA256}  .testserver/plugins/${NAME}" | sha256sum -c - | tee -a "$LOG"
+          ls -la ".testserver/plugins/${NAME}" | tee -a "$LOG"
+
+      - name: Assemble server
+        run: |
+          cd .testserver
+          printf 'eula=true\n' > eula.txt
+          cat > server.properties <<'EOF'
+          online-mode=false
+          level-type=minecraft:flat
+          generate-structures=false
+          spawn-protection=0
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          enable-rcon=true
+          rcon.port=25575
+          rcon.password=chronicletest
+          level-name=world
+          motd=Chronicle FAWE CI
+          EOF
+          mkdir -p config
+          cat > config/paper-global.yml <<'EOF'
+          proxies:
+            velocity:
+              enabled: false
+          EOF
+          cp ../target/Chronicle-*.jar plugins/
+          # WorldEdit is deliberately NOT installed: FAWE provides its classes.
+          ls -la plugins/
+
+      - name: Install bot client
+        run: |
+          mkdir -p .testbot ci-reports
+          cd .testbot
+          node --version > ../ci-reports/fawe-npm-install.txt 2>&1
+          npm init -y >> ../ci-reports/fawe-npm-install.txt 2>&1 || true
+          if ! npm install mineflayer --no-audit --no-fund >> ../ci-reports/fawe-npm-install.txt 2>&1; then
+            npm install mineflayer@4.20.1 --no-audit --no-fund \
+              >> ../ci-reports/fawe-npm-install.txt 2>&1 || {
+                tail -60 ../ci-reports/fawe-npm-install.txt; exit 1; }
+          fi
+          node -e "require('mineflayer'); console.log('mineflayer loads OK')" \
+            >> ../ci-reports/fawe-npm-install.txt 2>&1 || {
+              tail -60 ../ci-reports/fawe-npm-install.txt; exit 1; }
+          tail -10 ../ci-reports/fawe-npm-install.txt
+
+      - name: Start server
+        run: |
+          cd .testserver
+          nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui > server.out 2>&1 &
+          echo $! > server.pid
+          for i in $(seq 1 180); do
+            if grep -q 'Done (' server.out 2>/dev/null; then
+              echo "server up after ${i}s"; break
+            fi
+            sleep 1
+          done
+          grep -E 'Chronicle|FastAsyncWorldEdit|Done \(' server.out | tail -20
+          grep -q 'Done (' server.out || { tail -60 server.out; exit 1; }
+          # The FAWE integration must have attached. If it did not, every FAWE test
+          # would fail for the same reason; surface it here with the real cause.
+          grep -a 'FAWE integration' server.out || {
+            echo "FAWE integration did not report attachment"; exit 1; }
+
+      - name: Start bots
+        run: |
+          cd .testbot
+          nohup node bot.js > bot.out 2>&1 &
+          BOT_NAME=TestBotB BOT_CONTROL_PORT=25581 nohup node bot.js > bot-b.out 2>&1 &
+          sleep 25
+          curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot.out; exit 1; }
+          curl -fsS -X POST localhost:25581 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot-b.out; exit 1; }
+
+      - name: Run FAWE suite
+        id: suite
+        run: |
+          python3 tools/rcon.py "op TestBot" || true
+          python3 tools/rcon.py "op TestBotB" || true
+          set +e
+          # T01 proves ordinary capture still works alongside FAWE; T43-T48 are the
+          # FAWE-specific checks.
+          python3 tools/testsuite.py T01 T43 T44 T45 T46 T47 T48 | tee fawe-suite.out
+          CODE=${PIPESTATUS[0]}
+          if [ "$CODE" -ne 0 ]; then
+            FAILED=$(python3 - <<'PY'
+          import json
+          d = json.load(open('build/test-results.json'))
+          print(" ".join(r['test'].split('-')[0] for r in d['results']
+                         if r['status'] != 'PASSED' and not r['test'].endswith('-note')))
+          PY
+          )
+            echo "retrying failed tests: $FAILED" | tee -a fawe-suite.out
+            if [ -n "$FAILED" ]; then
+              python3 tools/testsuite.py $FAILED | tee -a fawe-suite.out
+              CODE=${PIPESTATUS[0]}
+            fi
+          fi
+          echo "exit=$CODE" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Collect evidence
+        if: always()
+        run: |
+          mkdir -p ci-reports
+          {
+            echo "# FAWE real-server integration evidence"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo "Paper: 1.21 build ${{ env.PAPER_BUILD }}"
+            echo "FAWE: ${FAWE_VERSION} (sha256 ${FAWE_SHA256})"
+            echo
+            echo '```'
+            cat fawe-suite.out 2>/dev/null || echo "suite produced no output"
+            echo '```'
+            echo
+            echo "## Plugin attachment"
+            echo
+            echo '```'
+            grep -aE 'Chronicle|FAWE integration|FastAsyncWorldEdit' \
+              .testserver/server.out 2>/dev/null | tail -40 || true
+            echo '```'
+            echo
+            echo "## FAWE extent / processor diagnostics"
+            echo
+            echo '```'
+            grep -aE 'Potentially unsafe extent|batch processor|FAWE capture|palette' \
+              .testserver/logs/latest.log 2>/dev/null | tail -30 || true
+            echo '```'
+            echo
+            echo "## Download provenance"
+            echo
+            echo '```'
+            cat ci-reports/fawe-download.txt 2>/dev/null || true
+            tail -20 ci-reports/fawe-paper-download.txt 2>/dev/null || true
+            echo '```'
+            echo
+            echo "## Attempts per test (retries disclosed)"
+            echo
+            echo '```'
+            grep -aE '^\[(PASS|FAIL)\]|^retrying failed tests' fawe-suite.out 2>/dev/null || true
+            echo '```'
+            echo
+            echo "## Machine-readable results"
+            echo
+            echo '```json'
+            python3 - <<'PY' 2>/dev/null || echo "no results file"
+          import json
+          d = json.load(open('build/test-results.json'))
+          rs = [r for r in d['results'] if not r['test'].endswith('-note')]
+          print(json.dumps({
+              "total": len(rs),
+              "passed": sum(1 for r in rs if r['status'] == 'PASSED'),
+              "failed": [r['test'] for r in rs if r['status'] != 'PASSED'],
+              "jar_sha256": sorted({r.get('jar_sha256') for r in rs}),
+          }, indent=2))
+          PY
+            echo '```'
+          } > ci-reports/fawe-integration.md
+          cp build/test-results.json ci-reports/fawe-results.json 2>/dev/null || true
+          cat ci-reports/fawe-integration.md
+
+      - name: Stop server
+        if: always()
+        run: |
+          python3 tools/rcon.py "stop" || true
+          sleep 10
+          [ -f .testserver/server.pid ] && kill -9 "$(cat .testserver/server.pid)" 2>/dev/null || true
+
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: FAWE integration evidence for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/fawe-integration.md ci-reports/fawe-results.json \
+            ci-reports/fawe-download.txt
+
+      - name: Fail if the suite failed
+        if: always() && steps.suite.outputs.exit != '0'
+        run: |
+          echo "FAWE suite exit code: ${{ steps.suite.outputs.exit }}"
+          exit 1

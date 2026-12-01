@@ -231,6 +231,204 @@ public final class RecoveryEngine {
         return task;
     }
 
+    /**
+     * The verified remainder of an interrupted operation.
+     *
+     * <p>{@code items} are the changes the world demonstrably does not have yet.
+     * {@code alreadyApplied} counts changes the world already has, which are never
+     * re-applied. {@code conflicts} counts positions whose current state matches neither
+     * the recorded before nor the recorded after image: something else changed them, so
+     * resuming would overwrite an unrelated edit.</p>
+     */
+    public record ResumePlan(long operationId, String state,
+                             List<RecoveryTask.WorkItem> items,
+                             int alreadyApplied, int conflicts, int unsupported,
+                             List<String> details) {
+
+        public boolean isResumable() {
+            return OperationJournal.STATE_INTERRUPTED.equals(state) && conflicts == 0;
+        }
+    }
+
+    /**
+     * Plans a resume by verifying the world against the journal, never by replaying it.
+     *
+     * <p>The database read runs on the database executor; the world comparison runs on the
+     * server thread. Neither thread waits on the other's work, and no Bukkit state is read
+     * from the executor.</p>
+     *
+     * <p>Only block records can be verified this way. Container, inventory and entity
+     * records are reported as unsupported rather than guessed at, because their effect
+     * cannot be established from a single observable world property.</p>
+     */
+    public CompletableFuture<ResumePlan> planResume(long operationId) {
+        CompletableFuture<ResumePlan> out = new CompletableFuture<>();
+        CompletableFuture.supplyAsync(() -> {
+            OperationJournal.Operation op = journal.byId(operationId);
+            if (op == null) {
+                return null;
+            }
+            List<OperationJournal.JournalRecord> recs = journal.records(operationId);
+            return new Object[]{op, recs};
+        }, dbExecutor).thenAccept(loaded -> {
+            if (loaded == null) {
+                out.complete(null);
+                return;
+            }
+            OperationJournal.Operation op = (OperationJournal.Operation) loaded[0];
+            @SuppressWarnings("unchecked")
+            List<OperationJournal.JournalRecord> recs =
+                    (List<OperationJournal.JournalRecord>) loaded[1];
+            // World verification must happen on the server thread.
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                try {
+                    out.complete(verifyResume(op, recs));
+                } catch (Throwable t) {
+                    out.completeExceptionally(t);
+                }
+            });
+        }).exceptionally(t -> {
+            out.completeExceptionally(t);
+            return null;
+        });
+        return out;
+    }
+
+    private ResumePlan verifyResume(OperationJournal.Operation op,
+                                    List<OperationJournal.JournalRecord> recs) {
+        List<RecoveryTask.WorkItem> items = new ArrayList<>();
+        List<String> details = new ArrayList<>();
+        int already = 0;
+        int conflicts = 0;
+        int unsupported = 0;
+        // Journal order is application order; resuming preserves it.
+        for (OperationJournal.JournalRecord rec : recs) {
+            String worldName = store.worldName(rec.worldId());
+            if (rec.category() != Category.BLOCK.id) {
+                unsupported++;
+                if (details.size() < 20) {
+                    details.add("record " + rec.id() + ": category "
+                            + Category.byId(rec.category()).key
+                            + " cannot be verified automatically");
+                }
+                continue;
+            }
+            if (rec.after() == null || rec.before() == null) {
+                unsupported++;
+                if (details.size() < 20) {
+                    details.add("record " + rec.id() + ": journal image missing");
+                }
+                continue;
+            }
+            World world = worldName == null ? null : Bukkit.getWorld(worldName);
+            if (world == null) {
+                conflicts++;
+                if (details.size() < 20) {
+                    details.add("record " + rec.id() + ": world '" + worldName
+                            + "' is not loaded");
+                }
+                continue;
+            }
+            if (rec.y() < world.getMinHeight() || rec.y() >= world.getMaxHeight()) {
+                conflicts++;
+                if (details.size() < 20) {
+                    details.add("record " + rec.id() + ": y out of world bounds");
+                }
+                continue;
+            }
+            dev.chronicle.serialize.BlockImage current =
+                    dev.chronicle.serialize.BlockImage.of(world.getBlockAt(rec.x(), rec.y(),
+                            rec.z()));
+            dev.chronicle.serialize.BlockImage before = WorldApplier.decodeImage(rec.before());
+            dev.chronicle.serialize.BlockImage after = WorldApplier.decodeImage(rec.after());
+            if (sameBlock(current, after)) {
+                already++;
+                continue;
+            }
+            if (sameBlock(current, before)) {
+                // rollback=false selects the after image in RecoveryTask.applyJournal.
+                items.add(new RecoveryTask.WorkItem(null, rec, false, worldName,
+                        rec.x(), rec.y(), rec.z(), Category.BLOCK));
+                continue;
+            }
+            conflicts++;
+            if (details.size() < 20) {
+                details.add("record " + rec.id() + " at " + worldName + " " + rec.x() + ","
+                        + rec.y() + "," + rec.z() + ": world holds " + current.materialKey()
+                        + ", expected either " + before.materialKey() + " or "
+                        + after.materialKey());
+            }
+        }
+        return new ResumePlan(op.id(), op.state(), items, already, conflicts, unsupported,
+                details);
+    }
+
+    /**
+     * Block equality for resume verification.
+     *
+     * <p>Material and block data must match exactly. When the expected image carries a
+     * block entity, its captured bytes must match too: a chest with the right type but the
+     * wrong contents is not "already applied", and treating it as such would silently skip
+     * a change that never happened.</p>
+     */
+    private static boolean sameBlock(dev.chronicle.serialize.BlockImage a,
+                                     dev.chronicle.serialize.BlockImage b) {
+        if (a.material() != b.material() || !a.data().equals(b.data())) {
+            return false;
+        }
+        return java.util.Arrays.equals(a.tile(), b.tile());
+    }
+
+    /**
+     * Executes a verified resume, recording the attempt as its own operation.
+     *
+     * <p>Every attempt is journalled even when it applies nothing, so an administrator can
+     * see that a resume was tried and what it found. The original operation is only marked
+     * completed when nothing remains outstanding.</p>
+     */
+    public RecoveryTask executeResume(ResumePlan plan, CommandSender requester,
+                                      String actorName, String actorUuid) {
+        long opId = journal.begin("RESUME", actorName, actorUuid,
+                "resume-of:" + plan.operationId());
+        RecoveryTask[] holder = new RecoveryTask[1];
+        RecoveryTask task = new RecoveryTask(plugin, journal, dbExecutor, opId, requester,
+                RecoveryPlan.Kind.RESUME, ConflictPolicy.OVERWRITE, plan.items(),
+                config.blocksPerTick, config.chunkLoadTimeoutMs, messages,
+                () -> {
+                    active.remove(opId);
+                    // Runs on the database executor after the resume's own journal row
+                    // has been finished, so this is a safe place for more database work.
+                    OperationJournal.Operation done = journal.byId(opId);
+                    if (done != null
+                            && OperationJournal.STATE_COMPLETED.equals(done.state())
+                            && holder[0] != null) {
+                        markResumed(plan.operationId(), holder[0].appliedCount());
+                    }
+                });
+        holder[0] = task;
+        task.setWorldIdResolver(world -> store.resolveWorldId(config.serverId, world.getName()));
+        task.setEventResolver(store::byId);
+        active.put(opId, task);
+        task.begin();
+        return task;
+    }
+
+    /**
+     * Closes out an interrupted operation once its remainder has been applied.
+     *
+     * <p>Called only after the resume task reports completion. Marking it earlier would
+     * hide an interruption that had not actually been resolved.</p>
+     */
+    public void markResumed(long operationId, int applied) {
+        OperationJournal.Operation op = journal.byId(operationId);
+        if (op == null || !OperationJournal.STATE_INTERRUPTED.equals(op.state())) {
+            return;
+        }
+        journal.finish(operationId, OperationJournal.STATE_COMPLETED,
+                op.applied() + applied, op.skipped(), op.conflicts(),
+                "remainder applied by resume; verified against the world before applying");
+    }
+
     public void cancelAll() {
         for (RecoveryTask task : active.values()) {
             task.cancelOperation();

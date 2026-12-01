@@ -17,7 +17,9 @@ public final class RecoveryPlan {
     public enum Kind {
         ROLLBACK,
         RESTORE,
-        UNDO
+        UNDO,
+        /** Re-apply the un-applied remainder of an interrupted operation. */
+        RESUME
     }
 
     public final Kind kind;
