@@ -2815,6 +2815,7 @@ def _region_is_air(x0, y0, z0, x1, y1, z1, ref):
 def _air_reference(x0, y0, z0, span, height):
     """A forceloaded, guaranteed-air region of the same shape, used as a comparison target."""
     rcon(f"forceload add {x0 - 16} {z0 - 16} {x0 + span + 16} {z0 + span + 16}")
+    time.sleep(0.8)
     rcon(f"fill {x0} {y0} {z0} {x0 + span - 1} {y0 + height - 1} {z0 + span - 1} minecraft:air")
     time.sleep(0.6)
     return (x0, y0, z0)
@@ -2867,7 +2868,8 @@ def _crash_mid_rollback(x0, z0, span, height=3):
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     # A bounded radius, not #global: the selection must cover only this region, so earlier
     # tests and retries cannot inflate the plan and starve the poll window.
-    pcmd(f"/chronicle rollback u:TestBot t:3m r:{span} a:block #confirm", wait=200)
+    replies = pcmd(f"/chronicle rollback u:TestBot t:3m r:{span} a:block #confirm", wait=1500)
+    print(f"       [crash] rollback replies: {replies}")
     deadline = time.time() + 90
     running = None
     killed = False
@@ -2908,6 +2910,12 @@ def _crash_mid_rollback(x0, z0, span, height=3):
     finally:
         if killed or not server_alive():
             restart_server()
+            # kill -9 can lose the forceload tickets: they are saved with the world, and a
+            # hard kill before the next save drops them. Without re-adding them every
+            # `execute if block` in the region fails, which reads as "block differs" and
+            # made every pending position look already-applied.
+            rcon(f"forceload add {x0 - 16} {z0 - 16} {x1 + 16} {z1 + 16}")
+            time.sleep(1.5)
     op_id = running["id"]
     check(scalar("SELECT COUNT(*) FROM chr_operation") > ops_before,
           "the rollback must have been journalled")
@@ -2988,7 +2996,7 @@ def t49():
     print(f"       [resume] genuinely pending example: {example}")
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
-    pcmd(f"/chronicle resume {op_id} #confirm", wait=4000)
+    print(f"       [resume] resume replies: {pcmd(f'/chronicle resume {op_id} #confirm', wait=5000)}")
 
     deadline = time.time() + 120
     resume_op = None
@@ -3099,8 +3107,8 @@ def t51():
             break
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
-    pcmd(f"/chronicle resume {op_id} #confirm", wait=4000)
-    time.sleep(4.0)
+    print(f"       [conflict] resume replies: {pcmd(f'/chronicle resume {op_id} #confirm', wait=5000)}")
+    time.sleep(2.0)
 
     log = open(LATEST_LOG, encoding="utf-8", errors="replace").read()
     check("Refusing to resume" in log,
