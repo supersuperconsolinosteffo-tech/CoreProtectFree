@@ -63,10 +63,10 @@ zero-capture configuration is visible from the console rather than inferred.
 
 | Backend | Version actually run | Status | Evidence |
 |---|---|---|---|
-| SQLite | 3.41.2 (bundled driver) | **Implemented + tested** | `ci-reports/db-sqlite.md` — 20 passed, 0 failed, 2 not run (server-only checks); plus every real-server test |
-| MySQL | **8.0.46** | **Implemented + tested** | `ci-reports/db-mysql-8.0.md` — 22 passed, 0 failed |
-| MySQL | **8.4.13** | **Implemented + tested** | `ci-reports/db-mysql-8.4.md` — 22 passed, 0 failed |
-| MariaDB | **11.4.14** | **Implemented + tested** | `ci-reports/db-mariadb-11.4.md` — 22 passed, 0 failed |
+| SQLite | 3.41.2 (bundled driver) | **Implemented + tested** | `ci-reports/db-sqlite.md` — 22 passed, 0 failed, 2 not run (server-only checks); plus every real-server test |
+| MySQL | **8.0.46** | **Implemented + tested** | `ci-reports/db-mysql-8.0.md` — 24 passed, 0 failed |
+| MySQL | **8.4.13** | **Implemented + tested** | `ci-reports/db-mysql-8.4.md` — 24 passed, 0 failed |
+| MariaDB | **11.4.14** | **Implemented + tested** | `ci-reports/db-mariadb-11.4.md` — 24 passed, 0 failed |
 | MySQL / MariaDB, other versions | — | **Implemented, untested** | Only the versions above were run |
 | PostgreSQL, DuckDB, ClickHouse | — | **Unsupported** | Not implemented |
 

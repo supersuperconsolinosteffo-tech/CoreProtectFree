@@ -94,15 +94,39 @@ servers. Schema stays **v4**; a 1.1.1 database opens unchanged.
 
 ### Verified
 
-| Suite | Result |
-|---|---|
-| Unit tests | **61 passed** |
-| FAWE real-server (Paper 1.21-130 + FAWE 2.16.3) | **7/7**, no retries |
-| Storage — MySQL 8.0.46 | **24 checks** |
-| Storage — MySQL 8.4.13 | **24 checks** |
-| Storage — MariaDB 11.4.14 | **24 checks** |
-| Storage — SQLite 3.41.2 | **24 checks**, 2 server-only checks not run |
-| Crash-resume real-server (T49–T51) | kill -9 mid-operation, restart, resume |
+All seven workflows green on the released commit.
+
+| Suite | Result | Evidence |
+|---|---|---|
+| Build (Maven, Java 21) | PASSED | — |
+| Unit tests | **61 passed**, 0 failures | `ci-reports/unit-tests.md` |
+| Paper API matrix + hygiene | PASSED | `ci-reports/compat-*.md` |
+| Real-server integration | **45 tests, 45 passed** (T33 needed one disclosed retry) | `ci-reports/integration.md` |
+| FAWE real-server (Paper 1.21-130 + FAWE 2.16.3) | **7/7**, no retries | `ci-reports/fawe-integration.md` |
+| Crash-resume real-server | **5/5**, no retries | `ci-reports/resume-integration.md` |
+| Storage — MySQL 8.0.46 | **24 passed, 0 failed** | `ci-reports/db-mysql-8.0.md` |
+| Storage — MySQL 8.4.13 | **24 passed, 0 failed** | `ci-reports/db-mysql-8.4.md` |
+| Storage — MariaDB 11.4.14 | **24 passed, 0 failed** | `ci-reports/db-mariadb-11.4.md` |
+| Storage — SQLite 3.41.2 | **22 passed, 0 failed, 2 not run** (server-only checks) | `ci-reports/db-sqlite.md` |
+
+The crash-resume evidence, verbatim:
+
+```
+[PASS] T49-resume-after-crash
+       op=1 plan=27648 applied=768 pending=26880   (flags at the moment of the kill)
+       region fully air=False, centre still bricks=True
+       "Operation 1 (INTERRUPTED): 27648 pending, 0 already applied, 0 conflicts"
+       "Resume started as operation 2, applying 27648 verified change(s)"
+       resume applied=27648 of plan=27648         (whole-region comparison: every block)
+[PASS] T50-resume-idempotent
+       "Operation 1 (COMPLETED): 0 pending, 27648 already applied, 0 conflicts"
+       "Only an INTERRUPTED operation can be resumed."   world unchanged
+[PASS] T51-resume-refuses-conflict
+       "Operation 3 (INTERRUPTED): 27647 pending, 0 already applied, 1 conflicts"
+       "record 82944 at world 1212,-57,1200: world holds minecraft:gold_block,
+        expected either minecraft:bricks or minecraft:air"
+       "Refusing to resume: the world no longer matches the journal..."
+```
 
 ### Not changed
 

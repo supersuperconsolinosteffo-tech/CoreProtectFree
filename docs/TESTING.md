@@ -194,7 +194,7 @@ The unrun rows are gaps, not passes. They are listed rather than omitted.
 | Real-server integration in CI | `ci-reports/integration.md` | Paper 1.21 build 130, downloaded and SHA-256 verified at run time |
 | FAWE real-server integration | `ci-reports/fawe-integration.md` | **7/7 PASSED**, Paper 1.21-130 + FAWE 2.16.3 (Paper asset, checksum-verified), WorldEdit absent |
 | Crash-resume real-server | `ci-reports/resume-integration.md` | **5/5 PASSED**, real `kill -9` mid-operation, restart, resume, idempotence, conflict refusal |
-| Storage on real engines | `ci-reports/db-*.md` | SQLite 3.41.2, MySQL 8.0.46, MySQL 8.4.13, MariaDB 11.4.14 — **24 checks each**, 0 failures |
+| Storage on real engines | `ci-reports/db-*.md` | MySQL 8.0.46, MySQL 8.4.13 and MariaDB 11.4.14 — **24 passed, 0 failed** each; SQLite 3.41.2 — 22 passed, 2 server-only checks not run |
 
 Compiling against a Paper API version is **not** runtime support. Only Paper 1.21 build 130
 has been exercised by the suite; the workflows request build 99 and fall back to the latest
