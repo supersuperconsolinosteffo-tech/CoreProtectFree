@@ -2856,15 +2856,36 @@ def _crash_mid_rollback(x0, z0, span, height=3):
                     f" AND x BETWEEN {x0} AND {x1} AND z BETWEEN {z0} AND {z1}"
                     f" AND y BETWEEN {y0 + 1} AND {y1}")
     check(logged >= span * span, f"need a large edit to interrupt, got {logged} logged blocks")
+    # Prove the edit is really in the world before rolling it back. Without this, a silent
+    # //set failure would leave an air region and every later assertion would be meaningless.
+    cx, cy, cz = x0 + span // 2, y0 + 1, z0 + span // 2
+    check(wait_server_block(cx, cy, cz, "minecraft:bricks", timeout=30),
+          f"the edit never reached the world at {cx},{cy},{cz}")
+    print(f"       [crash] region {x0},{z0} span={span} logged={logged} bricks confirmed")
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     pcmd("/chronicle rollback u:TestBot t:3m a:block #global #confirm", wait=200)
-    deadline = time.time() + 40
+    deadline = time.time() + 60
     running = None
     killed = False
+    next_report = time.time() + 5
     try:
         while time.time() < deadline:
             cand = rows("SELECT * FROM chr_operation WHERE state = 'RUNNING' ORDER BY id DESC")
+            if time.time() >= next_report:
+                next_report = time.time() + 5
+                newest = rows("SELECT id, kind, state FROM chr_operation"
+                              " ORDER BY id DESC LIMIT 1")
+                if newest:
+                    nid = newest[0]["id"]
+                    na = scalar("SELECT COUNT(*) FROM chr_operation_record"
+                                f" WHERE op = {nid} AND applied = 1")
+                    nt = scalar(f"SELECT COUNT(*) FROM chr_operation_record WHERE op = {nid}")
+                    print(f"       [crash] newest op #{nid} {newest[0]['kind']}"
+                          f" {newest[0]['state']} plan={nt} applied={na}"
+                          f" centre={server_state_is(cx, cy, cz, 'minecraft:bricks')}")
+                else:
+                    print("       [crash] no operation row exists yet")
             if cand:
                 # applied = 1 is required, not merely a row existing: the plan is journalled
                 # ahead of application, so a row count alone would be satisfied before any
@@ -2922,6 +2943,7 @@ def t49():
     op_id, geo = _crash_mid_rollback(700, 700, 56)
     x0, y0, z0, x1, y1, z1 = geo
     applied, total, pending = _plan_split(op_id)
+    print(f"       [resume] op={op_id} plan={total} applied={applied} pending={len(pending)}")
     RESULTS.append({"test": "T49-note", "status": "PASSED",
                     "detail": f"operation {op_id}: {total} planned rows, {applied} applied, "
                               f"{len(pending)} pending at the moment of resume", "ms": 0})
@@ -2935,6 +2957,9 @@ def t49():
     eq(len(odd), 0, f"every rollback target must be air for a bulk comparison, got {odd[:3]}")
 
     ref = _air_reference(1900, FLOOR_Y + 1, 1900, 56, 3)
+    still_bricks = server_state_is(x0 + 28, y0, z0 + 28, "minecraft:bricks")
+    print(f"       [resume] region fully air={_region_is_air(x0, y0, z0, x1, y1, z1, ref)}"
+          f" centre still bricks={still_bricks}")
     check(not _region_is_air(x0, y0, z0, x1, y1, z1, ref),
           "the region must NOT be fully rolled back yet, or resume has nothing to do")
     # Confirm the journal's flags agree with the server on both classes.

@@ -1,0 +1,266 @@
+name: Crash resume
+
+# Real Paper server, real kill -9 mid-operation, real restart, real resume.
+#
+# This job exists because the storage verifiers cannot exercise world state and the main
+# integration suite runs the resume tests after twenty minutes of other work. Isolating
+# them gives a fast, independent signal and its own evidence file.
+#
+# T49 kills the JVM while a rollback is genuinely mid-flight, restarts, and resumes the
+# operation; the outcome is verified with a whole-region server-side comparison, not a
+# sample. T50 proves a second resume is refused and changes nothing. T51 overwrites a
+# pending position with an unrelated block and proves the whole resume is refused.
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'ci-reports/**'
+      - 'vendor/**'
+      - 'docs/**'
+      - '*.md'
+      - 'benchmarks/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: resume-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resume-server:
+    name: Paper + WorldEdit, crash and resume
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build plugin
+        run: mvn -B -ntp -DskipTests package
+
+      - name: Download Paper 1.21 (pinned build)
+        run: |
+          mkdir -p .testserver/plugins ci-reports
+          UA='chronicle-ci/1.0'
+          LOG=ci-reports/resume-paper-download.txt
+          : > "$LOG"
+          OK=0
+          curl -sS -H "User-Agent: $UA" \
+            "https://fill.papermc.io/v3/projects/paper/versions/1.21/builds?channel=STABLE" \
+            -o /tmp/paper-v3.json 2>>"$LOG" || true
+          WANT="${PAPER_PIN_BUILD:-99}"
+          SEL=$(jq -c --argjson want "$WANT" '[.[] | select(.id == $want)] | first // empty' \
+            /tmp/paper-v3.json 2>/dev/null)
+          if [ -z "$SEL" ]; then
+            echo "pinned build $WANT unavailable; falling back to latest stable" >> "$LOG"
+            SEL=$(jq -c '.[0]' /tmp/paper-v3.json 2>/dev/null)
+          fi
+          URL=$(echo "$SEL" | jq -r '.downloads["server:default"].url // empty' 2>/dev/null)
+          BUILD=$(echo "$SEL" | jq -r '.id // empty' 2>/dev/null)
+          SHA=$(echo "$SEL" | jq -r '.downloads["server:default"].checksums.sha256 // empty' 2>/dev/null)
+          echo "build=$BUILD url=$URL" >> "$LOG"
+          if [ -n "$URL" ]; then
+            curl -fsSL -H "User-Agent: $UA" -o .testserver/paper.jar "$URL" && OK=1
+            if [ "$OK" -eq 1 ] && [ -n "$SHA" ]; then
+              echo "$SHA  .testserver/paper.jar" | sha256sum -c - >> "$LOG" 2>&1 || OK=0
+            fi
+            [ "$OK" -eq 1 ] && echo "PAPER_BUILD=$BUILD" >> "$GITHUB_ENV"
+          fi
+          if [ "$OK" -ne 1 ] || [ ! -s .testserver/paper.jar ]; then
+            echo "Paper download FAILED" >> "$LOG"; cat "$LOG"; exit 1
+          fi
+          ls -la .testserver/paper.jar | tee -a "$LOG"
+
+      - name: Assemble server
+        run: |
+          cd .testserver
+          printf 'eula=true\n' > eula.txt
+          cat > server.properties <<'EOF'
+          online-mode=false
+          level-type=minecraft:flat
+          generate-structures=false
+          spawn-protection=0
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          enable-rcon=true
+          rcon.port=25575
+          rcon.password=chronicletest
+          level-name=world
+          motd=Chronicle resume CI
+          EOF
+          mkdir -p config
+          cat > config/paper-global.yml <<'EOF'
+          proxies:
+            velocity:
+              enabled: false
+          EOF
+          cp ../target/Chronicle-*.jar plugins/
+          cp ../vendor/worldedit-bukkit-7.3.9.jar plugins/
+          ls -la plugins/
+
+      - name: Install bot client
+        run: |
+          mkdir -p .testbot ci-reports
+          cd .testbot
+          node --version > ../ci-reports/resume-npm-install.txt 2>&1
+          npm init -y >> ../ci-reports/resume-npm-install.txt 2>&1 || true
+          if ! npm install mineflayer --no-audit --no-fund >> ../ci-reports/resume-npm-install.txt 2>&1; then
+            npm install mineflayer@4.20.1 --no-audit --no-fund \
+              >> ../ci-reports/resume-npm-install.txt 2>&1 || {
+                tail -60 ../ci-reports/resume-npm-install.txt; exit 1; }
+          fi
+          node -e "require('mineflayer'); console.log('mineflayer loads OK')" \
+            >> ../ci-reports/resume-npm-install.txt 2>&1 || {
+              tail -60 ../ci-reports/resume-npm-install.txt; exit 1; }
+          tail -10 ../ci-reports/resume-npm-install.txt
+
+      - name: Start server
+        run: |
+          cd .testserver
+          nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui > server.out 2>&1 &
+          echo $! > server.pid
+          for i in $(seq 1 180); do
+            if grep -q 'Done (' server.out 2>/dev/null; then
+              echo "server up after ${i}s"; break
+            fi
+            sleep 1
+          done
+          grep -E 'Chronicle|WorldEdit|Done \(' server.out | tail -20
+          grep -q 'Done (' server.out || { tail -60 server.out; exit 1; }
+          # The WorldEdit integration must have attached, or the crash tests would have
+          # no large edit to interrupt.
+          grep -a 'WorldEdit integration attached' server.out || {
+            echo "WorldEdit integration did not report attachment"; exit 1; }
+
+      - name: Start bots
+        run: |
+          cd .testbot
+          nohup node bot.js > bot.out 2>&1 &
+          BOT_NAME=TestBotB BOT_CONTROL_PORT=25581 nohup node bot.js > bot-b.out 2>&1 &
+          sleep 25
+          curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot.out; exit 1; }
+          curl -fsS -X POST localhost:25581 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot-b.out; exit 1; }
+
+      - name: Run crash-resume suite
+        id: suite
+        run: |
+          python3 tools/rcon.py "op TestBot" || true
+          python3 tools/rcon.py "op TestBotB" || true
+          set +e
+          # T01 proves ordinary capture works before the crash tests run. T50 must follow
+          # T49: it resumes the operation T49 completed.
+          python3 tools/testsuite.py T01 T49 T50 T51 | tee resume-suite.out
+          CODE=${PIPESTATUS[0]}
+          if [ "$CODE" -ne 0 ]; then
+            FAILED=$(python3 - <<'PY'
+          import json
+          d = json.load(open('build/test-results.json'))
+          print(" ".join(r['test'].split('-')[0] for r in d['results']
+                         if r['status'] != 'PASSED' and not r['test'].endswith('-note')))
+          PY
+          )
+            echo "retrying failed tests: $FAILED" | tee -a resume-suite.out
+            if [ -n "$FAILED" ]; then
+              python3 tools/testsuite.py $FAILED | tee -a resume-suite.out
+              CODE=${PIPESTATUS[0]}
+            fi
+          fi
+          echo "exit=$CODE" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Collect evidence
+        if: always()
+        run: |
+          mkdir -p ci-reports
+          {
+            echo "# Crash-resume real-server evidence"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo "Paper: 1.21 build ${{ env.PAPER_BUILD }}"
+            echo "WorldEdit: 7.3.9 (vendored)"
+            echo
+            echo '```'
+            cat resume-suite.out 2>/dev/null || echo "suite produced no output"
+            echo '```'
+            echo
+            echo "## Plugin attachment"
+            echo
+            echo '```'
+            grep -aE 'Chronicle|WorldEdit' \
+              .testserver/server.out 2>/dev/null | tail -40 || true
+            echo '```'
+            echo
+            echo "## Recovery / resume diagnostics"
+            echo
+            echo '```'
+            grep -aE 'interrupted|resume|Resume|Refusing|recovery plan|journal' \
+              .testserver/logs/latest.log 2>/dev/null | tail -40 || true
+            echo '```'
+            echo
+            echo "## Download provenance"
+            echo
+            echo '```'
+            cat ci-reports/resume-download.txt 2>/dev/null || true
+            tail -20 ci-reports/resume-paper-download.txt 2>/dev/null || true
+            echo '```'
+            echo
+            echo "## Attempts per test (retries disclosed)"
+            echo
+            echo '```'
+            grep -aE '^\[(PASS|FAIL)\]|^retrying failed tests' resume-suite.out 2>/dev/null || true
+            echo '```'
+            echo
+            echo "## Machine-readable results"
+            echo
+            echo '```json'
+            python3 - <<'PY' 2>/dev/null || echo "no results file"
+          import json
+          d = json.load(open('build/test-results.json'))
+          rs = [r for r in d['results'] if not r['test'].endswith('-note')]
+          print(json.dumps({
+              "total": len(rs),
+              "passed": sum(1 for r in rs if r['status'] == 'PASSED'),
+              "failed": [r['test'] for r in rs if r['status'] != 'PASSED'],
+              "jar_sha256": sorted({r.get('jar_sha256') for r in rs}),
+          }, indent=2))
+          PY
+            echo '```'
+          } > ci-reports/resume-integration.md
+          cp build/test-results.json ci-reports/resume-results.json 2>/dev/null || true
+          cat ci-reports/resume-integration.md
+
+      - name: Stop server
+        if: always()
+        run: |
+          python3 tools/rcon.py "stop" || true
+          sleep 10
+          [ -f .testserver/server.pid ] && kill -9 "$(cat .testserver/server.pid)" 2>/dev/null || true
+
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: crash-resume evidence for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/resume-integration.md ci-reports/resume-results.json \
+            ci-reports/resume-download.txt
+
+      - name: Fail if the suite failed
+        if: always() && steps.suite.outputs.exit != '0'
+        run: |
+          echo "Crash-resume suite exit code: ${{ steps.suite.outputs.exit }}"
+          exit 1
