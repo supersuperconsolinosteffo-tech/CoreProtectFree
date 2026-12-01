@@ -18,7 +18,7 @@ fork, and no CoreProtect code is copied.
 
 | | |
 |---|---|
-| Version | 1.2.0 |
+| Version | [1.2.0](../../releases/tag/v1.2.0) |
 | Schema | v4 (auto-migrated from v1/v2/v3) |
 | Platform | Paper 1.21+ (Java 21) |
 | Storage | SQLite, **MySQL 8.0/8.4 and MariaDB 11.4 — all tested** |

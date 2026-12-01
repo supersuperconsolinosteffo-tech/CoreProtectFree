@@ -2,6 +2,12 @@
 
 ## 1.2.0 — current
 
+Released as [`v1.2.0`](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/releases/tag/v1.2.0).
+Jar `Chronicle-1.2.0.jar`, **13,237,711 bytes**, sha256
+`57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399` — **byte-identical** to the
+artifact the real-server integration suite passed against, so the release is the tested
+binary rather than a rebuild of it.
+
 Production-readiness release. Two capabilities that were documented as unverified turned
 out to be **broken**, not merely untested, and are now fixed and verified against real
 servers. Schema stays **v4**; a 1.1.1 database opens unchanged.
