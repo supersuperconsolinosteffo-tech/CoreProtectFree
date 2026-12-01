@@ -1,6 +1,6 @@
 # Unit test evidence
 
-Run: 46515252955  Commit: 314457ee88d50525afc458bb74c04199fa0fb43c
+Run: 46593168533  Commit: 27fa0e5b37a36ab66cc729d70a212678a7039c6b
 JDK: 21 (Temurin)
 
 ```
@@ -16,23 +16,23 @@ Apache Maven 3.9.15 (98b2cdbfdb5f1ac8781f537ea9acccaed7922349)
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.command.TimeParserTest
 -------------------------------------------------------------------------------
-Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.117 s -- in dev.chronicle.command.TimeParserTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.069 s -- in dev.chronicle.command.TimeParserTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.model.PayloadCodecTest
 -------------------------------------------------------------------------------
-Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s -- in dev.chronicle.model.PayloadCodecTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in dev.chronicle.model.PayloadCodecTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.model.PayloadFormatCompatTest
 -------------------------------------------------------------------------------
-Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.409 s -- in dev.chronicle.model.PayloadFormatCompatTest
+Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.214 s -- in dev.chronicle.model.PayloadFormatCompatTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.model.PersistedIdTest
 -------------------------------------------------------------------------------
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in dev.chronicle.model.PersistedIdTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in dev.chronicle.model.PersistedIdTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.recovery.OperationJournalHashTest
 -------------------------------------------------------------------------------
-Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in dev.chronicle.recovery.OperationJournalHashTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in dev.chronicle.recovery.OperationJournalHashTest
 ```
 
 ## Totals
@@ -46,5 +46,5 @@ Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in de
 ## Artifact
 
 ```
-31c6956f265726d600c1c292f7ef746b7d9066aaa55683be9036dddd4ed68290  target/Chronicle-1.1.0.jar
+0f3580af6ad909424704a2c4d6dc2512834572de8f8aa7b06a88b5b3de433f90  target/Chronicle-1.1.0.jar
 ```
