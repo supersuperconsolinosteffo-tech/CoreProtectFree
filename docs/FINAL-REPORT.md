@@ -55,7 +55,7 @@ This matters and is easy to fudge, so it is stated explicitly.
 | 1.0.1 pristine | `bdd3a158bacc…` | Rebuilt from `checkpoint-baseline`, byte-identical to the released offline build |
 | 1.0.1 instrumented | `42b6f93b6e99…` | **Left side of every comparison** — 1.0.1 plus measurement only |
 | Optimised v4 | `9f2dbdc9460f…` | **The build actually benchmarked** (its `plugin.yml` still said 1.0.1) |
-| 1.1.0, offline ECJ build | `7f7a4e7b006c…` | **42/42 locally**, five consecutive full runs, plus all offline verifiers |
+| 1.1.0, offline ECJ build | `7f7a4e7b006c…` | **42/42 locally**, six consecutive full runs, plus all offline verifiers |
 | 1.1.0, Maven build (CI) | `f2267af7d2b1…` | **39/39 in CI** on a real Paper server — this is the release toolchain |
 
 Comparing an optimised build against an *uninstrumented* baseline would conflate the cost
@@ -186,8 +186,8 @@ A apparent query "regression" during stage 2 was **disproved** by re-measuring i
 
 | Suite | Result | Where |
 |---|---|---|
-| Real-server integration (local, offline jar) | **42/42**, one invocation, five consecutive runs | `test-evidence/real-server-results.json` |
-| Real-server integration (CI, Maven jar) | **39/39**, 912 s, **no retries** | `ci-reports/integration-results.json` |
+| Real-server integration (local, offline jar) | **42/42**, one invocation, six consecutive runs | `test-evidence/real-server-results.json` |
+| Real-server integration (CI, Maven jar) | **39/39**, 912 s and 930.5 s in two independent runs, **no retries in either** | `ci-reports/integration-results.json` |
 | Payload codec | **22,136 checks, 0 failures** | local + CI `ci-reports/verifiers.md` |
 | Latency histogram | **210,233 checks, 0 failures** | local + CI `ci-reports/verifiers.md` |
 | Migration on a real 1.0.1 copy | **4,864 checks, 0 failures** | local (`MigrationVerify`) |
@@ -230,8 +230,6 @@ Checked against the published `v1.0.1` tag, not against memory.
 
 ## 9. CI
 
-All jobs on commit `25fab168e42a34dcff6bea7d8cd7d94592aac4f2`:
-
 All green on commit `dbd0d72dc0797338eb77c318287c5cda5ce8cf41`:
 
 | Workflow | Run | Result |
@@ -240,6 +238,23 @@ All green on commit `dbd0d72dc0797338eb77c318287c5cda5ce8cf41`:
 | Integration (real Paper, 39 tests, two bots) | [46595840653](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46595840653) | **success — 39/39, no retries** |
 | Quality (SpotBugs) | [46595840667](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46595840667) | **success** |
 | Compatibility (1.21, 1.21.4, 1.21.8 APIs) | [46595840650](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46595840650) | **success** |
+
+**Re-run after the release, on the released jar.** The suite was run a third time on the
+release-integrity commit `480823e`
+([46599402625](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46599402625),
+**success, 39/39, no retries**, 930.5 s, Paper build 130). All 41 result records carry
+`jar_sha256 = f2267af7…` — the published asset's hash. So the published bytes have now
+passed the real-server suite in two independent CI runs, not one. Quality
+([46599402583](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46599402583))
+and Compatibility
+([46599402641](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46599402641))
+were green on the same commit.
+
+One run in the history reads `cancelled`, not `failed`: Integration
+[46598869956](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46598869956)
+on the tag commit was superseded 3.5 minutes in by the next push, because the workflow
+sets `cancel-in-progress: true`. It is not evidence of a defect and it is not counted as
+a pass; the two completed runs above are the evidence.
 
 CI excludes three tests it cannot run: T06 (superseded by T35's exact-count burst),
 T20 (superseded by T38 under real queue pressure) and T23, which needs a real CoreProtect
@@ -269,6 +284,8 @@ real-server suite passed on.
 - Asset `Chronicle-1.1.0.jar`, **13,205,927 bytes**, plus `.sha256` and `RELEASE-NOTES.md`
 - The tag differs from the integration-tested commit `dbd0d72` only in `docs/` and
   `ci-reports/` — no source file changed, which is why the hashes match.
+- Confirmed twice: integration runs 46595840653 (`dbd0d72`) and 46599402625 (`480823e`,
+  after the release) both loaded a jar hashing to `f2267af7…` and passed 39/39.
 
 Verify a download:
 
@@ -294,11 +311,11 @@ committed manifest of their hashes and regeneration commands
 The consequence was real: the first CI run of the cycle immediately caught a unit-test
 fixture bug that had never been executed locally, because this toolchain has no JUnit.
 
-CI now runs a second bot, all 42 tests in one invocation, the two offline verifiers with
-their exit codes checked explicitly, and commits the machine-readable results including
-the hash of the jar the server actually loaded.
+CI now runs a second bot, all 39 CI-runnable tests in one invocation, the two offline
+verifiers with their exit codes checked explicitly, and commits the machine-readable
+results including the hash of the jar the server actually loaded.
 
-**Getting the suite green in CI took four iterations, all harness defects, none in the
+**Getting the suite green in CI took eight iterations, all harness defects, none in the
 plugin.** They are listed because "it passes on my machine" is exactly the failure mode
 this cycle is supposed to eliminate, and because each one was invisible locally on a
 slower 2-vCPU host:
@@ -322,9 +339,11 @@ traced to its root cause rather than papered over.
 CI also retries only the tests that failed, once, and prints every attempt into the
 evidence, so a green job can never hide a flake.
 
-Throughout, the local suite passed **42/42 on five consecutive full runs** (834.9 s,
-839.7 s, 823.5 s, 814.3 s, 808.6 s), each starting from a fresh copy of the real 1.0.1
-database migrated live to v4, all on the same jar `7f7a4e7b006c…`.
+Throughout, the local suite passed **42/42 on six consecutive full runs** (834.9 s,
+839.7 s, 823.5 s, 814.3 s, 824.3 s, 808.6 s), each starting from a fresh copy of the real
+1.0.1 database migrated live to v4, all on the same jar `7f7a4e7b006c…`. Each run's
+results were committed as it completed, so the sequence is checkable in the history of
+`test-evidence/real-server-results.json` rather than asserted here.
 
 **Environment note.** Late in the cycle the sandbox was restored from a snapshot, which
 dropped the gitignored toolchain, test server and archived databases, and reset the local

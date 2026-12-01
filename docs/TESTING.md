@@ -226,9 +226,11 @@ themselves, so the whole suite runs unattended.
 ### Real-server suite: 42/42
 
 Run on jar `7f7a4e7b006c0834aaae10b454699c197eee3ea2d32233933502f1a29062a593`, schema v4,
-Paper 1.21-99, WorldEdit 7.3.9, two mineflayer bots. **All 42 tests in one invocation,
-834.9 s.** The tests that stop the server (T28, T38) and the failure-injection tests
-(T39–T42) restart it and reconnect both bots themselves, so no manual phasing is needed.
+Paper 1.21-99, WorldEdit 7.3.9, two mineflayer bots. **All 42 tests in one invocation,**
+repeated on **six consecutive full runs** (834.9 s, 839.7 s, 823.5 s, 814.3 s, 824.3 s,
+808.6 s) with no failures in any of them. The tests that stop the server (T28, T38) and
+the failure-injection tests (T39–T42) restart it and reconnect both bots themselves, so
+no manual phasing is needed.
 
 The run started from a **copy of the real 1.0.1 database** (95,278 events, schema v3,
 format-v1 payloads) which the plugin migrated to v4 on startup. Migration, v1/v2 payload
