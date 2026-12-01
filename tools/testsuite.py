@@ -3095,17 +3095,20 @@ def t50():
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     applied_before = scalar("SELECT COALESCE(SUM(applied),0) FROM chr_operation"
                             " WHERE kind = 'RESUME'")
-    pcmd(f"/chronicle resume {op_id} #confirm", wait=4000)
-    time.sleep(3.0)
+    replies = pcmd(f"/chronicle resume {op_id} #confirm", wait=5000)
+    print(f"       [idempotent] resume replies: {replies}")
+    time.sleep(2.0)
 
     eq(scalar("SELECT COUNT(*) FROM chr_operation"), ops_before,
        "a declined resume must not create a second operation")
     eq(scalar("SELECT COALESCE(SUM(applied),0) FROM chr_operation WHERE kind = 'RESUME'"),
        applied_before, "a second resume must not apply anything")
     check(_region_is_air(*geo, ref), "a second resume must not touch the world")
-    log = open(LATEST_LOG, encoding="utf-8", errors="replace").read()
-    check("Only an INTERRUPTED operation can be resumed" in log,
-          "the refusal must be explained to the operator, not silently ignored")
+    # The explanation is a chat reply to the sender, not a log line. Asserting on the log
+    # was looking in the wrong place: the plugin answered correctly and the test could not
+    # see it.
+    check(any("Only an INTERRUPTED operation can be resumed" in m for m in replies),
+          f"the refusal must be explained to the operator, got: {replies}")
 
 
 @test("T51-resume-refuses-conflict")
@@ -3141,13 +3144,18 @@ def t51():
             break
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
-    print(f"       [conflict] resume replies: {pcmd(f'/chronicle resume {op_id} #confirm', wait=5000)}")
+    replies = pcmd(f"/chronicle resume {op_id} #confirm", wait=6000)
+    print(f"       [conflict] resume replies: {replies}")
     time.sleep(2.0)
 
-    log = open(LATEST_LOG, encoding="utf-8", errors="replace").read()
-    check("Refusing to resume" in log,
+    # Chat replies, not log lines: this is what the operator actually sees.
+    check(any("Refusing to resume" in m for m in replies),
           f"a conflicting position must refuse the resume with an explanation."
-          f" operations: {_recent_ops()}")
+          f" replies: {replies} operations: {_recent_ops()}")
+    check(any("minecraft:gold_block" in m for m in replies),
+          f"the refusal must name what the world actually holds: {replies}")
+    check(any("1 conflicts" in m for m in replies),
+          f"exactly the overwritten position must be reported as a conflict: {replies}")
     eq(scalar(f"SELECT state FROM chr_operation WHERE id = {op_id}"), "INTERRUPTED",
        "a refused resume must leave the operation INTERRUPTED, not completed")
     eq(scalar("SELECT COUNT(*) FROM chr_operation"), ops_before,
