@@ -27,6 +27,12 @@
     <sqlite.version>3.41.2.2</sqlite.version>
     <worldedit.version>7.4.2</worldedit.version>
     <junit.version>5.10.2</junit.version>
+    <!-- Reproducible output: fixes the timestamp of every archive entry so the same
+         commit built twice yields the same bytes. Without it the release jar differs
+         from the jar CI ran the integration suite against purely because of build time,
+         and a published checksum could not be tied to the tested artifact. Honoured by
+         maven-jar-plugin and maven-shade-plugin. -->
+    <project.build.outputTimestamp>2026-11-30T00:00:00Z</project.build.outputTimestamp>
   </properties>
 
   <repositories>

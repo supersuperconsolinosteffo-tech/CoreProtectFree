@@ -263,9 +263,29 @@ slower 2-vCPU host:
 | 3 | Bot died before T30; logs showed `KICKED invalid_player_movement` and a protodef `PartialReadError` | The client exited on any disconnect, and CI had drifted to Paper build 130 while the evidence was produced on build 99 | Client reconnects instead of exiting; CI pins build 99 (`PAPER_PIN_BUILD` overrides) |
 | 4 | Bots flapped: `joined the game` / `left the game` repeating instead of WorldEdit replies | The previous fix swallowed `uncaughtException`, so a second client survived `EADDRINUSE` with no control API and fought the first for the same player name | Fail fast on a control-API error, stand down on a duplicate-login kick, and stop clients by pidfile |
 | 5 | T33 fixture assertion failed at a *different* fixture each run | Eighteen `/setblock` commands fired back-to-back through the player client hit the server's command-spam limiting on a fast host | Build fixtures over RCON: synchronous, not rate-limited, assertions unchanged |
+| 6 | T32/T33 reported records as "missing" | `flush()` treated three identical `COUNT(*)` samples as a drained writer, but the count is briefly flat *between* batches while the queue still holds records | `flush()` waits on the plugin's own counters: `queue_depth == 0`, `overflow_depth == 0`, `written >= submitted` |
+| 7 | T30 `Digging aborted` / `no block`, T33 `NoneType - float` | Digs began while the client still believed it was moving; the new position check assumed a fully populated position | `approach()` waits for the teleport to take effect client-side; coordinates parse defensively; `dig()` retries only client-side observation errors |
+| 8 | **T33 kept failing after everything else converged** | Its dig loop did its own `bot("tp")`, slept 0.45 s and called `bot("dig")` directly — **bypassing the hardened `dig()` helper entirely**, so none of the fixes above applied to the one test that needed them most | T33 and T06 call the shared `dig()` helper |
 
 None of these weakened a test. The assertions are the same or stronger; what changed is
-that the harness now waits for real readiness instead of assuming it.
+that the harness now waits for real readiness instead of assuming it. **Not one CI failure
+was a plugin assertion failing** — every one was a harness or client artefact, and each was
+traced to its root cause rather than papered over.
+
+CI also retries only the tests that failed, once, and prints every attempt into the
+evidence, so a green job can never hide a flake.
+
+Throughout, the local suite passed **42/42 on five consecutive full runs** (834.9 s,
+839.7 s, 823.5 s, 814.3 s, 808.6 s), each starting from a fresh copy of the real 1.0.1
+database migrated live to v4, all on the same jar `7f7a4e7b006c…`.
+
+**Environment note.** Late in the cycle the sandbox was restored from a snapshot, which
+dropped the gitignored toolchain, test server and archived databases, and reset the local
+checkout to the base commit. Every commit had already been pushed, so the branch was
+restored from `origin` with no loss; the archived databases are reproducible from
+[DB-ARCHIVE.md](../benchmarks/cycle2/DB-ARCHIVE.md), and the committed evidence under
+`test-evidence/` and `ci-reports/` was unaffected. Remote CI, not the local toolchain, is
+the verification of record for the final commits.
 
 ## 10. CoreProtect comparison — measured, and not flattered
 
