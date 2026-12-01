@@ -88,8 +88,13 @@ Every feature is labelled *implemented + tested*, *implemented untested*, *parti
 
 ## Install
 
-1. Download `Chronicle-1.1.0.jar` from [Releases](../../releases).
+1. Download `Chronicle-1.1.0.jar` from [Releases](../../releases/tag/v1.1.0).
 2. `sha256sum -c Chronicle-1.1.0.jar.sha256`
+
+   Expected: `f2267af7d2b1c102460a4dc93da5e947298125b4e65f69c3f78c0b059ae20e3e`
+   (13,205,927 bytes). Builds are reproducible, so this is **byte-identical to the jar the
+   CI real-server suite passed 39/39 tests against** — not merely a jar built from the same
+   commit. See the [final report](docs/FINAL-REPORT.md#release-integrity--the-published-jar-is-the-tested-jar).
 3. Put it in `plugins/`, start the server.
 4. `/chronicle status`
 5. Grant permissions — **nothing is granted to non-operators by default**.
