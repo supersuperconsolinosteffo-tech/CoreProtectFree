@@ -6,64 +6,64 @@
     "database": "SQLite WAL",
     "engine": "sqlite",
     "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle-1.2.0.jar",
-    "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2"
+    "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06"
   },
   "results": [
     {
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 7417.8,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:48:02Z"
+      "ms": 13880.5,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:27:31Z"
     },
     {
       "test": "T43-fawe-capture-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 21879.0,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:48:02Z"
+      "ms": 21162.7,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:27:31Z"
     },
     {
       "test": "T44-fawe-large-cuboid",
       "status": "PASSED",
       "detail": "",
-      "ms": 32336.0,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:48:02Z"
+      "ms": 30911.2,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:27:31Z"
     },
     {
       "test": "T45-fawe-replace",
       "status": "PASSED",
       "detail": "",
-      "ms": 25436.1,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:48:02Z"
+      "ms": 26295.3,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:27:31Z"
     },
     {
       "test": "T46-fawe-multiplayer-attribution",
       "status": "PASSED",
       "detail": "",
-      "ms": 25263.3,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:48:02Z"
+      "ms": 22905.1,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:27:31Z"
     },
     {
       "test": "T47-fawe-no-double-logging",
       "status": "PASSED",
       "detail": "",
-      "ms": 14697.1,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:48:02Z"
+      "ms": 13464.4,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:27:31Z"
     },
     {
       "test": "T48-fawe-container-safety",
       "status": "PASSED",
       "detail": "",
-      "ms": 46905.4,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:48:02Z"
+      "ms": 41182.4,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:27:31Z"
     }
   ]
 }
