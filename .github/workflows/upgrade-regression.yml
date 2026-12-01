@@ -329,7 +329,7 @@ jobs:
           exit 1
 
   sqlite:
-    name: SQLite
+    name: ${{ matrix.label }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:

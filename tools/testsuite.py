@@ -130,7 +130,7 @@ def pcmd_answer(text, wait=6000, tries=3, port=25580):
 def assert_pipeline_reconciles(when):
     """The durability identity, asserted against the plugin's own counters.
 
-    submitted = written + queued + overflow + in_flight + spilled + dropped
+    submitted = written + queued + overflow + in_flight + spilled + dropped + replay_failed
 
     Every record must be somewhere. A record that is in none of those terms was lost
     silently, which is the failure this identity exists to catch -- it is checked after
@@ -148,7 +148,8 @@ def assert_pipeline_reconciles(when):
             last = c
             total = (c.get("written", 0) + c.get("queue_depth", 0)
                      + c.get("overflow_depth", 0) + c.get("in_flight", 0)
-                     + c.get("spilled", 0) + c.get("dropped", 0))
+                     + c.get("spilled", 0) + c.get("dropped", 0)
+                     + c.get("replay_failed", 0))
             if total == c.get("submitted", -1) and c.get("submitted", 0) >= c.get("written", 0):
                 return c
         time.sleep(0.3)
@@ -838,9 +839,20 @@ def t52():
     r = place("red_wool", (cx, FLOOR_Y, cz), (0, 1, 0))
     check(r.get("ok"), f"place failed: {r}")
     flush()
-    # A newer change by a DIFFERENT actor, so it is outside the u:TestBot selection and
-    # must be detected as a conflict rather than silently overwritten.
-    setblock(cx, cy, cz, "minecraft:blue_wool")
+    # A newer change by a DIFFERENT real player, so it is outside the u:TestBot selection
+    # and must be detected as a conflict rather than silently overwritten. A console
+    # setblock is not a captured player edit and would create no superseding record at all.
+    botb("give", item="minecraft:blue_wool", count=8)
+    time.sleep(0.4)
+    approach_b(cx, cy, cz)
+    # The second player breaks the first player's block and places their own. Both are real
+    # BLOCK events by a different actor at the same coordinates -- a genuine conflict.
+    d = botb("dig", x=cx, y=cy, z=cz, timeout=90)
+    check(wait_server_block(cx, cy, cz, "minecraft:air", timeout=15),
+          f"the second player must really remove the block: {d}")
+    r2 = botb("place", item="blue_wool", rx=cx, ry=cy - 1, rz=cz, fx=0, fy=1, fz=0,
+              timeout=90)
+    check(r2.get("ok"), f"the superseding placement failed: {r2}")
     time.sleep(0.4)
     flush()
     check(server_state_is(cx, cy, cz, "minecraft:blue_wool"),
@@ -3494,7 +3506,7 @@ def t50():
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     applied_before = scalar("SELECT COALESCE(SUM(applied),0) FROM chr_operation"
                             " WHERE kind = 'RESUME'")
-    replies = pcmd(f"/chronicle resume {op_id} #confirm", wait=5000)
+    replies = pcmd_answer(f"/chronicle resume {op_id} #confirm", wait=15000)
     print(f"       [idempotent] resume replies: {replies}")
     time.sleep(2.0)
 
@@ -3545,7 +3557,7 @@ def t51():
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     # A refusal applies nothing, so re-issuing it after a swallowed command is safe.
-    replies = pcmd_answer(f"/chronicle resume {op_id} #confirm", wait=6000)
+    replies = pcmd_answer(f"/chronicle resume {op_id} #confirm", wait=15000)
     print(f"       [conflict] resume replies: {replies}")
     time.sleep(2.0)
 
@@ -3583,17 +3595,24 @@ UP_X, UP_Z = 40000, 1000
 UP_CRASH_X, UP_CRASH_Z = 41000, 1000
 
 
-def _upgrade_row_checksum(where, args):
-    """A checksum over every column of the selected rows, not a row count.
+def _upgrade_row_checksum(ids):
+    """A checksum over every column of exactly the seeded rows, not a row count.
 
     A migration that silently rewrote a payload, a timestamp or a material id would keep
     the row count identical. This hashes the ordered rows so any such change is caught.
+
+    Selection is by id, not by a coordinate box: the bot stands inside the arena, so a box
+    query also picks up its session and interaction records, which legitimately differ
+    across a restart and would make this assertion fail for the wrong reason.
     """
     import hashlib
+    if not ids:
+        return hashlib.sha256().hexdigest(), 0
+    ph = ",".join("?" for _ in ids)
     found = rows("SELECT e.id, e.seq, e.time, e.server, e.world, e.x, e.y, e.z, e.actor,"
                  " e.category, e.action, e.mat_before, e.mat_after, e.amount, e.slot,"
                  " e.cause, e.payload, e.op, e.reverted FROM chr_event e"
-                 f" WHERE {where} ORDER BY e.id", args)
+                 f" WHERE e.id IN ({ph}) ORDER BY e.id", tuple(ids))
     h = hashlib.sha256()
     for r in found:
         for k in ("id", "seq", "time", "server", "world", "x", "y", "z", "actor",
@@ -3651,10 +3670,17 @@ def u01():
     check(r.get("ok"), f"seed sign placement failed: {r}")
     flush()
 
-    where = "e.seq > ? AND e.x BETWEEN ? AND ? AND e.z BETWEEN ? AND ?"
-    args = (before, bx, bx + 15, bz, bz + 15)
-    digest, count = _upgrade_row_checksum(where, args)
+    seeded_ids = [r["id"] for r in rows(
+        "SELECT e.id FROM chr_event e WHERE e.seq > ? AND e.x BETWEEN ? AND ?"
+        " AND e.z BETWEEN ? AND ? ORDER BY e.id", (before, bx, bx + 15, bz, bz + 15))]
+    digest, count = _upgrade_row_checksum(seeded_ids)
     check(count >= 8, f"the seed must produce real history, got {count} rows")
+    installed = [f for f in os.listdir(os.path.join(SERVER, "plugins"))
+                 if "chronicle" in f.lower() and f.endswith(".jar")]
+    check(len(installed) == 1, f"exactly one Chronicle jar must be installed: {installed}")
+    import hashlib
+    seed_sha = hashlib.sha256(open(os.path.join(SERVER, "plugins", installed[0]),
+                                   "rb").read()).hexdigest()
     schema = scalar("SELECT v FROM chr_meta WHERE k = 'schema_version'")
     ops = rows("SELECT id, kind, state, applied, conflicts FROM chr_operation ORDER BY id")
     marker = {
@@ -3668,6 +3694,9 @@ def u01():
         "seq_before": before,
         "row_checksum": digest,
         "row_count": count,
+        "event_ids": seeded_ids,
+        "seed_jar": installed[0],
+        "seed_jar_sha256": seed_sha,
         "operations": ops,
         "world_after_seed": {f"{p[0]},{p[1]},{p[2]}": "minecraft:purpur_block" for p in placed},
     }
@@ -3693,8 +3722,9 @@ def u10():
     m = _upgrade_marker()
     plugins = os.path.join(SERVER, "plugins")
     old = [f for f in os.listdir(plugins)
-           if f.startswith("Chronicle-") and f.endswith(".jar")]
-    check(old, "the old build must be installed before it can be replaced")
+           if "chronicle" in f.lower() and f.endswith(".jar")]
+    check(old, f"the old build must be installed before it can be replaced: "
+               f"{os.listdir(plugins)}")
     stop_server()
     stop_bots()
     for f in old:
@@ -3711,11 +3741,19 @@ def u10():
     text = log_text()
     enabled = re.findall(r"Chronicle (\S+) enabled", text)
     check(enabled, f"the new build never reported itself enabled: {text[-2000:]}")
-    version = enabled[-1]
-    check(version != m["seed_version"],
-          f"the running build must differ from the seed build {m['seed_version']},"
-          f" got {version}")
-    print(f"       [upgrade] {m['seed_version']} -> {version} over the same database")
+    # The build is identified by its digest, not by its version string: the version is
+    # bumped at release time, so two different builds can legitimately both report 1.2.0.
+    import hashlib
+    now = [f for f in os.listdir(plugins)
+           if "chronicle" in f.lower() and f.endswith(".jar")]
+    eq(len(now), 1, f"exactly one Chronicle jar must remain installed: {now}")
+    new_sha = hashlib.sha256(open(os.path.join(plugins, now[0]), "rb").read()).hexdigest()
+    check(new_sha != m["seed_jar_sha256"],
+          f"the installed build must differ from the seed build: {new_sha}")
+    eq(new_sha, hashlib.sha256(open(new_jar, "rb").read()).hexdigest(),
+       "the installed build must be exactly the new artifact")
+    print(f"       [upgrade] {m['seed_jar_sha256'][:16]} -> {new_sha[:16]}"
+          f" over the same database (plugin reports {enabled[-1]})")
 
 
 def _upgrade_marker():
@@ -3729,19 +3767,16 @@ def _upgrade_marker():
 def u02():
     """The new build must open the old database without rewriting a single byte of history."""
     m = _upgrade_marker()
-    bx, bz = m["arena"]
     schema = scalar("SELECT v FROM chr_meta WHERE k = 'schema_version'")
     eq(schema, m["schema_version"],
        "the schema version must be what the migration guard decided, not silently bumped")
-    digest, count = _upgrade_row_checksum(
-        "e.seq > ? AND e.x BETWEEN ? AND ? AND e.z BETWEEN ? AND ?",
-        (m["seq_before"], bx, bx + 15, bz, bz + 15))
+    digest, count = _upgrade_row_checksum(m["event_ids"])
     eq(count, m["row_count"], "no seeded row may be lost or duplicated by the upgrade")
     eq(digest, m["row_checksum"],
        "every column of every seeded row must be byte-identical after the upgrade")
     # The rows must still be readable through the plugin's own decoder, not just present.
-    found = events("e.seq > ? AND e.x BETWEEN ? AND ? AND e.z BETWEEN ? AND ?",
-                   (m["seq_before"], bx, bx + 15, bz, bz + 15))
+    ph = ",".join("?" for _ in m["event_ids"])
+    found = events(f"e.id IN ({ph})", tuple(m["event_ids"]))
     decoded_rows = [decoded(f) for f in found]
     check(all(isinstance(d, dict) for d in decoded_rows),
           "pre-upgrade payloads must still decode with the current codec")
@@ -3783,16 +3818,11 @@ def u03():
 def u04():
     """A second start over the upgraded database must be a no-op, not a second migration."""
     m = _upgrade_marker()
-    bx, bz = m["arena"]
-    digest_before, count_before = _upgrade_row_checksum(
-        "e.seq > ? AND e.x BETWEEN ? AND ? AND e.z BETWEEN ? AND ?",
-        (m["seq_before"], bx, bx + 15, bz, bz + 15))
+    digest_before, count_before = _upgrade_row_checksum(m["event_ids"])
     restart_server()
     schema = scalar("SELECT v FROM chr_meta WHERE k = 'schema_version'")
     eq(schema, m["schema_version"], "a restart must not change the schema version again")
-    digest_after, count_after = _upgrade_row_checksum(
-        "e.seq > ? AND e.x BETWEEN ? AND ? AND e.z BETWEEN ? AND ?",
-        (m["seq_before"], bx, bx + 15, bz, bz + 15))
+    digest_after, count_after = _upgrade_row_checksum(m["event_ids"])
     eq(count_after, count_before, "a restart must not add or remove seeded rows")
     eq(digest_after, digest_before, "a restart must not rewrite seeded history")
     text = log_text()

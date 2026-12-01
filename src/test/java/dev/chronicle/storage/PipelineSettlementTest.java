@@ -53,11 +53,17 @@ class PipelineSettlementTest {
         return e;
     }
 
-    /** submitted = written + queued + overflow + inFlight + spilled + dropped. */
+    /**
+     * submitted = written + queued + overflow + inFlight + spilled + dropped + replayFailed.
+     *
+     * <p>{@code replayFailed} is a terminal outcome of its own: the record was not
+     * re-inserted, and the kept archive is its only copy. Omitting it from the sum would
+     * make a failed replay look like 50 records vanishing.</p>
+     */
     private static void assertReconciles(LoggingPipeline p, String when) {
         assertEquals(p.submittedCount(),
                 p.writtenCount() + p.queueDepth() + p.overflowDepth() + p.inFlightCount()
-                        + p.spilledCount() + p.droppedCount(),
+                        + p.spilledCount() + p.droppedCount() + p.replayFailedCount(),
                 "the accounting invariant must hold " + when);
     }
 
@@ -208,7 +214,8 @@ class PipelineSettlementTest {
         assertTrue(p.awaitIdle(60_000), "the pipeline must drain after resuming");
         assertReconciles(p, "after a pause/resume episode under load");
         assertEquals(p.submittedCount(),
-                p.writtenCount() + p.spilledCount() + p.droppedCount(),
+                p.writtenCount() + p.spilledCount() + p.droppedCount()
+                        + p.replayFailedCount(),
                 "every record must be written, spilled or explicitly dropped -- never lost"
                         + " between the queue and the writer");
         p.close();

@@ -18,9 +18,43 @@ editing the same block: A places gold, B places iron, A places diamond.
 
 ## Conflicts
 
-A record conflicts when a **later, un-reverted, reversible event at the same location**
-exists outside the current selection. In other words: someone else changed this block
-after the thing you are undoing.
+A record conflicts when a **later, un-reverted event at the same location that changes the
+same kind of thing** exists outside the current selection. In other words: someone else
+changed this block after the thing you are undoing.
+
+### Same coordinates are not the same thing
+
+A position holds a block. It is also where an entity happens to be standing, and where a
+player's session is recorded when they log in. Comparing on coordinates alone made unrelated
+happenings block a rollback.
+
+This was measured, not theorised. A 27,648-block rollback on a real Paper server applied
+27,645 blocks. The three unapplied positions each had a newer `category=ENTITY` record:
+`cause=suffocation` and `cause=split`, actors `#suffocation` and `#transform`, because the
+test client suffocated inside the wall it had just built. The wall was never in dispute.
+
+`ConflictDomain` now decides what actually supersedes what:
+
+| Target | Superseded by |
+|---|---|
+| block, sign | block, sign (sign text lives on the block) |
+| container transaction | container transaction, block, sign: replacing the container really does invalidate an earlier deposit |
+| inventory | inventory |
+| entity | entity |
+
+A later **block** change at the same position still conflicts exactly as before. The rule
+only removes false positives; it does not relax the guard. `ConflictDomainTest` pins both
+directions, including the negative controls that would fail if the guard had been removed
+rather than corrected.
+
+### Skipped records are always reported
+
+Everything the planner excludes (conflicts, already-reverted records, missing worlds,
+unsupported categories) is carried into the operation's final `skipped` and `conflicts`
+counters and into the completion message. Previously only the applier's own counters were
+reported, so an operation could finish with `skipped=0 conflicts=0` while matched records had
+been left untouched. That read as full success. **T52** asserts the counters and the message
+against a real superseding edit by a second player.
 
 | Policy | Behaviour | Permission |
 |---|---|---|
@@ -29,6 +63,7 @@ after the thing you are undoing.
 | `OVERWRITE` | Apply anyway, destroying the newer change | `chronicle.overwrite` **and** `#confirm` |
 
 **T07** verifies SKIP. **T25** verifies OVERWRITE is refused without the permission.
+**T52** verifies a skipped conflict is counted and reported.
 
 ## Previews
 

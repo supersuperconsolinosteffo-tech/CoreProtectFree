@@ -181,11 +181,13 @@ incremented inside the write loop, so a failing close — what a full disk does 
 same records counted as both saved and lost. The invariant the counters now satisfy is:
 
 ```
-submitted = written + queued + inFlight + spilled + dropped
+submitted = written + queued + inFlight + spilled + dropped + replayFailed
 ```
 
-with `spilled` meaning "durable in the spill file, awaiting replay" and `dropped` meaning
-"could not be saved anywhere, and the operator was told". This costs nothing in a healthy
+with `spilled` meaning "durable in the spill file, awaiting replay", `dropped` meaning
+"could not be saved anywhere, and the operator was told", and `replayFailed` meaning "a
+replay could not re-insert it; the kept archive is its only copy". Every terminal category
+belongs in the sum — omitting one makes its records look as though they vanished. This costs nothing in a healthy
 run: `appendSpill` is only reached after a batch has failed three times or the queue has
 overflowed.
 

@@ -166,6 +166,11 @@ public final class RecoveryEngine {
             if (!REVERSIBLE.contains(other.category())) {
                 continue;
             }
+            // Same coordinates are not the same thing. An entity dying where a block was
+            // placed does not supersede the block; only a change to the same domain does.
+            if (!ConflictDomain.supersedes(target.category(), other.category())) {
+                continue;
+            }
             return other;
         }
         return null;
