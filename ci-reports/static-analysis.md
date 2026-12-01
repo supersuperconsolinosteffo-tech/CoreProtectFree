@@ -1,14 +1,14 @@
 # Static analysis evidence
 
-Run: 46748157904  Commit: 8f6f0e831b48bef21be528a06124052627488177
+Run: 46754106947  Commit: e58c70fd2d4a088f6af468fb4659db4d2115f7a6
 Tool: SpotBugs 4.8.6.4, effort=Max, threshold=Low
 
-- Total findings: **326**
+- Total findings: **325**
 
 ## Findings by category
 
 ```
-    123 category="BAD_PRACTICE"
+    121 category="BAD_PRACTICE"
      89 category="MALICIOUS_CODE"
      66 category="STYLE"
      59 category="SECURITY"
@@ -38,7 +38,6 @@ Tool: SpotBugs 4.8.6.4, effort=Max, threshold=Low
       1 type="UC_USELESS_OBJECT"
       1 type="UC_USELESS_CONDITION"
       1 type="RV_RETURN_VALUE_IGNORED_NO_SIDE_EFFECT"
-      1 type="RV_RETURN_VALUE_IGNORED_BAD_PRACTICE"
       1 type="DE_MIGHT_IGNORE"
       1 type="DB_DUPLICATE_BRANCHES"
 ```
@@ -47,5 +46,5 @@ Tool: SpotBugs 4.8.6.4, effort=Max, threshold=Low
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<BugCollection sequence='0' release='' analysisTimestamp='1796160198155' version='4.8.6' timestamp='1796160181640'><Project projectName='Chronicle'><Jar>/home/runner/work/CoreProtectFree/CoreProtectFree/target/classes</Jar><AuxClasspathEntry>/home/runner/.m2/repository/io/papermc/paper/paper-api/1.21-R0.1-SNAPSHOT/paper-api-1.21-R0.1-SNAPSHOT.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/net/md-5/bungeecord-chat/1.20-R0.2-deprecated+build.18/bungeecord-chat-1.20-R0.2-deprecated+build.18.jar</AuxC
+<BugCollection sequence='0' release='' analysisTimestamp='1796162149865' version='4.8.6' timestamp='1796162129293'><Project projectName='Chronicle'><Jar>/home/runner/work/CoreProtectFree/CoreProtectFree/target/classes</Jar><AuxClasspathEntry>/home/runner/.m2/repository/io/papermc/paper/paper-api/1.21-R0.1-SNAPSHOT/paper-api-1.21-R0.1-SNAPSHOT.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/net/md-5/bungeecord-chat/1.20-R0.2-deprecated+build.18/bungeecord-chat-1.20-R0.2-deprecated+build.18.jar</AuxC
 ```
