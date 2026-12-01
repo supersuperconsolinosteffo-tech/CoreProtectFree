@@ -543,8 +543,7 @@ def t06():
     eq(world_block(bx, by, bz), "iron_block", "B replaced with iron")
 
     # A breaks iron and places diamond.
-    approach(bx, by, bz)
-    r = bot("dig", x=bx, y=by, z=bz, timeout=90)
+    r = dig(bx, by, bz)
     check(r.get("ok"), f"A dig iron failed: {r}")
     time.sleep(0.3)
     approach(bx, by, bz)
@@ -1625,9 +1624,11 @@ def t33():
 
     before = max_seq()
     for x, y, z, state, material, default in positions:
-        bot("tp", x=x + 0.5, y=FLOOR_Y + 1, z=z + 2.5)
-        time.sleep(0.45)
-        r = bot("dig", x=x, y=y, z=z)
+        # Use the shared dig() helper. This loop previously did its own teleport, slept
+        # a fixed 0.45s and called the client directly, so it bypassed both the
+        # position-settle wait and the transient-error retry -- which is why T33 kept
+        # failing in CI with 'Digging aborted' after every other test had converged.
+        r = dig(x, y, z)
         check(r.get("ok"), f"dig failed at {x},{y},{z}: {r}")
         time.sleep(0.25)
     flush()
