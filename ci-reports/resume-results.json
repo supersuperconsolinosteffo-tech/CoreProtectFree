@@ -12,41 +12,41 @@
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 7003.8,
+      "ms": 13290.3,
       "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
-      "recorded_at": "2026-12-01T16:09:34Z"
+      "recorded_at": "2026-12-01T16:21:09Z"
     },
     {
       "test": "T49-note",
       "status": "PASSED",
-      "detail": "operation 1: 9408 planned rows, 768 applied, 8640 pending at the moment of resume",
+      "detail": "operation 1: 27648 planned rows, 768 applied, 26880 pending at the moment of resume",
       "ms": 0,
       "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
-      "recorded_at": "2026-12-01T16:09:34Z"
+      "recorded_at": "2026-12-01T16:21:09Z"
     },
     {
       "test": "T49-resume-after-crash",
       "status": "FAILED",
-      "detail": "the applier never reached RUNNING with applied journal records; the kill would not test resume. operations: #1 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796140986786 w:world r:56 a:[block]'",
-      "ms": 158898.9,
+      "detail": "the rollback command was never accepted: ['[Chronicle] Planning rollback...']",
+      "ms": 17966.4,
       "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
-      "recorded_at": "2026-12-01T16:14:50Z"
+      "recorded_at": "2026-12-01T16:21:49Z"
     },
     {
       "test": "T50-resume-idempotent",
       "status": "FAILED",
       "detail": "T49 must have completed a resume for this test to mean anything",
-      "ms": 35.4,
+      "ms": 1058.6,
       "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
-      "recorded_at": "2026-12-01T16:14:50Z"
+      "recorded_at": "2026-12-01T16:21:49Z"
     },
     {
       "test": "T51-resume-refuses-conflict",
       "status": "FAILED",
-      "detail": "the applier never reached RUNNING with applied journal records; the kill would not test resume. operations: #1 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796140986786 w:world r:56 a:[block]'",
-      "ms": 156473.4,
+      "detail": "the rollback command was never accepted: ['[Chronicle] Planning rollback...']",
+      "ms": 21394.5,
       "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
-      "recorded_at": "2026-12-01T16:14:50Z"
+      "recorded_at": "2026-12-01T16:21:49Z"
     }
   ]
 }
