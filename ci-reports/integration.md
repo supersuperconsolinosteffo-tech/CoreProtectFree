@@ -1,6 +1,6 @@
 # Real-server integration evidence
 
-Run: 46610438706  Commit: 39ffca77272cd9d58f7a2cde1e2e86efc9c36c5e
+Run: 46614303329  Commit: 2557aa617cc5b90aba51bd9a7987af26acfd27b2
 Paper: 1.21 build 130
 
 ```
@@ -8,60 +8,48 @@ Chronicle real-server suite: 39 tests
 server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
 bot=http://127.0.0.1:25580
 ------------------------------------------------------------------------
-[PASS] T01-block-place-capture (7408ms)
-[PASS] T02-block-break-capture (2678ms)
-[PASS] T03-blockstate-fidelity (4543ms)
-[PASS] T04-rollback-basic (10591ms)
-[PASS] T05-restore-basic (6529ms)
-[PASS] T07-conflict-skip-policy (11310ms)
-[PASS] T08-container-transactions (7455ms)
-[PASS] T09-lookup-filters (27ms)
-[PASS] T10-undo-journal (17106ms)
-[PASS] T11-sign-text (4650ms)
-[PASS] T12-multiblock-door (3539ms)
-[PASS] T13-integrity-verify (3069ms)
-[PASS] T14-checkpoint-roundtrip (15953ms)
-[PASS] T15-permission-separation (3297ms)
-[PASS] T16-dashboard-security (26ms)
-[PASS] T17-i18n-completeness (31ms)
-[PASS] T18-italian-locale-live (3618ms)
-[PASS] T19-inventory-restore (2157ms)
-[PASS] T21-multi-click-no-double-count (5159ms)
-[PASS] T22-worldedit-integration (16704ms)
-[PASS] T24-hash-chain-tamper-detection (9885ms)
-[PASS] T25-overwrite-permission-gate (3790ms)
-[PASS] T26-purge-safety (6060ms)
-[PASS] T27-unbounded-query-refusal (2033ms)
-[PASS] T28-crash-recovery (64313ms)
-[PASS] T29-recovery-after-crash (17255ms)
-[PASS] T32-undo-inventory-owner-not-requester (33947ms)
-[PASS] T31-version-subcommand (88ms)
-[FAIL] T30-multiblock-partner-capture (56131ms)
-       door dig failed: {'id': 84, 'ok': False, 'error': 'no block'}
-[FAIL] T33-nondefault-blockstate-fidelity-and-rollback (176244ms)
-       dig failed at 348,-59,320: {'ok': False, 'error': 'no block (dig did not change the world)'}
-[PASS] T34-payload-format-coexistence (60ms)
-[PASS] T35-burst-no-loss-and-ordering (35714ms)
-[PASS] T36-concurrent-actors-attribution (32432ms)
-[PASS] T37-perf-counters-reconcile (495ms)
-       queue depth at stop=0 peak=2720 spill_bytes=0
-[PASS] T38-shutdown-under-load-durability (65478ms)
-[PASS] T39-db-unavailable-spill-and-replay (162997ms)
-[PASS] T40-worker-exception-spill-and-replay (69849ms)
-[PASS] T41-disk-full-fails-visibly (79415ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (82234ms)
+[PASS] T01-block-place-capture (6974ms)
+[PASS] T02-block-break-capture (2699ms)
+[PASS] T03-blockstate-fidelity (4538ms)
+[PASS] T04-rollback-basic (10629ms)
+[PASS] T05-restore-basic (6536ms)
+[PASS] T07-conflict-skip-policy (11330ms)
+[PASS] T08-container-transactions (7476ms)
+[PASS] T09-lookup-filters (35ms)
+[PASS] T10-undo-journal (17117ms)
+[PASS] T11-sign-text (4661ms)
+[PASS] T12-multiblock-door (3587ms)
+[PASS] T13-integrity-verify (3067ms)
+[PASS] T14-checkpoint-roundtrip (15967ms)
+[PASS] T15-permission-separation (3341ms)
+[PASS] T16-dashboard-security (31ms)
+[PASS] T17-i18n-completeness (36ms)
+[PASS] T18-italian-locale-live (3625ms)
+[PASS] T19-inventory-restore (2164ms)
+[PASS] T21-multi-click-no-double-count (5172ms)
+[PASS] T22-worldedit-integration (16493ms)
+[PASS] T24-hash-chain-tamper-detection (9659ms)
+[PASS] T25-overwrite-permission-gate (3809ms)
+[PASS] T26-purge-safety (6066ms)
+[PASS] T27-unbounded-query-refusal (2030ms)
+[PASS] T28-crash-recovery (69399ms)
+[PASS] T29-recovery-after-crash (17506ms)
+[PASS] T32-undo-inventory-owner-not-requester (31445ms)
+[PASS] T31-version-subcommand (98ms)
+[PASS] T30-multiblock-partner-capture (14765ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (58164ms)
+[PASS] T34-payload-format-coexistence (35ms)
+[PASS] T35-burst-no-loss-and-ordering (35789ms)
+[PASS] T36-concurrent-actors-attribution (32532ms)
+[PASS] T37-perf-counters-reconcile (515ms)
+       queue depth at stop=0 peak=2956 spill_bytes=0
+[PASS] T38-shutdown-under-load-durability (70249ms)
+[PASS] T39-db-unavailable-spill-and-replay (167714ms)
+[PASS] T40-worker-exception-spill-and-replay (72135ms)
+[PASS] T41-disk-full-fails-visibly (82761ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (86418ms)
 ------------------------------------------------------------------------
-39/41 passed in 1024.3s
-results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (41 total recorded)
-retrying failed tests: T30 T33
-Chronicle real-server suite: 2 tests
-server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
-bot=http://127.0.0.1:25580
-------------------------------------------------------------------------
-[PASS] T30-multiblock-partner-capture (20824ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (61286ms)
-------------------------------------------------------------------------
-2/2 passed in 82.1s
+41/41 passed in 886.6s
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (41 total recorded)
 ```
 
@@ -72,7 +60,7 @@ v20.20.2
 10.8.2
 
 npm error Invalid name: ".testbot"
-npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-01T08_49_39_570Z-debug-0.log
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-01T09_13_57_832Z-debug-0.log
 npm warn deprecated lodash.get@4.4.2: This package is deprecated. Use the optional chaining (?.) operator instead.
 npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
 npm warn deprecated uuid@10.0.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
@@ -89,22 +77,22 @@ mineflayer loads OK
 pinned build 99 unavailable; falling back to latest stable
 v3 build=130 url=https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5/paper-1.21-130.jar
 .testserver/paper.jar: OK
--rw-r--r-- 1 runner runner 49049109 Dec  1 08:49 .testserver/paper.jar
+-rw-r--r-- 1 runner runner 49049109 Dec  1 09:13 .testserver/paper.jar
 ```
 
 ## Server log (Chronicle lines)
 
 ```
-[08:49:58 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.1.0.jar'...
-[08:50:01 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.1.0.jar' in 2923ms.
+[09:14:22 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.1.0.jar'...
+[09:14:25 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.1.0.jar' in 3409ms.
  - Chronicle (1.1.0), WorldEdit (7.3.9+6959-7adf70b)
-[08:50:14 INFO]: [Chronicle] Loading server plugin Chronicle v1.1.0
-[08:50:24 INFO]: [Chronicle] Enabling Chronicle v1.1.0
-[08:50:25 INFO]: [Chronicle] Chronicle schema created at version 4 (SQLITE)
-[08:50:25 INFO]: [Chronicle] WorldEdit integration attached.
-[08:50:25 INFO]: [Chronicle] Chronicle 1.1.0 enabled in 500ms (backend=sqlite, server-id=server-1, locale=en_US)
-[08:52:25 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
-[08:52:27 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[09:14:39 INFO]: [Chronicle] Loading server plugin Chronicle v1.1.0
+[09:14:50 INFO]: [Chronicle] Enabling Chronicle v1.1.0
+[09:14:50 INFO]: [Chronicle] Chronicle schema created at version 4 (SQLITE)
+[09:14:51 INFO]: [Chronicle] WorldEdit integration attached.
+[09:14:51 INFO]: [Chronicle] Chronicle 1.1.0 enabled in 585ms (backend=sqlite, server-id=server-1, locale=en_US)
+[09:16:51 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[09:16:53 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
 ```
 
 ## Restarts performed by the suite (T28/T38/T39-T42)
@@ -113,43 +101,43 @@ v3 build=130 url=https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03c
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.LoggingPipeline.writerLoop(LoggingPipeline.java:189) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.EventStore.lambda$insertBatch$2(EventStore.java:297) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.Database.write(Database.java:116) ~[Chronicle-1.1.0.jar:?]
-[09:06:51 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[09:28:58 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 3 records to disk
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.Database.write(Database.java:121) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.LoggingPipeline.flushBatch(LoggingPipeline.java:216) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.LoggingPipeline.writerLoop(LoggingPipeline.java:189) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.EventStore.lambda$insertBatch$2(EventStore.java:297) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.Database.write(Database.java:116) ~[Chronicle-1.1.0.jar:?]
-[09:06:51 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 2 records to disk
+[09:28:58 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.Database.write(Database.java:121) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.LoggingPipeline.flushBatch(LoggingPipeline.java:216) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.LoggingPipeline.writerLoop(LoggingPipeline.java:189) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.EventStore.lambda$insertBatch$2(EventStore.java:297) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.Database.write(Database.java:116) ~[Chronicle-1.1.0.jar:?]
-[09:06:52 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[09:28:59 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.Database.write(Database.java:121) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.LoggingPipeline.flushBatch(LoggingPipeline.java:216) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.LoggingPipeline.writerLoop(LoggingPipeline.java:189) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.EventStore.lambda$insertBatch$2(EventStore.java:297) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.Database.write(Database.java:116) ~[Chronicle-1.1.0.jar:?]
-[09:06:53 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[09:28:59 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.Database.write(Database.java:121) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.LoggingPipeline.flushBatch(LoggingPipeline.java:216) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.LoggingPipeline.writerLoop(LoggingPipeline.java:189) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.EventStore.lambda$insertBatch$2(EventStore.java:297) ~[Chronicle-1.1.0.jar:?]
 	at Chronicle-1.1.0.jar/dev.chronicle.storage.Database.write(Database.java:116) ~[Chronicle-1.1.0.jar:?]
-[09:06:55 INFO]: [Chronicle] Disabling Chronicle v1.1.0
-[09:06:55 INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[09:29:00 INFO]: [Chronicle] Disabling Chronicle v1.1.0
+[09:29:00 INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.1.0), WorldEdit (7.3.9+6959-7adf70b)
-[09:07:17 INFO]: [Chronicle] Loading server plugin Chronicle v1.1.0
-[09:07:23 INFO]: [Chronicle] Enabling Chronicle v1.1.0
-[09:07:24 INFO]: [Chronicle] [Chronicle] replayed 343 spilled records; archive kept at overflow.spill.replayed-1796116044083
-[09:07:24 INFO]: [Chronicle] Recovered 343 records from the overflow spill file.
-[09:07:24 INFO]: [Chronicle] WorldEdit integration attached.
-[09:07:24 INFO]: [Chronicle] Chronicle 1.1.0 enabled in 748ms (backend=sqlite, server-id=server-1, locale=en_US)
+[09:29:24 INFO]: [Chronicle] Loading server plugin Chronicle v1.1.0
+[09:29:31 INFO]: [Chronicle] Enabling Chronicle v1.1.0
+[09:29:31 INFO]: [Chronicle] [Chronicle] replayed 375 spilled records; archive kept at overflow.spill.replayed-1796117371743
+[09:29:31 INFO]: [Chronicle] Recovered 375 records from the overflow spill file.
+[09:29:32 INFO]: [Chronicle] WorldEdit integration attached.
+[09:29:32 INFO]: [Chronicle] Chronicle 1.1.0 enabled in 1395ms (backend=sqlite, server-id=server-1, locale=en_US)
 ```
 
 ## Failure-injection evidence
@@ -158,7 +146,7 @@ T39-T42 deliberately break the database and the spill sink. The SEVERE
 lines below are the expected, required reaction, not a defect:
 
 ```
-[09:07:24] [Server thread/INFO]: [Chronicle] [Chronicle] replayed 343 spilled records; archive kept at overflow.spill.replayed-1796116044083
+[09:29:31] [Server thread/INFO]: [Chronicle] [Chronicle] replayed 375 spilled records; archive kept at overflow.spill.replayed-1796117371743
 ```
 
 ## Bot client logs
@@ -217,113 +205,110 @@ Error: connect ECONNREFUSED 127.0.0.1:25565
 [bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
 [bot] END socketClosed
 --- .testbot/bot-25580.out ---
-@@{"id":49,"ok":true}
-[bot] CHAT Teleported TestBot to 350.500000, -59.000000, 322.500000
-@@{"id":50,"ok":true,"pos":{"x":350.5,"y":-60,"z":322.5}}
-@@{"id":51,"ok":true,"pos":{"x":350.5,"y":-60,"z":322.5},"health":20,"food":20}
-@@{"id":52,"ok":true,"name":"oak_stairs"}
-@@{"id":53,"ok":true}
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT Teleported TestBot to 346.500000, -59.000000, 324.500000
-@@{"id":54,"ok":true,"pos":{"x":346.5,"y":-60,"z":324.5}}
-[bot] CHAT [Chronicle] Planning rollback...
-[bot] CHAT [Chronicle] Plan: rollback: 6 to apply
-[bot] CHAT [Chronicle]   block: 6
-[bot] CHAT [Chronicle] Operation 12 started (6 changes queued).
-[bot] CHAT [Chronicle] Operation 12 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 12
-@@{"id":55,"ok":true,"messages":["[Chronicle] Planning rollback...","[Chronicle] Plan: rollback: 6 to apply","[Chronicle]   block: 6","[Chronicle] Operation 12 started (6 changes queued).","[Chronicle] Operation 12 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 12"]}
+[bot] CHAT TestBot joined the game
+[bot] spawned at (32000.5, -60, 1010.5)
+@@{"id":1,"ok":true,"ready":true,"pos":{"x":32000.5,"y":-60,"z":1010.5}}
+@@{"id":2,"ok":true,"ready":true,"pos":{"x":32000.5,"y":-60,"z":1010.5}}
+[bot] CHAT TestBotB joined the game
+[bot] CHAT [Rcon: Changed the block at 32012, -60, 1000]
+[bot] CHAT [Rcon: Changed the block at 32013, -60, 1000]
+[bot] CHAT [Rcon: Changed the block at 32014, -60, 1000]
+[bot] CHAT Gave 8 [Purpur Block] to TestBot
+@@{"id":3,"ok":true}
+[bot] CHAT Teleported TestBot to 32012.500000, -59.000000, 1002.500000
+@@{"id":4,"ok":true,"pos":{"x":32012.5,"y":-60,"z":1002.5}}
+@@{"id":5,"ok":true,"pos":{"x":32012.5,"y":-60,"z":1002.5},"health":20,"food":20}
+@@{"id":6,"ok":true,"name":"air"}
+@@{"id":7,"ok":true}
+[bot] CHAT Teleported TestBot to 32013.500000, -59.000000, 1002.500000
+@@{"id":8,"ok":true,"pos":{"x":32013.5,"y":-60,"z":1002.5}}
+@@{"id":9,"ok":true,"pos":{"x":32013.5,"y":-60,"z":1002.5},"health":20,"food":20}
+@@{"id":10,"ok":true,"name":"air"}
+@@{"id":11,"ok":true}
+[bot] CHAT Teleported TestBot to 32014.500000, -59.000000, 1002.500000
+@@{"id":12,"ok":true,"pos":{"x":32014.5,"y":-60,"z":1002.5}}
+@@{"id":13,"ok":true,"pos":{"x":32014.5,"y":-60,"z":1002.5},"health":20,"food":20}
+@@{"id":14,"ok":true,"name":"air"}
+@@{"id":15,"ok":true}
 --- .testbot/bot-25581.out ---
-[bot] CHAT [Rcon: Changed the block at 342, -59, 320]
-[bot] CHAT [Rcon: Changed the block at 344, -59, 320]
-[bot] CHAT [Rcon: Changed the block at 346, -59, 320]
-[bot] CHAT [Rcon: Changed the block at 348, -59, 320]
-[bot] CHAT [Rcon: Changed the block at 348, -59, 320]
-[bot] CHAT [Rcon: Changed the block at 350, -59, 320]
-[bot] CHAT [Rcon: Changed the block at 350, -59, 320]
-[bot] CHAT [TestBot: Teleported TestBot to 340.500000, -59.000000, 322.500000]
-[bot] CHAT [TestBot: Teleported TestBot to 342.500000, -59.000000, 322.500000]
-[bot] CHAT [TestBot: Teleported TestBot to 344.500000, -59.000000, 322.500000]
-[bot] CHAT [TestBot: Teleported TestBot to 346.500000, -59.000000, 322.500000]
-[bot] CHAT [TestBot: Teleported TestBot to 348.500000, -59.000000, 322.500000]
-[bot] CHAT [TestBot: Teleported TestBot to 350.500000, -59.000000, 322.500000]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [Rcon: Changed the block at 330, -59, 330]
-[bot] CHAT [TestBot: Teleported TestBot to 346.500000, -59.000000, 324.500000]
+[bot] END socketClosed
+[bot] control API on 25581
+[bot] login as TestBotB
+PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
+    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
+    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
+    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
+    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
+    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
+[bot] CHAT TestBotB joined the game
+[bot] spawned at (27024.428998912284, -59.72481598955059, 1034.070830231354)
+@@{"id":1,"ok":true,"ready":true,"pos":{"x":27024.428998912284,"y":-60,"z":1034.070830231354}}
+@@{"id":2,"ok":true,"ready":true,"pos":{"x":27024.428998912284,"y":-60,"z":1034.070830231354}}
+[bot] CHAT [Rcon: Changed the block at 32012, -60, 1000]
+[bot] CHAT [Rcon: Changed the block at 32013, -60, 1000]
+[bot] CHAT [Rcon: Changed the block at 32014, -60, 1000]
+[bot] CHAT [TestBot: Gave 8 [Purpur Block] to TestBot]
+[bot] CHAT [TestBot: Teleported TestBot to 32012.500000, -59.000000, 1002.500000]
+[bot] CHAT [TestBot: Teleported TestBot to 32013.500000, -59.000000, 1002.500000]
+[bot] CHAT [TestBot: Teleported TestBot to 32014.500000, -59.000000, 1002.500000]
 ```
 
 ## Player connections (server view)
 
 ```
-[09:07:28] [Server thread/INFO]: TestBot joined the game
-[09:07:28] [Server thread/INFO]: TestBot[/127.0.0.1:45422] logged in with entity id 145 at ([world]32000.5, -60.0, 1010.5)
-[09:07:32] [Server thread/INFO]: TestBotB joined the game
-[09:07:32] [Server thread/INFO]: TestBotB[/127.0.0.1:53604] logged in with entity id 192 at ([world]27024.5, -60.0, 1034.5)
+[09:29:35] [Server thread/INFO]: TestBot joined the game
+[09:29:35] [Server thread/INFO]: TestBot[/127.0.0.1:59522] logged in with entity id 190 at ([world]32000.5, -60.0, 1010.5)
+[09:29:40] [Server thread/INFO]: TestBotB joined the game
+[09:29:40] [Server thread/INFO]: TestBotB[/127.0.0.1:59536] logged in with entity id 202 at ([world]27024.428998912284, -59.72481598955059, 1034.070830231354)
 ```
 
 ## Attempts per test (retries are disclosed, never hidden)
 
 ```
-[PASS] T01-block-place-capture (7408ms)
-[PASS] T02-block-break-capture (2678ms)
-[PASS] T03-blockstate-fidelity (4543ms)
-[PASS] T04-rollback-basic (10591ms)
-[PASS] T05-restore-basic (6529ms)
-[PASS] T07-conflict-skip-policy (11310ms)
-[PASS] T08-container-transactions (7455ms)
-[PASS] T09-lookup-filters (27ms)
-[PASS] T10-undo-journal (17106ms)
-[PASS] T11-sign-text (4650ms)
-[PASS] T12-multiblock-door (3539ms)
-[PASS] T13-integrity-verify (3069ms)
-[PASS] T14-checkpoint-roundtrip (15953ms)
-[PASS] T15-permission-separation (3297ms)
-[PASS] T16-dashboard-security (26ms)
-[PASS] T17-i18n-completeness (31ms)
-[PASS] T18-italian-locale-live (3618ms)
-[PASS] T19-inventory-restore (2157ms)
-[PASS] T21-multi-click-no-double-count (5159ms)
-[PASS] T22-worldedit-integration (16704ms)
-[PASS] T24-hash-chain-tamper-detection (9885ms)
-[PASS] T25-overwrite-permission-gate (3790ms)
-[PASS] T26-purge-safety (6060ms)
-[PASS] T27-unbounded-query-refusal (2033ms)
-[PASS] T28-crash-recovery (64313ms)
-[PASS] T29-recovery-after-crash (17255ms)
-[PASS] T32-undo-inventory-owner-not-requester (33947ms)
-[PASS] T31-version-subcommand (88ms)
-[FAIL] T30-multiblock-partner-capture (56131ms)
-[FAIL] T33-nondefault-blockstate-fidelity-and-rollback (176244ms)
-[PASS] T34-payload-format-coexistence (60ms)
-[PASS] T35-burst-no-loss-and-ordering (35714ms)
-[PASS] T36-concurrent-actors-attribution (32432ms)
-[PASS] T37-perf-counters-reconcile (495ms)
-[PASS] T38-shutdown-under-load-durability (65478ms)
-[PASS] T39-db-unavailable-spill-and-replay (162997ms)
-[PASS] T40-worker-exception-spill-and-replay (69849ms)
-[PASS] T41-disk-full-fails-visibly (79415ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (82234ms)
-retrying failed tests: T30 T33
-[PASS] T30-multiblock-partner-capture (20824ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (61286ms)
+[PASS] T01-block-place-capture (6974ms)
+[PASS] T02-block-break-capture (2699ms)
+[PASS] T03-blockstate-fidelity (4538ms)
+[PASS] T04-rollback-basic (10629ms)
+[PASS] T05-restore-basic (6536ms)
+[PASS] T07-conflict-skip-policy (11330ms)
+[PASS] T08-container-transactions (7476ms)
+[PASS] T09-lookup-filters (35ms)
+[PASS] T10-undo-journal (17117ms)
+[PASS] T11-sign-text (4661ms)
+[PASS] T12-multiblock-door (3587ms)
+[PASS] T13-integrity-verify (3067ms)
+[PASS] T14-checkpoint-roundtrip (15967ms)
+[PASS] T15-permission-separation (3341ms)
+[PASS] T16-dashboard-security (31ms)
+[PASS] T17-i18n-completeness (36ms)
+[PASS] T18-italian-locale-live (3625ms)
+[PASS] T19-inventory-restore (2164ms)
+[PASS] T21-multi-click-no-double-count (5172ms)
+[PASS] T22-worldedit-integration (16493ms)
+[PASS] T24-hash-chain-tamper-detection (9659ms)
+[PASS] T25-overwrite-permission-gate (3809ms)
+[PASS] T26-purge-safety (6066ms)
+[PASS] T27-unbounded-query-refusal (2030ms)
+[PASS] T28-crash-recovery (69399ms)
+[PASS] T29-recovery-after-crash (17506ms)
+[PASS] T32-undo-inventory-owner-not-requester (31445ms)
+[PASS] T31-version-subcommand (98ms)
+[PASS] T30-multiblock-partner-capture (14765ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (58164ms)
+[PASS] T34-payload-format-coexistence (35ms)
+[PASS] T35-burst-no-loss-and-ordering (35789ms)
+[PASS] T36-concurrent-actors-attribution (32532ms)
+[PASS] T37-perf-counters-reconcile (515ms)
+[PASS] T38-shutdown-under-load-durability (70249ms)
+[PASS] T39-db-unavailable-spill-and-replay (167714ms)
+[PASS] T40-worker-exception-spill-and-replay (72135ms)
+[PASS] T41-disk-full-fails-visibly (82761ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (86418ms)
 ```
 
 ## Machine-readable results
