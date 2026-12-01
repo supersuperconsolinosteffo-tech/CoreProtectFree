@@ -1,6 +1,6 @@
 # Dependency evidence
 
-Run: 46617590882  Commit: 372d4b71b153e63e9de7527c057e7092b0956544
+Run: 46653571954  Commit: 18a65d437fac978def0cc009ec0f985ee7d0cc8b
 
 ## Resolved compile/runtime tree
 
@@ -55,6 +55,7 @@ dev.chronicle:chronicle:jar:1.1.1
 |  \- org.ow2.asm:asm-commons:jar:9.7:provided
 |     \- org.ow2.asm:asm-tree:jar:9.7:provided
 +- org.xerial:sqlite-jdbc:jar:3.41.2.2:compile
++- com.fastasyncworldedit:FastAsyncWorldEdit-Core:jar:2.16.3:provided (optional)
 +- com.sk89q.worldedit:worldedit-bukkit:jar:7.4.2:provided (optional)
 |  +- com.sk89q.worldedit:worldedit-core:jar:7.4.2:provided (optional)
 |  |  +- com.sk89q.worldedit.worldedit-libs:core:jar:7.4.2:provided (optional)
@@ -77,6 +78,8 @@ dev.chronicle:chronicle:jar:1.1.1
 |  +- io.papermc:paperlib:jar:1.0.8:provided (optional)
 |  \- org.bstats:bstats-bukkit:jar:3.1.0:provided (optional)
 |     \- org.bstats:bstats-base:jar:3.1.0:provided (optional)
++- com.mysql:mysql-connector-j:jar:8.4.0:test
+|  \- com.google.protobuf:protobuf-java:jar:3.25.1:test
 \- org.junit.jupiter:junit-jupiter:jar:5.10.2:test
    +- org.junit.jupiter:junit-jupiter-api:jar:5.10.2:test
    |  +- org.opentest4j:opentest4j:jar:1.3.0:test
