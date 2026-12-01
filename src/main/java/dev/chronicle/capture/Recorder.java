@@ -120,27 +120,51 @@ public final class Recorder {
         };
     }
 
+    /**
+     * An immutable world identity, safe to hold and read on any thread.
+     *
+     * <p>Async integrations (FastAsyncWorldEdit runs its chunk processors on worker
+     * threads) must never call into Bukkit world state. They resolve a {@code WorldRef}
+     * once, on the thread that started the edit, and pass it back with every record.</p>
+     */
+    public record WorldRef(String name, String uuid, String dimension) {
+
+        public static final WorldRef UNKNOWN = new WorldRef("", "", "");
+    }
+
+    /**
+     * Resolves and caches a world's identity. Call from a thread that may touch Bukkit.
+     *
+     * <p>Returns {@link WorldRef#UNKNOWN} for a null world so an integration can keep
+     * recording coordinates rather than dropping the record.</p>
+     */
+    public WorldRef worldRef(World world) {
+        if (world == null) {
+            return WorldRef.UNKNOWN;
+        }
+        WorldIdentity id = worldIdentity.get(world.getUID());
+        if (id == null) {
+            id = new WorldIdentity(world.getName(), world.getUID().toString(),
+                    world.getEnvironment().name());
+            worldIdentity.put(world.getUID(), id);
+        }
+        return new WorldRef(id.name(), id.uuid(), id.dimension());
+    }
+
     private LogEvent base(Category category, Action action, ActorRef actor, World world,
+                          int x, int y, int z) {
+        return base(category, action, actor, worldRef(world), x, y, z);
+    }
+
+    private LogEvent base(Category category, Action action, ActorRef actor, WorldRef ref,
                           int x, int y, int z) {
         LogEvent e = new LogEvent(category, action);
         e.time = System.currentTimeMillis();
         e.seq = pipeline.nextSequence();
         e.server = serverId;
-        if (world == null) {
-            e.worldName = "";
-            e.worldUuid = "";
-            e.dimension = "";
-        } else {
-            WorldIdentity id = worldIdentity.get(world.getUID());
-            if (id == null) {
-                id = new WorldIdentity(world.getName(), world.getUID().toString(),
-                        world.getEnvironment().name());
-                worldIdentity.put(world.getUID(), id);
-            }
-            e.worldName = id.name();
-            e.worldUuid = id.uuid();
-            e.dimension = id.dimension();
-        }
+        e.worldName = ref.name();
+        e.worldUuid = ref.uuid();
+        e.dimension = ref.dimension();
         e.x = x;
         e.y = y;
         e.z = z;
@@ -199,6 +223,53 @@ public final class Recorder {
         // every non-default state (orientation, open, lit, waterlogged, ...) verbatim.
         // Measured: WorldEdit payloads were 131 B, mostly "minecraft:air" and
         // "minecraft:<material>" repeated per row.
+        if (!dev.chronicle.serialize.MaterialCache.isDefaultData(before.material(), before.data())) {
+            e.put("bdBefore", before.data());
+        }
+        if (!dev.chronicle.serialize.MaterialCache.isDefaultData(after.material(), after.data())) {
+            e.put("bdAfter", after.data());
+        }
+        if (before.tile() != null) {
+            e.put("tileBefore", before.tile());
+        }
+        if (after.tile() != null) {
+            e.put("tileAfter", after.tile());
+        }
+        if (extra != null) {
+            for (var entry : extra.entrySet()) {
+                e.put(entry.getKey(), entry.getValue());
+            }
+        }
+        submit(e);
+    }
+
+    /**
+     * Block change against a pre-resolved world identity. Thread-safe.
+     *
+     * <p>This is the entry point for integrations whose capture runs off the main thread.
+     * It performs no Bukkit world access: the caller supplies the {@link WorldRef} it
+     * resolved when the operation began, and the images are plain values. Everything it
+     * touches afterwards is the immutable config snapshot, the material cache and the
+     * logging pipeline, all of which are already used concurrently.</p>
+     */
+    public void blockChange(ActorRef actor, WorldRef world, int x, int y, int z,
+                            BlockImage before, BlockImage after, Action action, String cause,
+                            java.util.Map<String, Object> extra) {
+        if (!categoryEnabled(Category.BLOCK, world.name())) {
+            filtered.incrementAndGet();
+            return;
+        }
+        if (!materialAllowed(before.material(), after.material())) {
+            filtered.incrementAndGet();
+            return;
+        }
+        if (actor.isPlayer() && !config.playerEnabled(actor.name())) {
+            filtered.incrementAndGet();
+            return;
+        }
+        LogEvent e = base(Category.BLOCK, action, actor, world, x, y, z);
+        e.materials(before.materialKey(), after.materialKey());
+        e.cause(cause);
         if (!dev.chronicle.serialize.MaterialCache.isDefaultData(before.material(), before.data())) {
             e.put("bdBefore", before.data());
         }

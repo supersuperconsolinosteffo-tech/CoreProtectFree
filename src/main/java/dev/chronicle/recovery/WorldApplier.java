@@ -32,10 +32,28 @@ import org.bukkit.inventory.ItemStack;
  */
 public final class WorldApplier {
 
-    /** Outcome of one applied change, including the images needed to undo it. */
-    public record Result(boolean applied, byte[] before, byte[] after, String detail) {
+    /**
+     * Outcome of one applied change, including the images needed to undo it.
+     *
+     * <p>{@code conflict} distinguishes "this block was deliberately not touched because
+     * doing so would destroy data Chronicle cannot reconstruct" from an ordinary skip such
+     * as an unloaded world. Both leave the world unchanged, but only the first needs an
+     * operator's attention, so it is counted and reported separately.</p>
+     */
+    public record Result(boolean applied, byte[] before, byte[] after, String detail,
+                         boolean conflict) {
+
+        public Result(boolean applied, byte[] before, byte[] after, String detail) {
+            this(applied, before, after, detail, false);
+        }
+
         public static Result skipped(String detail) {
-            return new Result(false, null, null, detail);
+            return new Result(false, null, null, detail, false);
+        }
+
+        /** Refused on purpose: applying it would lose data that was never captured. */
+        public static Result conflict(String detail) {
+            return new Result(false, null, null, detail, true);
         }
     }
 

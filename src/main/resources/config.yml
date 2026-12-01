@@ -36,6 +36,15 @@ database:
   # Table name prefix. Change only before the first start. [restart]
   table-prefix: "chr_"
 
+# Third-party editor integrations.
+integrations:
+  # Capture FastAsyncWorldEdit edits through FAWE's own batch-processor API.
+  # FAWE replaces WorldEdit, so exactly one editor integration is ever attached:
+  # with FAWE present this one is used, otherwise the WorldEdit extent hook.
+  # Setting this to false while FAWE is installed means FAWE edits are NOT logged.
+  # [restart]
+  fawe: true
+
 logging:
   blocks: true
   containers: true

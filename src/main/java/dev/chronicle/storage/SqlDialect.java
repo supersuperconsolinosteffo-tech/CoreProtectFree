@@ -12,6 +12,30 @@ public enum SqlDialect {
         return this == SQLITE;
     }
 
+    /**
+     * True when the engine supports partial (filtered) indexes.
+     *
+     * <p>Only SQLite does. MySQL 8 and MariaDB both reject {@code CREATE INDEX ... WHERE},
+     * so the {@code op} index is created unfiltered there. That costs space but keeps the
+     * same query plans available; {@code EventStore}'s redundant {@code op >= 0} guard is
+     * harmless on a full index.</p>
+     */
+    public boolean supportsPartialIndex() {
+        return this == SQLITE;
+    }
+
+    /**
+     * True when the engine accepts {@code CREATE INDEX IF NOT EXISTS} / {@code DROP INDEX
+     * IF EXISTS}.
+     *
+     * <p>MariaDB does (10.1.4+), MySQL 8 does <b>not</b> — it raises a syntax error. Since
+     * one dialect setting serves both servers, Chronicle never emits the {@code IF
+     * [NOT] EXISTS} form on a server dialect and probes the catalog instead.</p>
+     */
+    public boolean supportsIndexIfNotExists() {
+        return this == SQLITE;
+    }
+
     /** Auto incrementing 64 bit primary key declaration. */
     public String pk() {
         return this == SQLITE

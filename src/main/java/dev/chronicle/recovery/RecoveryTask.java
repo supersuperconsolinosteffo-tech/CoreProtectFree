@@ -212,7 +212,8 @@ public final class RecoveryTask extends BukkitRunnable {
                 }
             } else {
                 skipped++;
-                if (result.detail() != null && result.detail().contains("slot")) {
+                if (result.conflict()
+                        || (result.detail() != null && result.detail().contains("slot"))) {
                     conflicts++;
                 }
             }
@@ -278,11 +279,47 @@ public final class RecoveryTask extends BukkitRunnable {
         this.eventResolver = resolver;
     }
 
+    /**
+     * Refuses to write a block entity whose contents for the requested direction were never
+     * captured.
+     *
+     * <p>FAWE hands Chronicle vanilla NBT for tile state and there is no public Bukkit API
+     * to write it back, so a FAWE record can carry the block type and block data but not the
+     * container inventory, sign text or spawner settings. Applying such a record would
+     * place an <em>empty</em> container over the original contents and report success. That
+     * is silent data loss, so the change is refused and counted as a conflict instead.</p>
+     *
+     * <p>The check is direction-aware. Rolling back needs the <em>before</em> contents;
+     * restoring needs the <em>after</em> contents. A FAWE edit that merely removed a chest
+     * is still fully rollbackable, because the target image is plain stone.</p>
+     */
+    private WorldApplier.Result refuseUncapturedTile(EventRow row, boolean rollback,
+                                                     BlockImage target) {
+        if (target == null || target.tile() != null
+                || !dev.chronicle.serialize.TileIndex.isTile(target.material())) {
+            return null;
+        }
+        java.util.Map<String, Object> data = row.data();
+        if (data == null) {
+            return null;
+        }
+        String key = rollback ? "tileBeforeUnknown" : "tileAfterUnknown";
+        if (!Boolean.TRUE.equals(data.get(key))) {
+            return null;
+        }
+        return WorldApplier.Result.conflict("original block entity contents were not captured"
+                + " (FAWE edit); refusing to write an empty " + target.materialKey());
+    }
+
     private WorldApplier.Result applyEvent(World world, WorkItem item) {
         EventRow row = item.event();
         switch (item.category()) {
             case BLOCK -> {
                 BlockImage target = WorldApplier.targetImage(row, item.rollback());
+                WorldApplier.Result refusal = refuseUncapturedTile(row, item.rollback(), target);
+                if (refusal != null) {
+                    return refusal;
+                }
                 return WorldApplier.applyBlock(world, row.x(), row.y(), row.z(), target);
             }
             case CONTAINER -> {

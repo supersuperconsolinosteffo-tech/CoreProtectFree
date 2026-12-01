@@ -32,6 +32,10 @@ public final class ChronicleConfig {
     public int poolSize = 4;
     public String tablePrefix = "chr_";
 
+    // integrations
+    /** Capture FastAsyncWorldEdit edits through FAWE's batch-processor API. */
+    public boolean faweEnabled = true;
+
     // logging categories
     public boolean logBlocks = true;
     public boolean logContainers = true;
@@ -148,6 +152,7 @@ public final class ChronicleConfig {
         c.poolSize = yaml.getInt("database.pool-size", 4);
         c.tablePrefix = yaml.getString("database.table-prefix", "chr_");
 
+        c.faweEnabled = yaml.getBoolean("integrations.fawe", true);
         c.logBlocks = yaml.getBoolean("logging.blocks", true);
         c.logContainers = yaml.getBoolean("logging.containers", true);
         c.logInventories = yaml.getBoolean("logging.inventories", true);

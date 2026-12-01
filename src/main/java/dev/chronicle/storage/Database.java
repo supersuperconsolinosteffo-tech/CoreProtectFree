@@ -32,6 +32,8 @@ public final class Database implements AutoCloseable {
     private final ReentrantLock writeLock = new ReentrantLock();
     private final String tablePrefix;
     private volatile boolean closed;
+    private volatile String engineProduct = "unknown";
+    private volatile String engineVersion = "unknown";
 
     public Database(Logger log, SqlDialect dialect, String url, Properties props,
                     int poolSize, long borrowTimeoutMs, String tablePrefix) {
@@ -73,7 +75,38 @@ public final class Database implements AutoCloseable {
         p.setProperty("characterEncoding", "utf8");
         p.setProperty("connectionTimeZone", "UTC");
         String url = "jdbc:mysql://" + host + ":" + port + "/" + database;
+        ensureServerDriver(url);
         return new Database(log, SqlDialect.MYSQL, url, p, poolSize, 10000L, prefix);
+    }
+
+    /**
+     * Makes a missing server JDBC driver an explicit, actionable failure.
+     *
+     * <p>Chronicle bundles the SQLite driver but deliberately does not bundle a MySQL one:
+     * Paper already ships {@code mysql-connector-j} as a server library, and shading a
+     * second copy would add megabytes and a second driver registration for no benefit.
+     * Without this probe the failure surfaced as a bare {@code No suitable driver found}
+     * from deep inside the pool, which does not tell an administrator what to do.</p>
+     *
+     * <p>The driver classes are loaded explicitly rather than relying on
+     * {@code ServiceLoader}: a plugin class loader does not always see the server
+     * library's {@code META-INF/services} entries.</p>
+     */
+    private static void ensureServerDriver(String url) {
+        for (String cn : new String[]{"com.mysql.cj.jdbc.Driver", "org.mariadb.jdbc.Driver",
+                "com.mysql.jdbc.Driver"}) {
+            try {
+                Class.forName(cn);
+                return;
+            } catch (Throwable ignored) {
+                // Try the next known driver class.
+            }
+        }
+        throw new StorageException("no MySQL/MariaDB JDBC driver is available for " + url
+                + ". Paper normally ships mysql-connector-j as a server library; if this"
+                + " server does not, place a MySQL Connector/J or MariaDB Connector/J jar"
+                + " in the server's libraries, or use storage.type: sqlite."
+                + " Chronicle does not bundle a MySQL driver.");
     }
 
     public SqlDialect dialect() {
@@ -179,9 +212,111 @@ public final class Database implements AutoCloseable {
                     st.execute(ddl);
                 }
             }
+            for (IndexSpec ix : indexSpecs()) {
+                ensureIndex(c, ix);
+            }
             return null;
         });
+        recordEngineIdentity();
         migrate();
+    }
+
+    /**
+     * Records which server actually answered, not which one the config named.
+     *
+     * <p>{@code storage.type: mysql} deliberately covers both MySQL and MariaDB, so the
+     * only honest way to state "tested on MariaDB 11.x" is to capture the product string
+     * the driver reports. Written to {@code chr_meta} so a database carries the identity
+     * of the engine that created it, and logged once at startup.</p>
+     */
+    private void recordEngineIdentity() {
+        try {
+            String[] id = read(c -> {
+                java.sql.DatabaseMetaData md = c.getMetaData();
+                return new String[]{md.getDatabaseProductName(), md.getDatabaseProductVersion()};
+            });
+            engineProduct = id[0] == null ? "unknown" : id[0];
+            engineVersion = id[1] == null ? "unknown" : id[1];
+            writeStringMeta("engine_product", engineProduct);
+            writeStringMeta("engine_version", engineVersion);
+            log.info("Storage engine: " + engineProduct + " " + engineVersion
+                    + " (dialect " + dialect + ")");
+        } catch (RuntimeException e) {
+            // Identity is diagnostic only. Never refuse to start because a driver would
+            // not answer a metadata question; the schema itself already succeeded.
+            log.log(Level.WARNING, "could not read storage engine identity", e);
+        }
+    }
+
+    /** Product name reported by the JDBC driver, e.g. {@code SQLite} or {@code MariaDB}. */
+    public String engineProduct() {
+        return engineProduct;
+    }
+
+    /** Product version reported by the JDBC driver. */
+    public String engineVersion() {
+        return engineVersion;
+    }
+
+    /** One index, with the filter that only some engines can store. */
+    private record IndexSpec(String name, String table, String columns, String filter) {
+    }
+
+    /**
+     * Creates an index if it is absent, in a form the connected engine accepts.
+     *
+     * <p>SQLite keeps {@code IF NOT EXISTS} and the partial filter. MySQL 8 rejects both
+     * {@code IF NOT EXISTS} and {@code WHERE}, so there the existence probe goes through
+     * JDBC metadata and the filter is dropped. MariaDB would accept {@code IF NOT EXISTS}
+     * but shares the dialect, and the metadata probe is correct on it too.</p>
+     */
+    private void ensureIndex(Connection c, IndexSpec ix) throws SQLException {
+        String full = table(ix.table());
+        if (dialect.supportsIndexIfNotExists()) {
+            String ddl = "CREATE INDEX IF NOT EXISTS " + ix.name() + " ON " + full
+                    + " (" + ix.columns() + ")";
+            if (ix.filter() != null && dialect.supportsPartialIndex()) {
+                ddl += " WHERE " + ix.filter();
+            }
+            try (Statement st = c.createStatement()) {
+                st.execute(ddl);
+            }
+            return;
+        }
+        if (indexExists(c, ix.name(), full)) {
+            return;
+        }
+        try (Statement st = c.createStatement()) {
+            st.execute("CREATE INDEX " + ix.name() + " ON " + full + " (" + ix.columns() + ")");
+        }
+    }
+
+    /** Catalog probe that works on MySQL and MariaDB without dialect-specific SQL. */
+    private boolean indexExists(Connection c, String indexName, String fullTable)
+            throws SQLException {
+        try (ResultSet rs = c.getMetaData().getIndexInfo(c.getCatalog(), null, fullTable,
+                false, true)) {
+            while (rs.next()) {
+                String n = rs.getString("INDEX_NAME");
+                if (n != null && n.equalsIgnoreCase(indexName)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Drops an index if present, in a form the connected engine accepts. */
+    private void dropIndex(Connection c, String indexName, String tableName)
+            throws SQLException {
+        String full = table(tableName);
+        try (Statement st = c.createStatement()) {
+            if (dialect.supportsIndexIfNotExists()) {
+                st.execute("DROP INDEX IF EXISTS " + indexName);
+            } else if (indexExists(c, indexName, full)) {
+                st.execute("DROP INDEX " + indexName + " ON " + full);
+            }
+        }
     }
 
     private void migrate() {
@@ -262,12 +397,8 @@ public final class Database implements AutoCloseable {
      */
     private void migrateTo3() {
         writeAutoCommit(c -> {
-            try (Statement st = c.createStatement()) {
-                st.execute("CREATE INDEX IF NOT EXISTS ix_event_xyz ON "
-                        + table("event") + " (x, z, y, seq)");
-                st.execute("CREATE INDEX IF NOT EXISTS ix_event_x_time ON "
-                        + table("event") + " (x, time)");
-            }
+            ensureIndex(c, new IndexSpec("ix_event_xyz", "event", "x, z, y, seq", null));
+            ensureIndex(c, new IndexSpec("ix_event_x_time", "event", "x, time", null));
             return null;
         });
         log.info("Added coordinate-leading and covering (x, time) event indexes "
@@ -311,25 +442,36 @@ public final class Database implements AutoCloseable {
     private void migrateTo4() {
         // Step 1: additive, safe to run twice, and useful even if step 2 is interrupted.
         writeAutoCommit(c -> {
-            try (Statement st = c.createStatement()) {
-                st.execute("CREATE INDEX IF NOT EXISTS ix_event_actor_seq ON "
-                        + table("event") + " (actor, seq)");
-            }
+            ensureIndex(c, new IndexSpec("ix_event_actor_seq", "event", "actor, seq", null));
             return null;
         });
-        // Step 2: swap the full op index for a partial one, atomically.
-        if (!opIndexIsPartial()) {
-            write(c -> {
-                try (Statement st = c.createStatement()) {
-                    st.execute("DROP INDEX IF EXISTS ix_event_op");
-                    st.execute("CREATE INDEX ix_event_op ON " + table("event")
-                            + " (op) WHERE op >= 0");
-                }
+        // Step 2: swap the full op index for a partial one, atomically -- SQLite only.
+        // MySQL and MariaDB cannot store a filtered index, so on those engines the full
+        // (op) index is the final state and there is nothing to swap. Previously this
+        // branch ran everywhere: opIndexIsPartial() answered false on every non-SQLite
+        // start, so each startup issued MySQL-invalid DDL and failed.
+        if (dialect.supportsPartialIndex()) {
+            if (!opIndexIsPartial()) {
+                write(c -> {
+                    dropIndex(c, "ix_event_op", "event");
+                    try (Statement st = c.createStatement()) {
+                        st.execute("CREATE INDEX ix_event_op ON " + table("event")
+                                + " (op) WHERE op >= 0");
+                    }
+                    return null;
+                });
+            }
+            log.info("Schema v4: ix_event_op is now partial (op >= 0) and ix_event_actor_seq "
+                    + "was added; no rows or columns were changed");
+        } else {
+            writeAutoCommit(c -> {
+                ensureIndex(c, new IndexSpec("ix_event_op", "event", "op", null));
                 return null;
             });
+            log.info("Schema v4: ix_event_actor_seq was added and ix_event_op kept as a "
+                    + "full index (" + dialect + " has no partial indexes); "
+                    + "no rows or columns were changed");
         }
-        log.info("Schema v4: ix_event_op is now partial (op >= 0) and ix_event_actor_seq "
-                + "was added; no rows or columns were changed");
     }
 
     /**
@@ -460,36 +602,8 @@ public final class Database implements AutoCloseable {
                 + " payload " + blob + ","
                 + " op BIGINT NOT NULL DEFAULT -1, reverted INT NOT NULL DEFAULT 0)");
 
-        s.add("CREATE INDEX IF NOT EXISTS ix_event_loc ON " + table("event")
-                + " (world, x, z, y, time)");
-        s.add("CREATE INDEX IF NOT EXISTS ix_event_actor ON " + table("event") + " (actor, time)");
-        // Trailing seq serves "newest first for this actor" without a sort. Kept
-        // alongside (actor, time), not instead of it: replacing the time index made a
-        // narrow old time window 7,800x slower because the planner had to walk past
-        // every newer row. With both, the planner seeks for an old window and scans in
-        // order for a newest-first page. Measured: 612 ms -> 0.486 ms, old window
-        // unchanged at 0.010 ms.
-        s.add("CREATE INDEX IF NOT EXISTS ix_event_actor_seq ON " + table("event")
-                + " (actor, seq)");
-        s.add("CREATE INDEX IF NOT EXISTS ix_event_time ON " + table("event") + " (time)");
-        s.add("CREATE INDEX IF NOT EXISTS ix_event_cat ON " + table("event") + " (category, time)");
-        s.add("CREATE INDEX IF NOT EXISTS ix_event_seq ON " + table("event") + " (seq)");
-        // Partial: only rows actually attached to a recovery operation. Every event
-        // that has never been rolled back carries op = -1, so a full index stores one
-        // entry per event to answer a query that matches none of them. Measured on a
-        // real 462,974-row database: 4,620,288 bytes for zero usable entries.
-        // Queries that use it must state "op >= 0" so the planner can prove the
-        // predicate implies the index filter; EventStore does exactly that.
-        s.add("CREATE INDEX IF NOT EXISTS ix_event_op ON " + table("event")
-                + " (op) WHERE op >= 0");
-        // Coordinate-leading: serves lookups that do not constrain the world, and
-        // carries seq so "newest first at this block" needs no separate sort.
-        s.add("CREATE INDEX IF NOT EXISTS ix_event_xyz ON " + table("event")
-                + " (x, z, y, seq)");
-        // Covering for "how much happened in this x-range recently": both predicate
-        // columns live in the index, so the count never touches the table.
-        s.add("CREATE INDEX IF NOT EXISTS ix_event_x_time ON " + table("event")
-                + " (x, time)");
+        // Indexes are declared separately (indexSpecs) because MySQL accepts neither
+        // "IF NOT EXISTS" nor a partial filter on CREATE INDEX.
 
         s.add("CREATE TABLE IF NOT EXISTS " + table("operation")
                 + " (id " + pk + ", uuid " + vc64 + " NOT NULL, kind " + vc16
@@ -501,15 +615,12 @@ public final class Database implements AutoCloseable {
                 + " conflicts INT NOT NULL DEFAULT 0, prev_hash " + vc64
                 + " NOT NULL, hash " + vc64 + " NOT NULL, outcome_hash " + vc64 + ","
                 + " hash_version INT NOT NULL DEFAULT 2)");
-        s.add("CREATE INDEX IF NOT EXISTS ix_operation_created ON "
-                + table("operation") + " (created)");
 
         s.add("CREATE TABLE IF NOT EXISTS " + table("operation_record")
                 + " (id " + pk + ", op BIGINT NOT NULL, event_id BIGINT NOT NULL,"
                 + " world INT NOT NULL, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL,"
                 + " category INT NOT NULL, before_image " + blob + ", after_image " + blob
                 + ", applied INT NOT NULL DEFAULT 0)");
-        s.add("CREATE INDEX IF NOT EXISTS ix_oprec_op ON " + table("operation_record") + " (op)");
 
         s.add("CREATE TABLE IF NOT EXISTS " + table("activity")
                 + " (world INT NOT NULL, cx INT NOT NULL, cz INT NOT NULL, day INT NOT NULL,"
@@ -528,6 +639,43 @@ public final class Database implements AutoCloseable {
                 + " (name " + vc128 + " NOT NULL PRIMARY KEY, owner " + vc64
                 + " NOT NULL, created BIGINT NOT NULL, spec " + txt + " NOT NULL)");
 
+        return s;
+    }
+
+    /**
+     * Every index Chronicle needs, engine-independently.
+     *
+     * <p>The comments record the measurements that chose each shape; they were taken on
+     * SQLite and are the reason the set is what it is. On MySQL/MariaDB the same column
+     * lists are created without filters, so the plans are available but the space saving
+     * from the partial {@code op} index is not.</p>
+     */
+    private List<IndexSpec> indexSpecs() {
+        List<IndexSpec> s = new ArrayList<>();
+        s.add(new IndexSpec("ix_event_loc", "event", "world, x, z, y, time", null));
+        s.add(new IndexSpec("ix_event_actor", "event", "actor, time", null));
+        // Trailing seq serves "newest first for this actor" without a sort. Kept
+        // alongside (actor, time), not instead of it: replacing the time index made a
+        // narrow old time window 7,800x slower because the planner had to walk past
+        // every newer row. Measured: 612 ms -> 0.486 ms, old window unchanged at 0.010 ms.
+        s.add(new IndexSpec("ix_event_actor_seq", "event", "actor, seq", null));
+        s.add(new IndexSpec("ix_event_time", "event", "time", null));
+        s.add(new IndexSpec("ix_event_cat", "event", "category, time", null));
+        s.add(new IndexSpec("ix_event_seq", "event", "seq", null));
+        // Partial on SQLite: only rows attached to a recovery operation. Every event
+        // never rolled back carries op = -1, so a full index stores one entry per event
+        // to answer a query matching none. Measured on a real 462,974-row database:
+        // 4,620,288 bytes for zero usable entries. Queries state "op >= 0" so the planner
+        // can prove the predicate implies the filter; EventStore does exactly that.
+        // MySQL/MariaDB store it unfiltered -- same plans, no space saving.
+        s.add(new IndexSpec("ix_event_op", "event", "op", "op >= 0"));
+        // Coordinate-leading: serves lookups that do not constrain the world, and
+        // carries seq so "newest first at this block" needs no separate sort.
+        s.add(new IndexSpec("ix_event_xyz", "event", "x, z, y, seq", null));
+        // Covering for "how much happened in this x-range recently".
+        s.add(new IndexSpec("ix_event_x_time", "event", "x, time", null));
+        s.add(new IndexSpec("ix_operation_created", "operation", "created", null));
+        s.add(new IndexSpec("ix_oprec_op", "operation_record", "op", null));
         return s;
     }
 

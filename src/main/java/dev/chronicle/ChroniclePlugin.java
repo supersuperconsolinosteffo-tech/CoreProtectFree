@@ -58,6 +58,7 @@ public final class ChroniclePlugin extends JavaPlugin {
     private ExecutorService dbExecutor;
     private final List<ChronicleAPI.LogSubscriber> subscribers = new CopyOnWriteArrayList<>();
     private dev.chronicle.integration.WorldEditIntegration worldEdit;
+    private dev.chronicle.integration.FaweIntegration fawe;
     private dev.chronicle.analytics.AnalyticsService analytics;
     private dev.chronicle.integrity.IntegrityService integrity;
     private dev.chronicle.checkpoint.CheckpointService checkpoints;
@@ -203,16 +204,45 @@ public final class ChroniclePlugin extends JavaPlugin {
     }
 
     private void attachIntegrations() {
-        if (getServer().getPluginManager().getPlugin("WorldEdit") != null
-                || getServer().getPluginManager().getPlugin("FastAsyncWorldEdit") != null) {
-            try {
-                worldEdit = new dev.chronicle.integration.WorldEditIntegration(this, recorder);
-                worldEdit.attach();
-                getLogger().info("WorldEdit integration attached.");
-            } catch (Throwable t) {
-                getLogger().warning("WorldEdit integration unavailable: " + t);
-                worldEdit = null;
+        boolean fawePlugin = getServer().getPluginManager().getPlugin("FastAsyncWorldEdit") != null;
+        boolean wePlugin = getServer().getPluginManager().getPlugin("WorldEdit") != null;
+        if (!fawePlugin && !wePlugin) {
+            return;
+        }
+        // Exactly one integration is ever attached. FAWE ships WorldEdit's own classes and
+        // event bus, so attaching both would record every edit twice -- and under FAWE the
+        // extent hook is discarded anyway unless an operator allowlists Chronicle, which
+        // would then double-log. Mutual exclusion removes that failure mode by design.
+        if (fawePlugin) {
+            if (!config.faweEnabled) {
+                getLogger().warning("FAWE detected but integrations.fawe is false;"
+                        + " FAWE edits will NOT be captured.");
+                return;
             }
+            if (dev.chronicle.integration.FaweIntegration.isAvailable()) {
+                try {
+                    fawe = new dev.chronicle.integration.FaweIntegration(this, recorder);
+                    fawe.attach();
+                    getLogger().info("FAWE integration attached (batch-processor API).");
+                    return;
+                } catch (Throwable t) {
+                    getLogger().warning("FAWE integration unavailable: " + t);
+                    fawe = null;
+                }
+            } else {
+                getLogger().warning("FAWE detected but its batch-processor API is missing;"
+                        + " FAWE edits will NOT be captured. This build was verified against"
+                        + " FAWE 2.16.x; see docs/COMPATIBILITY.md.");
+            }
+            return;
+        }
+        try {
+            worldEdit = new dev.chronicle.integration.WorldEditIntegration(this, recorder);
+            worldEdit.attach();
+            getLogger().info("WorldEdit integration attached.");
+        } catch (Throwable t) {
+            getLogger().warning("WorldEdit integration unavailable: " + t);
+            worldEdit = null;
         }
     }
 
@@ -234,6 +264,9 @@ public final class ChroniclePlugin extends JavaPlugin {
         }
         if (worldEdit != null) {
             worldEdit.detach();
+        }
+        if (fawe != null) {
+            fawe.detach();
         }
         if (pipeline != null) {
             pipeline.awaitIdle(5000);
@@ -329,6 +362,11 @@ public final class ChroniclePlugin extends JavaPlugin {
 
     public dev.chronicle.integration.WorldEditIntegration worldEditIntegration() {
         return worldEdit;
+    }
+
+    /** The FAWE integration, or null when FAWE is absent or disabled. */
+    public dev.chronicle.integration.FaweIntegration faweIntegration() {
+        return fawe;
     }
 
     public boolean isShuttingDown() {

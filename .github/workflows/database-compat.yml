@@ -1,0 +1,173 @@
+name: Database compatibility
+
+# Real-engine storage verification. Every statement executed is the plugin's own:
+# Database, EventStore, LoggingPipeline, ConnectionPool, OperationJournal and
+# RetentionService are driven directly against a real SQLite file and real
+# MySQL / MariaDB servers. No mocks, no substituted SQL.
+#
+# This is possible because dev.chronicle.storage, .model and .query contain no Bukkit
+# references. What is verified is the storage contract. World-state application and
+# rollback need a live Paper server and are covered by the Integration workflow;
+# this workflow never claims to cover them.
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'ci-reports/**'
+      - 'vendor/**'
+      - 'docs/**'
+      - '*.md'
+      - 'benchmarks/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dbcompat-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sqlite:
+    name: SQLite (baseline parity)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build classes and resolve classpath
+        run: |
+          mvn -B -ntp -DskipTests package
+          mvn -B -ntp dependency:build-classpath -Dmdep.outputFile=target/cp.txt -q
+          echo "classpath entries: $(tr ':' '\n' < target/cp.txt | wc -l)"
+
+      - name: Run storage verification on SQLite
+        run: |
+          mkdir -p ci-reports target/dbverify /tmp/chronicle-compat
+          javac -d target/dbverify -cp "target/classes:$(cat target/cp.txt)" \
+            tools/verify/DatabaseCompatVerify.java
+          set +e
+          CHRONICLE_DB_ENGINE=sqlite CHRONICLE_WORKDIR=/tmp/chronicle-compat \
+            java -cp "target/dbverify:target/classes:$(cat target/cp.txt)" \
+            DatabaseCompatVerify > /tmp/sqlite.txt 2>&1
+          RC=$?
+          set -e
+          cat /tmp/sqlite.txt
+          {
+            echo "# Storage compatibility: SQLite"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo
+            echo '```'
+            java -version 2>&1
+            echo '```'
+            echo
+            echo '```'
+            cat /tmp/sqlite.txt
+            echo '```'
+            echo
+            echo "Exit code: $RC"
+          } > ci-reports/db-sqlite.md
+          [ "$RC" -eq 0 ]
+
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: SQLite storage evidence for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/db-sqlite.md
+
+  server:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: MySQL 8.0
+            slug: mysql-8.0
+            image: mysql:8.0
+            health: 'mysqladmin ping -h 127.0.0.1 -uroot -pchronicle'
+          - name: MySQL 8.4
+            slug: mysql-8.4
+            image: mysql:8.4
+            health: 'mysqladmin ping -h 127.0.0.1 -uroot -pchronicle'
+          - name: MariaDB 11.4
+            slug: mariadb-11.4
+            image: mariadb:11.4
+            health: 'healthcheck.sh --connect --innodb_initialized'
+    services:
+      db:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: chronicle
+          MYSQL_DATABASE: chronicle
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build classes and resolve classpath
+        run: |
+          mvn -B -ntp -DskipTests package
+          mvn -B -ntp dependency:build-classpath -Dmdep.outputFile=target/cp.txt -q
+
+      - name: Run storage verification on ${{ matrix.name }}
+        run: |
+          mkdir -p ci-reports target/dbverify /tmp/chronicle-compat
+          javac -d target/dbverify -cp "target/classes:$(cat target/cp.txt)" \
+            tools/verify/DatabaseCompatVerify.java
+          set +e
+          CHRONICLE_DB_ENGINE=mysql \
+          CHRONICLE_DB_HOST=127.0.0.1 \
+          CHRONICLE_DB_PORT=3306 \
+          CHRONICLE_DB_NAME=chronicle \
+          CHRONICLE_DB_USER=root \
+          CHRONICLE_DB_PASSWORD=chronicle \
+          CHRONICLE_WORKDIR=/tmp/chronicle-compat \
+            java -cp "target/dbverify:target/classes:$(cat target/cp.txt)" \
+            DatabaseCompatVerify > /tmp/server.txt 2>&1
+          RC=$?
+          set -e
+          cat /tmp/server.txt
+          {
+            echo "# Storage compatibility: ${{ matrix.name }}"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo "Container image: \`${{ matrix.image }}\`"
+            echo
+            echo '```'
+            cat /tmp/server.txt
+            echo '```'
+            echo
+            echo "Exit code: $RC"
+          } > "ci-reports/db-${{ matrix.slug }}.md"
+          [ "$RC" -eq 0 ]
+
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: ${{ matrix.name }} storage evidence for ${GITHUB_SHA::7} [skip ci]" \
+            "ci-reports/db-${{ matrix.slug }}.md"
