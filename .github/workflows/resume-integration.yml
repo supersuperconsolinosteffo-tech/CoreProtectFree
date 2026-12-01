@@ -208,7 +208,11 @@ jobs:
             echo "## Recovery / resume diagnostics"
             echo
             echo '```'
-            grep -aE 'interrupted|resume|Resume|Refusing|recovery plan|journal' \
+            # Restarts rotate latest.log, so the pre-crash lines live in the .gz archives.
+            # Without them a failure that happened before a restart is undiagnosable.
+            zgrep -ahE 'interrupted|resume|Resume|Refusing|recovery plan|journal|command failed' \
+              .testserver/logs/*.log.gz 2>/dev/null | tail -40 || true
+            grep -aE 'interrupted|resume|Resume|Refusing|recovery plan|journal|command failed' \
               .testserver/logs/latest.log 2>/dev/null | tail -40 || true
             echo '```'
             echo

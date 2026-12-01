@@ -2846,7 +2846,8 @@ def _crash_mid_rollback(x0, z0, span, height=3):
     rcon(f"forceload add {x0 - 16} {z0 - 16} {x1 + 16} {z1 + 16}")
     rcon(f"fill {x0} {y0} {z0} {x1} {y0} {z1} minecraft:stone")
     time.sleep(0.6)
-    bot("tp", x=x0 + 0.5, y=y0 + 1, z=z0 + 0.5)
+    centre_x, centre_z = x0 + span // 2, z0 + span // 2
+    bot("tp", x=centre_x + 0.5, y=y0 + 1, z=centre_z + 0.5)
     time.sleep(0.8)
     pcmd(f"//pos1 {x0},{y0 + 1},{z0}", wait=600)
     pcmd(f"//pos2 {x1},{y1},{z1}", wait=600)
@@ -2864,8 +2865,10 @@ def _crash_mid_rollback(x0, z0, span, height=3):
     print(f"       [crash] region {x0},{z0} span={span} logged={logged} bricks confirmed")
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
-    pcmd("/chronicle rollback u:TestBot t:3m a:block #global #confirm", wait=200)
-    deadline = time.time() + 60
+    # A bounded radius, not #global: the selection must cover only this region, so earlier
+    # tests and retries cannot inflate the plan and starve the poll window.
+    pcmd(f"/chronicle rollback u:TestBot t:3m r:{span} a:block #confirm", wait=200)
+    deadline = time.time() + 90
     running = None
     killed = False
     next_report = time.time() + 5
@@ -2931,6 +2934,20 @@ def _norm(name):
     return name if ":" in name else "minecraft:" + name
 
 
+def _find_pending(pending, limit=400):
+    """The first pending-flagged row the server confirms is still in its pre-apply state.
+
+    A row flagged unapplied is not necessarily untouched: the applier flags rows in batches
+    of 256, so at kill time the world can be ahead of the flags. Scanning from the end finds
+    the untouched tail quickly, because the applier works front-to-back. Bounded so a large
+    plan cannot turn this into thousands of RCON round-trips.
+    """
+    for r in list(reversed(pending))[:limit]:
+        if server_state_is(r["x"], r["y"], r["z"], _norm(r["was"])):
+            return r
+    return None
+
+
 @test("T49-resume-after-crash")
 def t49():
     """An operation interrupted by kill -9 is resumed against the live world.
@@ -2962,10 +2979,13 @@ def t49():
           f" centre still bricks={still_bricks}")
     check(not _region_is_air(x0, y0, z0, x1, y1, z1, ref),
           "the region must NOT be fully rolled back yet, or resume has nothing to do")
-    # Confirm the journal's flags agree with the server on both classes.
-    for r in pending[:3]:
-        check(server_state_is(r["x"], r["y"], r["z"], _norm(r["was"])),
-              f"a pending position must still hold the pre-rollback state: {r}")
+    # What must exist is at least one genuinely unapplied position, or there would be no
+    # work to resume. Rows merely FLAGGED unapplied may already be satisfied in the world;
+    # that is exactly what resume's "already present" branch handles.
+    example = _find_pending(pending)
+    check(example is not None,
+          "no pending-flagged position was still untouched, so resume would have no work")
+    print(f"       [resume] genuinely pending example: {example}")
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     pcmd(f"/chronicle resume {op_id} #confirm", wait=4000)
@@ -3063,13 +3083,20 @@ def t51():
           f"the crash must land mid-operation: applied={applied} total={total}")
     check(pending, "no pending position was found, so the conflict path is untested")
 
-    victim = pending[0]
+    victim = _find_pending(pending)
+    check(victim is not None,
+          "no pending position was still untouched, so the conflict path is untested")
     vx, vy, vz = victim["x"], victim["y"], victim["z"]
     setblock(vx, vy, vz, "minecraft:gold_block")
     time.sleep(0.6)
     check(server_state_is(vx, vy, vz, "minecraft:gold_block"),
           "the unrelated edit must actually be in the world before resuming")
-    other = pending[1] if len(pending) > 1 else None
+    other = None
+    for r in reversed(pending):
+        if (r["x"], r["y"], r["z"]) != (vx, vy, vz) and server_state_is(
+                r["x"], r["y"], r["z"], _norm(r["was"])):
+            other = r
+            break
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     pcmd(f"/chronicle resume {op_id} #confirm", wait=4000)
@@ -3088,9 +3115,9 @@ def t51():
     if other is not None:
         check(server_state_is(other["x"], other["y"], other["z"], _norm(other["was"])),
               "a refusal must be all-or-nothing: no other position may be applied either")
-    left = scalar(f"SELECT COUNT(*) FROM chr_operation_record"
-                  f" WHERE op = {op_id} AND applied = 0")
-    eq(left, len(pending), "a refused resume must not flag any plan row as applied")
+    # The flag count is deliberately NOT asserted here: verifyResume legitimately flags
+    # rows it finds already applied in the world, even when it then refuses the resume.
+    # What must not change is the world, which is asserted above.
 
 
 if __name__ == "__main__":
