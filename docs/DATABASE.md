@@ -12,9 +12,59 @@
 Unsupported means exactly that: not implemented, not advertised, not silently
 half-working. The config validator rejects an unknown `database.type`.
 
+## Engine differences
+
+`storage.type: mysql` deliberately covers **both MySQL and MariaDB**. They are not the
+same engine, and the dialect layer has to be correct for the stricter of the two.
+
+| Construct | SQLite | MariaDB | MySQL 8 | How Chronicle handles it |
+|---|---|---|---|---|
+| `CREATE INDEX IF NOT EXISTS` | yes | yes (10.1.4+) | **no** | Never emitted for a server dialect; existence is probed through JDBC metadata |
+| `DROP INDEX IF EXISTS` | yes | yes | **no** | Same probe, then `DROP INDEX <name> ON <table>` |
+| Partial index (`... WHERE op >= 0`) | yes | **no** | **no** | Server engines get the full `(op)` index |
+| Auto-increment PK | `INTEGER PRIMARY KEY AUTOINCREMENT` | `BIGINT ... AUTO_INCREMENT` | same | `SqlDialect.pk()` |
+| Insert-ignore | `INSERT OR IGNORE` | `INSERT IGNORE` | same | `SqlDialect.insertIgnore()` |
+| Upsert | `ON CONFLICT ... DO UPDATE` | `ON DUPLICATE KEY UPDATE` | same | Branch in `EventStore.foldActivity` |
+| Batched delete with subquery | yes | **no** (target table in subquery) | **no** | `DELETE ... WHERE time < ? LIMIT n` |
+
+The index set is declared once (`Database.indexSpecs()`) and rendered per dialect by
+`Database.indexDdl()`, which is a pure function so the rule is unit-testable without a
+database (`DialectPortabilityTest`, including a negative control against the old form).
+
+**Consequence for server engines:** the partial `op` index cannot be used, so the
+space saving measured on SQLite (4,620,288 bytes → 4,096 bytes on a 462,974-row database)
+does **not** apply to MySQL or MariaDB. The query plans are still available; the redundant
+`op >= 0` guard in `EventStore` is harmless on a full index.
+
+**DDL is not transactional on MySQL/MariaDB.** Each statement implicitly commits, so a
+multi-step index migration cannot be atomic there the way it is on SQLite. Every step is
+individually idempotent and the schema version marker is written last, so an interrupted
+migration is re-attempted and repaired on the next start rather than left half-applied.
+
+## JDBC driver
+
+Chronicle shades the **SQLite** driver only. For MySQL/MariaDB it uses the driver the
+server provides — Paper ships `mysql-connector-j` as a server library.
+
+A missing driver is detected before the pool is built and reported with an actionable
+message naming the alternatives, instead of surfacing as `No suitable driver found` from
+inside a borrow. Chronicle does not bundle a second copy: it would add megabytes and a
+second driver registration for no benefit.
+
+`mysql-connector-j` is a **test-scope** Maven dependency so the compatibility harness can
+drive a real server with the same driver version Paper provides. It is not shaded.
+
+## Engine identity
+
+At startup Chronicle reads `DatabaseMetaData.getDatabaseProductName()` and
+`getDatabaseProductVersion()`, logs them, and stores them in `chr_meta` as
+`engine_product` and `engine_version`. A database therefore carries the identity of the
+engine that created it, and a compatibility claim can be tied to a real server rather
+than to the config keyword.
+
 ## Schema
 
-Current version: **3**. Prefix `chr_` (configurable before first start).
+Current version: **4**. Prefix `chr_` (configurable before first start).
 
 | Table | Purpose |
 |---|---|

@@ -254,7 +254,7 @@ public final class DatabaseCompatVerify {
             require(p.awaitIdle(60_000), "pipeline did not drain within 60s");
             long submitted = p.submittedCount();
             long written = p.writtenCount();
-            long queued = p.queueDepth() + p.overflowDepth();
+            long queued = p.queueDepth() + p.overflowDepth() + p.inFlightCount();
             long spilled = p.spilledCount();
             long dropped = p.droppedCount();
             p.close();
@@ -329,7 +329,7 @@ public final class DatabaseCompatVerify {
             long submitted = p.submittedCount();
             long spilled = p.spilledCount();
             long dropped = p.droppedCount();
-            long queued = p.queueDepth() + p.overflowDepth();
+            long queued = p.queueDepth() + p.overflowDepth() + p.inFlightCount();
             p.close();
             require(submitted == threads * per, "submitted " + submitted);
             require(submitted == written + queued + spilled + dropped, "invariant broken");
@@ -788,7 +788,7 @@ public final class DatabaseCompatVerify {
             long written = p.writtenCount();
             long spilled = p.spilledCount();
             long dropped = p.droppedCount();
-            long queued = p.queueDepth() + p.overflowDepth();
+            long queued = p.queueDepth() + p.overflowDepth() + p.inFlightCount();
             require(submitted == 3000, "submitted " + submitted);
             require(submitted == written + queued + spilled + dropped,
                     "invariant broken at shutdown: submitted=" + submitted + " written="
@@ -831,7 +831,7 @@ public final class DatabaseCompatVerify {
             long dropped = p.droppedCount();
             long submitted = p.submittedCount();
             long written = p.writtenCount();
-            long queued = p.queueDepth() + p.overflowDepth();
+            long queued = p.queueDepth() + p.overflowDepth() + p.inFlightCount();
             p.close();
             require(submitted == 1200, "submitted " + submitted);
             require(submitted == written + queued + spilled + dropped, "invariant broken");

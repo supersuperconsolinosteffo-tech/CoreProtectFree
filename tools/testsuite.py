@@ -163,6 +163,7 @@ def flush(wait=1.2, timeout=45):
     while time.time() < deadline:
         c = perf_counters()
         if c and c.get("queue_depth", 1) == 0 and c.get("overflow_depth", 1) == 0 \
+                and c.get("in_flight", 0) == 0 \
                 and c.get("written", 0) >= c.get("submitted", 1):
             drained = True
             break

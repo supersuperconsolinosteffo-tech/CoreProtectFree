@@ -59,6 +59,18 @@ public final class LoggingPipeline implements AutoCloseable {
     private final AtomicBoolean running = new AtomicBoolean(true);
     private final AtomicBoolean paused = new AtomicBoolean(false);
 
+    /**
+     * Records drained from the queue whose batch has not finished committing.
+     *
+     * <p>Without this term the accounting invariant has a hole: a batch that has been
+     * drained is in neither {@code queued} nor {@code written}, so
+     * {@code submitted = written + queued + spilled + dropped} is transiently false while
+     * a transaction is in flight. It also made {@link #awaitIdle} unsound -- it used a
+     * fixed sleep as a proxy for "the writer committed", which a slower engine (a real
+     * MariaDB batch commit) can exceed, returning "idle" with records still uncommitted.</p>
+     */
+    private final java.util.concurrent.atomic.AtomicInteger inFlight =
+            new java.util.concurrent.atomic.AtomicInteger();
     private final AtomicLong submitted = new AtomicLong();
     private final AtomicLong written = new AtomicLong();
     private final AtomicLong spilled = new AtomicLong();
@@ -186,7 +198,12 @@ public final class LoggingPipeline implements AutoCloseable {
                 batch.clear();
                 batch.add(first);
                 queue.drainTo(batch, batchSize - 1);
-                flushBatch(batch);
+                inFlight.addAndGet(batch.size());
+                try {
+                    flushBatch(batch);
+                } finally {
+                    inFlight.addAndGet(-batch.size());
+                }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
@@ -204,7 +221,12 @@ public final class LoggingPipeline implements AutoCloseable {
         batch.clear();
         queue.drainTo(batch);
         if (!batch.isEmpty()) {
-            flushBatch(batch);
+            inFlight.addAndGet(batch.size());
+            try {
+                flushBatch(batch);
+            } finally {
+                inFlight.addAndGet(-batch.size());
+            }
         }
     }
 
@@ -483,17 +505,11 @@ public final class LoggingPipeline implements AutoCloseable {
     public boolean awaitIdle(long timeoutMs) {
         long deadline = System.currentTimeMillis() + timeoutMs;
         while (System.currentTimeMillis() < deadline) {
-            if (queue.isEmpty() && overflow.isEmpty()) {
-                // Give the writer a moment to commit the batch it just drained.
-                try {
-                    Thread.sleep(Math.min(40L, flushIntervalMs + 5L));
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return false;
-                }
-                if (queue.isEmpty() && overflow.isEmpty()) {
-                    return true;
-                }
+            // Idle means nothing queued AND nothing mid-commit. The previous version
+            // slept a fixed 40 ms and re-checked the queues, which reported idle while a
+            // slower engine was still committing the drained batch.
+            if (isIdle()) {
+                return true;
             }
             try {
                 Thread.sleep(10L);
@@ -502,7 +518,16 @@ public final class LoggingPipeline implements AutoCloseable {
                 return false;
             }
         }
-        return queue.isEmpty() && overflow.isEmpty();
+        return isIdle();
+    }
+
+    private boolean isIdle() {
+        return queue.isEmpty() && overflow.isEmpty() && inFlight.get() == 0;
+    }
+
+    /** Records drained from the queue whose batch is still committing. */
+    public int inFlightCount() {
+        return inFlight.get();
     }
 
     @Override
