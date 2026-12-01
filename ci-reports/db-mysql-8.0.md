@@ -1,83 +1,83 @@
 # Storage compatibility: MySQL 8.0
 
-Run: 46670715752  Commit: a8de192699560d2b0f435616b6d3460cdb4ca6db
+Run: 46676286187  Commit: 8c0eb13de62242330a9c90f630877b204f9644ed
 Container image: `mysql:8.0`
 
 ```
 === Chronicle storage compatibility verification ===
 engine=mysql host=127.0.0.1:3306 db=chronicle workdir=/tmp/chronicle-compat
 server ready after 1 attempt(s)
-Dec 01, 2026 2:44:55 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 01, 2026 3:13:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-Dec 01, 2026 2:44:55 PM dev.chronicle.storage.Database migrate
+Dec 01, 2026 3:13:26 PM dev.chronicle.storage.Database migrate
 INFO: Chronicle schema created at version 4 (MYSQL)
       engine reports: MySQL 8.0.46
-PASS D01 engine identity and driver (432 ms)
+PASS D01 engine identity and driver (368 ms)
       10 tables, 9 event indexes present
-PASS D02 fresh schema: tables, indexes, version (19 ms)
-Dec 01, 2026 2:44:55 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D02 fresh schema: tables, indexes, version (26 ms)
+Dec 01, 2026 3:13:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-Dec 01, 2026 2:44:55 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 01, 2026 3:13:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-PASS D03 initialize is idempotent (server restart) (66 ms)
-PASS D04 batch write: 500 rows, distinct monotonic seq (116 ms)
-PASS D05 payload fidelity: block data and tile bytes round-trip (22 ms)
-PASS D06 queries: actor, box, time window, ordering, paging (31 ms)
+PASS D03 initialize is idempotent (server restart) (81 ms)
+PASS D04 batch write: 500 rows, distinct monotonic seq (144 ms)
+PASS D05 payload fidelity: block data and tile bytes round-trip (23 ms)
+PASS D06 queries: actor, box, time window, ordering, paging (47 ms)
       submitted=5000 written=5000 persisted=5000
-PASS D07 pipeline: 5000 events, accounting invariant (964 ms)
+PASS D07 pipeline: 5000 events, accounting invariant (494 ms)
       4000 events, 9501 distinct seq
-PASS D08 concurrency: 8 writers + 4 readers, no loss or duplication (3494 ms)
-Dec 01, 2026 2:45:00 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D08 concurrency: 8 writers + 4 readers, no loss or duplication (5758 ms)
+Dec 01, 2026 3:13:33 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-PASS D09 restart persistence: close, reopen, rows and version intact (41 ms)
-Dec 01, 2026 2:45:00 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D09 restart persistence: close, reopen, rows and version intact (44 ms)
+Dec 01, 2026 3:13:33 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-Dec 01, 2026 2:45:00 PM dev.chronicle.storage.Database migrate
+Dec 01, 2026 3:13:33 PM dev.chronicle.storage.Database migrate
 INFO: Migrating Chronicle schema 1 -> 4
-Dec 01, 2026 2:45:00 PM dev.chronicle.storage.Database migrateTo2
+Dec 01, 2026 3:13:33 PM dev.chronicle.storage.Database migrateTo2
 INFO: Added operation.outcome_hash and hash_version (schema v2); pre-existing operations remain verifiable under the v1 hash formula
-Dec 01, 2026 2:45:00 PM dev.chronicle.storage.Database migrateTo3
+Dec 01, 2026 3:13:33 PM dev.chronicle.storage.Database migrateTo3
 INFO: Added coordinate-leading and covering (x, time) event indexes (schema v3)
-Dec 01, 2026 2:45:00 PM dev.chronicle.storage.Database migrateTo4
+Dec 01, 2026 3:13:33 PM dev.chronicle.storage.Database migrateTo4
 INFO: Schema v4: ix_event_actor_seq was added and ix_event_op kept as a full index (MYSQL has no partial indexes); no rows or columns were changed
       200 rows identical, legacy hash_version=1 preserved
-PASS D10 v1 -> v4 upgrade preserves every row byte-for-byte (398 ms)
-Dec 01, 2026 2:45:01 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D10 v1 -> v4 upgrade preserves every row byte-for-byte (350 ms)
+Dec 01, 2026 3:13:33 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-Dec 01, 2026 2:45:01 PM dev.chronicle.storage.Database migrate
+Dec 01, 2026 3:13:33 PM dev.chronicle.storage.Database migrate
 INFO: Chronicle schema created at version 4 (MYSQL)
-Dec 01, 2026 2:45:01 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 01, 2026 3:13:34 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-Dec 01, 2026 2:45:01 PM dev.chronicle.storage.Database migrate
+Dec 01, 2026 3:13:34 PM dev.chronicle.storage.Database migrate
 INFO: Migrating Chronicle schema 3 -> 4
-Dec 01, 2026 2:45:01 PM dev.chronicle.storage.Database migrateTo4
+Dec 01, 2026 3:13:34 PM dev.chronicle.storage.Database migrateTo4
 INFO: Schema v4: ix_event_actor_seq was added and ix_event_op kept as a full index (MYSQL has no partial indexes); no rows or columns were changed
-Dec 01, 2026 2:45:01 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 01, 2026 3:13:34 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-Dec 01, 2026 2:45:01 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 01, 2026 3:13:34 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-PASS D11 interrupted v3 -> v4 migration is repaired and idempotent (572 ms)
+PASS D11 interrupted v3 -> v4 migration is repaired and idempotent (356 ms)
       purged 501, kept 9000
-PASS D12 retention purge removes only rows older than the cutoff (160 ms)
-PASS D13 transaction atomicity: a failed write leaves nothing behind (17 ms)
+PASS D12 retention purge removes only rows older than the cutoff (162 ms)
+PASS D13 transaction atomicity: a failed write leaves nothing behind (24 ms)
       ceiling 3 enforced, 30 borrow/release cycles clean, close is final
-PASS D14 pool ceiling honoured and connections returned (397 ms)
+PASS D14 pool ceiling honoured and connections returned (421 ms)
       killed 1 server connections, write recovered
-PASS D15 connection loss: server-killed connections are recovered (163 ms)
+PASS D15 connection loss: server-killed connections are recovered (57 ms)
       rejected with: write failed: Access denied for user 'root'@'172.18.0.1' (using password: YES)
-PASS D16 authentication failure is reported, not silently ignored (16 ms)
+PASS D16 authentication failure is reported, not silently ignored (17 ms)
       5 operations verified; tamper detected: operation 3 hash mismatch (record was modified)
-PASS D17 operation hash chain verifies, and detects tampering (454 ms)
-PASS D18 interrupted operations are detected once and preserve history (53 ms)
-PASS D19 corrupted payload is surfaced, not silently dropped (4 ms)
+PASS D17 operation hash chain verifies, and detects tampering (93 ms)
+PASS D18 interrupted operations are detected once and preserve history (23 ms)
+PASS D19 corrupted payload is surfaced, not silently dropped (7 ms)
       submitted=3000 written=3000 spilled=0 dropped=0
-PASS D20 shutdown mid-flight keeps the accounting invariant (144 ms)
-Dec 01, 2026 2:45:03 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D20 shutdown mid-flight keeps the accounting invariant (155 ms)
+Dec 01, 2026 3:13:35 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-Dec 01, 2026 2:45:03 PM dev.chronicle.storage.Database migrate
+Dec 01, 2026 3:13:35 PM dev.chronicle.storage.Database migrate
 INFO: Chronicle schema created at version 4 (MYSQL)
-Dec 01, 2026 2:45:03 PM dev.chronicle.storage.LoggingPipeline flushBatch
-SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 147 records to disk
+Dec 01, 2026 3:13:35 PM dev.chronicle.storage.LoggingPipeline flushBatch
+SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:154)
 	at dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229)
@@ -89,7 +89,7 @@ Caused by: java.sql.SQLException: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:147)
 	... 4 more
 
-Dec 01, 2026 2:45:03 PM dev.chronicle.storage.LoggingPipeline flushBatch
+Dec 01, 2026 3:13:35 PM dev.chronicle.storage.LoggingPipeline flushBatch
 SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 500 records to disk
 dev.chronicle.storage.StorageException: write failed: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:154)
@@ -102,7 +102,7 @@ Caused by: java.sql.SQLException: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:147)
 	... 4 more
 
-Dec 01, 2026 2:45:04 PM dev.chronicle.storage.LoggingPipeline flushBatch
+Dec 01, 2026 3:13:36 PM dev.chronicle.storage.LoggingPipeline flushBatch
 SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 500 records to disk
 dev.chronicle.storage.StorageException: write failed: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:154)
@@ -115,8 +115,8 @@ Caused by: java.sql.SQLException: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:147)
 	... 4 more
 
-Dec 01, 2026 2:45:04 PM dev.chronicle.storage.LoggingPipeline flushBatch
-SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 53 records to disk
+Dec 01, 2026 3:13:36 PM dev.chronicle.storage.LoggingPipeline flushBatch
+SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 199 records to disk
 dev.chronicle.storage.StorageException: write failed: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:154)
 	at dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229)
@@ -128,17 +128,17 @@ Caused by: java.sql.SQLException: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:147)
 	... 4 more
 
-Dec 01, 2026 2:45:04 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 01, 2026 3:13:36 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: MySQL 8.0.46 (dialect MYSQL)
-Dec 01, 2026 2:45:05 PM dev.chronicle.storage.LoggingPipeline replaySpill
-INFO: [Chronicle] replayed 1200 spilled records; archive kept at loss-spill.log.replayed-1796136305083
+Dec 01, 2026 3:13:36 PM dev.chronicle.storage.LoggingPipeline replaySpill
+INFO: [Chronicle] replayed 1200 spilled records; archive kept at loss-spill.log.replayed-1796138016680
       spilled=1200 replayed=1200 rows=1200 distinct=1200
-PASS D21 database loss spills, and replay restores without duplicates (2155 ms)
+PASS D21 database loss spills, and replay restores without duplicates (1602 ms)
       120 planned, 61 applied, 59 pending; order and images verified
-PASS D23 write-ahead plan journal yields a durable remainder (133 ms)
-PASS D24 an apply-only journal has no remainder (negative control) (182 ms)
+PASS D23 write-ahead plan journal yields a durable remainder (56 ms)
+PASS D24 an apply-only journal has no remainder (negative control) (8 ms)
       54 slots, 15850 payload bytes verified
-PASS D22 large inventory payload round-trips exactly (9 ms)
+PASS D22 large inventory payload round-trips exactly (8 ms)
 
 === summary: 24 passed, 0 failed, 0 not run ===
 NOTE: world-state application and rollback are not covered here; they require a live Paper server and are verified by the integration suite.
