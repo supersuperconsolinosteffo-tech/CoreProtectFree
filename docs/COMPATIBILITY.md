@@ -75,6 +75,23 @@ The engine versions are read from `DatabaseMetaData` at runtime and recorded in 
 to the config keyword. MariaDB reports its product name as `MySQL` with a
 `-MariaDB-` version suffix; the container image is recorded alongside it in the evidence.
 
+### Crash recovery and resume
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Interrupted operation detected and reconciled on startup | **Implemented + tested** | `ci-reports/integration.md` T28/T29 — real `kill -9`, `PRAGMA integrity_check = ok`, hash chain intact across the crash |
+| Resume applies the verified remainder | **Implemented + tested** | `ci-reports/resume-integration.md` T49 — 27,648-block rollback interrupted, restarted, resumed; every block verified with one whole-region comparison |
+| Resume is idempotent | **Implemented + tested** | T50 — a second resume is declined with an explanation and changes nothing |
+| Resume refuses a conflicting position | **Implemented + tested** | T51 — one position overwritten with an unrelated block; the whole resume is refused, naming the position and the material found |
+| Automatic resume on startup | **Not implemented, by design** | Nothing is replayed without an explicit command |
+| Resuming container/inventory/entity records | **Not implemented** | Reported as *not verifiable* rather than guessed at |
+
+The journal commits synchronously; the Minecraft world is saved periodically. A hard crash can
+therefore lose changes already flagged applied, so resume verifies **every** planned position
+against the world rather than trusting the flag. That asymmetry was measured, not assumed: the
+journal reported 768 of 27,648 changes applied while the world, reverted to its last save, had
+none of them.
+
 ### What the storage verification covers, and what it does not
 
 `tools/verify/DatabaseCompatVerify.java` drives the **real** `Database`, `EventStore`,

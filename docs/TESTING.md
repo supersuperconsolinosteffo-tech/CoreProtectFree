@@ -16,7 +16,7 @@ Mocks are never substituted for the real server. The integration client is
 (`.testbot/bot.js`); the server sees an ordinary player, and assertions read both the
 live world (via the client) and the SQLite database (opened read-only).
 
-## Unit tests — 30 tests, PASSED
+## Unit tests — 61 tests, PASSED
 
 Evidence: [`ci-reports/unit-tests.md`](../ci-reports/unit-tests.md), committed by CI.
 
@@ -24,9 +24,14 @@ Evidence: [`ci-reports/unit-tests.md`](../ci-reports/unit-tests.md), committed b
 |---|---|---|
 | `dev.chronicle.command.TimeParserTest` | 9 | PASSED |
 | `dev.chronicle.model.PayloadCodecTest` | 9 | PASSED |
+| `dev.chronicle.model.PayloadFormatCompatTest` | 19 | PASSED |
 | `dev.chronicle.model.PersistedIdTest` | 4 | PASSED |
 | `dev.chronicle.recovery.OperationJournalHashTest` | 8 | PASSED |
-| **Total** | **30** | **0 failures, 0 errors, 0 skipped** |
+| `dev.chronicle.recovery.PlanJournalTest` | 2 | PASSED |
+| `dev.chronicle.storage.DialectPortabilityTest` | 4 | PASSED |
+| `dev.chronicle.storage.PerfWindowTest` | 4 | PASSED |
+| `dev.chronicle.storage.PipelineIdleTest` | 2 | PASSED |
+| **Total** | **61** | **0 failures, 0 errors, 0 skipped** |
 
 What they pin:
 
@@ -37,8 +42,21 @@ What they pin:
   reinterpret existing history, so the values are frozen by assertion.
 - The audit chain: the chained hash ignores mutable counters (the concurrency fix),
   the outcome seal covers them, and the legacy v1 formula still verifies migrated rows.
+- **The write-ahead plan journal** (`PlanJournalTest`): a fresh plan is entirely pending and
+  in plan order; flagging rows shrinks the remainder without rewriting images; a drifted row
+  has its images corrected; the remainder survives a close/reopen. A **negative control**
+  reproduces the old apply-only journal and asserts it yields an empty remainder — the defect
+  that made resume impossible.
+- **Per-dialect index DDL** (`DialectPortabilityTest`): MySQL/MariaDB never receive
+  `IF NOT EXISTS` or a partial-index `WHERE`, SQLite keeps both, with a negative control
+  against the form MySQL rejects.
+- **`awaitIdle` means committed, not drained** (`PipelineIdleTest`): an external connection
+  takes the SQLite write lock so a batch is provably mid-transaction, and the accounting
+  invariant is asserted at that instant. The old sleep-as-proxy implementation fails it.
+- **Performance-window counters** (`PerfWindowTest`): a reset clears numerators and
+  denominators together, so per-event costs are not understated on later windows.
 
-## Real-server suite — 32 tests
+## Real-server suite — 51 tests
 
 Run with `python3 tools/testsuite.py [name-filter...]`. Raw results:
 `build/test-results.json`.
@@ -173,28 +191,56 @@ The unrun rows are gaps, not passes. They are listed rather than omitted.
 | Formatting and hygiene | `ci-reports/formatting.md` | PASSED |
 | Dependency audit | `ci-reports/dependencies.md` | recorded |
 | Static analysis (SpotBugs) | `ci-reports/static-analysis.md` | **283** findings (was 285), triaged in [STATIC-ANALYSIS.md](STATIC-ANALYSIS.md); the 2 unreleased-lock paths are fixed and the analyser confirms they are gone |
-| Real-server integration in CI | `ci-reports/integration.md` | **26/26 PASSED** on a clean runner, Paper 1.21 build 130 downloaded at run time |
+| Real-server integration in CI | `ci-reports/integration.md` | Paper 1.21 build 130, downloaded and SHA-256 verified at run time |
+| FAWE real-server integration | `ci-reports/fawe-integration.md` | **7/7 PASSED**, Paper 1.21-130 + FAWE 2.16.3 (Paper asset, checksum-verified), WorldEdit absent |
+| Crash-resume real-server | `ci-reports/resume-integration.md` | **5/5 PASSED**, real `kill -9` mid-operation, restart, resume, idempotence, conflict refusal |
+| Storage on real engines | `ci-reports/db-*.md` | SQLite 3.41.2, MySQL 8.0.46, MySQL 8.4.13, MariaDB 11.4.14 — **24 checks each**, 0 failures |
 
-Compiling against a Paper API version is **not** runtime support. Only Paper 1.21-99
-has been exercised by the suite. See [COMPATIBILITY.md](COMPATIBILITY.md).
+Compiling against a Paper API version is **not** runtime support. Only Paper 1.21 build 130
+has been exercised by the suite; the workflows request build 99 and fall back to the latest
+stable build, recording the build actually used. See [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ### What CI runs, and what it cannot
 
-The CI integration job downloads Paper at run time (build 130, SHA-256 verified),
-builds the jar with Maven, starts a flat offline server, connects a real mineflayer
-client and runs **26 of the 32 tests**. Six are excluded because they need state a
-disposable runner does not have:
+The integration job downloads Paper at run time (SHA-256 verified), builds the jar with
+Maven, starts a flat offline server, connects two real mineflayer clients and runs **45 of
+the 51 tests** in one invocation. Several tests stop or kill the server and restart it
+themselves (T28, T38, T39–T42, T49, T51), so the suite is not split across jobs.
 
 | Excluded | Why |
 |---|---|
-| T06, T32 | Need a second bot process; CI starts one |
-| T20 | Asserts queue drain on a graceful shutdown that CI performs after the suite |
-| T23 | Needs a real CoreProtect 24.1 database; the fixture is generated locally |
-| T28, T29 | Kill the JVM and require a restart mid-suite |
+| T06 | ABA ordering probe, superseded by T35's exact-count burst check |
+| T20 | Idle drain check, superseded by T38 under real queue pressure |
+| T23 | Needs a real CoreProtect 24.1 database, which is not redistributable |
+| T43–T48 | Need FastAsyncWorldEdit **instead of** WorldEdit; run by the FAWE job |
 
-Those six are covered by the local run against the same jar
-(`test-evidence/real-server-results.json`, 32/32). CI passing is therefore necessary
-but not sufficient; the local evidence covers the rest.
+Retries are disclosed: when a test fails, only the failed tests are re-run once, and both
+attempts appear in the evidence file. A shared runner's timing occasionally defeats the
+client (cold chunk view, aborted dig); that is a harness artefact, and it is reported as a
+retry rather than hidden.
+
+### How the crash-resume tests avoid measuring nothing
+
+`kill -9` discards every **unsaved** world change, while the journal commits synchronously.
+Without care, a crash test measures a world that reverted to its last save rather than the
+operation's partial progress. The suite therefore:
+
+1. Confirms the edit is in the world with a server-side oracle, then issues `save-all flush`
+   so the pre-rollback state is durable and the post-crash state is deterministic.
+2. Uses a 96 × 96 × 3 = 27,648-block edit — about 5.4 s of applying at 256 blocks/tick — so
+   the kill lands mid-operation rather than after it. It is also under the 32,768-block ceiling
+   of `execute if blocks`.
+3. Requires a **RUNNING** operation with rows flagged `applied = 1` before killing, so the
+   kill cannot land before any work.
+4. Re-adds the `forceload` tickets after the restart and waits for the client to be ready.
+5. Verifies the outcome with **one whole-region `execute if blocks … all` comparison** against
+   a forceloaded all-air reference — every block, not a sample, and no dependence on the
+   client's chunk cache.
+6. Asserts refusals on the **chat reply** the operator receives, not on the log.
+
+This is also what exposed a real defect: the journal reported 768 of 27,648 changes applied
+while the world had none of them, proving resume must verify every plan row rather than trust
+the `applied` flag.
 
 ## Reproducing the real-server suite
 

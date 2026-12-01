@@ -26,6 +26,7 @@ fork, and no CoreProtect code is copied.
 | Unit tests | **59 passed** — [evidence](ci-reports/unit-tests.md) |
 | Real-server tests | Paper 1.21-130 — [details](docs/TESTING.md) |
 | FAWE real-server tests | **7/7** — [evidence](ci-reports/fawe-integration.md) |
+| Crash-resume tests | **5/5** — [evidence](ci-reports/resume-integration.md) |
 | Languages | English, Italian (156 keys each) |
 | Licence | Free, all features |
 
@@ -92,8 +93,10 @@ Read these before deploying:
 - **Imported CoreProtect container/item metadata is preserved but not restorable.**
   Imported block history is restorable; chest contents from before the migration are not.
 - **Interrupted operations are never auto-resumed on startup.** `/chronicle resume <id>`
-  is explicit and verifies every position first; container, inventory and entity records
-  are reported as not verifiable rather than guessed at.
+  is explicit and verifies every planned position against the world first — including ones
+  already marked applied, because a crash can lose world changes the journal recorded.
+  Container, inventory and entity records are reported as not verifiable rather than guessed
+  at, and a single conflicting position refuses the whole resume.
 - The hash chain is **tamper evidence, not tamper proofing**. It cannot defend against
   an administrator with write access to the database.
 - Queue saturation, DB-loss with spill/replay, server-killed connections, authentication

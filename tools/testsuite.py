@@ -2878,7 +2878,14 @@ def _crash_mid_rollback(x0, z0, span=RESUME_SPAN, height=RESUME_HEIGHT):
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     # A bounded radius, not #global: the selection must cover only this region, so earlier
     # tests and retries cannot inflate the plan and starve the poll window.
-    cmd = f"/chronicle rollback u:TestBot t:3m r:{span + 8} a:block #confirm"
+    # A generous time window with a bounded radius. The radius isolates the region, so a
+    # wide window cannot pull in another test's work; a narrow one CAN exclude this test's
+    # own edit once the suite is slow -- 'No records matched; nothing to do.' was observed
+    # in the full suite because building, flushing and save-all together outran t:3m.
+    # Re-anchor the client first: the rollback radius is relative to its position.
+    bot("tp", x=centre_x + 0.5, y=y0 + 1, z=centre_z + 0.5)
+    time.sleep(0.8)
+    cmd = f"/chronicle rollback u:TestBot t:30m r:{span + 8} a:block #confirm"
     replies = pcmd(cmd, wait=1200)
     print(f"       [crash] rollback replies: {replies}")
     if not any("Chronicle" in m for m in replies):
@@ -2891,6 +2898,9 @@ def _crash_mid_rollback(x0, z0, span=RESUME_SPAN, height=RESUME_HEIGHT):
         bot("tp", x=centre_x + 0.5, y=y0 + 1, z=centre_z + 0.5)
         time.sleep(1.0)
         replies = pcmd(cmd, wait=6000)
+        if any("No records matched" in m for m in replies):
+            print(f"       [crash] selection matched nothing; recent events: "
+                  f"{scalar('SELECT COUNT(*) FROM chr_event WHERE cause = ' + chr(39) + 'worldedit' + chr(39))}")
         print(f"       [crash] rollback retry replies: {replies}")
     # "Planning rollback..." already proves the command was accepted; planning 27648 rows
     # can outlast the reply window, so the operation row is what the poll waits for.
