@@ -12,9 +12,9 @@
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 7182.0,
+      "ms": 8183.6,
       "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T16:29:30Z"
+      "recorded_at": "2026-12-01T16:37:02Z"
     },
     {
       "test": "T49-note",
@@ -22,31 +22,31 @@
       "detail": "operation 1: 27648 planned rows, 768 applied, 26880 pending at the moment of resume",
       "ms": 0,
       "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T16:29:30Z"
+      "recorded_at": "2026-12-01T16:37:02Z"
     },
     {
       "test": "T49-resume-after-crash",
       "status": "PASSED",
       "detail": "",
-      "ms": 91838.0,
+      "ms": 78977.1,
       "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T16:29:30Z"
+      "recorded_at": "2026-12-01T16:37:02Z"
     },
     {
       "test": "T50-resume-idempotent",
-      "status": "FAILED",
-      "detail": "the refusal must be explained to the operator, not silently ignored",
-      "ms": 7142.4,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 7100.0,
       "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T16:31:03Z"
+      "recorded_at": "2026-12-01T16:37:02Z"
     },
     {
       "test": "T51-resume-refuses-conflict",
-      "status": "FAILED",
-      "detail": "a conflicting position must refuse the resume with an explanation. operations: #4 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796142419785 w:world r:104 a:[block]'; #3 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796142326524 w:world r:104 a:[block]'; #2 RESUME COMPLETED applied=27648 skipped=0 conflicts=0 params='resume-of:1'; #1 ROLLBACK COMPLETED applied=27648 skipped=0 conflicts=0 params='u:TestBot since:1796142227122 w:world r:104 a:[block]'",
-      "ms": 85857.5,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 77815.3,
       "jar_sha256": "57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399",
-      "recorded_at": "2026-12-01T16:31:03Z"
+      "recorded_at": "2026-12-01T16:37:02Z"
     }
   ]
 }
