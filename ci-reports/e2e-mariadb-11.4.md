@@ -1,234 +1,302 @@
 # Database end-to-end world evidence
 
-Run: 46748157863  Commit: 8f6f0e831b48bef21be528a06124052627488177
+Run: 46754107225  Commit: e58c70fd2d4a088f6af468fb4659db4d2115f7a6
 Paper: 1.21 build 130
 WorldEdit: 7.3.9 (vendored)\nEngine: MariaDB 11.4.14 (mariadb:11.4.14)
 
 ```
-Chronicle real-server suite: 42 tests
+Chronicle real-server suite: 43 tests
 server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
 bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
-[PASS] T01-block-place-capture (7067ms)
-[PASS] T02-block-break-capture (2713ms)
-[PASS] T03-blockstate-fidelity (4628ms)
-[PASS] T04-rollback-basic (10637ms)
-[PASS] T05-restore-basic (6539ms)
-[PASS] T07-conflict-skip-policy (11347ms)
-[PASS] T08-container-transactions (7521ms)
-[PASS] T09-lookup-filters (38ms)
-[PASS] T10-undo-journal (17112ms)
-[PASS] T11-sign-text (4724ms)
-[PASS] T12-multiblock-door (3621ms)
-[PASS] T13-integrity-verify (3085ms)
-[PASS] T14-checkpoint-roundtrip (15974ms)
-[PASS] T15-permission-separation (3327ms)
-[PASS] T16-dashboard-security (33ms)
+[PASS] T01-block-place-capture (13308ms)
+[PASS] T02-block-break-capture (9048ms)
+[PASS] T03-blockstate-fidelity (6026ms)
+[PASS] T04-rollback-basic (10631ms)
+[PASS] T05-restore-basic (6536ms)
+[PASS] T07-conflict-skip-policy (11372ms)
+       [conflict-report] replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 1 to apply', '[Chronicle]   block: 1', '[Chronicle] Operation 3 started (1 changes queued).', '[Chronicle] Operation 3 finished: completed. 1 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 3']
+[FAIL] T52-conflict-skip-is-reported (13695ms)
+       a conflicting position must not be overwritten by the default SKIP policy
+[PASS] T08-container-transactions (7527ms)
+[PASS] T09-lookup-filters (40ms)
+[PASS] T10-undo-journal (17113ms)
+[PASS] T11-sign-text (4716ms)
+[PASS] T12-multiblock-door (3599ms)
+[PASS] T13-integrity-verify (3084ms)
+[PASS] T14-checkpoint-roundtrip (15980ms)
+[PASS] T15-permission-separation (3321ms)
+[PASS] T16-dashboard-security (34ms)
 [PASS] T17-i18n-completeness (40ms)
-[PASS] T18-italian-locale-live (3673ms)
-[PASS] T19-inventory-restore (2179ms)
-[PASS] T21-multi-click-no-double-count (5164ms)
-[PASS] T22-worldedit-integration (16310ms)
-[PASS] T24-hash-chain-tamper-detection (9694ms)
-[PASS] T25-overwrite-permission-gate (3806ms)
+[PASS] T18-italian-locale-live (3659ms)
+[PASS] T19-inventory-restore (2178ms)
+[PASS] T21-multi-click-no-double-count (5194ms)
+[PASS] T22-worldedit-integration (16338ms)
+[PASS] T24-hash-chain-tamper-detection (9667ms)
+[PASS] T25-overwrite-permission-gate (3813ms)
 [PASS] T26-purge-safety (6077ms)
-[PASS] T27-unbounded-query-refusal (2032ms)
-[PASS] T28-crash-recovery (75478ms)
-[PASS] T29-recovery-after-crash (17592ms)
-[PASS] T32-undo-inventory-owner-not-requester (21486ms)
-[PASS] T31-version-subcommand (108ms)
-[PASS] T30-multiblock-partner-capture (14871ms)
-[FAIL] T33-nondefault-blockstate-fidelity-and-rollback (48170ms)
-       dig failed at 342,-59,320: {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 101, 'ok': False, 'error': 'Digging aborted'}}
-[PASS] T34-payload-format-coexistence (46ms)
-[PASS] T35-burst-no-loss-and-ordering (36151ms)
-[PASS] T36-concurrent-actors-attribution (32969ms)
-[PASS] T37-perf-counters-reconcile (536ms)
-       queue depth at stop=0 peak=2461 spill_bytes=0
-[PASS] T38-shutdown-under-load-durability (74858ms)
-[PASS] T39-db-unavailable-spill-and-replay (169797ms)
-[PASS] T40-worker-exception-spill-and-replay (75001ms)
-[PASS] T41-disk-full-fails-visibly (85697ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (92124ms)
+[PASS] T27-unbounded-query-refusal (2034ms)
+[PASS] T28-crash-recovery (80483ms)
+[PASS] T29-recovery-after-crash (17595ms)
+[PASS] T32-undo-inventory-owner-not-requester (27320ms)
+[PASS] T31-version-subcommand (95ms)
+[PASS] T30-multiblock-partner-capture (16324ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (58543ms)
+[PASS] T34-payload-format-coexistence (65ms)
+[PASS] T35-burst-no-loss-and-ordering (36224ms)
+[PASS] T36-concurrent-actors-attribution (32863ms)
+[PASS] T37-perf-counters-reconcile (575ms)
+       queue depth at stop=0 peak=2876 spill_bytes=0
+[PASS] T38-shutdown-under-load-durability (75590ms)
+[PASS] T39-db-unavailable-spill-and-replay (173658ms)
+[PASS] T40-worker-exception-spill-and-replay (76987ms)
+[PASS] T41-disk-full-fails-visibly (88316ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (91909ms)
        [crash] region 700,700 span=96 logged=27648 bricks confirmed
-       [crash] rollback replies: ['TestBot joined the game']
+       [crash] rollback replies: []
        [crash] rollback was not accepted; making the client ready and retrying
        [crash] rollback retry replies: ['[Chronicle] Planning rollback...', 'TestBot joined the game']
-       [crash] newest op #11 ROLLBACK COMPLETED plan=2 applied=2 centre=True
-       [crash] newest op #11 ROLLBACK COMPLETED plan=2 applied=2 centre=True
-       [crash] newest op #12 ROLLBACK RUNNING plan=27642 applied=0 centre=True
-       [resume] op=12 plan=27642 applied=768 pending=26874
-       [coverage] region events=27648 plan rows=27642 uncovered=6 distinct positions=27648 expected volume=27648
-       [coverage] uncovered {'id': 32300, 'seq': 28287, 'time': 1796161198766, 'x': 703, 'y': -59, 'z': 760, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 42090, 'seq': 38077, 'time': 1796161199035, 'x': 716, 'y': -59, 'z': 705, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 42451, 'seq': 38438, 'time': 1796161199048, 'x': 716, 'y': -59, 'z': 706, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 45496, 'seq': 41483, 'time': 1796161199149, 'x': 706, 'y': -59, 'z': 713, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 50264, 'seq': 46251, 'time': 1796161199243, 'x': 705, 'y': -59, 'z': 711, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 51663, 'seq': 47650, 'time': 1796161199274, 'x': 706, 'y': -59, 'z': 714, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-[FAIL] T49-resume-after-crash (103636ms)
-       the rollback plan must cover every logged edit in the region; uncovered rows: [{'id': 32300, 'seq': 28287, 'time': 1796161198766, 'x': 703, 'y': -59, 'z': 760, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}, {'id': 42090, 'seq': 38077, 'time': 1796161199035, 'x': 716, 'y': -59, 'z': 705, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}, {'id': 42451, 'seq': 38438, 'time': 1796161199048, 'x': 716, 'y': -59, 'z': 706, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}, {'id': 45496, 'seq': 41483, 'time': 1796161199149, 'x': 706, 'y': -59, 'z': 713, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}, {'id': 50264, 'seq': 46251, 'time': 1796161199243, 'x': 705, 'y': -59, 'z': 711, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}, {'id': 51663, 'seq': 47650, 'time': 1796161199274, 'x': 706, 'y': -59, 'z': 714, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}]: expected 0, got 6
-[FAIL] T50-resume-idempotent (63ms)
-       T49 must have completed a resume for this test to mean anything
-[FAIL] T51-resume-refuses-conflict (20450ms)
-       need a large edit to interrupt, got 0 logged blocks
+       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
+       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
+       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
+       [resume] op=14 plan=27640 applied=512 pending=27128
+       [coverage] region events=27648 plan rows=27640 uncovered=8 distinct positions=27648 expected volume=27648
+       [coverage] uncovered {'id': 32024, 'seq': 27911, 'time': 1796163214765, 'x': 702, 'y': -59, 'z': 747, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 57095, 'seq': 52982, 'time': 1796163216072, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 42331, 'seq': 38218, 'time': 1796163215060, 'x': 748, 'y': -59, 'z': 748, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 59624, 'seq': 55511, 'time': 1796163248581, 'category': 4, 'action': 6, 'cause': 'player-death:suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 59328, 'seq': 55215, 'time': 1796163245622, 'category': 8, 'action': 11, 'cause': 'join', 'reverted': 0, 'actor': 'TestBot'}, {'id': 59320, 'seq': 55207, 'time': 1796163243506, 'category': 8, 'action': 12, 'cause': 'quit', 'reverted': 0, 'actor': 'TestBot'}, {'id': 59008, 'seq': 54895, 'time': 1796163240504, 'category': 8, 'action': 11, 'cause': 'join', 'reverted': 0, 'actor': 'TestBot'}]
+       [coverage] uncovered {'id': 44141, 'seq': 40028, 'time': 1796163215107, 'x': 727, 'y': -59, 'z': 723, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 57435, 'seq': 53322, 'time': 1796163217610, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 57420, 'seq': 53307, 'time': 1796163217579, 'category': 4, 'action': 7, 'cause': 'split', 'reverted': 0, 'actor': '#transform'}, {'id': 57297, 'seq': 53184, 'time': 1796163217109, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 44168, 'seq': 40055, 'time': 1796163215107, 'x': 729, 'y': -59, 'z': 731, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 57427, 'seq': 53314, 'time': 1796163217607, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 57418, 'seq': 53305, 'time': 1796163217572, 'category': 4, 'action': 7, 'cause': 'split', 'reverted': 0, 'actor': '#transform'}, {'id': 57295, 'seq': 53182, 'time': 1796163217102, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 44866, 'seq': 40753, 'time': 1796163215134, 'x': 728, 'y': -59, 'z': 728, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 57433, 'seq': 53320, 'time': 1796163217609, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 57432, 'seq': 53319, 'time': 1796163217609, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 57431, 'seq': 53318, 'time': 1796163217609, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 57430, 'seq': 53317, 'time': 1796163217609, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 45694, 'seq': 41581, 'time': 1796163215167, 'x': 730, 'y': -59, 'z': 731, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 57428, 'seq': 53315, 'time': 1796163217608, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 45878, 'seq': 41765, 'time': 1796163215170, 'x': 726, 'y': -59, 'z': 723, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 57434, 'seq': 53321, 'time': 1796163217610, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 51628, 'seq': 47515, 'time': 1796163215295, 'x': 729, 'y': -59, 'z': 732, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 57429, 'seq': 53316, 'time': 1796163217608, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [resume] region fully air=False centre still bricks=False
+       [resume] genuinely pending example: {'id': 32505, 'x': 784, 'y': -59, 'z': 787, 'target': 'minecraft:air', 'was': 'minecraft:bricks'}
+       [resume] resume replies: []
+       [resume] resume applied=27640 of plan=27640 (flags at crash: 512)
+[PASS] T49-resume-after-crash (137304ms)
+       [idempotent] resume replies: []
+[FAIL] T50-resume-idempotent (10915ms)
+       the refusal must be explained to the operator, got: []
+       [crash] region 1200,1200 span=96 logged=27648 bricks confirmed
+       [crash] rollback replies: ['[Chronicle] Planning rollback...']
+       [crash] newest op #15 RESUME COMPLETED plan=27640 applied=27640 centre=True
+       [crash] newest op #15 RESUME COMPLETED plan=27640 applied=27640 centre=True
+       [crash] newest op #15 RESUME COMPLETED plan=27640 applied=27640 centre=True
+       [crash] newest op #16 ROLLBACK PENDING plan=0 applied=0 centre=True
+       [coverage] region events=27648 plan rows=27641 uncovered=7 distinct positions=27648 expected volume=27648
+       [coverage] uncovered {'id': 60394, 'seq': 56281, 'time': 1796163360433, 'x': 1210, 'y': -58, 'z': 1212, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 88017, 'seq': 83904, 'time': 1796163363732, 'category': 4, 'action': 7, 'cause': 'split', 'reverted': 0, 'actor': '#transform'}, {'id': 87885, 'seq': 83772, 'time': 1796163363403, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 60430, 'seq': 56317, 'time': 1796163360442, 'x': 1213, 'y': -59, 'z': 1210, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 87710, 'seq': 83597, 'time': 1796163362781, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 60492, 'seq': 56379, 'time': 1796163360456, 'x': 1210, 'y': -58, 'z': 1211, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 88030, 'seq': 83917, 'time': 1796163363755, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 60805, 'seq': 56692, 'time': 1796163360494, 'x': 1209, 'y': -58, 'z': 1211, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 88029, 'seq': 83916, 'time': 1796163363754, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 64693, 'seq': 60580, 'time': 1796163360722, 'x': 1208, 'y': -59, 'z': 1256, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 88028, 'seq': 83915, 'time': 1796163363754, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 88027, 'seq': 83914, 'time': 1796163363754, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 88026, 'seq': 83913, 'time': 1796163363753, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 88025, 'seq': 83912, 'time': 1796163363751, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 64847, 'seq': 60734, 'time': 1796163360731, 'x': 1215, 'y': -59, 'z': 1260, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 87708, 'seq': 83595, 'time': 1796163362777, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 65572, 'seq': 61459, 'time': 1796163360776, 'x': 1214, 'y': -59, 'z': 1253, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 87709, 'seq': 83596, 'time': 1796163362779, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [cmd] no answer to '/chronicle resume 16 #confirm' (attempt 1/3); retrying
+       [cmd] no answer to '/chronicle resume 16 #confirm' (attempt 2/3); retrying
+       [cmd] no answer to '/chronicle resume 16 #confirm' (attempt 3/3); retrying
+       [conflict] resume replies: []
+[FAIL] T51-resume-refuses-conflict (148358ms)
+       a conflicting position must refuse the resume with an explanation. replies: [] operations: #16 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796161579907 w:world r:104 a:[block]'; #15 RESUME COMPLETED applied=27640 skipped=0 conflicts=0 params='resume-of:14'; #14 ROLLBACK COMPLETED applied=27392 skipped=0 conflicts=0 params='u:TestBot since:1796161437460 w:world r:104 a:[block]'; #13 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 params='u:TestBot since:1796162439946 w:world r:24 a:[block]'; #12 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 params='u:TestBot since:1796162506977 w:world r:12 a:[block]'; #11 UNDO COMPLETED applied=1 skipped=0 conflicts=0 params='undo-of:10'
 ------------------------------------------------------------------------
-41/45 passed, 4 failed, 0 not run in 1016.4s (engine=mysql)
-results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (45 total recorded)
-retrying failed tests: T33 T49 T50 T51
-Chronicle real-server suite: 4 tests
+43/46 passed, 3 failed, 0 not run in 1248.2s (engine=mysql)
+results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (46 total recorded)
+retrying failed tests: T50 T51 T52
+Chronicle real-server suite: 3 tests
 server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
 bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (60279ms)
-       [crash] region 700,700 span=96 logged=27648 bricks confirmed
-       [crash] rollback replies: ['TestBot joined the game']
-       [crash] rollback was not accepted; making the client ready and retrying
-       [crash] rollback retry replies: ['[Chronicle] Planning rollback...', 'TestBot joined the game']
-       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
-       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
-       [resume] op=14 plan=26873 applied=512 pending=26361
-       [coverage] region events=27648 plan rows=26873 uncovered=775 distinct positions=27648 expected volume=27648
-       [coverage] uncovered {'id': 32300, 'seq': 28287, 'time': 1796161198766, 'x': 703, 'y': -59, 'z': 760, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 42090, 'seq': 38077, 'time': 1796161199035, 'x': 716, 'y': -59, 'z': 705, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 42320, 'seq': 38307, 'time': 1796161199043, 'x': 748, 'y': -59, 'z': 748, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 42451, 'seq': 38438, 'time': 1796161199048, 'x': 716, 'y': -59, 'z': 706, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 45496, 'seq': 41483, 'time': 1796161199149, 'x': 706, 'y': -59, 'z': 713, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 50264, 'seq': 46251, 'time': 1796161199243, 'x': 705, 'y': -59, 'z': 711, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 51663, 'seq': 47650, 'time': 1796161199274, 'x': 706, 'y': -59, 'z': 714, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 56303, 'seq': 52290, 'time': 1796161199367, 'x': 781, 'y': -57, 'z': 706, 'category': 0, 'action': 0, 'reverted': 1, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 56304, 'seq': 52291, 'time': 1796161199367, 'x': 783, 'y': -59, 'z': 711, 'category': 0, 'action': 0, 'reverted': 1, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 56305, 'seq': 52292, 'time': 1796161199367, 'x': 786, 'y': -59, 'z': 746, 'category': 0, 'action': 0, 'reverted': 1, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 56306, 'seq': 52293, 'time': 1796161199367, 'x': 788, 'y': -58, 'z': 706, 'category': 0, 'action': 0, 'reverted': 1, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 56307, 'seq': 52294, 'time': 1796161199367, 'x': 783, 'y': -57, 'z': 751, 'category': 0, 'action': 0, 'reverted': 1, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-[FAIL] T49-resume-after-crash (97313ms)
-       the rollback plan must cover every logged edit in the region; uncovered rows: [{'id': 32300, 'seq': 28287, 'time': 1796161198766, 'x': 703, 'y': -59, 'z': 760, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}, {'id': 42090, 'seq': 38077, 'time': 1796161199035, 'x': 716, 'y': -59, 'z': 705, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}, {'id': 42320, 'seq': 38307, 'time': 1796161199043, 'x': 748, 'y': -59, 'z': 748, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}, {'id': 42451, 'seq': 38438, 'time': 1796161199048, 'x': 716, 'y': -59, 'z': 706, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}, {'id': 45496, 'seq': 41483, 'time': 1796161199149, 'x': 706, 'y': -59, 'z': 713, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}, {'id': 50264, 'seq': 46251, 'time': 1796161199243, 'x': 705, 'y': -59, 'z': 711, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}]: expected 0, got 775
-[FAIL] T50-resume-idempotent (44ms)
-       T49 must have completed a resume for this test to mean anything
+       [conflict-report] replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 1 to apply', '[Chronicle]   block: 1', '[Chronicle] Operation 17 started (1 changes queued).', '[Chronicle] Operation 17 finished: completed. 1 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 17']
+[FAIL] T52-conflict-skip-is-reported (17297ms)
+       a conflicting position must not be overwritten by the default SKIP policy
+       [idempotent] resume replies: []
+[FAIL] T50-resume-idempotent (10354ms)
+       the refusal must be explained to the operator, got: []
+       [crash] //set gave no completion reply (attempt 1/3): ['Make a region selection first.', 'TestBot joined the game', 'TestBot suffocated in a wall']
+       [crash] //set gave no completion reply (attempt 2/3): ['TestBot joined the game', 'TestBot joined the game']
+       [crash] //set gave no completion reply (attempt 3/3): ['TestBot joined the game', 'TestBot joined the game']
        [crash] region 1200,1200 span=96 logged=27648 bricks confirmed
        [crash] rollback replies: ['TestBot joined the game']
        [crash] rollback was not accepted; making the client ready and retrying
        [crash] rollback retry replies: ['[Chronicle] Planning rollback...', 'TestBot joined the game']
-       [crash] newest op #14 ROLLBACK INTERRUPTED plan=26873 applied=512 centre=True
-       [crash] newest op #14 ROLLBACK INTERRUPTED plan=26873 applied=512 centre=True
-       [coverage] region events=27648 plan rows=27645 uncovered=3 distinct positions=27648 expected volume=27648
-       [coverage] uncovered {'id': 66467, 'seq': 62454, 'time': 1796161479819, 'x': 1266, 'y': -59, 'z': 1211, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 66577, 'seq': 62564, 'time': 1796161479830, 'x': 1266, 'y': -59, 'z': 1212, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [coverage] uncovered {'id': 77705, 'seq': 73692, 'time': 1796161480150, 'x': 1224, 'y': -59, 'z': 1238, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
-       [cmd] no answer to '/chronicle resume 15 #confirm' (attempt 1/3); retrying
-       [cmd] no answer to '/chronicle resume 15 #confirm' (attempt 2/3); retrying
-       [cmd] no answer to '/chronicle resume 15 #confirm' (attempt 3/3); retrying
+       [crash] newest op #17 ROLLBACK COMPLETED plan=1 applied=1 centre=True
+       [crash] newest op #17 ROLLBACK COMPLETED plan=1 applied=1 centre=True
+       [coverage] region events=27648 plan rows=27384 uncovered=264 distinct positions=27648 expected volume=27648
+       [coverage] uncovered {'id': 60394, 'seq': 56281, 'time': 1796163360433, 'x': 1210, 'y': -58, 'z': 1212, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 88017, 'seq': 83904, 'time': 1796163363732, 'category': 4, 'action': 7, 'cause': 'split', 'reverted': 0, 'actor': '#transform'}, {'id': 87885, 'seq': 83772, 'time': 1796163363403, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 60430, 'seq': 56317, 'time': 1796163360442, 'x': 1213, 'y': -59, 'z': 1210, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 87710, 'seq': 83597, 'time': 1796163362781, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 60492, 'seq': 56379, 'time': 1796163360456, 'x': 1210, 'y': -58, 'z': 1211, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 88030, 'seq': 83917, 'time': 1796163363755, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 60805, 'seq': 56692, 'time': 1796163360494, 'x': 1209, 'y': -58, 'z': 1211, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 88029, 'seq': 83916, 'time': 1796163363754, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 64693, 'seq': 60580, 'time': 1796163360722, 'x': 1208, 'y': -59, 'z': 1256, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 88028, 'seq': 83915, 'time': 1796163363754, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 88027, 'seq': 83914, 'time': 1796163363754, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 88026, 'seq': 83913, 'time': 1796163363753, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}, {'id': 88025, 'seq': 83912, 'time': 1796163363751, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 64847, 'seq': 60734, 'time': 1796163360731, 'x': 1215, 'y': -59, 'z': 1260, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 87708, 'seq': 83595, 'time': 1796163362777, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 65572, 'seq': 61459, 'time': 1796163360776, 'x': 1214, 'y': -59, 'z': 1253, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 87709, 'seq': 83596, 'time': 1796163362779, 'category': 4, 'action': 6, 'cause': 'suffocation', 'reverted': 0, 'actor': '#suffocation'}]
+       [coverage] uncovered {'id': 83429, 'seq': 79316, 'time': 1796163361579, 'x': 1248, 'y': -59, 'z': 1248, 'category': 0, 'action': 0, 'reverted': 0, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: [{'id': 95608, 'seq': 91495, 'time': 1796163656329, 'category': 8, 'action': 11, 'cause': 'join', 'reverted': 0, 'actor': 'TestBot'}, {'id': 95604, 'seq': 91491, 'time': 1796163654222, 'category': 8, 'action': 12, 'cause': 'quit', 'reverted': 0, 'actor': 'TestBot'}, {'id': 95423, 'seq': 91310, 'time': 1796163651185, 'category': 8, 'action': 11, 'cause': 'join', 'reverted': 0, 'actor': 'TestBot'}, {'id': 95422, 'seq': 91309, 'time': 1796163649041, 'category': 8, 'action': 12, 'cause': 'quit', 'reverted': 0, 'actor': 'TestBot'}]
+       [coverage] uncovered {'id': 87195, 'seq': 83082, 'time': 1796163361682, 'x': 1294, 'y': -57, 'z': 1232, 'category': 0, 'action': 0, 'reverted': 1, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: []
+       [coverage] uncovered {'id': 87196, 'seq': 83083, 'time': 1796163361682, 'x': 1293, 'y': -57, 'z': 1232, 'category': 0, 'action': 0, 'reverted': 1, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: []
+       [coverage] uncovered {'id': 87197, 'seq': 83084, 'time': 1796163361682, 'x': 1288, 'y': -57, 'z': 1248, 'category': 0, 'action': 0, 'reverted': 1, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: []
+       [coverage] uncovered {'id': 87198, 'seq': 83085, 'time': 1796163361682, 'x': 1290, 'y': -57, 'z': 1228, 'category': 0, 'action': 0, 'reverted': 1, 'cause': 'worldedit', 'op': -1, 'actor': 'TestBot'}
+       [coverage] newer events at that position: []
+       [cmd] no answer to '/chronicle resume 18 #confirm' (attempt 1/3); retrying
+       [cmd] no answer to '/chronicle resume 18 #confirm' (attempt 2/3); retrying
+       [cmd] no answer to '/chronicle resume 18 #confirm' (attempt 3/3); retrying
        [conflict] resume replies: []
-[FAIL] T51-resume-refuses-conflict (130763ms)
-       a conflicting position must refuse the resume with an explanation. replies: [] operations: #15 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796159696539 w:world r:104 a:[block]'; #14 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796159598418 w:world r:104 a:[block]'; #13 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 params='u:TestBot since:1796161187015 w:world r:24 a:[block]'; #12 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796159420597 w:world r:104 a:[block]'; #11 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 params='u:TestBot since:1796160512700 w:world r:12 a:[block]'; #10 UNDO COMPLETED applied=1 skipped=0 conflicts=0 params='undo-of:9'
+[FAIL] T51-resume-refuses-conflict (165817ms)
+       a conflicting position must refuse the resume with an explanation. replies: [] operations: #18 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796161777584 w:world r:104 a:[block]'; #17 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 params='u:TestBot since:1796163393329 w:world r:4 a:[block]'; #16 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796161579907 w:world r:104 a:[block]'; #15 RESUME COMPLETED applied=27640 skipped=0 conflicts=0 params='resume-of:14'; #14 ROLLBACK COMPLETED applied=27392 skipped=0 conflicts=0 params='u:TestBot since:1796161437460 w:world r:104 a:[block]'; #13 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 params='u:TestBot since:1796162439946 w:world r:24 a:[block]'
 ------------------------------------------------------------------------
-2/5 passed, 3 failed, 0 not run in 288.4s (engine=mysql)
-results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (45 total recorded)
+0/3 passed, 3 failed, 0 not run in 193.5s (engine=mysql)
+results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (46 total recorded)
 ```
 
 ## Plugin attachment
 
 ```
-[21:24:01 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.2.0.jar'...
-[21:24:04 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.2.0.jar' in 3805ms.
+[21:56:31 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.2.0.jar'...
+[21:56:35 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.2.0.jar' in 3371ms.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[21:24:17 INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.9+6959-7adf70b
-[21:24:20 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@600e3192]
-[21:24:20 INFO]: [WorldEdit] Default configuration file written: config.yml
-[21:24:20 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[21:24:20 INFO]: [WorldEdit] Enabling WorldEdit v7.3.9+6959-7adf70b
-[21:24:33 INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[21:24:33 INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
-[21:24:33 INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
-[21:24:34 INFO]: [Chronicle] WorldEdit integration attached.
-[21:24:34 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 779ms (backend=mysql, server-id=server-1, locale=en_US)
-[21:26:39 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
-[21:26:42 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[21:56:48 INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.9+6959-7adf70b
+[21:56:53 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@15911d3a]
+[21:56:53 INFO]: [WorldEdit] Default configuration file written: config.yml
+[21:56:53 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[21:56:53 INFO]: [WorldEdit] Enabling WorldEdit v7.3.9+6959-7adf70b
+[21:57:06 INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[21:57:07 INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
+[21:57:07 INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
+[21:57:07 INFO]: [Chronicle] WorldEdit integration attached.
+[21:57:07 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 1403ms (backend=mysql, server-id=server-1, locale=en_US)
+[21:59:41 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[21:59:44 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
 ```
 
 ## Recovery / resume diagnostics
 
 ```
-[21:28:30] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[21:41:17] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[21:44:15] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[21:45:51] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[21:46:11] [Server thread/INFO]: TestBot issued server command: /chronicle resume 15 #confirm
-[21:46:24] [Server thread/INFO]: TestBot issued server command: /chronicle resume 15 #confirm
-[21:46:34] [Server thread/INFO]: TestBot issued server command: /chronicle resume 15 #confirm
+[22:01:38] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[22:14:58] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[22:15:21] [Server thread/INFO]: TestBot issued server command: /chronicle resume 14 #confirm
+[22:15:31] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.verifyResume(RecoveryEngine.java:317)
+[22:15:31] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.lambda$planResume$9(RecoveryEngine.java:294)
+[22:15:44] [Server thread/INFO]: TestBot issued server command: /chronicle resume 14 #confirm
+[22:15:54] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.verifyResume(RecoveryEngine.java:317)
+[22:15:54] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.lambda$planResume$9(RecoveryEngine.java:294)
+[22:17:22] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[22:17:43] [Server thread/INFO]: TestBot issued server command: /chronicle resume 16 #confirm
+[22:17:53] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.verifyResume(RecoveryEngine.java:317)
+[22:17:53] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.lambda$planResume$9(RecoveryEngine.java:294)
+[22:17:57] [Server thread/INFO]: TestBot issued server command: /chronicle resume 16 #confirm
+[22:18:08] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.verifyResume(RecoveryEngine.java:317)
+[22:18:08] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.lambda$planResume$9(RecoveryEngine.java:294)
+[22:18:10] [Server thread/INFO]: TestBot issued server command: /chronicle resume 16 #confirm
+[22:18:41] [Server thread/INFO]: TestBot issued server command: /chronicle resume 14 #confirm
+[22:18:51] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.verifyResume(RecoveryEngine.java:317)
+[22:18:51] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.lambda$planResume$9(RecoveryEngine.java:294)
+[22:20:36] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[22:20:59] [Server thread/INFO]: TestBot issued server command: /chronicle resume 18 #confirm
+[22:21:09] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.verifyResume(RecoveryEngine.java:317)
+[22:21:09] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.lambda$planResume$9(RecoveryEngine.java:294)
+[22:21:11] [Server thread/INFO]: TestBot issued server command: /chronicle resume 18 #confirm
+[22:21:21] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.verifyResume(RecoveryEngine.java:317)
+[22:21:21] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.lambda$planResume$9(RecoveryEngine.java:294)
+[22:21:23] [Server thread/INFO]: TestBot issued server command: /chronicle resume 18 #confirm
+[22:21:34] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.verifyResume(RecoveryEngine.java:317)
+[22:21:34] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.lambda$planResume$9(RecoveryEngine.java:294)
 ```
 
 ## Errors and warnings (SEVERE / WARN / exception)
 
 ```
-Caused by: java.sql.BatchUpdateException: chronicle fault injection
-	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[21:38:46] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 4 records to disk
+[22:12:21] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[21:38:47] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[22:12:21] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 2 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[21:38:47] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 5 records to disk
+[22:12:21] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[21:38:47] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[22:12:21] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[21:38:48] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[22:12:22] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[21:38:49] [RCON Client /127.0.0.1 #19/WARN]: Unexpected exception while parsing console command "list"
+[22:12:23] [RCON Client /127.0.0.1 #19/WARN]: Unexpected exception while parsing console command "list"
 java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
-[21:39:17] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[21:39:17] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
-[21:39:17] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[21:39:17] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
-[21:39:21] [Server thread/WARN]: [ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup] Entity uuid already exists: 5e142813-5f6d-4c3c-b8d8-b362876b4a94, mapped to Pig['Pig'/15, uuid='5e142813-5f6d-4c3c-b8d8-b362876b4a94', l='ServerLevel[world]', x=27011.35, y=-60.00, z=982.65, cpos=[1688, 61], tl=128, v=true], can't add Pig['Pig'/32, uuid='5e142813-5f6d-4c3c-b8d8-b362876b4a94', l='ServerLevel[world]', x=27002.83, y=-60.00, z=973.83, cpos=[1687, 60], tl=961, v=false]
-[21:39:21] [Server thread/WARN]: [ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup] Entity uuid already exists: d8da3f49-3a49-4f84-ac4c-d5eb6754322a, mapped to Chicken['Chicken'/33, uuid='d8da3f49-3a49-4f84-ac4c-d5eb6754322a', l='ServerLevel[world]', x=27071.88, y=-60.00, z=1051.49, cpos=[1691, 65], tl=1146, v=true], can't add Chicken['Chicken'/35, uuid='d8da3f49-3a49-4f84-ac4c-d5eb6754322a', l='ServerLevel[world]', x=27075.89, y=-60.00, z=1051.20, cpos=[1692, 65], tl=528, v=false]
-[21:39:21] [Server thread/WARN]: [ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup] Entity uuid already exists: cce5b155-a33f-4574-982d-36fd96f73b3a, mapped to Chicken['Chicken'/48, uuid='cce5b155-a33f-4574-982d-36fd96f73b3a', l='ServerLevel[world]', x=27981.45, y=-60.00, z=982.97, cpos=[1748, 61], tl=459, v=true], can't add Chicken['Chicken'/50, uuid='cce5b155-a33f-4574-982d-36fd96f73b3a', l='ServerLevel[world]', x=27984.13, y=-60.00, z=984.38, cpos=[1749, 61], tl=128, v=false]
-[21:39:21] [Server thread/WARN]: [ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup] Entity uuid already exists: 67c7ac18-f2e5-4d36-80ff-c2d6d1581322, mapped to Sheep['Sheep'/40, uuid='67c7ac18-f2e5-4d36-80ff-c2d6d1581322', l='ServerLevel[world]', x=27986.97, y=-60.00, z=997.38, cpos=[1749, 62], tl=128, v=true], can't add Sheep['Sheep'/52, uuid='67c7ac18-f2e5-4d36-80ff-c2d6d1581322', l='ServerLevel[world]', x=27984.00, y=-60.00, z=994.99, cpos=[1748, 62], tl=209, v=false]
-[21:41:12] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[21:41:12] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
-[21:41:12] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[21:41:12] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
-[21:41:17] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[21:44:10] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[21:44:10] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
-[21:44:10] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[21:44:10] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
-[21:44:15] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[21:45:46] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[21:45:46] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
-[21:45:46] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[21:45:46] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
-[21:45:51] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[21:46:21] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 9611ms or 192 ticks behind
-[21:46:43] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6757ms or 135 ticks behind
+[22:12:52] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[22:12:52] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[22:12:52] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[22:12:52] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[22:12:55] [Server thread/WARN]: [ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup] Entity uuid already exists: 1232dbdd-c8fa-43c8-8310-3c9118981ef3, mapped to Chicken['Chicken'/11, uuid='1232dbdd-c8fa-43c8-8310-3c9118981ef3', l='ServerLevel[world]', x=27050.87, y=-60.00, z=1002.13, cpos=[1690, 62], tl=4843, v=true], can't add Chicken['Chicken'/15, uuid='1232dbdd-c8fa-43c8-8310-3c9118981ef3', l='ServerLevel[world]', x=27058.20, y=-60.00, z=994.10, cpos=[1691, 62], tl=4036, v=false]
+[22:14:53] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[22:14:53] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[22:14:53] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[22:14:53] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[22:14:58] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[22:15:33] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 12213ms or 244 ticks behind
+[22:15:56] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 7867ms or 157 ticks behind
+[22:17:16] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[22:17:16] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[22:17:16] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[22:17:16] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[22:17:22] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[22:17:55] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 11605ms or 232 ticks behind
+[22:18:20] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 9882ms or 197 ticks behind
+[22:18:51] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 9960ms or 199 ticks behind
+[22:20:31] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[22:20:31] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[22:20:31] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[22:20:31] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[22:20:36] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[22:21:10] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 10602ms or 212 ticks behind
+[22:21:34] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 9457ms or 189 ticks behind
 ```
 
 ## Download provenance
@@ -237,74 +305,74 @@ java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 pinned build 99 unavailable; falling back to latest stable
 build=130 url=https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5/paper-1.21-130.jar
 .testserver/paper.jar: OK
--rw-r--r-- 1 runner runner 49049109 Dec  1 21:23 .testserver/paper.jar
+-rw-r--r-- 1 runner runner 49049109 Dec  1 21:56 .testserver/paper.jar
 ```
 
 ## Attempts per test (retries disclosed)
 
 ```
-[PASS] T01-block-place-capture (7067ms)
-[PASS] T02-block-break-capture (2713ms)
-[PASS] T03-blockstate-fidelity (4628ms)
-[PASS] T04-rollback-basic (10637ms)
-[PASS] T05-restore-basic (6539ms)
-[PASS] T07-conflict-skip-policy (11347ms)
-[PASS] T08-container-transactions (7521ms)
-[PASS] T09-lookup-filters (38ms)
-[PASS] T10-undo-journal (17112ms)
-[PASS] T11-sign-text (4724ms)
-[PASS] T12-multiblock-door (3621ms)
-[PASS] T13-integrity-verify (3085ms)
-[PASS] T14-checkpoint-roundtrip (15974ms)
-[PASS] T15-permission-separation (3327ms)
-[PASS] T16-dashboard-security (33ms)
+[PASS] T01-block-place-capture (13308ms)
+[PASS] T02-block-break-capture (9048ms)
+[PASS] T03-blockstate-fidelity (6026ms)
+[PASS] T04-rollback-basic (10631ms)
+[PASS] T05-restore-basic (6536ms)
+[PASS] T07-conflict-skip-policy (11372ms)
+[FAIL] T52-conflict-skip-is-reported (13695ms)
+[PASS] T08-container-transactions (7527ms)
+[PASS] T09-lookup-filters (40ms)
+[PASS] T10-undo-journal (17113ms)
+[PASS] T11-sign-text (4716ms)
+[PASS] T12-multiblock-door (3599ms)
+[PASS] T13-integrity-verify (3084ms)
+[PASS] T14-checkpoint-roundtrip (15980ms)
+[PASS] T15-permission-separation (3321ms)
+[PASS] T16-dashboard-security (34ms)
 [PASS] T17-i18n-completeness (40ms)
-[PASS] T18-italian-locale-live (3673ms)
-[PASS] T19-inventory-restore (2179ms)
-[PASS] T21-multi-click-no-double-count (5164ms)
-[PASS] T22-worldedit-integration (16310ms)
-[PASS] T24-hash-chain-tamper-detection (9694ms)
-[PASS] T25-overwrite-permission-gate (3806ms)
+[PASS] T18-italian-locale-live (3659ms)
+[PASS] T19-inventory-restore (2178ms)
+[PASS] T21-multi-click-no-double-count (5194ms)
+[PASS] T22-worldedit-integration (16338ms)
+[PASS] T24-hash-chain-tamper-detection (9667ms)
+[PASS] T25-overwrite-permission-gate (3813ms)
 [PASS] T26-purge-safety (6077ms)
-[PASS] T27-unbounded-query-refusal (2032ms)
-[PASS] T28-crash-recovery (75478ms)
-[PASS] T29-recovery-after-crash (17592ms)
-[PASS] T32-undo-inventory-owner-not-requester (21486ms)
-[PASS] T31-version-subcommand (108ms)
-[PASS] T30-multiblock-partner-capture (14871ms)
-[FAIL] T33-nondefault-blockstate-fidelity-and-rollback (48170ms)
-[PASS] T34-payload-format-coexistence (46ms)
-[PASS] T35-burst-no-loss-and-ordering (36151ms)
-[PASS] T36-concurrent-actors-attribution (32969ms)
-[PASS] T37-perf-counters-reconcile (536ms)
-[PASS] T38-shutdown-under-load-durability (74858ms)
-[PASS] T39-db-unavailable-spill-and-replay (169797ms)
-[PASS] T40-worker-exception-spill-and-replay (75001ms)
-[PASS] T41-disk-full-fails-visibly (85697ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (92124ms)
-[FAIL] T49-resume-after-crash (103636ms)
-[FAIL] T50-resume-idempotent (63ms)
-[FAIL] T51-resume-refuses-conflict (20450ms)
-retrying failed tests: T33 T49 T50 T51
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (60279ms)
-[FAIL] T49-resume-after-crash (97313ms)
-[FAIL] T50-resume-idempotent (44ms)
-[FAIL] T51-resume-refuses-conflict (130763ms)
+[PASS] T27-unbounded-query-refusal (2034ms)
+[PASS] T28-crash-recovery (80483ms)
+[PASS] T29-recovery-after-crash (17595ms)
+[PASS] T32-undo-inventory-owner-not-requester (27320ms)
+[PASS] T31-version-subcommand (95ms)
+[PASS] T30-multiblock-partner-capture (16324ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (58543ms)
+[PASS] T34-payload-format-coexistence (65ms)
+[PASS] T35-burst-no-loss-and-ordering (36224ms)
+[PASS] T36-concurrent-actors-attribution (32863ms)
+[PASS] T37-perf-counters-reconcile (575ms)
+[PASS] T38-shutdown-under-load-durability (75590ms)
+[PASS] T39-db-unavailable-spill-and-replay (173658ms)
+[PASS] T40-worker-exception-spill-and-replay (76987ms)
+[PASS] T41-disk-full-fails-visibly (88316ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (91909ms)
+[PASS] T49-resume-after-crash (137304ms)
+[FAIL] T50-resume-idempotent (10915ms)
+[FAIL] T51-resume-refuses-conflict (148358ms)
+retrying failed tests: T50 T51 T52
+[FAIL] T52-conflict-skip-is-reported (17297ms)
+[FAIL] T50-resume-idempotent (10354ms)
+[FAIL] T51-resume-refuses-conflict (165817ms)
 ```
 
 ## Machine-readable results
 
 ```json
 {
-  "total": 42,
-  "passed": 39,
+  "total": 43,
+  "passed": 40,
   "failed": [
-    "T49-resume-after-crash",
     "T50-resume-idempotent",
-    "T51-resume-refuses-conflict"
+    "T51-resume-refuses-conflict",
+    "T52-conflict-skip-is-reported"
   ],
   "jar_sha256": [
-    "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06"
+    "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e"
   ]
 }
 ```
