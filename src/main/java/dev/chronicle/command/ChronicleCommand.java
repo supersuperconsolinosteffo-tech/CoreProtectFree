@@ -644,6 +644,25 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
                         entry.getValue()));
             }
         }
+        // Editor integration visibility. A logger that silently captures nothing is the
+        // failure mode this line exists to expose: an operator can see which integration
+        // attached and how many records it has actually produced.
+        var fawe = plugin.faweIntegration();
+        var we = plugin.worldEditIntegration();
+        if (fawe != null && fawe.isAttached()) {
+            sender.sendMessage(Component.text("integrations: FAWE attached"
+                    + " captured=" + fawe.capturedCount()
+                    + " sessions=" + fawe.sessionCount()
+                    + " duplicateSections=" + fawe.duplicateCount()
+                    + " tileUnknown=" + fawe.tileUnknownCount()
+                    + " errors=" + fawe.errorCount()
+                    + " unsupportedExtents=" + fawe.unsupportedExtentCount()));
+        } else if (we != null && we.isAttached()) {
+            sender.sendMessage(Component.text("integrations: WorldEdit attached"
+                    + " captured=" + we.capturedCount()));
+        } else {
+            sender.sendMessage(Component.text("integrations: none attached"));
+        }
         int active = plugin.recovery().activeOperations().size();
         sender.sendMessage(msg().prefixed("status.operations", active,
                 plugin.inspector().activeInspectors()));

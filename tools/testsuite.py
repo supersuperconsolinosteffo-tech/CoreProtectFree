@@ -2594,8 +2594,11 @@ def t43():
 def t44():
     """A multi-chunk FAWE batch is captured completely, without duplicates or misses."""
     fawe_required()
-    wx, wy, wz = 1600, FLOOR_Y + 1, 1600
-    span = 15   # 16 x 3 x 16 = 768 blocks, spanning at least four chunks
+    # Offset by 8 so the 16-wide region straddles a chunk boundary in both axes.
+    # A chunk-aligned origin (1600) sits inside exactly ONE chunk, which made the
+    # multi-chunk assertion fail for a reason unrelated to capture.
+    wx, wy, wz = 1608, FLOOR_Y + 1, 1608
+    span = 15   # 16 x 3 x 16 = 768 blocks across four chunks
     fawe_prepare(wx, wz, span, height=3)
     bot("tp", x=wx + 0.5, y=wy, z=wz + 20.5)
     time.sleep(1.2)
@@ -2727,8 +2730,8 @@ def t47():
        "no position may appear twice")
     # The plugin must have attached the FAWE integration, not the WorldEdit one.
     status = rcon("chronicle status")
-    check("fawe" in status.lower() or "FAWE" in status,
-          f"status must report the FAWE integration: {status!r}")
+    check("FAWE attached" in status,
+          f"status must report the FAWE integration as attached: {status!r}")
 
 
 @test("T48-fawe-container-safety")
