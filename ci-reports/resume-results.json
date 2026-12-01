@@ -6,48 +6,48 @@
     "database": "SQLite WAL",
     "engine": "sqlite",
     "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle-1.2.0.jar",
-    "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2"
+    "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06"
   },
   "results": [
     {
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 6778.9,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:47:31Z"
+      "ms": 12189.1,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:28:22Z"
     },
     {
       "test": "T49-note",
       "status": "PASSED",
-      "detail": "operation 1: 27648 planned rows, 512 applied, 27136 pending at the moment of resume",
+      "detail": "operation 1: 27648 planned rows, 768 applied, 26880 pending at the moment of resume",
       "ms": 0,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:47:31Z"
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:28:22Z"
     },
     {
       "test": "T49-resume-after-crash",
       "status": "PASSED",
       "detail": "",
-      "ms": 78817.6,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:47:31Z"
+      "ms": 92416.9,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:28:22Z"
     },
     {
       "test": "T50-resume-idempotent",
       "status": "PASSED",
       "detail": "",
-      "ms": 7088.0,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:47:31Z"
+      "ms": 7148.6,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:28:22Z"
     },
     {
       "test": "T51-resume-refuses-conflict",
       "status": "PASSED",
       "detail": "",
-      "ms": 78620.6,
-      "jar_sha256": "1221c7689bf017c30f40e290d84ac8c02b97f9b642223cb494067a995f198ae2",
-      "recorded_at": "2026-12-01T20:47:31Z"
+      "ms": 92976.7,
+      "jar_sha256": "6cd352aa7c4f24cc532b65d06fd0642a6a68f2c0df1ac4b51028e497abb7ef06",
+      "recorded_at": "2026-12-01T21:28:22Z"
     }
   ]
 }
