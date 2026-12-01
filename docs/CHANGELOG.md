@@ -1,6 +1,111 @@
 # Changelog
 
-## 1.1.1 — current
+## 1.2.0 — current
+
+Production-readiness release. Two capabilities that were documented as unverified turned
+out to be **broken**, not merely untested, and are now fixed and verified against real
+servers. Schema stays **v4**; a 1.1.1 database opens unchanged.
+
+### Fixed
+
+- **MySQL and MariaDB could not initialise at all.** `CREATE INDEX IF NOT EXISTS` and
+  `DROP INDEX IF EXISTS` are MariaDB-only; MySQL 8 rejects them with a syntax error. The
+  partial index `... WHERE op >= 0` is rejected by both. Because `opIndexIsPartial()`
+  answered `false` on every non-SQLite engine, `migrateTo4()` re-issued that invalid DDL on
+  **every startup**. Indexes are now declared once and rendered per dialect
+  (`Database.indexDdl`), with existence probed through JDBC metadata on server engines.
+  Server engines get a full `(op)` index; the SQLite partial index and its measured space
+  saving are unchanged.
+- **No MySQL driver was bundled or probed.** A missing driver surfaced as
+  `No suitable driver found` from inside a pool borrow. It is now detected before the pool
+  is built and reported with the alternatives named. Chronicle still does not shade a
+  MySQL driver: Paper ships `mysql-connector-j`, and a second copy would add megabytes and
+  a second driver registration.
+- **FAWE captured nothing, silently.** FAWE's `EditSessionBuilder.wrapExtent` discards a
+  substituted extent unless its class matches `Settings.EXTENT.ALLOWED_PLUGINS`, whose
+  default is `["com.example.ExamplePlugin"]`. The WorldEdit extent hook therefore ran,
+  reported no error, and logged zero blocks. Chronicle now uses FAWE's own
+  `IBatchProcessor` API. Two further facts were found by running it: the processor holder
+  is *underneath* `ParallelQueueExtent`, not the extent itself, and the processor must be
+  joined into the **shared** `BatchProcessorHolder` that FAWE hands to every worker queue.
+  See [FAWE-INTEGRATION.md](FAWE-INTEGRATION.md).
+- **`resume` could never have worked: the journal recorded no intended work.** Records were
+  written only *after* a change was applied, so the journal described finished work and the
+  remainder of an interrupted operation existed nowhere. Resume read every row, found each
+  already satisfied by the world, and reported "nothing to do" while thousands of blocks
+  were still unrestored. The journal is now **write-ahead**: the whole plan is persisted
+  with `applied = 0` and both expected images before the first block is touched, and rows
+  are flagged as they land. Resume reads the unapplied rows in plan order. Images are
+  written once and rewritten only when the observed state differed, so undo fidelity is
+  preserved and the common case updates a single integer. `PlanJournalTest` (2) and storage
+  checks D23/D24 pin the contract, including a negative control that reproduces the old
+  behaviour and asserts it yields an empty remainder.
+- **`awaitIdle` could report idle with records uncommitted.** It slept a fixed 40 ms after
+  seeing empty queues and re-checked them. A drained batch inside an open transaction was
+  counted in neither `queued` nor `written`, so the durability invariant was transiently
+  false. Reproduced on MariaDB 11.4: `submitted=5000 written=4500 queued=0 spilled=0
+  dropped=0`. Nothing was lost, but `onDisable` and the test harness both rely on this
+  call. `LoggingPipeline` now tracks `inFlight` explicitly and `awaitIdle` requires it to
+  be zero. The invariant is exact at every instant:
+  `submitted = written + queued + inFlight + spilled + dropped`.
+
+### Added
+
+- **`FaweIntegration`** — per-session capture on FAWE worker threads with no Bukkit world
+  access off-thread: world identity resolved once on the starting thread
+  (`Recorder.WorldRef`), a palette→material table built at attach, block data from FAWE's
+  immutable palette. Captures before **and** after state, correct attribution, one session
+  id across chunks, and multi-chunk batches. Identical section re-submissions are
+  suppressed by a before+after fingerprint; every position is still compared exactly.
+- **`/chronicle resume <id>`** — applies the verified remainder of an interrupted
+  operation, reconstructed from the write-ahead plan journal. A position already holding the after image is skipped; one holding the before
+  image is applied in journal order; one holding neither is a **conflict that refuses the
+  whole resume** with an explanation. Container/inventory/entity records are reported as
+  not verifiable rather than guessed at. Every attempt is journalled, including one that
+  applies nothing.
+- **Block-entity honesty for FAWE edits.** Records are tagged `tileBeforeUnknown` /
+  `tileAfterUnknown`, and recovery **refuses** the affected direction as a conflict instead
+  of writing an empty container over the original contents. The refusal is direction-aware:
+  `stone → chest` is still fully rollbackable.
+- **`WorldApplier.Result.conflict(...)`** — a deliberate refusal is now counted and reported
+  separately from an ordinary skip.
+- **Integration visibility in `/chronicle status`** — which editor integration attached and
+  its live counters (captured, sessions, duplicate sections, tileUnknown, errors,
+  unsupported extents).
+- **`in_flight` in `/chronicle perf`**, and `engine_product` / `engine_version` recorded in
+  `chr_meta` and logged at startup.
+- **Real-engine storage verification** — `tools/verify/DatabaseCompatVerify.java`, 22 checks
+  against the production storage classes, run by a new workflow on SQLite, MySQL 8.0,
+  MySQL 8.4 and MariaDB 11.4 service containers.
+- **FAWE real-server workflow** — Paper + the pinned, checksum-verified FAWE 2.16.3 Paper
+  asset, installed *instead of* WorldEdit, running T43–T48.
+- **Regression tests** — `DialectPortabilityTest` (4) asserts the DDL rule without a
+  database and includes a negative control against the old form; `PipelineIdleTest` (2)
+  takes the SQLite write lock so the mid-transaction window is deterministic rather than
+  timing-dependent.
+
+### Verified
+
+| Suite | Result |
+|---|---|
+| Unit tests | **61 passed** |
+| FAWE real-server (Paper 1.21-130 + FAWE 2.16.3) | **7/7**, no retries |
+| Storage — MySQL 8.0.46 | **24 checks** |
+| Storage — MySQL 8.4.13 | **24 checks** |
+| Storage — MariaDB 11.4.14 | **24 checks** |
+| Storage — SQLite 3.41.2 | **24 checks**, 2 server-only checks not run |
+| Crash-resume real-server (T49–T51) | kill -9 mid-operation, restart, resume |
+
+### Not changed
+
+- Schema version **4**. No table, column or row change. A 1.1.1 database opens unchanged.
+- Folia, Spigot/Bukkit and MultiPaper remain **unsupported**; the safe self-disable is
+  untouched.
+- FAWE stays **optional**. Nothing from it is shaded; the class is never loaded when absent.
+- The cycle-2 performance work is untouched on the capture path. The FAWE path is new code
+  and is **not** claimed to match the WorldEdit path's per-event cost.
+
+## 1.1.1 — superseded
 
 Released as [`v1.1.1`](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/releases/tag/v1.1.1).
 Jar `Chronicle-1.1.1.jar`, 13,206,082 bytes, sha256

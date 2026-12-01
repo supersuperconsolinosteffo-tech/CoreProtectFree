@@ -30,7 +30,28 @@ position is required (noted below).
 | `/chronicle rollback <params>` | Reverse matching changes, newest first |
 | `/chronicle restore <params>` | Re-apply matching changes, oldest first |
 | `/chronicle undo [player]` | Reverse the last operation |
+| `/chronicle resume <id> [#confirm]` | Apply the verified remainder of an interrupted operation |
 | `/chronicle cancel [id]` | Cancel a running operation |
+
+### `resume`
+
+Requires `chronicle.undo` and an operation in state `INTERRUPTED`. Without `#confirm` it
+reports the plan without touching the world.
+
+Every block position is compared against both recorded images first:
+
+- holds the **after** image → already applied, skipped
+- holds the **before** image → pending, applied in journal order
+- holds **neither** → **conflict**, and the whole resume is refused with the position and
+  both expected materials named
+
+A single conflict blocks the entire resume. Resolve it manually, or reverse the operation
+with `/chronicle undo <id>`. Container, inventory and entity records cannot be verified
+from one world property, so they are reported as *not verifiable* and also refuse the
+resume — they are never guessed at.
+
+Every attempt is journalled as its own `RESUME` operation, including one that applies
+nothing. See [ROLLBACK_AND_RESTORE.md](ROLLBACK_AND_RESTORE.md).
 
 ## Checkpoints
 

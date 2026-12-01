@@ -866,6 +866,85 @@ public final class DatabaseCompatVerify {
                     + " rows=" + rows + " distinct=" + distinct);
         });
 
+        test("D23", "write-ahead plan journal yields a durable remainder", () -> {
+            Database d = dbRef[0];
+            OperationJournal journal = new OperationJournal(d);
+            long op = journal.begin("ROLLBACK", "compat", "", "plan-remainder");
+            journal.markRunning(op);
+            List<OperationJournal.PlanRecord> plan = new ArrayList<>();
+            for (int i = 0; i < 120; i++) {
+                plan.add(new OperationJournal.PlanRecord(90000 + i, 1, i, 64, i, 0,
+                        ("before-" + i).getBytes(StandardCharsets.UTF_8),
+                        ("after-" + i).getBytes(StandardCharsets.UTF_8)));
+            }
+            journal.writePlan(op, plan);
+            require(journal.pendingRecords(op).size() == 120,
+                    "a freshly written plan must be entirely pending, got "
+                            + journal.pendingRecords(op).size());
+            List<Long> ids = journal.recordIds(op);
+            require(ids.size() == 120, "recordIds returned " + ids.size() + " of 120");
+            List<OperationJournal.JournalRecord> pending = journal.pendingRecords(op);
+            for (int i = 0; i < 120; i++) {
+                require(pending.get(i).x() == i,
+                        "pending rows must be in plan order on this engine; index " + i
+                                + " held x=" + pending.get(i).x());
+                require(pending.get(i).id() == ids.get(i),
+                        "recordIds order must match pendingRecords order");
+                require(!pending.get(i).applied(), "a plan row must start unapplied");
+            }
+            // Flag-only update: the images were written with the plan and must not change.
+            List<OperationJournal.AppliedMark> marks = new ArrayList<>();
+            for (int i = 0; i < 60; i++) {
+                marks.add(new OperationJournal.AppliedMark(ids.get(i), null, null, false));
+            }
+            journal.markApplied(op, marks);
+            List<OperationJournal.JournalRecord> rest = journal.pendingRecords(op);
+            require(rest.size() == 60, "remainder must shrink to 60, got " + rest.size());
+            require(rest.get(0).x() == 60, "remainder must start at x=60, got " + rest.get(0).x());
+            // A drifted row must have its images corrected on this engine too.
+            journal.markApplied(op, List.of(new OperationJournal.AppliedMark(
+                    ids.get(60), "obs-before".getBytes(StandardCharsets.UTF_8),
+                    "obs-after".getBytes(StandardCharsets.UTF_8), true)));
+            rest = journal.pendingRecords(op);
+            require(rest.size() == 59, "remainder must shrink to 59, got " + rest.size());
+            require(rest.get(0).x() == 61, "remainder must start at x=61, got " + rest.get(0).x());
+            OperationJournal.JournalRecord corrected = null;
+            for (OperationJournal.JournalRecord r : journal.records(op)) {
+                if (r.id() == ids.get(60)) {
+                    corrected = r;
+                }
+            }
+            require(corrected != null && corrected.applied(), "drifted row not flagged");
+            require(Arrays.equals("obs-before".getBytes(StandardCharsets.UTF_8), corrected.before())
+                            && Arrays.equals("obs-after".getBytes(StandardCharsets.UTF_8),
+                                    corrected.after()),
+                    "drifted row images were not corrected");
+            require(Arrays.equals("before-0".getBytes(StandardCharsets.UTF_8),
+                            journal.records(op).get(119).before()),
+                    "flag-only update must not rewrite images");
+            System.out.println("      120 planned, 61 applied, 59 pending; order and images verified");
+        });
+
+        test("D24", "an apply-only journal has no remainder (negative control)", () -> {
+            // Pins the defect the write-ahead plan fixes: rows written only after a change
+            // was applied record no intended work, so an interrupted operation has nothing
+            // to resume from. Asserted so the old behaviour cannot silently return.
+            Database d = dbRef[0];
+            OperationJournal journal = new OperationJournal(d);
+            long op = journal.begin("ROLLBACK", "compat", "", "apply-only-control");
+            journal.markRunning(op);
+            List<OperationJournal.PendingRecord> applied = new ArrayList<>();
+            for (int i = 0; i < 20; i++) {
+                applied.add(new OperationJournal.PendingRecord(95000 + i, 1, i, 64, i, 0,
+                        "b".getBytes(StandardCharsets.UTF_8),
+                        "a".getBytes(StandardCharsets.UTF_8), true));
+            }
+            journal.flushRecords(op, applied);
+            require(journal.recordCount(op) == 20, "applied work must be journalled");
+            require(journal.pendingRecords(op).isEmpty(),
+                    "an apply-only journal must yield no remainder");
+        });
+
         test("D22", "large inventory payload round-trips exactly", () -> {
             Database d = dbRef[0];
             EventStore s = storeRef[0];

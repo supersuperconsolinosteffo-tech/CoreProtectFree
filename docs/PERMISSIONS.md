@@ -16,7 +16,7 @@ Each subcommand is gated by `chronicle.<subcommand>`.
 | `chronicle.page` | Page through your own last result |
 | `chronicle.history` | View operation history |
 | `chronicle.operations` | List running/finished operations |
-| `chronicle.status` | Plugin status and counters |
+| `chronicle.status` | Plugin status, counters and editor-integration state |
 | `chronicle.perf` | Read machine-readable pipeline performance counters | op |
 | `chronicle.version` | Plugin/schema/server version report | **true** (everyone) |
 | `chronicle.gui` | Open the read-only investigation GUI |
@@ -27,7 +27,7 @@ Each subcommand is gated by `chronicle.<subcommand>`.
 | `chronicle.verify` | Run integrity verification |
 | `chronicle.rollback` | **Destructive** — reverse changes |
 | `chronicle.restore` | **Destructive** — re-apply changes |
-| `chronicle.undo` | **Destructive** — reverse your last operation |
+| `chronicle.undo` | **Destructive** — reverse your last operation, and resume an interrupted operation (`/chronicle resume`) |
 | `chronicle.cancel` | Cancel a running operation |
 | `chronicle.checkpoint` | Create/list/verify named checkpoints |
 | `chronicle.checkpoint.restore` | **Destructive** — restore a checkpoint |

@@ -50,8 +50,29 @@ preview cannot diverge from what would actually be applied.
 
 ## Journaling and crash recovery
 
-Every applied record is written to `chr_operation_record` with its before and after
-images, flushed in batches off-thread. The operation row carries a SHA-256 chain.
+The **whole plan** is written to `chr_operation_record` before the first block is touched,
+each row with `applied = 0` and both images: the state the operation expects to find and the
+state it intends to leave behind. As each change lands, its row is flagged `applied = 1`.
+The operation row carries a SHA-256 chain.
+
+This is write-ahead, and it has to be. An earlier implementation journalled a record only
+*after* applying it, which meant the journal described finished work and nothing else. The
+remainder of an interrupted operation existed nowhere — so `resume` read every row it could
+see, found each one already satisfied by the world, and reported "nothing to do" while
+thousands of blocks were still unrestored. The feature could not work, and no amount of
+world verification could have fixed it. `PlanJournalTest` and storage check **D24** assert
+that an apply-only journal yields an empty remainder, so the defect cannot return unnoticed.
+
+Two consequences worth knowing:
+
+- **Images are written once.** Flagging a row updates a single integer. The images are
+  rewritten only when the state actually observed differed from what the plan expected — a
+  world that drifted under an overwriting policy — so `undo` still reverses to what was
+  really there, not to what was assumed.
+- **Nothing is applied before the plan is durable.** The applier is scheduled only after the
+  plan rows exist, so a crash in the window between "started" and "planned" cannot leave an
+  operation with no record of its intent. Plan images are encoded on the server thread
+  (they can fall back to `Material.createBlockData()`); only the I/O is off-thread.
 
 On startup, any operation left `RUNNING` or `PENDING` is reconciled to `INTERRUPTED`
 with an explanatory summary, and a warning is logged.
@@ -74,12 +95,13 @@ decide. Nothing is replayed without an explicit command.
 `/chronicle resume <operation-id> [#confirm]` applies the **verified remainder** of an
 interrupted operation. It requires `chronicle.undo`.
 
-It does not replay the journal. For every block record it reads the current world state
-and compares it against both recorded images:
+The remainder is the operation's plan rows still flagged `applied = 0`, read in plan order.
+Resume does not replay the journal blindly: for every one of those rows it reads the current
+world state and compares it against both recorded images:
 
 | Current world holds | Meaning | Action |
 |---|---|---|
-| the recorded **after** image | the change was already applied | **skipped**, counted as `alreadyApplied` |
+| the recorded **after** image | applied, but the process died before the row was flagged | **skipped**, counted as `alreadyApplied`, and the row is flagged |
 | the recorded **before** image | the change never landed | applied, in journal order |
 | **neither** | something else changed this position | **conflict** — the whole resume is refused |
 
@@ -111,6 +133,10 @@ Two independent layers:
    longer `INTERRUPTED` and declines.
 2. Even if the state were still `INTERRUPTED`, verification would find every change already
    present, report `0 pending`, and apply nothing.
+
+A resume also flags the **original** operation's rows as they land, so if the resume is
+itself interrupted, a third attempt starts from a smaller remainder rather than re-verifying
+work that was already finished.
 
 If everything is already present, `resume` marks the operation completed and says so
 without touching the world.

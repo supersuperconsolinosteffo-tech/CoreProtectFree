@@ -268,7 +268,11 @@ public final class RecoveryEngine {
             if (op == null) {
                 return null;
             }
-            List<OperationJournal.JournalRecord> recs = journal.records(operationId);
+            // Only unapplied plan rows are candidates. The journal is written ahead of
+            // application, so applied rows are finished work and unapplied rows are the
+            // remainder. Reading every row -- as the first implementation did -- found
+            // only finished work and concluded there was nothing to resume.
+            List<OperationJournal.JournalRecord> recs = journal.pendingRecords(operationId);
             return new Object[]{op, recs};
         }, dbExecutor).thenAccept(loaded -> {
             if (loaded == null) {
@@ -301,7 +305,9 @@ public final class RecoveryEngine {
         int already = 0;
         int conflicts = 0;
         int unsupported = 0;
-        // Journal order is application order; resuming preserves it.
+        List<Long> alreadyAppliedRows = new ArrayList<>();
+        // pendingRecords is ascending, so journal order is plan order and the remainder
+        // is applied in the same order the original operation would have used.
         for (OperationJournal.JournalRecord rec : recs) {
             String worldName = store.worldName(rec.worldId());
             if (rec.category() != Category.BLOCK.id) {
@@ -342,6 +348,10 @@ public final class RecoveryEngine {
             dev.chronicle.serialize.BlockImage before = WorldApplier.decodeImage(rec.before());
             dev.chronicle.serialize.BlockImage after = WorldApplier.decodeImage(rec.after());
             if (sameBlock(current, after)) {
+                // The change is present but its plan row was never flagged -- the process
+                // died between applying and flagging. Record it so a later resume does not
+                // have to re-verify it.
+                alreadyAppliedRows.add(rec.id());
                 already++;
                 continue;
             }
@@ -358,6 +368,19 @@ public final class RecoveryEngine {
                         + ", expected either " + before.materialKey() + " or "
                         + after.materialKey());
             }
+        }
+        if (!alreadyAppliedRows.isEmpty()) {
+            List<OperationJournal.AppliedMark> marks = new ArrayList<>(alreadyAppliedRows.size());
+            for (Long id : alreadyAppliedRows) {
+                marks.add(new OperationJournal.AppliedMark(id, null, null, false));
+            }
+            dbExecutor.execute(() -> {
+                try {
+                    journal.markApplied(op.id(), marks);
+                } catch (Throwable t) {
+                    plugin.getLogger().warning("could not flag already-applied rows: " + t);
+                }
+            });
         }
         return new ResumePlan(op.id(), op.state(), items, already, conflicts, unsupported,
                 details);
@@ -408,6 +431,7 @@ public final class RecoveryEngine {
         holder[0] = task;
         task.setWorldIdResolver(world -> store.resolveWorldId(config.serverId, world.getName()));
         task.setEventResolver(store::byId);
+        task.setResumeSource(plan.operationId());
         active.put(opId, task);
         task.begin();
         return task;

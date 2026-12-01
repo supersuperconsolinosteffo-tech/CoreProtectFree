@@ -20,7 +20,7 @@ jobs:
   real-server:
     name: Real Paper server integration suite
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -178,15 +178,17 @@ jobs:
           python3 tools/rcon.py "op TestBot" || true
           python3 tools/rcon.py "op TestBotB" || true
           set +e
-          # T28 and T38 stop the server and restart it themselves, and T39-T42 do the
-          # same, so the whole suite runs in one invocation. Excluded here:
+          # T28 and T38 stop the server and restart it themselves, T39-T42 do the same,
+          # and T49/T51 each kill -9 mid-operation and restart, so the whole suite runs in
+          # one invocation. T50 must follow T49: it resumes the operation T49 completed.
+          # Excluded here:
           #   T06  ABA ordering probe, superseded by T35's exact-count burst check
           #   T20  idle drain check, superseded by T38 under real queue pressure
           #   T23  needs a real CoreProtect database, which is not redistributable
           python3 tools/testsuite.py \
             T01 T02 T03 T04 T05 T07 T08 T09 T10 T11 T12 T13 T14 T15 T16 T17 T18 T19 \
             T21 T22 T24 T25 T26 T27 T28 T29 T30 T31 T32 T33 T34 T35 T36 T37 T38 \
-            T39 T40 T41 T42 \
+            T39 T40 T41 T42 T49 T50 T51 \
             | tee suite.out
           CODE=${PIPESTATUS[0]}
           # These tests drive a real Minecraft client against a real server. A shared
@@ -243,7 +245,7 @@ jobs:
             grep -a 'Chronicle' .testserver/server.out 2>/dev/null | tail -30 || true
             echo '```'
             echo
-            echo "## Restarts performed by the suite (T28/T38/T39-T42)"
+            echo "## Restarts performed by the suite (T28/T38/T39-T42/T49/T51)"
             echo
             echo '```'
             grep -a 'Chronicle' .testserver/suite-server.out 2>/dev/null | tail -40 || true

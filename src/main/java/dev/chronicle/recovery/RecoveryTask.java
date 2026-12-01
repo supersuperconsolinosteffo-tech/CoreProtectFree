@@ -25,8 +25,12 @@ import org.bukkit.scheduler.BukkitRunnable;
  *       after a bounded time so a missing region cannot stall the operation forever.</li>
  *   <li>Never performs database I/O on the server thread; journal images are handed to a
  *       background executor.</li>
- *   <li>Every applied change is journaled with the observed before image, so the operation
- *       is reversible even if it is cancelled or the process dies mid-way.</li>
+ *   <li>The whole plan is journaled <b>before</b> anything is applied, and each row is
+ *       flagged as it lands. An interrupted operation therefore has a durable record of
+ *       the work that never happened, which is what makes it resumable. Recording only
+ *       applied changes -- the previous behaviour -- left the remainder nowhere.</li>
+ *   <li>Images are written with the plan and rewritten only when the observed state
+ *       differed, so undo still reverses to what was really there.</li>
  * </ul>
  */
 public final class RecoveryTask extends BukkitRunnable {
@@ -56,7 +60,23 @@ public final class RecoveryTask extends BukkitRunnable {
     private final ConflictPolicy policy;
     private final ArrayDeque<WorkItem> queue = new ArrayDeque<>();
     private final Set<Long> selectionIds = new HashSet<>();
-    private final List<OperationJournal.PendingRecord> journalBuffer = new ArrayList<>();
+    private final List<OperationJournal.AppliedMark> journalBuffer = new ArrayList<>();
+    /**
+     * Plan row per work item, with the images already encoded.
+     *
+     * <p>Identity-keyed because WorkItem holds arrays. The images are cached rather than
+     * recomputed at apply time: deriving them decodes the event payload, and doing that a
+     * second time for every block would put a avoidable cost on the server thread.</p>
+     */
+    private record PlanRow(long rowId, byte[] before, byte[] after) {
+    }
+
+    private final java.util.IdentityHashMap<WorkItem, PlanRow> planRows =
+            new java.util.IdentityHashMap<>();
+    /** Rows of the operation being resumed, flagged on that operation as they land. */
+    private final List<Long> resumeSourceMarks = new ArrayList<>();
+    private long resumeSourceOp = -1;
+    private boolean scheduled;
     private final int budgetPerTick;
     private final long chunkTimeoutMs;
     private final dev.chronicle.i18n.Messages messages;
@@ -125,8 +145,81 @@ public final class RecoveryTask extends BukkitRunnable {
     public void begin() {
         startedAt = System.currentTimeMillis();
         lastProgressAt = startedAt;
-        journal.markRunning(operationId);
-        runTaskTimer(plugin, 1L, 1L);
+        List<WorkItem> items = new ArrayList<>(queue);
+        // Plan images are encoded here, on the server thread. WorldApplier.targetImage can
+        // fall back to Material.createBlockData(), which is a Bukkit call, so it is not
+        // handed to the database executor. Only the I/O below is asynchronous.
+        List<OperationJournal.PlanRecord> plan = new ArrayList<>(items.size());
+        for (WorkItem item : items) {
+            plan.add(planRecord(item));
+        }
+        // Write-ahead: the plan must be durable before the first block is touched, and the
+        // applier is only scheduled once the rows exist -- otherwise a crash in the window
+        // between "started" and "planned" would leave nothing to resume from.
+        dbExecutor.execute(() -> {
+            try {
+                journal.markRunning(operationId);
+                journal.writePlan(operationId, plan);
+                List<Long> ids = journal.recordIds(operationId);
+                if (ids.size() != items.size()) {
+                    plugin.getLogger().severe("recovery plan journal mismatch for operation "
+                            + operationId + ": planned " + items.size() + ", stored "
+                            + ids.size() + "; the operation will not be resumable");
+                }
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    for (int i = 0; i < items.size() && i < ids.size(); i++) {
+                        OperationJournal.PlanRecord pr = plan.get(i);
+                        planRows.put(items.get(i),
+                                new PlanRow(ids.get(i), pr.before(), pr.after()));
+                    }
+                    if (cancelled) {
+                        finish(OperationJournal.STATE_CANCELLED);
+                        return;
+                    }
+                    scheduled = true;
+                    runTaskTimer(plugin, 1L, 1L);
+                });
+            } catch (Throwable t) {
+                plugin.getLogger().severe("could not journal the recovery plan for operation "
+                        + operationId + ": " + t);
+                try {
+                    Bukkit.getScheduler().runTask(plugin,
+                            () -> finish(OperationJournal.STATE_FAILED));
+                } catch (Throwable ignored) {
+                    // Plugin is disabling; the startup recovery pass will reconcile the row.
+                }
+            }
+        });
+    }
+
+    /**
+     * The planned before/after images for one work item.
+     *
+     * <p>For a block both directions are pure functions of the history record, so the plan
+     * can state exactly what it expects to find and what it intends to leave. For other
+     * categories the images are container/entity encodings that only exist once the change
+     * has been applied, so the plan leaves them null and the apply fills them in. Resume
+     * classifies those by category and refuses them rather than guessing.</p>
+     */
+    private OperationJournal.PlanRecord planRecord(WorkItem item) {
+        long eventId = item.event() != null ? item.event().id() : item.journal().eventId();
+        int worldId = item.event() != null ? item.event().worldId() : item.journal().worldId();
+        byte[] before = null;
+        byte[] after = null;
+        if (item.category() == Category.BLOCK) {
+            if (item.event() != null) {
+                before = WorldApplier.encodeImage(
+                        WorldApplier.targetImage(item.event(), !item.rollback()));
+                after = WorldApplier.encodeImage(
+                        WorldApplier.targetImage(item.event(), item.rollback()));
+            } else {
+                // A resume walks forward to the journal's after image.
+                before = item.journal().before();
+                after = item.journal().after();
+            }
+        }
+        return new OperationJournal.PlanRecord(eventId, worldId, item.x(), item.y(), item.z(),
+                item.category().id, before, after);
     }
 
     @Override
@@ -202,10 +295,18 @@ public final class RecoveryTask extends BukkitRunnable {
             }
             if (result.applied()) {
                 applied++;
-                journalBuffer.add(new OperationJournal.PendingRecord(
-                        item.event() != null ? item.event().id() : item.journal().eventId(),
-                        worldId(world), item.x(), item.y(), item.z(), item.category().id,
-                        result.before(), result.after(), true));
+                PlanRow planned = planRows.get(item);
+                if (planned != null) {
+                    boolean differs = !java.util.Arrays.equals(planned.before(), result.before())
+                            || !java.util.Arrays.equals(planned.after(), result.after());
+                    journalBuffer.add(new OperationJournal.AppliedMark(
+                            planned.rowId(), result.before(), result.after(), differs));
+                }
+                if (resumeSourceOp > 0 && item.journal() != null) {
+                    // Flag the ORIGINAL operation's row too, so a second resume of it finds
+                    // one fewer pending record even if this resume is itself interrupted.
+                    resumeSourceMarks.add(item.journal().id());
+                }
                 if (item.event() != null && item.category() == Category.BLOCK) {
                     // Mark the history record so subsequent queries can show its state.
                     pendingRevertIds.add(item.event().id());
@@ -373,12 +474,22 @@ public final class RecoveryTask extends BukkitRunnable {
         if (!force && journalBuffer.size() < 256) {
             return;
         }
-        List<OperationJournal.PendingRecord> batch = new ArrayList<>(journalBuffer);
+        List<OperationJournal.AppliedMark> batch = new ArrayList<>(journalBuffer);
         journalBuffer.clear();
+        List<Long> sourceMarks = new ArrayList<>(resumeSourceMarks);
+        resumeSourceMarks.clear();
         long op = operationId;
+        long sourceOp = resumeSourceOp;
         dbExecutor.execute(() -> {
             try {
-                journal.flushRecords(op, batch);
+                journal.markApplied(op, batch);
+                if (sourceOp > 0 && !sourceMarks.isEmpty()) {
+                    List<OperationJournal.AppliedMark> marks = new ArrayList<>(sourceMarks.size());
+                    for (Long id : sourceMarks) {
+                        marks.add(new OperationJournal.AppliedMark(id, null, null, false));
+                    }
+                    journal.markApplied(sourceOp, marks);
+                }
             } catch (Throwable t) {
                 plugin.getLogger().severe("journal flush failed: " + t);
             }
@@ -403,13 +514,20 @@ public final class RecoveryTask extends BukkitRunnable {
         this.revertMarker = marker;
     }
 
+    /** Names the operation whose remainder this task is applying. */
+    public void setResumeSource(long operationId) {
+        this.resumeSourceOp = operationId;
+    }
+
     private void finish(String state) {
         if (finished) {
             return;
         }
         finished = true;
         flushJournal(true);
-        cancel();
+        if (scheduled) {
+            cancel();
+        }
         int a = applied;
         int s = skipped;
         int c = conflicts;

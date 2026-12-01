@@ -119,6 +119,156 @@ public final class OperationJournal {
         });
     }
 
+    /**
+     * One planned change, written <b>before</b> it is applied.
+     *
+     * <p>{@code before} is the state the operation expects to find, {@code after} the state
+     * it intends to leave behind. Both are needed to verify a remainder later: with only
+     * the target, a position that something else changed would be indistinguishable from
+     * one that was never touched.</p>
+     */
+    public record PlanRecord(long eventId, int worldId, int x, int y, int z, int category,
+                             byte[] before, byte[] after) {
+    }
+
+    /** A plan row that has been applied, with the state actually observed. */
+    public record AppliedMark(long rowId, byte[] before, byte[] after, boolean imagesDiffer) {
+    }
+
+    /**
+     * Writes an operation's whole plan ahead of application, every row {@code applied = 0}.
+     *
+     * <p>This is what makes an interrupted operation resumable. The previous journal recorded
+     * only changes that had <em>already</em> been applied, so the remainder existed nowhere:
+     * a resume found every journalled position already correct and concluded there was
+     * nothing to do, while thousands of blocks were still unrestored. A write-ahead plan is
+     * the only record of intended work that survives a crash mid-operation.</p>
+     *
+     * <p>Rows are inserted in plan order by a single writer, so {@link #recordIds} can map
+     * them back to work items by ordinal without relying on driver-generated-key behaviour,
+     * which differs between SQLite and MySQL under batch rewriting.</p>
+     */
+    public void writePlan(long operationId, List<PlanRecord> plan) {
+        if (plan.isEmpty()) {
+            return;
+        }
+        db.write(c -> {
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO "
+                    + db.table("operation_record")
+                    + " (op, event_id, world, x, y, z, category, before_image, after_image, applied)"
+                    + " VALUES(?,?,?,?,?,?,?,?,?,0)")) {
+                int n = 0;
+                for (PlanRecord r : plan) {
+                    int i = 1;
+                    ps.setLong(i++, operationId);
+                    ps.setLong(i++, r.eventId());
+                    ps.setInt(i++, r.worldId());
+                    ps.setInt(i++, r.x());
+                    ps.setInt(i++, r.y());
+                    ps.setInt(i++, r.z());
+                    ps.setInt(i++, r.category());
+                    ps.setBytes(i++, r.before());
+                    ps.setBytes(i, r.after());
+                    ps.addBatch();
+                    if (++n % 1000 == 0) {
+                        ps.executeBatch();
+                    }
+                }
+                ps.executeBatch();
+            }
+            return null;
+        });
+    }
+
+    /** Row ids for an operation in insertion (plan) order. */
+    public List<Long> recordIds(long operationId) {
+        return db.read(c -> {
+            try (PreparedStatement ps = c.prepareStatement("SELECT id FROM "
+                    + db.table("operation_record") + " WHERE op = ? ORDER BY id")) {
+                ps.setLong(1, operationId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<Long> out = new ArrayList<>();
+                    while (rs.next()) {
+                        out.add(rs.getLong(1));
+                    }
+                    return out;
+                }
+            }
+        });
+    }
+
+    /**
+     * Marks plan rows applied.
+     *
+     * <p>The common case updates a single integer: the images were already written with the
+     * plan, so they are not rewritten. Images are updated only when the observed state
+     * differed from what the plan expected -- a world that drifted under an overwriting
+     * policy -- so {@code undo} still reverses to what was really there.</p>
+     */
+    public void markApplied(long operationId, List<AppliedMark> marks) {
+        if (marks.isEmpty()) {
+            return;
+        }
+        db.write(c -> {
+            try (PreparedStatement flag = c.prepareStatement("UPDATE "
+                    + db.table("operation_record") + " SET applied = 1 WHERE id = ? AND op = ?");
+                 PreparedStatement full = c.prepareStatement("UPDATE "
+                    + db.table("operation_record")
+                    + " SET applied = 1, before_image = ?, after_image = ?"
+                    + " WHERE id = ? AND op = ?")) {
+                int n = 0;
+                for (AppliedMark m : marks) {
+                    if (++n % 1000 == 0) {
+                        flag.executeBatch();
+                        full.executeBatch();
+                    }
+                    if (m.imagesDiffer()) {
+                        int i = 1;
+                        full.setBytes(i++, m.before());
+                        full.setBytes(i++, m.after());
+                        full.setLong(i++, m.rowId());
+                        full.setLong(i, operationId);
+                        full.addBatch();
+                    } else {
+                        flag.setLong(1, m.rowId());
+                        flag.setLong(2, operationId);
+                        flag.addBatch();
+                    }
+                }
+                flag.executeBatch();
+                full.executeBatch();
+            }
+            return null;
+        });
+    }
+
+    /**
+     * An operation's unapplied plan rows, in plan order.
+     *
+     * <p>Ascending, unlike {@link #records}: a remainder must be applied in the same order
+     * as the original plan, and {@code records} is newest-first for history display.</p>
+     */
+    public List<JournalRecord> pendingRecords(long operationId) {
+        return db.read(c -> {
+            try (PreparedStatement ps = c.prepareStatement("SELECT * FROM "
+                    + db.table("operation_record")
+                    + " WHERE op = ? AND applied = 0 ORDER BY id")) {
+                ps.setLong(1, operationId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<JournalRecord> out = new ArrayList<>();
+                    while (rs.next()) {
+                        out.add(new JournalRecord(rs.getLong("id"), rs.getLong("op"),
+                                rs.getLong("event_id"), rs.getInt("world"), rs.getInt("x"),
+                                rs.getInt("y"), rs.getInt("z"), rs.getInt("category"),
+                                rs.getBytes("before_image"), rs.getBytes("after_image"),
+                                false));
+                    }
+                    return out;
+                }
+            }
+        });
+    }
+
     public void flushRecords(long operationId, List<PendingRecord> records) {
         if (records.isEmpty()) {
             return;

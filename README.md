@@ -18,12 +18,14 @@ fork, and no CoreProtect code is copied.
 
 | | |
 |---|---|
-| Version | 1.1.1 |
-| Schema | v4 (auto-migrated from v3; indexes only) |
+| Version | 1.2.0 |
+| Schema | v4 (auto-migrated from v1/v2/v3) |
 | Platform | Paper 1.21+ (Java 21) |
-| Storage | SQLite (tested), MySQL/MariaDB (implemented, untested) |
-| Unit tests | **30 passed** — [evidence](ci-reports/unit-tests.md) |
-| Real-server tests | **32 passed** on Paper 1.21-99 — [details](docs/TESTING.md) |
+| Storage | SQLite, **MySQL 8.0/8.4 and MariaDB 11.4 — all tested** |
+| Editors | WorldEdit 7.3.9 and **FastAsyncWorldEdit 2.16.3 — both tested** |
+| Unit tests | **59 passed** — [evidence](ci-reports/unit-tests.md) |
+| Real-server tests | Paper 1.21-130 — [details](docs/TESTING.md) |
+| FAWE real-server tests | **7/7** — [evidence](ci-reports/fawe-integration.md) |
 | Languages | English, Italian (156 keys each) |
 | Licence | Free, all features |
 
@@ -36,7 +38,13 @@ fork, and no CoreProtect code is copied.
   heatmaps, saved queries.
 - **Recover** — rollback and restore with sequence-correct ordering, dry-run previews,
   conflict policies, batching, progress, cancellation, journaling and undo. Rolling back
-  one player does not clobber another player's later work.
+  one player does not clobber another player's later work. An operation interrupted by a
+  crash can be **resumed** against the live world: already-applied changes are skipped,
+  pending ones applied, and a position that changed in the meantime refuses the whole
+  resume rather than overwriting it.
+- **Editor integration** — WorldEdit and FastAsyncWorldEdit, each through its own native
+  hook, with before *and* after state, correct attribution and one session id per edit.
+  Exactly one attaches, so an edit is never logged twice.
 - **Survive failure** — bounded queue with explicit saturation policy, crash-safe
   journal, integrity verification, hash-chained audit trail.
 - **Import** — read-only CoreProtect history migration with dry run and dedupe.
@@ -72,24 +80,33 @@ Read these before deploying:
 
 - **Folia is unsupported.** The plugin detects it and disables itself rather than
   misbehaving. Spigot/Bukkit and MultiPaper are also unsupported.
-- **FastAsyncWorldEdit is unsupported.** WorldEdit 7.3.9 is tested; FAWE's pipeline
-  differs and capture was never verified against it.
-- **MySQL/MariaDB is implemented but untested.**
+- **FAWE block-entity contents are not restorable.** FAWE exposes vanilla NBT and there is
+  no public Bukkit API to write it back. Chronicle records the edit, tags it, and
+  **refuses** recovery of the affected container rather than emptying it. WorldEdit 7.3.9
+  captures tile data and restores it.
+- **FAWE is verified only at 2.16.3** on the Paper asset, on Paper 1.21-130. The APIs used
+  are FAWE-specific and have changed between minor versions.
+- **MySQL/MariaDB storage is tested at 8.0.46, 8.4.13 and 11.4.14.** Those runs verify the
+  storage contract; block application on those engines is **not** covered by the
+  real-server suite, which runs on SQLite.
 - **Imported CoreProtect container/item metadata is preserved but not restorable.**
   Imported block history is restorable; chest contents from before the migration are not.
-- **Interrupted operations are marked and preserved, not auto-resumed.**
+- **Interrupted operations are never auto-resumed on startup.** `/chronicle resume <id>`
+  is explicit and verifies every position first; container, inventory and entity records
+  are reported as not verifiable rather than guessed at.
 - The hash chain is **tamper evidence, not tamper proofing**. It cannot defend against
   an administrator with write access to the database.
-- Queue saturation, disk-full, DB-loss, world-unload and API-flood scenarios have
-  **no automated tests** yet.
+- Queue saturation, DB-loss with spill/replay, server-killed connections, authentication
+  failure and corrupted payloads **are** covered by the storage verification suite.
+  Disk-full (`SQLITE_FULL`), true power-loss and world-unload are **not** covered.
 
 Every feature is labelled *implemented + tested*, *implemented untested*, *partial*,
 *unsupported* or *planned* in the docs. See [the legend](docs/STATUS-LEGEND.md).
 
 ## Install
 
-1. Download `Chronicle-1.1.1.jar` from [Releases](../../releases/tag/v1.1.1).
-2. `sha256sum -c Chronicle-1.1.1.jar.sha256`
+1. Download `Chronicle-1.2.0.jar` from [Releases](../../releases/tag/v1.2.0).
+2. `sha256sum -c Chronicle-1.2.0.jar.sha256`
 
    Expected: `239d5cd1f192832f34d76f150369366effc73271026f942cd8be081c60a9e5c6`
    (13,206,082 bytes). Builds are reproducible, so this is **byte-identical to the jar the
@@ -142,7 +159,7 @@ consecutive runs produce a **byte-identical jar**, so its SHA-256 is meaningful:
 
 ```bash
 JAVA_HOME=/path/to/jdk21 ./tools/build.sh
-sha256sum build/Chronicle-1.1.1.jar
+sha256sum build/Chronicle-1.2.0.jar
 ```
 
 The Maven build is the reference build used by CI and by releases. Its jar is
@@ -158,7 +175,7 @@ pass), and attaches the jar plus a `.sha256` that is checked with `sha256sum -c`
 before upload. Verify a download with:
 
 ```bash
-sha256sum -c Chronicle-1.1.1.jar.sha256
+sha256sum -c Chronicle-1.2.0.jar.sha256
 ```
 
 ## Development story
