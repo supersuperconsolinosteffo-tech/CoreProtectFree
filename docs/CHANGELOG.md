@@ -40,6 +40,14 @@ servers. Schema stays **v4**; a 1.1.1 database opens unchanged.
   preserved and the common case updates a single integer. `PlanJournalTest` (2) and storage
   checks D23/D24 pin the contract, including a negative control that reproduces the old
   behaviour and asserts it yields an empty remainder.
+- **Resume trusted a flag that a crash can outrun.** The journal commits synchronously;
+  Minecraft saves the world periodically. A hard crash can lose world changes that were
+  already flagged `applied = 1`, so verifying only unflagged rows would leave those positions
+  unrestored. A real `kill -9` test showed 768 of 27,648 changes flagged applied while the
+  world, reverted to its last save, had none of them. Resume now verifies **every** plan row
+  against the world and re-applies any whose target is absent, in either direction of
+  disagreement. The completed operation's applied total is recomputed from the journal rather
+  than summed with the pre-crash counter, which would double-count those positions.
 - **`awaitIdle` could report idle with records uncommitted.** It slept a fixed 40 ms after
   seeing empty queues and re-checked them. A drained batch inside an open transaction was
   counted in neither `queued` nor `written`, so the durability invariant was transiently

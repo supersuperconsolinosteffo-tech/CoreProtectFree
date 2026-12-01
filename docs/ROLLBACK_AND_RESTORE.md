@@ -95,14 +95,23 @@ decide. Nothing is replayed without an explicit command.
 `/chronicle resume <operation-id> [#confirm]` applies the **verified remainder** of an
 interrupted operation. It requires `chronicle.undo`.
 
-The remainder is the operation's plan rows still flagged `applied = 0`, read in plan order.
-Resume does not replay the journal blindly: for every one of those rows it reads the current
-world state and compares it against both recorded images:
+Resume verifies **every** plan row, in plan order — including rows already flagged
+`applied = 1`. It does not trust the flag, because the journal and the world have different
+durability: the journal commits synchronously, while Minecraft saves the world periodically.
+A hard crash can therefore lose world changes that were already flagged applied, leaving the
+flag *ahead* of reality. Trusting it would silently leave those positions unrestored.
+
+This is not hypothetical. A real `kill -9` test showed the journal reporting 768 of 27,648
+changes applied while the world, having reverted to its last save, had none of them. The
+world is the authority; the flag is a progress marker.
+
+For every plan row, resume reads the current world state and compares it against both
+recorded images:
 
 | Current world holds | Meaning | Action |
 |---|---|---|
 | the recorded **after** image | applied, but the process died before the row was flagged | **skipped**, counted as `alreadyApplied`, and the row is flagged |
-| the recorded **before** image | the change never landed | applied, in journal order |
+| the recorded **before** image | the change never landed, or landed and was lost in the crash | applied, in journal order |
 | **neither** | something else changed this position | **conflict** — the whole resume is refused |
 
 A single conflict blocks the entire resume, with the position and both expected materials

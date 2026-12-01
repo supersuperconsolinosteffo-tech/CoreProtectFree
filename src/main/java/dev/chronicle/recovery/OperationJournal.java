@@ -243,6 +243,38 @@ public final class OperationJournal {
     }
 
     /**
+     * Every plan row for an operation, in plan order, regardless of its applied flag.
+     *
+     * <p>Resume must verify <b>all</b> of them, not only the unflagged ones. The journal is
+     * committed synchronously; the Minecraft world is saved periodically. A hard crash can
+     * therefore lose world changes that were already flagged applied, leaving the flag
+     * ahead of reality. Trusting the flag would silently leave those positions unrestored.
+     * The world is the authority; the flag is only a progress marker.</p>
+     *
+     * <p>Ascending, unlike {@link #records}: a remainder must be applied in the same order
+     * as the original plan, and {@code records} is newest-first for history display.</p>
+     */
+    public List<JournalRecord> planRecords(long operationId) {
+        return db.read(c -> {
+            try (PreparedStatement ps = c.prepareStatement("SELECT * FROM "
+                    + db.table("operation_record") + " WHERE op = ? ORDER BY id")) {
+                ps.setLong(1, operationId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<JournalRecord> out = new ArrayList<>();
+                    while (rs.next()) {
+                        out.add(new JournalRecord(rs.getLong("id"), rs.getLong("op"),
+                                rs.getLong("event_id"), rs.getInt("world"), rs.getInt("x"),
+                                rs.getInt("y"), rs.getInt("z"), rs.getInt("category"),
+                                rs.getBytes("before_image"), rs.getBytes("after_image"),
+                                rs.getInt("applied") != 0));
+                    }
+                    return out;
+                }
+            }
+        });
+    }
+
+    /**
      * An operation's unapplied plan rows, in plan order.
      *
      * <p>Ascending, unlike {@link #records}: a remainder must be applied in the same order

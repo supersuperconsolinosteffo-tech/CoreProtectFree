@@ -268,11 +268,12 @@ public final class RecoveryEngine {
             if (op == null) {
                 return null;
             }
-            // Only unapplied plan rows are candidates. The journal is written ahead of
-            // application, so applied rows are finished work and unapplied rows are the
-            // remainder. Reading every row -- as the first implementation did -- found
-            // only finished work and concluded there was nothing to resume.
-            List<OperationJournal.JournalRecord> recs = journal.pendingRecords(operationId);
+            // Every plan row is verified, including ones already flagged applied. The
+            // journal commits synchronously but the world is saved periodically, so a hard
+            // crash can lose changes that were flagged applied. Reading only unflagged rows
+            // would leave those positions unrestored; reading only applied rows -- the
+            // original defect -- found no intended work at all.
+            List<OperationJournal.JournalRecord> recs = journal.planRecords(operationId);
             return new Object[]{op, recs};
         }, dbExecutor).thenAccept(loaded -> {
             if (loaded == null) {
@@ -306,8 +307,8 @@ public final class RecoveryEngine {
         int conflicts = 0;
         int unsupported = 0;
         List<Long> alreadyAppliedRows = new ArrayList<>();
-        // pendingRecords is ascending, so journal order is plan order and the remainder
-        // is applied in the same order the original operation would have used.
+        // planRecords is ascending, so journal order is plan order and the remainder is
+        // applied in the same order the original operation would have used.
         for (OperationJournal.JournalRecord rec : recs) {
             String worldName = store.worldName(rec.worldId());
             if (rec.category() != Category.BLOCK.id) {
@@ -348,10 +349,11 @@ public final class RecoveryEngine {
             dev.chronicle.serialize.BlockImage before = WorldApplier.decodeImage(rec.before());
             dev.chronicle.serialize.BlockImage after = WorldApplier.decodeImage(rec.after());
             if (sameBlock(current, after)) {
-                // The change is present but its plan row was never flagged -- the process
-                // died between applying and flagging. Record it so a later resume does not
-                // have to re-verify it.
-                alreadyAppliedRows.add(rec.id());
+                // The change is present. Flag it if it was not already flagged: the process
+                // can die between applying and flagging.
+                if (!rec.applied()) {
+                    alreadyAppliedRows.add(rec.id());
+                }
                 already++;
                 continue;
             }
@@ -448,9 +450,14 @@ public final class RecoveryEngine {
         if (op == null || !OperationJournal.STATE_INTERRUPTED.equals(op.state())) {
             return;
         }
+        // The applied total is recomputed from the journal, not summed with the pre-crash
+        // counter: a crash can lose world changes that were already flagged, and resume
+        // re-applies them, so adding the two counts would double-count those positions.
+        int total = journal.recordCount(operationId);
+        int stillPending = journal.pendingRecords(operationId).size();
         journal.finish(operationId, OperationJournal.STATE_COMPLETED,
-                op.applied() + applied, op.skipped(), op.conflicts(),
-                "remainder applied by resume; verified against the world before applying");
+                total - stillPending, op.skipped(), op.conflicts(),
+                "remainder applied by resume; every planned position verified against the world");
     }
 
     public void cancelAll() {
