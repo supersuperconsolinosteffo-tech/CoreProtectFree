@@ -200,7 +200,7 @@ but not sufficient; the local evidence covers the rest.
 
 ```bash
 JAVA_HOME="$PWD/.tools/jdk21-full" ./tools/build.sh
-cp build/Chronicle-1.1.0.jar .testserver/plugins/
+cp build/Chronicle-1.1.1.jar .testserver/plugins/
 
 (cd .testserver && ../.tools/jdk21-full/bin/java -Xms1G -Xmx1500M \
     -XX:+UseG1GC -jar paper.jar --nogui) &

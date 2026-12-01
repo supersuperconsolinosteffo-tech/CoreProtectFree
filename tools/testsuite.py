@@ -1471,7 +1471,7 @@ def t31():
     """
     out = rcon("chronicle version")
     check("Chronicle" in out, "version must name the plugin")
-    check("1.1.0" in out, "version must report the plugin version")
+    check("1.1.1" in out, "version must report the plugin version")
     src = open(os.path.join(ROOT, "src", "main", "java", "dev", "chronicle",
                             "storage", "Database.java"), encoding="utf-8").read()
     m = re.search(r"SCHEMA_VERSION\s*=\s*(\d+)", src)

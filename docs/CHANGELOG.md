@@ -1,8 +1,49 @@
 # Changelog
 
-## 1.1.0 — current
+## 1.1.1 — current
+
+Correctness release for the **measurement** path, plus a test-harness fix. No change to
+capture, storage, schema or any logged record: schema stays **v4** and a 1.1.0 database
+opens unchanged.
+
+### Fixed
+
+- **`perf reset` produced understated per-event costs.** It cleared `enqueueNanos` and the
+  allocation baselines but not the denominators, which are lifetime counters. Every
+  window after the first divided a one-window numerator by a count covering all windows
+  so far — understated by exactly 2× on the second and 3× on the third. `enqueue_us` now
+  divides by `enqueue_samples`, cleared by the same reset. `submitted` is untouched, so
+  the durability invariant `submitted = written + queued + spilled + dropped` is
+  unaffected.
+- **The published cycle-2 figures were corrected.** Allocation/event is
+  5,015.15 → 3,542.46 (**−29.4%**, unchanged — the ratio cancelled). Producer cost/event
+  is 1.811 → 0.494 µs (**−72.7%**, previously published as −77.2%, which also quoted rep 3
+  as a median). Absolute bytes/event were about half their true value. Disk, table size,
+  query latency, migration and all correctness results are unaffected. Full account and
+  the old values: [METRIC-CORRECTION.md](../benchmarks/cycle2/METRIC-CORRECTION.md).
+
+### Added
+
+- `perf` exposes `enqueue_samples` and `enqueue_nanos`, so `enqueue_us` can be verified:
+  it must equal `enqueue_nanos / enqueue_samples / 1000`.
+- `PerfWindowTest` pins that identity exactly. A negative control against the old code
+  fails it by ~101×; the first version of the test did not, and was replaced.
+
+### Harness
+
+- `dig()` now treats the server as the oracle: it confirms with `/execute if block` that
+  the block is gone, instead of trusting the client's `ok` flag. `bot.dig()` resolves
+  happily on a stale cached target without breaking anything. Retries step outside view
+  distance and back, because re-teleporting to the same spot resends no chunks.
+- T30/T12 assert world state through the server rather than the client cache, which reads
+  `None` for a chunk never sent to the client and stale for one already seen.
+
+## 1.1.0
+
 
 Released as [`v1.1.0`](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/releases/tag/v1.1.0).
+Superseded by 1.1.1, which corrects the measurement window; the performance figures below
+are the corrected ones.
 Jar `Chronicle-1.1.0.jar`, 13,205,927 bytes, sha256
 `f2267af7d2b1c102460a4dc93da5e947298125b4e65f69c3f78c0b059ae20e3e` — byte-identical to the
 artifact the CI real-server suite passed 39/39 against. Builds are reproducible

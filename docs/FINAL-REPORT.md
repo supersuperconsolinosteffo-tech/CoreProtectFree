@@ -7,6 +7,13 @@
 at commit `ed97fc1c6f6a57a6942b9198cdf13d7db6dde509`, jar sha256
 `f2267af7d2b1c102460a4dc93da5e947298125b4e65f69c3f78c0b059ae20e3e` — **identical to the jar
 CI passed 39/39 real-server tests on** (see §9).
+
+**Superseded by `v1.1.1`**, which fixes the measurement window described in §6.3 and the
+T30/T12 harness flake. Capture, storage and schema are unchanged (still v4); only the
+`perf` counters and the test harness differ. The per-event figures in this report are the
+**corrected** ones — see
+[METRIC-CORRECTION.md](../benchmarks/cycle2/METRIC-CORRECTION.md) for the defect, the
+recovery method and the values originally published.
 **Date:** 2026-11-30
 
 The previous cycle's report is preserved unchanged at

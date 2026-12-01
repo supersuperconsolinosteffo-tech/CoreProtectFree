@@ -23,10 +23,10 @@ Nothing else to install. The SQLite JDBC driver is shaded into the jar.
 
 ## Steps
 
-1. Download `Chronicle-1.1.0.jar` from the release page.
+1. Download `Chronicle-1.1.1.jar` from the release page.
 2. Verify it:
    ```bash
-   sha256sum -c Chronicle-1.1.0.jar.sha256
+   sha256sum -c Chronicle-1.1.1.jar.sha256
    ```
 3. Drop it into `plugins/`.
 4. Start the server. Chronicle creates `plugins/Chronicle/` with `config.yml`,
@@ -68,7 +68,7 @@ With Maven and JDK 21:
 
 ```bash
 mvn -B verify          # compiles, runs the 30 unit tests, shades the jar
-ls target/Chronicle-1.1.0.jar
+ls target/Chronicle-1.1.1.jar
 ```
 
 The repository also carries an offline build path (`tools/build.sh`) that uses a

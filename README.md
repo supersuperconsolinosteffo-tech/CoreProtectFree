@@ -18,7 +18,7 @@ fork, and no CoreProtect code is copied.
 
 | | |
 |---|---|
-| Version | 1.1.0 |
+| Version | 1.1.1 |
 | Schema | v4 (auto-migrated from v3; indexes only) |
 | Platform | Paper 1.21+ (Java 21) |
 | Storage | SQLite (tested), MySQL/MariaDB (implemented, untested) |
@@ -88,13 +88,13 @@ Every feature is labelled *implemented + tested*, *implemented untested*, *parti
 
 ## Install
 
-1. Download `Chronicle-1.1.0.jar` from [Releases](../../releases/tag/v1.1.0).
-2. `sha256sum -c Chronicle-1.1.0.jar.sha256`
+1. Download `Chronicle-1.1.1.jar` from [Releases](../../releases/tag/v1.1.1).
+2. `sha256sum -c Chronicle-1.1.1.jar.sha256`
 
-   Expected: `f2267af7d2b1c102460a4dc93da5e947298125b4e65f69c3f78c0b059ae20e3e`
-   (13,205,927 bytes). Builds are reproducible, so this is **byte-identical to the jar the
-   CI real-server suite passed 39/39 tests against** — not merely a jar built from the same
-   commit. See the [final report](docs/FINAL-REPORT.md#release-integrity--the-published-jar-is-the-tested-jar).
+   Builds are reproducible (`project.build.outputTimestamp` is pinned), so the released
+   jar is **byte-identical to the jar the CI real-server suite passed against** — not
+   merely a jar built from the same commit. The exact checksum is published with each
+   release and recorded in the [final report](docs/FINAL-REPORT.md).
 3. Put it in `plugins/`, start the server.
 4. `/chronicle status`
 5. Grant permissions — **nothing is granted to non-operators by default**.
@@ -142,7 +142,7 @@ consecutive runs produce a **byte-identical jar**, so its SHA-256 is meaningful:
 
 ```bash
 JAVA_HOME=/path/to/jdk21 ./tools/build.sh
-sha256sum build/Chronicle-1.1.0.jar
+sha256sum build/Chronicle-1.1.1.jar
 ```
 
 The Maven build is the reference build used by CI and by releases. Its jar is
@@ -158,7 +158,7 @@ pass), and attaches the jar plus a `.sha256` that is checked with `sha256sum -c`
 before upload. Verify a download with:
 
 ```bash
-sha256sum -c Chronicle-1.1.0.jar.sha256
+sha256sum -c Chronicle-1.1.1.jar.sha256
 ```
 
 ## Development story
