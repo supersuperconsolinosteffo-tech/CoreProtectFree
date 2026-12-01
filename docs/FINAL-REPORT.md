@@ -51,7 +51,8 @@ This matters and is easy to fudge, so it is stated explicitly.
 | 1.0.1 pristine | `bdd3a158bacc…` | Rebuilt from `checkpoint-baseline`, byte-identical to the released offline build |
 | 1.0.1 instrumented | `42b6f93b6e99…` | **Left side of every comparison** — 1.0.1 plus measurement only |
 | Optimised v4 | `9f2dbdc9460f…` | **The build actually benchmarked** (its `plugin.yml` still said 1.0.1) |
-| Released 1.1.0 | `7f7a4e7b006c…` | **The build actually verified** — 42/42 tests and all offline verifiers |
+| 1.1.0, offline ECJ build | `7f7a4e7b006c…` | **42/42 locally**, five consecutive full runs, plus all offline verifiers |
+| 1.1.0, Maven build (CI) | `f2267af7d2b1…` | **39/39 in CI** on a real Paper server — this is the release toolchain |
 
 Comparing an optimised build against an *uninstrumented* baseline would conflate the cost
 of measuring with the cost of the code, so the baseline carries the same counters.
@@ -181,7 +182,8 @@ A apparent query "regression" during stage 2 was **disproved** by re-measuring i
 
 | Suite | Result | Where |
 |---|---|---|
-| Real-server integration | **42/42**, one invocation, 834.9 s | `test-evidence/real-server-results.json` |
+| Real-server integration (local, offline jar) | **42/42**, one invocation, five consecutive runs | `test-evidence/real-server-results.json` |
+| Real-server integration (CI, Maven jar) | **39/39**, 912 s, **no retries** | `ci-reports/integration-results.json` |
 | Payload codec | **22,136 checks, 0 failures** | local + CI `ci-reports/verifiers.md` |
 | Latency histogram | **210,233 checks, 0 failures** | local + CI `ci-reports/verifiers.md` |
 | Migration on a real 1.0.1 copy | **4,864 checks, 0 failures** | local (`MigrationVerify`) |
@@ -226,12 +228,29 @@ Checked against the published `v1.0.1` tag, not against memory.
 
 All jobs on commit `25fab168e42a34dcff6bea7d8cd7d94592aac4f2`:
 
+All green on commit `dbd0d72dc0797338eb77c318287c5cda5ce8cf41`:
+
 | Workflow | Run | Result |
 |---|---|---|
-| Build (JDK 21, unit tests + offline verifiers) | [46479398419](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46479398419) | success |
-| Integration (real Paper, 42 tests) | [46479398352](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46479398352) | see below |
-| Quality (SpotBugs) | [46479398511](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46479398511) | success |
-| Compatibility | [46479398688](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46479398688) | success |
+| Build (JDK 21, 49 unit tests + both offline verifiers) | [46595840622](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46595840622) | **success** |
+| Integration (real Paper, 39 tests, two bots) | [46595840653](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46595840653) | **success — 39/39, no retries** |
+| Quality (SpotBugs) | [46595840667](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46595840667) | **success** |
+| Compatibility (1.21, 1.21.4, 1.21.8 APIs) | [46595840650](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46595840650) | **success** |
+
+CI excludes three tests it cannot run: T06 (superseded by T35's exact-count burst),
+T20 (superseded by T38 under real queue pressure) and T23, which needs a real CoreProtect
+database that is not redistributable. Those three run locally and are part of the 42.
+
+**Two different server builds were exercised.** Locally the suite ran on Paper 1.21 build
+99; CI ran on build 130. (The build pin added during debugging falls back to latest stable
+when the pinned build is not in the current STABLE channel, which is what happened — the
+suite passed on 130 anyway, so the evidence covers both.)
+
+**The release artifact is the CI-tested artifact.** `project.build.outputTimestamp` is now
+set, so archive entries no longer carry the build time and the same sources produce the
+same bytes. The Maven jar CI ran 39/39 against is
+`f2267af7d2b1c102460a4dc93da5e947298125b4e65f69c3f78c0b059ae20e3e`; the published release
+asset is compared against it below.
 
 **A process failure worth recording.** Seven cycle-2 commits were written and believed
 pushed, but GitHub's pre-receive hook had rejected every one: `git add -A` had tracked
