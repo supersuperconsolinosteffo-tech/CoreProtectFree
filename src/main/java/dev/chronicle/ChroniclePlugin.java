@@ -181,7 +181,8 @@ public final class ChroniclePlugin extends JavaPlugin {
             return Database.mysql(getLogger(), config.mysqlHost, config.mysqlPort,
                     config.mysqlDatabase, config.mysqlUsername, config.mysqlPassword,
                     config.mysqlSsl, config.poolSize, config.tablePrefix,
-                    new File(getDataFolder(), "lib"));
+                    new File(getDataFolder(), "lib"), config.mysqlLockWaitSeconds,
+                    config.mysqlConnectTimeoutMs, config.mysqlSocketTimeoutMs);
         }
         return Database.sqlite(getLogger(), new File(getDataFolder(), config.sqliteFile),
                 config.poolSize, config.tablePrefix);

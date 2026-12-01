@@ -53,7 +53,7 @@ public final class Database implements AutoCloseable {
         // enough / fast enough point for a logging workload (fsync at checkpoint).
         p.setProperty("journal_mode", "WAL");
         p.setProperty("synchronous", "NORMAL");
-        p.setProperty("busy_timeout", "10000");
+        p.setProperty("busy_timeout", Integer.toString(SQLITE_BUSY_TIMEOUT_MS));
         p.setProperty("foreign_keys", "true");
         p.setProperty("transaction_mode", "IMMEDIATE");
         return new Database(log, SqlDialect.SQLITE, "jdbc:sqlite:" + file.getAbsolutePath(),
@@ -73,6 +73,64 @@ public final class Database implements AutoCloseable {
     public static Database mysql(Logger log, String host, int port, String database,
                                  String user, String password, boolean useSsl,
                                  int poolSize, String prefix, File libDir) {
+        return mysql(log, host, port, database, user, password, useSsl, poolSize, prefix,
+                libDir, DEFAULT_LOCK_WAIT_SECONDS, DEFAULT_CONNECT_TIMEOUT_MS,
+                DEFAULT_SOCKET_TIMEOUT_MS);
+    }
+
+    /**
+     * How long SQLite waits for its write lock before reporting SQLITE_BUSY. MySQL's lock
+     * wait is derived from this so the two engines fail a blocked write on the same clock.
+     */
+    public static final int SQLITE_BUSY_TIMEOUT_MS = 10_000;
+
+    /** SQLite's {@code busy_timeout}, in seconds. MySQL is configured to match it. */
+    public static final int DEFAULT_LOCK_WAIT_SECONDS = SQLITE_BUSY_TIMEOUT_MS / 1000;
+    public static final int DEFAULT_CONNECT_TIMEOUT_MS = 15_000;
+    public static final int DEFAULT_SOCKET_TIMEOUT_MS = 120_000;
+
+    /**
+     * Opens a MySQL/MariaDB backend with a bounded wait on every blocking operation.
+     *
+     * <p>Engine parity matters here. SQLite is opened with {@code busy_timeout=10000}, so a
+     * locked database rejects a write after ten seconds and the pipeline can retry, give up
+     * loudly and spill. MySQL's own default {@code innodb_lock_wait_timeout} is fifty
+     * seconds and its JDBC driver waits on a socket forever, so the identical fault took
+     * five times longer to surface -- long enough for the queue to fill and start dropping
+     * records that SQLite would have spilled. The lock wait is therefore set per session to
+     * the same ten seconds, and connect/socket timeouts bound a server that stops
+     * answering altogether. These are waits, not retries: the retry/spill contract is
+     * unchanged, it simply engages promptly on every engine.</p>
+     *
+     * @param lockWaitSeconds   InnoDB lock wait per statement; {@code <= 0} leaves the
+     *                          server's own default in place
+     * @param connectTimeoutMs  TCP connect timeout; {@code <= 0} disables it
+     * @param socketTimeoutMs   read timeout on an established connection; {@code <= 0}
+     *                          disables it
+     */
+    public static Database mysql(Logger log, String host, int port, String database,
+                                 String user, String password, boolean useSsl,
+                                 int poolSize, String prefix, File libDir,
+                                 int lockWaitSeconds, int connectTimeoutMs,
+                                 int socketTimeoutMs) {
+        Properties p = mysqlProperties(user, password, useSsl, lockWaitSeconds,
+                connectTimeoutMs, socketTimeoutMs);
+        String url = "jdbc:mysql://" + host + ":" + port + "/" + database;
+        try {
+            JdbcDrivers.ensure(log, url, libDir);
+        } catch (java.sql.SQLException e) {
+            throw new StorageException(e.getMessage(), e);
+        }
+        return new Database(log, SqlDialect.MYSQL, url, p, poolSize, 10000L, prefix);
+    }
+
+    /**
+     * The JDBC session settings for a MySQL/MariaDB backend, separated from opening one so
+     * the waits can be asserted without a driver or a server.
+     */
+    static Properties mysqlProperties(String user, String password, boolean useSsl,
+                                      int lockWaitSeconds, int connectTimeoutMs,
+                                      int socketTimeoutMs) {
         Properties p = new Properties();
         p.setProperty("user", user);
         p.setProperty("password", password);
@@ -84,42 +142,18 @@ public final class Database implements AutoCloseable {
         p.setProperty("prepStmtCacheSqlLimit", "2048");
         p.setProperty("characterEncoding", "utf8");
         p.setProperty("connectionTimeZone", "UTC");
-        String url = "jdbc:mysql://" + host + ":" + port + "/" + database;
-        try {
-            JdbcDrivers.ensure(log, url, libDir);
-        } catch (java.sql.SQLException e) {
-            throw new StorageException(e.getMessage(), e);
+        if (connectTimeoutMs > 0) {
+            p.setProperty("connectTimeout", Integer.toString(connectTimeoutMs));
         }
-        return new Database(log, SqlDialect.MYSQL, url, p, poolSize, 10000L, prefix);
-    }
-
-    /**
-     * Makes a missing server JDBC driver an explicit, actionable failure.
-     *
-     * <p>Chronicle bundles the SQLite driver but deliberately does not bundle a MySQL one:
-     * Paper already ships {@code mysql-connector-j} as a server library, and shading a
-     * second copy would add megabytes and a second driver registration for no benefit.
-     * Without this probe the failure surfaced as a bare {@code No suitable driver found}
-     * from deep inside the pool, which does not tell an administrator what to do.</p>
-     *
-     * <p>The driver classes are loaded explicitly rather than relying on
-     * {@code ServiceLoader}: a plugin class loader does not always see the server
-     * library's {@code META-INF/services} entries.</p>
-     */
-    /**
-     * Makes a missing server JDBC driver an explicit, actionable failure.
-     *
-     * <p>Resolution and the {@code plugins/Chronicle/lib} fallback live in
-     * {@link JdbcDrivers}. The previous message asserted that Paper ships
-     * {@code mysql-connector-j}; that was never verified on every server, so the remedy is
-     * now a directory the administrator controls rather than a claim about the server.</p>
-     */
-    private static void ensureServerDriver(String url) {
-        try {
-            JdbcDrivers.ensure(Logger.getLogger("Chronicle"), url, null);
-        } catch (java.sql.SQLException e) {
-            throw new StorageException(e.getMessage(), e);
+        if (socketTimeoutMs > 0) {
+            p.setProperty("socketTimeout", Integer.toString(socketTimeoutMs));
         }
+        if (lockWaitSeconds > 0) {
+            // Applied by the driver on every new session, so pooled connections cannot
+            // inherit a different value from whoever created them.
+            p.setProperty("sessionVariables", "innodb_lock_wait_timeout=" + lockWaitSeconds);
+        }
+        return p;
     }
 
     public SqlDialect dialect() {

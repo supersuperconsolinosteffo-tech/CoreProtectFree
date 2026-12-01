@@ -106,6 +106,27 @@ def pcmdb(text, wait=2500):
     return result.get("messages", [])
 
 
+def pcmd_answer(text, wait=6000, tries=3, port=25580):
+    """Issue a player command and return replies that actually answer it.
+
+    A command sent while the client is still spawning is swallowed: the only traffic is
+    the join message. That is a harness race, not plugin behaviour, and it made a correct
+    refusal look like a missing one. Wait for readiness and re-issue instead. Only use
+    this for commands that are safe to repeat -- a refused resume or a query, never one
+    that applies changes.
+    """
+    replies = []
+    for attempt in range(tries):
+        wait_for(lambda: bot_ready(port), 40, "the client to be ready")
+        replies = pcmd(text, wait=wait)
+        if any("Chronicle" in m or "Operation " in m for m in replies):
+            return replies
+        print(f"       [cmd] no answer to {text!r} (attempt {attempt + 1}/{tries}); retrying")
+        rcon("op TestBot")
+        time.sleep(1.0)
+    return replies
+
+
 def perf_counters():
     """Read the plugin's machine-readable pipeline counters, or None."""
     raw = rcon("chronicle perf")
@@ -1308,7 +1329,7 @@ def t23():
                   " AND seq <= 0")
     eq(zero, 0, "imported records must be assigned a global sequence number")
     dup = scalar("SELECT COUNT(*) FROM (SELECT seq FROM chr_event GROUP BY seq"
-                 " HAVING COUNT(*) > 1)")
+                 " HAVING COUNT(*) > 1) AS dup")
     eq(dup, 0, "sequence numbers must be globally unique after an import")
     os.remove(fixture)
 
@@ -2536,9 +2557,7 @@ def t40():
           f"replay counter must account for the records: {after.get('replayed')}")
     eq(after.get("dropped", 0), 0, "no loss across the whole episode")
     # Capture must be healthy again, with no leftover fault.
-    with db() as conn:
-        eq(conn.execute(trigger_exists_sql())
-           .fetchone()[0], 0, "the injected fault must be gone")
+    eq(scalar(trigger_exists_sql()), 0, "the injected fault must be gone")
 
 
 @test("T41-disk-full-fails-visibly")
@@ -2632,8 +2651,9 @@ def t42():
     that post-replay captures sort strictly after everything replayed.
     """
     def dup_seqs():
+        # Every derived table needs an alias on MySQL/MariaDB (error 1248 / 1064).
         return scalar("SELECT COUNT(*) FROM (SELECT seq FROM chr_event"
-                      " GROUP BY seq HAVING COUNT(*) > 1)")
+                      " GROUP BY seq HAVING COUNT(*) > 1) AS dup")
 
     eq(dup_seqs(), 0, "the database must start with unique sequence numbers")
     bx, bz, dx, dy, dz = 32000, 1000, 8, 4, 8
@@ -3154,6 +3174,42 @@ def _crash_mid_rollback(x0, z0, span=RESUME_SPAN, height=RESUME_HEIGHT):
     return op_id, geo
 
 
+def _plan_coverage(op_id, geo):
+    """Report region events the operation's plan does not cover, with their own fields.
+
+    A whole-region comparison is only a valid oracle when the plan covers the whole
+    region. When it does not, the gap has to be attributed to specific rows and to the
+    exact column the planner filters on -- otherwise "the region is not fully restored"
+    is indistinguishable from "the selection never matched those rows". Returns
+    (region_events, covered_ids, uncovered_rows).
+    """
+    x0, y0, z0, x1, y1, z1 = geo
+    ev = rows("SELECT e.id, e.seq, e.time, e.x, e.y, e.z, e.category, e.action,"
+              " e.reverted, e.cause, e.op, a.name AS actor"
+              " FROM chr_event e LEFT JOIN chr_actor a ON a.id = e.actor"
+              " WHERE e.x BETWEEN ? AND ? AND e.z BETWEEN ? AND ?"
+              " AND e.y BETWEEN ? AND ? AND e.cause IN ('worldedit','fawe')"
+              " ORDER BY e.id", (x0, x1, z0, z1, y0, y1))
+    covered = {r["event_id"] for r in rows(
+        "SELECT event_id FROM chr_operation_record WHERE op = ?", (op_id,))}
+    missing = [r for r in ev if r["id"] not in covered]
+    # Rows vs distinct positions separates a capture gap (a position never logged, or
+    # logged twice) from a selection gap (logged once but not chosen).
+    per_pos = {}
+    for r in ev:
+        per_pos[(r["x"], r["y"], r["z"])] = per_pos.get((r["x"], r["y"], r["z"]), 0) + 1
+    odd_pos = {k: v for k, v in per_pos.items() if v != 1}
+    volume = (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1)
+    print(f"       [coverage] region events={len(ev)} plan rows={len(covered)}"
+          f" uncovered={len(missing)} distinct positions={len(per_pos)}"
+          f" expected volume={volume}")
+    if odd_pos:
+        print(f"       [coverage] positions not logged exactly once: {list(odd_pos.items())[:12]}")
+    for r in missing[:12]:
+        print(f"       [coverage] uncovered {r}")
+    return ev, covered, missing
+
+
 def _plan_split(op_id):
     """(applied, pending) row counts from the write-ahead journal, plus the pending rows."""
     applied = scalar(f"SELECT COUNT(*) FROM chr_operation_record"
@@ -3205,6 +3261,13 @@ def t49():
     check(total >= 500, f"the crash must leave a substantial plan, got {total} rows")
     check(0 < applied < total,
           f"the crash must land mid-operation: applied={applied} total={total}")
+    # The region below is compared as a whole, so the plan must account for every edit in
+    # it. An uncovered row is a selection or capture defect, and is reported as one with
+    # the row's own actor/category/action/reverted values rather than as a world mismatch.
+    ev, covered, missing = _plan_coverage(op_id, geo)
+    eq(len(missing), 0,
+       f"the rollback plan must cover every logged edit in the region; uncovered rows:"
+       f" {missing[:6]}")
     # The flags show partial progress, but the world reverted to the last save, so positions
     # flagged applied may not actually be applied. Resume must verify every plan row rather
     # than trust the flag -- that is the point of this test.
@@ -3325,6 +3388,7 @@ def t51():
     op_id, geo = _crash_mid_rollback(1200, 1200)
     x0, y0, z0, x1, y1, z1 = geo
     applied, total, pending = _plan_split(op_id)
+    _plan_coverage(op_id, geo)
     check(total >= 500, f"need a substantial plan, got {total}")
     check(0 < applied < total,
           f"the crash must land mid-operation: applied={applied} total={total}")
@@ -3346,7 +3410,8 @@ def t51():
             break
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
-    replies = pcmd(f"/chronicle resume {op_id} #confirm", wait=6000)
+    # A refusal applies nothing, so re-issuing it after a swallowed command is safe.
+    replies = pcmd_answer(f"/chronicle resume {op_id} #confirm", wait=6000)
     print(f"       [conflict] resume replies: {replies}")
     time.sleep(2.0)
 

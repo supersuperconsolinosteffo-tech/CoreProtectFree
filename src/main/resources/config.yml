@@ -29,6 +29,20 @@ database:
     password: ""
     ssl: false
 
+    # How long a statement waits for a row lock before MySQL/MariaDB reports an error.
+    # 10 matches the busy_timeout Chronicle uses for SQLite, so a locked or unreachable
+    # database becomes a failed batch -- retried, logged and spilled -- in the same time
+    # on every engine. MySQL's own default is 50 seconds, which is long enough for the
+    # queue to fill and start dropping records that SQLite would have spilled.
+    # 0 keeps whatever the server is configured with. [restart]
+    lock-wait-seconds: 10
+
+    # TCP connect timeout, and read timeout on an established connection. Without a read
+    # timeout a server that stops answering leaves the writer blocked forever.
+    # 0 disables either timeout. [restart]
+    connect-timeout-ms: 15000
+    socket-timeout-ms: 120000
+
   # Connections held open. 4 is right for SQLite; raise for a remote MySQL.
   # [restart]
   pool-size: 4

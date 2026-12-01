@@ -308,6 +308,20 @@ jobs:
               .testserver/logs/latest.log 2>/dev/null | tail -40 || true
             echo '```'
             echo
+            echo "## Errors and warnings (SEVERE / WARN / exception)"
+            echo
+            echo '```'
+            # A failed assertion is only half the evidence: the plugin's own complaint at
+            # that moment is the other half. Without this a journal or batch failure that
+            # the suite did not name is invisible in the committed report.
+            zgrep -ahE 'SEVERE|WARN|Exception|batch write failed|spilling|dropped' \
+              .testserver/logs/*.log.gz 2>/dev/null | grep -av 'moved wrongly\|moved too quickly' \
+              | tail -60 || true
+            grep -aE 'SEVERE|WARN|Exception|batch write failed|spilling|dropped' \
+              .testserver/logs/latest.log 2>/dev/null | grep -av 'moved wrongly\|moved too quickly' \
+              | tail -60 || true
+            echo '```'
+            echo
             echo "## Download provenance"
             echo
             echo '```'

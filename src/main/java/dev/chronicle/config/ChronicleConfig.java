@@ -29,6 +29,15 @@ public final class ChronicleConfig {
     public String mysqlUsername = "root";
     public String mysqlPassword = "";
     public boolean mysqlSsl;
+    /**
+     * Seconds an InnoDB statement waits for a row lock before the engine reports an error.
+     * Ten matches SQLite's busy_timeout, so a locked database surfaces as a failed batch in
+     * the same time on every engine instead of MySQL's fifty-second default. 0 keeps the
+     * server's own setting.
+     */
+    public int mysqlLockWaitSeconds = 10;
+    public int mysqlConnectTimeoutMs = 15000;
+    public int mysqlSocketTimeoutMs = 120000;
     public int poolSize = 4;
     public String tablePrefix = "chr_";
 
@@ -149,6 +158,9 @@ public final class ChronicleConfig {
         c.mysqlUsername = yaml.getString("database.mysql.username", "root");
         c.mysqlPassword = yaml.getString("database.mysql.password", "");
         c.mysqlSsl = yaml.getBoolean("database.mysql.ssl", false);
+        c.mysqlLockWaitSeconds = yaml.getInt("database.mysql.lock-wait-seconds", 10);
+        c.mysqlConnectTimeoutMs = yaml.getInt("database.mysql.connect-timeout-ms", 15000);
+        c.mysqlSocketTimeoutMs = yaml.getInt("database.mysql.socket-timeout-ms", 120000);
         c.poolSize = yaml.getInt("database.pool-size", 4);
         c.tablePrefix = yaml.getString("database.table-prefix", "chr_");
 
