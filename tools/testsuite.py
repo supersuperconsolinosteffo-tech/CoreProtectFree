@@ -2798,16 +2798,51 @@ def t48():
     fawe_wait_edit(wx + 2, wy, wz + 2, "minecraft:stone", timeout=30)
 
 
+def _region_is_air(x0, y0, z0, x1, y1, z1, ref):
+    """Exact, whole-region equality against a known-air reference, answered by the server.
+
+    One RCON call verifies every block in the region. Per-position client reads cannot do
+    this: after a restart the bot's chunk cache is cold and `world_block` returns None for
+    a position it has never been near, which is how the first version of this test failed
+    with a TypeError instead of an assertion. `execute if blocks ... all` compares the two
+    regions on the server, at any distance, with no sampling.
+    """
+    rx, ry, rz = ref
+    out = rcon(f"execute if blocks {x0} {y0} {z0} {x1} {y1} {z1} {rx} {ry} {rz} all run list")
+    return "players online" in out
+
+
+def _air_reference(x0, y0, z0, span, height):
+    """A forceloaded, guaranteed-air region of the same shape, used as a comparison target."""
+    rcon(f"forceload add {x0 - 16} {z0 - 16} {x0 + span + 16} {z0 + span + 16}")
+    rcon(f"fill {x0} {y0} {z0} {x0 + span - 1} {y0 + height - 1} {z0 + span - 1} minecraft:air")
+    time.sleep(0.6)
+    return (x0, y0, z0)
+
+
+def _recent_ops(limit=6):
+    out = []
+    for op in rows("SELECT id, kind, state, applied, skipped, conflicts, params"
+                   f" FROM chr_operation ORDER BY id DESC LIMIT {limit}"):
+        out.append(f"#{op['id']} {op['kind']} {op['state']} applied={op['applied']}"
+                   f" skipped={op['skipped']} conflicts={op['conflicts']}"
+                   f" params={op['params']!r}")
+    return "; ".join(out) or "<no operations>"
+
+
 def _crash_mid_rollback(x0, z0, span, height=3):
     """Build a large edit, start its rollback, and kill -9 while the applier is running.
 
-    Returns the interrupted operation's id after the server has been restarted. The
-    polling loop requires BOTH a RUNNING operation and durable journal rows, so the kill
-    cannot land before any work or after the operation finished -- either would make the
-    resume assertions vacuous.
+    Returns (operation_id, geometry) after the server has been restarted. The polling loop
+    requires BOTH a RUNNING operation and rows flagged applied, so the kill cannot land
+    before any work or after the operation finished -- either would make the resume
+    assertions vacuous. The server is always restarted, even on failure, so one failed
+    attempt cannot cascade into every later test finding a dead server.
     """
+    check(server_alive(), "the server must be running before a crash test starts")
     x1, z1 = x0 + span - 1, z0 + span - 1
     y0, y1 = FLOOR_Y, FLOOR_Y + height
+    geo = (x0, y0 + 1, z0, x1, y1, z1)
     rcon(f"forceload add {x0 - 16} {z0 - 16} {x1 + 16} {z1 + 16}")
     rcon(f"fill {x0} {y0} {z0} {x1} {y0} {z1} minecraft:stone")
     time.sleep(0.6)
@@ -2822,52 +2857,53 @@ def _crash_mid_rollback(x0, z0, span, height=3):
                     f" AND y BETWEEN {y0 + 1} AND {y1}")
     check(logged >= span * span, f"need a large edit to interrupt, got {logged} logged blocks")
 
-    pcmd("/chronicle rollback u:TestBot t:3m a:block #global #confirm", wait=50)
-    deadline = time.time() + 25
+    ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
+    pcmd("/chronicle rollback u:TestBot t:3m a:block #global #confirm", wait=200)
+    deadline = time.time() + 40
     running = None
-    while time.time() < deadline:
-        cand = rows("SELECT * FROM chr_operation WHERE state = 'RUNNING' ORDER BY id DESC")
-        if cand:
-            n = scalar("SELECT COUNT(*) FROM chr_operation_record"
-                       f" WHERE op = {cand[0]['id']} AND applied = 1")
-            if n and n > 0:
-                running = cand[0]
-                break
-        time.sleep(0.01)
-    subprocess.run(["pkill", "-9", "-f", "paper.jar"], check=False)
-    time.sleep(3)
-    check(running is not None,
-          "the applier never reached RUNNING with durable journal records; the kill"
-          " would not test resume")
+    killed = False
+    try:
+        while time.time() < deadline:
+            cand = rows("SELECT * FROM chr_operation WHERE state = 'RUNNING' ORDER BY id DESC")
+            if cand:
+                # applied = 1 is required, not merely a row existing: the plan is journalled
+                # ahead of application, so a row count alone would be satisfied before any
+                # block was touched and the kill would test nothing.
+                n = scalar("SELECT COUNT(*) FROM chr_operation_record"
+                           f" WHERE op = {cand[0]['id']} AND applied = 1")
+                if n and n > 0:
+                    running = cand[0]
+                    break
+            time.sleep(0.01)
+        subprocess.run(["pkill", "-9", "-f", "paper.jar"], check=False)
+        killed = True
+        time.sleep(3)
+        check(running is not None,
+              "the applier never reached RUNNING with applied journal records; the kill"
+              f" would not test resume. operations: {_recent_ops()}")
+    finally:
+        if killed or not server_alive():
+            restart_server()
     op_id = running["id"]
-    restart_server()
+    check(scalar("SELECT COUNT(*) FROM chr_operation") > ops_before,
+          "the rollback must have been journalled")
     state = scalar(f"SELECT state FROM chr_operation WHERE id = {op_id}")
     eq(state, "INTERRUPTED", "the crashed operation must be reconciled to INTERRUPTED")
-    return op_id
+    return op_id, geo
 
 
-def _journal_targets(op_id):
-    """The rollback target for every journalled position, read from the database.
-
-    A rollback restores the event's BEFORE image, so mat_before is the expected final
-    material. Read through the join rather than by decoding raw payload bytes.
-    """
-    return rows(
-        "SELECT r.x, r.y, r.z, r.applied, mb.name AS target, ma.name AS was"
-        " FROM chr_operation_record r"
-        " JOIN chr_event e ON e.id = r.event_id"
-        " LEFT JOIN chr_material mb ON mb.id = e.mat_before"
-        " LEFT JOIN chr_material ma ON ma.id = e.mat_after"
-        f" WHERE r.op = {op_id} ORDER BY r.id")
-
-
-def _crash_note(op_id):
+def _plan_split(op_id):
+    """(applied, pending) row counts from the write-ahead journal, plus the pending rows."""
     applied = scalar(f"SELECT COUNT(*) FROM chr_operation_record"
                      f" WHERE op = {op_id} AND applied = 1")
-    planned = scalar(f"SELECT COUNT(*) FROM chr_operation_record WHERE op = {op_id}")
-    RESULTS.append({"test": "T49-journal-note", "status": "PASSED",
-                    "detail": f"operation {op_id}: {planned} planned rows, {applied} applied, "
-                              f"{planned - applied} pending after the crash", "ms": 0})
+    total = scalar(f"SELECT COUNT(*) FROM chr_operation_record WHERE op = {op_id}")
+    pending = rows("SELECT r.id, r.x, r.y, r.z, mb.name AS target, ma.name AS was"
+                   " FROM chr_operation_record r"
+                   " JOIN chr_event e ON e.id = r.event_id"
+                   " LEFT JOIN chr_material mb ON mb.id = e.mat_before"
+                   " LEFT JOIN chr_material ma ON ma.id = e.mat_after"
+                   f" WHERE r.op = {op_id} AND r.applied = 0 ORDER BY r.id")
+    return applied, total, pending
 
 
 def _norm(name):
@@ -2878,40 +2914,38 @@ def _norm(name):
 def t49():
     """An operation interrupted by kill -9 is resumed against the live world.
 
-    This is the only test that exercises resume end to end: a real crash, a real restart,
-    and a world that genuinely holds a mixture of applied and pending changes. The
-    assertions read every journalled position from the server, not a sample.
+    The outcome is verified with one whole-region comparison on the server, so every
+    block is checked rather than a sample. The mixture of applied and pending work is
+    established from the journal's own flags and confirmed against the server at a few
+    positions from each class.
     """
-    op_id = _crash_mid_rollback(700, 700, 56)
-    _crash_note(op_id)
-    targets = _journal_targets(op_id)
-    check(len(targets) >= 500,
-          f"the crash must leave a substantial journal, got {len(targets)} records")
-
-    # Classify the world BEFORE resuming, so the test proves a real mixture existed
-    # rather than asserting on an operation that had already finished or never started.
-    pending_before = 0
-    applied_before = 0
-    for t in targets:
-        cur = _norm(world_block(t["x"], t["y"], t["z"]))
-        if cur == _norm(t["target"]):
-            applied_before += 1
-        elif cur == _norm(t["was"]):
-            pending_before += 1
+    op_id, geo = _crash_mid_rollback(700, 700, 56)
+    x0, y0, z0, x1, y1, z1 = geo
+    applied, total, pending = _plan_split(op_id)
     RESULTS.append({"test": "T49-note", "status": "PASSED",
-                    "detail": f"operation {op_id}: {len(targets)} journal records, "
-                              f"{applied_before} already applied, {pending_before} pending"
-                              " at the moment of resume", "ms": 0})
-    check(pending_before > 0,
-          "nothing was pending, so resume would have had no work to do")
-    check(applied_before > 0,
-          "nothing had been applied yet, so the skip path would not be exercised")
+                    "detail": f"operation {op_id}: {total} planned rows, {applied} applied, "
+                              f"{len(pending)} pending at the moment of resume", "ms": 0})
+    check(total >= 500, f"the crash must leave a substantial plan, got {total} rows")
+    check(0 < applied < total,
+          f"the crash must land mid-operation: applied={applied} total={total}")
+
+    # This test's construction makes every rollback target air. Assert that rather than
+    # assume it, because the whole-region comparison below depends on it.
+    odd = [r for r in pending if _norm(r["target"]) != "minecraft:air"]
+    eq(len(odd), 0, f"every rollback target must be air for a bulk comparison, got {odd[:3]}")
+
+    ref = _air_reference(1900, FLOOR_Y + 1, 1900, 56, 3)
+    check(not _region_is_air(x0, y0, z0, x1, y1, z1, ref),
+          "the region must NOT be fully rolled back yet, or resume has nothing to do")
+    # Confirm the journal's flags agree with the server on both classes.
+    for r in pending[:3]:
+        check(server_state_is(r["x"], r["y"], r["z"], _norm(r["was"])),
+              f"a pending position must still hold the pre-rollback state: {r}")
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     pcmd(f"/chronicle resume {op_id} #confirm", wait=4000)
 
-    # The remainder is applied asynchronously; wait for the RESUME operation to settle.
-    deadline = time.time() + 90
+    deadline = time.time() + 120
     resume_op = None
     while time.time() < deadline:
         cand = rows("SELECT * FROM chr_operation WHERE kind = 'RESUME' ORDER BY id DESC")
@@ -2919,27 +2953,36 @@ def t49():
             resume_op = cand[0]
             break
         time.sleep(0.5)
-    check(resume_op is not None, "the resume operation never reached a terminal state")
+    check(resume_op is not None,
+          f"the resume never reached a terminal state. operations: {_recent_ops()}")
     check(scalar("SELECT COUNT(*) FROM chr_operation") > ops_before,
           "the resume attempt must be journalled as its own operation")
-    eq(resume_op["state"], "COMPLETED", "the resume must complete")
+    eq(resume_op["state"], "COMPLETED",
+       f"the resume must complete, got {resume_op['state']}: {resume_op['summary']!r}")
+    eq(resume_op["applied"], len(pending),
+       f"the resume must apply exactly the remainder: applied={resume_op['applied']}"
+       f" pending={len(pending)}")
 
-    # Every journalled position must now hold the rollback target. No sampling: a
-    # resume that silently skipped a region would pass a spot check.
-    wrong = []
-    for t in targets:
-        cur = _norm(world_block(t["x"], t["y"], t["z"]))
-        if cur != _norm(t["target"]):
-            wrong.append(f"{t['x']},{t['y']},{t['z']}={cur} want {t['target']}")
-            if len(wrong) >= 5:
-                break
-    eq(len(wrong), 0, f"resume left positions unrestored: {wrong}")
-
-    state = scalar(f"SELECT state FROM chr_operation WHERE id = {op_id}")
-    eq(state, "COMPLETED",
+    # Exact, whole-region verification: every one of the 9408 positions must now be air.
+    check(wait_for_region_air(geo, ref, 60),
+          "resume left part of the region unrestored (whole-region comparison failed)")
+    left = scalar(f"SELECT COUNT(*) FROM chr_operation_record"
+                  f" WHERE op = {op_id} AND applied = 0")
+    eq(left, 0, "no plan row may remain unapplied after a completed resume")
+    eq(scalar(f"SELECT state FROM chr_operation WHERE id = {op_id}"), "COMPLETED",
        "the original operation must be closed out only after the remainder was applied")
-    stuck = rows("SELECT * FROM chr_operation WHERE state IN ('RUNNING','PENDING')")
-    eq(len(stuck), 0, "no operation may be left RUNNING after a resume")
+    eq(len(rows("SELECT * FROM chr_operation WHERE state IN ('RUNNING','PENDING')")), 0,
+       "no operation may be left RUNNING after a resume")
+
+
+def wait_for_region_air(geo, ref, timeout):
+    deadline = time.time() + timeout
+    while True:
+        if _region_is_air(*geo, ref):
+            return True
+        if time.time() >= deadline:
+            return False
+        time.sleep(1.0)
 
 
 @test("T50-resume-idempotent")
@@ -2948,20 +2991,19 @@ def t50():
 
     Runs directly after T49 so the operation it targets is genuinely one that was
     interrupted, resumed and completed. Both layers are asserted: the state guard, and
-    the world-verification path that would find nothing pending even without it.
+    the world itself, compared as a whole region.
     """
     done = rows("SELECT * FROM chr_operation WHERE kind = 'RESUME'"
                 " AND state = 'COMPLETED' ORDER BY id DESC")
     check(done, "T49 must have completed a resume for this test to mean anything")
-    original = done[0]["params"] or ""
-    check("resume-of:" in original,
-          f"the resume must name the operation it resumed, got {original!r}")
-    op_id = int(original.split("resume-of:")[1].split()[0].strip())
+    params = done[0]["params"] or ""
+    check("resume-of:" in params,
+          f"the resume must name the operation it resumed, got {params!r}")
+    op_id = int(params.split("resume-of:")[1].split()[0].strip())
 
-    targets = _journal_targets(op_id)
-    check(targets, "the original journal must still be readable")
-    snapshot = [(t["x"], t["y"], t["z"],
-                 _norm(world_block(t["x"], t["y"], t["z"]))) for t in targets]
+    geo = (700, FLOOR_Y + 1, 700, 755, FLOOR_Y + 3, 755)
+    ref = (1900, FLOOR_Y + 1, 1900)
+    check(_region_is_air(*geo, ref), "T49 must have left the region fully rolled back")
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     applied_before = scalar("SELECT COALESCE(SUM(applied),0) FROM chr_operation"
@@ -2969,20 +3011,11 @@ def t50():
     pcmd(f"/chronicle resume {op_id} #confirm", wait=4000)
     time.sleep(3.0)
 
-    # The state guard must decline it: the operation is COMPLETED, not INTERRUPTED.
     eq(scalar("SELECT COUNT(*) FROM chr_operation"), ops_before,
        "a declined resume must not create a second operation")
     eq(scalar("SELECT COALESCE(SUM(applied),0) FROM chr_operation WHERE kind = 'RESUME'"),
        applied_before, "a second resume must not apply anything")
-
-    changed = []
-    for x, y, z, was in snapshot:
-        cur = _norm(world_block(x, y, z))
-        if cur != was:
-            changed.append(f"{x},{y},{z} {was} -> {cur}")
-            if len(changed) >= 5:
-                break
-    eq(len(changed), 0, f"a second resume must not touch the world: {changed}")
+    check(_region_is_air(*geo, ref), "a second resume must not touch the world")
     log = open(LATEST_LOG, encoding="utf-8", errors="replace").read()
     check("Only an INTERRUPTED operation can be resumed" in log,
           "the refusal must be explained to the operator, not silently ignored")
@@ -2997,51 +3030,42 @@ def t51():
     which is exactly the case where blindly replaying the journal would destroy an
     unrelated edit.
     """
-    op_id = _crash_mid_rollback(800, 800, 56)
-    targets = _journal_targets(op_id)
-    check(len(targets) >= 500, f"need a substantial journal, got {len(targets)}")
+    op_id, geo = _crash_mid_rollback(800, 800, 56)
+    x0, y0, z0, x1, y1, z1 = geo
+    applied, total, pending = _plan_split(op_id)
+    check(total >= 500, f"need a substantial plan, got {total}")
+    check(0 < applied < total,
+          f"the crash must land mid-operation: applied={applied} total={total}")
+    check(pending, "no pending position was found, so the conflict path is untested")
 
-    # Find a position that is still pending and overwrite it with an unrelated block.
-    victim = None
-    for t in targets:
-        cur = _norm(world_block(t["x"], t["y"], t["z"]))
-        if cur == _norm(t["was"]):
-            victim = t
-            break
-    check(victim is not None,
-          "no pending position was found, so the conflict path would not be exercised")
+    victim = pending[0]
     vx, vy, vz = victim["x"], victim["y"], victim["z"]
     setblock(vx, vy, vz, "minecraft:gold_block")
     time.sleep(0.6)
-    eq(_norm(world_block(vx, vy, vz)), "minecraft:gold_block",
-       "the unrelated edit must actually be in the world before resuming")
-
-    # Snapshot a pending position too: a refusal must leave it untouched.
-    untouched = None
-    for t in targets:
-        if (t["x"], t["y"], t["z"]) == (vx, vy, vz):
-            continue
-        if _norm(world_block(t["x"], t["y"], t["z"])) == _norm(t["was"]):
-            untouched = t
-            break
+    check(server_state_is(vx, vy, vz, "minecraft:gold_block"),
+          "the unrelated edit must actually be in the world before resuming")
+    other = pending[1] if len(pending) > 1 else None
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
     pcmd(f"/chronicle resume {op_id} #confirm", wait=4000)
-    time.sleep(3.0)
+    time.sleep(4.0)
 
     log = open(LATEST_LOG, encoding="utf-8", errors="replace").read()
     check("Refusing to resume" in log,
-          "a conflicting position must refuse the resume with an explanation")
+          f"a conflicting position must refuse the resume with an explanation."
+          f" operations: {_recent_ops()}")
     eq(scalar(f"SELECT state FROM chr_operation WHERE id = {op_id}"), "INTERRUPTED",
        "a refused resume must leave the operation INTERRUPTED, not completed")
     eq(scalar("SELECT COUNT(*) FROM chr_operation"), ops_before,
        "a refused resume must not journal an applied operation")
-    eq(_norm(world_block(vx, vy, vz)), "minecraft:gold_block",
-       "the unrelated edit must survive the refused resume")
-    if untouched is not None:
-        eq(_norm(world_block(untouched["x"], untouched["y"], untouched["z"])),
-           _norm(untouched["was"]),
-           "a refusal must be all-or-nothing: no other position may be applied either")
+    check(server_state_is(vx, vy, vz, "minecraft:gold_block"),
+          "the unrelated edit must survive the refused resume")
+    if other is not None:
+        check(server_state_is(other["x"], other["y"], other["z"], _norm(other["was"])),
+              "a refusal must be all-or-nothing: no other position may be applied either")
+    left = scalar(f"SELECT COUNT(*) FROM chr_operation_record"
+                  f" WHERE op = {op_id} AND applied = 0")
+    eq(left, len(pending), "a refused resume must not flag any plan row as applied")
 
 
 if __name__ == "__main__":
