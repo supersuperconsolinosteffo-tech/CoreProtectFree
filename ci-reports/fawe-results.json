@@ -1,0 +1,68 @@
+{
+  "environment": {
+    "server": "Paper 1.21-99",
+    "api": "1.21-R0.1-SNAPSHOT",
+    "client": "mineflayer (real protocol client)",
+    "database": "SQLite WAL",
+    "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle-1.1.1.jar",
+    "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42"
+  },
+  "results": [
+    {
+      "test": "T01-block-place-capture",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 13716.7,
+      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
+      "recorded_at": "2026-12-01T13:35:04Z"
+    },
+    {
+      "test": "T43-fawe-capture-basic",
+      "status": "FAILED",
+      "detail": "one record per block in the 4x2x4 FAWE selection: expected 32, got 0",
+      "ms": 18686.3,
+      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
+      "recorded_at": "2026-12-01T13:36:44Z"
+    },
+    {
+      "test": "T44-fawe-large-cuboid",
+      "status": "FAILED",
+      "detail": "every block of the multi-chunk cuboid must be captured: expected 768, got 0",
+      "ms": 15415.9,
+      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
+      "recorded_at": "2026-12-01T13:36:44Z"
+    },
+    {
+      "test": "T45-fawe-replace",
+      "status": "FAILED",
+      "detail": "only the 63 stone blocks match the mask, not the gold control: expected 63, got 0",
+      "ms": 16999.3,
+      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
+      "recorded_at": "2026-12-01T13:36:44Z"
+    },
+    {
+      "test": "T46-fawe-multiplayer-attribution",
+      "status": "FAILED",
+      "detail": "two 4x1x4 edits produce exactly 32 records: expected 32, got 0",
+      "ms": 22813.3,
+      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
+      "recorded_at": "2026-12-01T13:36:44Z"
+    },
+    {
+      "test": "T47-fawe-no-double-logging",
+      "status": "FAILED",
+      "detail": "exactly one record per block: expected 16, got 0",
+      "ms": 12881.4,
+      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
+      "recorded_at": "2026-12-01T13:36:44Z"
+    },
+    {
+      "test": "T48-fawe-container-safety",
+      "status": "FAILED",
+      "detail": "the single overwritten chest must be captured: expected 1, got 0",
+      "ms": 13264.1,
+      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
+      "recorded_at": "2026-12-01T13:36:44Z"
+    }
+  ]
+}
