@@ -1,6 +1,6 @@
 # Unit test evidence
 
-Run: 46657139592  Commit: f8733720eb67efa49795431051dd4f6c2d4eef6a
+Run: 46660461343  Commit: e2cae18997d3cac349f3ef3b36d8929be978ab13
 JDK: 21 (Temurin)
 
 ```
@@ -16,15 +16,15 @@ Apache Maven 3.9.15 (98b2cdbfdb5f1ac8781f537ea9acccaed7922349)
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.command.TimeParserTest
 -------------------------------------------------------------------------------
-Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s -- in dev.chronicle.command.TimeParserTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.090 s -- in dev.chronicle.command.TimeParserTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.model.PayloadCodecTest
 -------------------------------------------------------------------------------
-Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in dev.chronicle.model.PayloadCodecTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in dev.chronicle.model.PayloadCodecTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.model.PayloadFormatCompatTest
 -------------------------------------------------------------------------------
-Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.193 s -- in dev.chronicle.model.PayloadFormatCompatTest
+Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.239 s -- in dev.chronicle.model.PayloadFormatCompatTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.model.PersistedIdTest
 -------------------------------------------------------------------------------
@@ -36,16 +36,20 @@ Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in de
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.storage.DialectPortabilityTest
 -------------------------------------------------------------------------------
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in dev.chronicle.storage.DialectPortabilityTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in dev.chronicle.storage.DialectPortabilityTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.storage.PerfWindowTest
 -------------------------------------------------------------------------------
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.085 s -- in dev.chronicle.storage.PerfWindowTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in dev.chronicle.storage.PerfWindowTest
+-------------------------------------------------------------------------------
+Test set: dev.chronicle.storage.PipelineIdleTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.900 s -- in dev.chronicle.storage.PipelineIdleTest
 ```
 
 ## Totals
 
-- Tests run: **57**
+- Tests run: **59**
 - Failures: **0**
 - Errors: **0**
 - Skipped: **0**
@@ -54,5 +58,5 @@ Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.085 s -- in de
 ## Artifact
 
 ```
-91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42  target/Chronicle-1.1.1.jar
+af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20  target/Chronicle-1.1.1.jar
 ```
