@@ -6,48 +6,48 @@
     "database": "MySQL protocol 127.0.0.1:3306/chronicle",
     "engine": "mysql",
     "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.2.0.jar",
-    "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e"
+    "jar_sha256": "c0393b57f5481a35d04bd9efe6e779feaebfd821d6bf12ce26c134b89c1f39b7"
   },
   "results": [
     {
       "test": "U01-upgrade-seed-populated-history",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 165918.9,
-      "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e",
-      "recorded_at": "2026-12-01T22:01:45Z"
+      "status": "FAILED",
+      "detail": "seed sign placement failed: {'id': 77, 'ok': False, 'error': 'item not in inventory: oak_sign'}",
+      "ms": 121896.1,
+      "jar_sha256": "c0393b57f5481a35d04bd9efe6e779feaebfd821d6bf12ce26c134b89c1f39b7",
+      "recorded_at": "2026-12-01T22:32:41Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 54.6,
-      "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e",
-      "recorded_at": "2026-12-01T22:01:45Z"
+      "status": "FAILED",
+      "detail": "no upgrade marker: the seed phase must run under the old build first",
+      "ms": 33.6,
+      "jar_sha256": "c0393b57f5481a35d04bd9efe6e779feaebfd821d6bf12ce26c134b89c1f39b7",
+      "recorded_at": "2026-12-01T22:32:41Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 18864.0,
-      "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e",
-      "recorded_at": "2026-12-01T22:01:45Z"
+      "status": "FAILED",
+      "detail": "no upgrade marker: the seed phase must run under the old build first",
+      "ms": 34.2,
+      "jar_sha256": "c0393b57f5481a35d04bd9efe6e779feaebfd821d6bf12ce26c134b89c1f39b7",
+      "recorded_at": "2026-12-01T22:32:41Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
       "status": "FAILED",
-      "detail": "a restart must not add or remove seeded rows: expected 256, got 258",
-      "ms": 55192.8,
-      "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e",
-      "recorded_at": "2026-12-01T22:01:45Z"
+      "detail": "no upgrade marker: the seed phase must run under the old build first",
+      "ms": 33.1,
+      "jar_sha256": "c0393b57f5481a35d04bd9efe6e779feaebfd821d6bf12ce26c134b89c1f39b7",
+      "recorded_at": "2026-12-01T22:32:41Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
       "status": "FAILED",
-      "detail": "the old build must be installed before it can be replaced",
-      "ms": 35.3,
-      "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e",
-      "recorded_at": "2026-12-01T22:01:45Z"
+      "detail": "no upgrade marker: the seed phase must run under the old build first",
+      "ms": 33.7,
+      "jar_sha256": "c0393b57f5481a35d04bd9efe6e779feaebfd821d6bf12ce26c134b89c1f39b7",
+      "recorded_at": "2026-12-01T22:32:41Z"
     }
   ]
 }
