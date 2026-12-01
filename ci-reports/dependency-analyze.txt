@@ -4,10 +4,6 @@
 [INFO] Building Chronicle 1.1.1
 [INFO]   from pom.xml
 [INFO] --------------------------------[ jar ]---------------------------------
-[INFO] Artifact org.apache.maven:maven-parent:pom:41 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), plexus.snapshots (https://oss.sonatype.org/content/repositories/plexus-snapshots, default, snapshots)]
-[INFO] Artifact org.apache.maven:maven-parent:pom:41 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), plexus.snapshots (https://oss.sonatype.org/content/repositories/plexus-snapshots, default, snapshots)]
-[INFO] Artifact org.apache:apache:pom:31 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), plexus.snapshots (https://oss.sonatype.org/content/repositories/plexus-snapshots, default, snapshots)]
-[INFO] Artifact org.apache:apache:pom:31 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), plexus.snapshots (https://oss.sonatype.org/content/repositories/plexus-snapshots, default, snapshots)]
 [INFO] 
 [INFO] >>> dependency:3.7.0:analyze (default-cli) > test-compile @ chronicle >>>
 [INFO] 
@@ -24,7 +20,7 @@
   processing is enabled explicitly (-proc:only, -proc:full).
   Use -Xlint:-options to suppress this message.
   Use -proc:none to disable annotation processing.
-[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/ChroniclePlugin.java:[149,41] getDescription() in org.bukkit.plugin.java.JavaPlugin has been deprecated
+[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/ChroniclePlugin.java:[152,41] getDescription() in org.bukkit.plugin.java.JavaPlugin has been deprecated
 [WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/capture/Recorder.java:[476,28] getColor() in org.bukkit.block.Sign has been deprecated
 [WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/integration/WorldEditIntegration.java:[128,56] found raw type: com.sk89q.worldedit.world.block.BlockStateHolder
   missing type arguments for generic class com.sk89q.worldedit.world.block.BlockStateHolder<B>
@@ -42,9 +38,9 @@
 [WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/integration/FaweIntegration.java:[221,44] getId() in com.sk89q.worldedit.registry.Keyed has been deprecated and marked for removal
 [WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/web/DashboardServer.java:[330,36] getDescription() in org.bukkit.plugin.Plugin has been deprecated
 [WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/web/DashboardServer.java:[455,34] getDescription() in org.bukkit.plugin.Plugin has been deprecated
-[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/command/ChronicleCommand.java:[129,65] getDescription() in org.bukkit.plugin.java.JavaPlugin has been deprecated
-[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/command/ChronicleCommand.java:[544,66] getDescription() in org.bukkit.plugin.java.JavaPlugin has been deprecated
-[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/command/ChronicleCommand.java:[1174,26] getDescription() in org.bukkit.plugin.java.JavaPlugin has been deprecated
+[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/command/ChronicleCommand.java:[130,65] getDescription() in org.bukkit.plugin.java.JavaPlugin has been deprecated
+[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/command/ChronicleCommand.java:[629,66] getDescription() in org.bukkit.plugin.java.JavaPlugin has been deprecated
+[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/command/ChronicleCommand.java:[1260,26] getDescription() in org.bukkit.plugin.java.JavaPlugin has been deprecated
 [WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/integration/WorldEditSelection.java:[41,48] getX() in com.sk89q.worldedit.math.BlockVector3 has been deprecated and marked for removal
 [WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/integration/WorldEditSelection.java:[41,60] getY() in com.sk89q.worldedit.math.BlockVector3 has been deprecated and marked for removal
 [WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/integration/WorldEditSelection.java:[41,72] getZ() in com.sk89q.worldedit.math.BlockVector3 has been deprecated and marked for removal
@@ -69,7 +65,7 @@
 [INFO] 
 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ chronicle ---
 [INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 6 source files with javac [debug release 21] to target/test-classes
+[INFO] Compiling 7 source files with javac [debug release 21] to target/test-classes
 [INFO] Annotation processing is enabled because one or more processors were found
   on the class path. A future release of javac may disable annotation processing
   unless at least one processor is specified by name (-processor), or a search
@@ -92,6 +88,6 @@
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  11.635 s
-[INFO] Finished at: 2026-12-01T13:11:33Z
+[INFO] Total time:  10.955 s
+[INFO] Finished at: 2026-12-01T13:31:40Z
 [INFO] ------------------------------------------------------------------------
