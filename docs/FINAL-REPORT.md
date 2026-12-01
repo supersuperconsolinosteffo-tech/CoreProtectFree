@@ -302,6 +302,22 @@ suite passed on 130 anyway, so the evidence covers both.)
 
 ### Release integrity — the published jar *is* the tested jar
 
+**Current release: `v1.1.1`** → commit `372d4b71b153e63e9de7527c057e7092b0956544`,
+Release run [46621838414](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46621838414)
+success. Asset `Chronicle-1.1.1.jar`, **13,206,082 bytes**, sha256
+`239d5cd1f192832f34d76f150369366effc73271026f942cd8be081c60a9e5c6` — **identical to the jar
+the Integration suite passed 41/41 against, with no retries, in 871.9 s**
+(run [46617590819](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46617590819)).
+Build passed **53/53** unit tests on the same commit; Quality and Compatibility were green.
+
+A tag initially pointed at a `[skip ci]` evidence commit and the Release workflow
+correctly did not fire. It was re-pointed at `372d4b7`, the commit CI actually tested;
+`git diff` confirms the two differ only in `ci-reports/`, so no source changed.
+
+The 1.1.0 record below is retained as published, not rewritten.
+
+#### 1.1.0 (superseded)
+
 `project.build.outputTimestamp` is now set, so archive entries no longer carry the build
 time and the same sources produce the same bytes. That makes the strongest available claim
 possible, and it was checked rather than assumed:

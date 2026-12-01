@@ -2,6 +2,11 @@
 
 ## 1.1.1 — current
 
+Released as [`v1.1.1`](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/releases/tag/v1.1.1).
+Jar `Chronicle-1.1.1.jar`, 13,206,082 bytes, sha256
+`239d5cd1f192832f34d76f150369366effc73271026f942cd8be081c60a9e5c6` — byte-identical to the
+artifact the CI real-server suite passed 41/41 against with no retries.
+
 Correctness release for the **measurement** path, plus a test-harness fix. No change to
 capture, storage, schema or any logged record: schema stays **v4** and a 1.1.0 database
 opens unchanged.

@@ -91,10 +91,10 @@ Every feature is labelled *implemented + tested*, *implemented untested*, *parti
 1. Download `Chronicle-1.1.1.jar` from [Releases](../../releases/tag/v1.1.1).
 2. `sha256sum -c Chronicle-1.1.1.jar.sha256`
 
-   Builds are reproducible (`project.build.outputTimestamp` is pinned), so the released
-   jar is **byte-identical to the jar the CI real-server suite passed against** — not
-   merely a jar built from the same commit. The exact checksum is published with each
-   release and recorded in the [final report](docs/FINAL-REPORT.md).
+   Expected: `239d5cd1f192832f34d76f150369366effc73271026f942cd8be081c60a9e5c6`
+   (13,206,082 bytes). Builds are reproducible, so this is **byte-identical to the jar the
+   CI real-server suite passed 41/41 against, with no retries** — not merely a jar built
+   from the same commit. See the [final report](docs/FINAL-REPORT.md).
 3. Put it in `plugins/`, start the server.
 4. `/chronicle status`
 5. Grant permissions — **nothing is granted to non-operators by default**.
