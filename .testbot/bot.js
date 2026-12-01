@@ -125,6 +125,13 @@ async function handle(cmd) {
         const Vec3 = require('vec3').Vec3
         const target = bot.blockAt(new Vec3(cmd.x, cmd.y, cmd.z))
         if (!target) return out({ id, ok: false, error: 'no block' })
+        // A cached air block is not a dig target. The client may still hold the air
+        // from before the fixture was placed, and bot.dig() on air resolves happily
+        // without breaking anything, reporting success for a no-op. Surface it as the
+        // same retryable observation error as a missing chunk.
+        if (target.name === 'air' || target.name === 'cave_air' || target.name === 'void_air') {
+          return out({ id, ok: false, error: 'no block (client sees air)' })
+        }
         await bot.dig(target, true)
         await sleep(200)
         return out({ id, ok: true })

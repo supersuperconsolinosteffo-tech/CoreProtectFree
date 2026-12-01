@@ -382,7 +382,13 @@ def dig(x, y, z):
         approach(x, y, z)
         result = bot("dig", x=x, y=y, z=z, timeout=90)
         if result.get("ok"):
-            return result
+            # ok:true only means the client finished its dig animation. Confirm against
+            # the server that the block is actually gone before reporting success:
+            # a stale cached target let bot.dig() resolve without breaking anything,
+            # which surfaced later as a confusing 'lower half removed' assertion.
+            if wait_server_block(x, y, z, "minecraft:air", timeout=6.0):
+                return result
+            result = {"ok": False, "error": "no block (dig did not change the world)"}
         err = str(result.get("error", "")).lower()
         if "no block" not in err and "aborted" not in err:
             return result
