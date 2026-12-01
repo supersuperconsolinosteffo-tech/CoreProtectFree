@@ -168,17 +168,97 @@ exposed so an operator can see how often it fired.
 
 ## 5. Where it stops: block entities
 
-FAWE exposes tile state as **vanilla NBT**. There is no public Bukkit API to write vanilla
-NBT back into a block entity, and Chronicle's tile codec is built on the Bukkit
-`BlockState` API, which cannot be called from a FAWE worker.
+**Status: safely unsupported.** Chronicle does not restore container contents, sign text,
+furnace processing state or spawner settings from a FAWE edit. This was re-investigated for
+1.3.0 against the FAWE 2.16.3 and WorldEdit 7.3.9 sources rather than assumed; the finding
+changed, and the conclusion did not. The reasoning is recorded here in full so the decision
+can be re-checked instead of re-guessed.
 
-Chronicle therefore does **not** claim to restore container contents, sign text or
-spawner settings from a FAWE edit. Instead:
+### 5.1 What FAWE actually exposes (corrected finding)
+
+Earlier notes said FAWE offered no usable tile access. **That is wrong.** At 2.16.3 the
+block-entity NBT is reachable, in `worldedit-core/src/main/java/`:
+
+| API | File | What it gives |
+|---|---|---|
+| `FaweCompoundTag tile(int x, int y, int z)` | `com/fastasyncworldedit/core/queue/IBlocks.java` | the tile at a position, or `null` |
+| `Map<BlockVector3, FaweCompoundTag> tiles()` | same | every tile in the chunk |
+| `boolean tile(int x, int y, int z, FaweCompoundTag)` | `.../queue/IChunkSet.java` | writes a tile into the set chunk |
+| `LinCompoundTag linTag()` | `.../nbt/FaweCompoundTag.java` | the vanilla NBT tree (EngineHub LinBus) |
+
+`IChunkGet extends IBlocks`, so the **before** image's NBT is readable from the capture
+processor, and `IChunkSet.tile(...)` can write one. `IBatchProcessor.trimNBT`'s javadoc also
+records a detail any implementation must honour: **tiles are stored in chunk-normalised
+coordinate space**, unlike entities, so absolute coordinates must be converted.
+
+So capture is not the blocker. Two other things are.
+
+### 5.2 Blocker one — there is no faithful NBT → Bukkit item bridge
+
+Chronicle's tile format (`serialize/TileCodec.java`) is deliberately **Bukkit-API-only**: it
+reads and writes `Container`, `Sign`, `Furnace` and friends through their typed accessors. It
+contains no NMS and no version-specific reflection, which is why it survives API bumps.
+
+FAWE hands over **vanilla NBT**. Converting that into Bukkit `ItemStack`s is not a parsing
+exercise: since Minecraft 1.20.5 an item carries a `components` map, and Bukkit's only public
+deserialisation path is `ConfigurationSerializable`, a different model with no defined
+mapping for arbitrary components. Any conversion written today would silently approximate
+enchantments, custom names, damage, container contents of nested items, and future
+components. That is precisely the "silently approximate missing data" outcome this project
+forbids, so it is not attempted.
+
+The same argument applies in reverse on the apply side: there is no public Bukkit API to
+write a vanilla NBT compound into a block entity.
+
+### 5.3 Blocker two — the available write path can drop the NBT and report success
+
+The one API that does accept NBT is WorldEdit's `BaseBlock` via `Extent.setBlock`. In
+WorldEdit 7.3.9, `worldedit-bukkit/src/main/java/com/sk89q/worldedit/bukkit/BukkitWorld.java`
+(line 481) implements it as:
+
+```java
+public <B extends BlockStateHolder<B>> boolean setBlock(BlockVector3 position, B block,
+                                                        SideEffectSet sideEffects) {
+    clearContainerBlockContents(position);            // <-- unconditional, and FIRST
+    if (worldNativeAccess != null) {
+        try {
+            return worldNativeAccess.setBlock(position, block, sideEffects);
+        } catch (Exception e) {
+            ... LOGGER.warn("Tried to set a corrupt tile entity at " ...);
+        }
+    }
+    if (WorldEditPlugin.getInstance().getLocalConfiguration().unsupportedVersionEditing) {
+        Block bukkitBlock = getWorld().getBlockAt(...);
+        bukkitBlock.setBlockData(BukkitAdapter.adapt(block), sideEffects.doesApplyAny());
+        return true;                                  // <-- NBT dropped, success reported
+    } else {
+        throw new RuntimeException(new UnsupportedVersionEditException());
+    }
+}
+```
+
+Two properties make this unusable as a restoration primitive:
+
+1. **`clearContainerBlockContents(position)` runs before the write is attempted.** If the
+   adapter then fails, the original contents are already gone. A restoration attempt would
+   destroy the very data it was meant to recover, before knowing whether it could succeed.
+2. **When `unsupportedVersionEditing` is enabled, the fallback writes only block data and
+   returns `true`.** The NBT is discarded and the caller is told the set succeeded. Chronicle
+   would be marking an operation complete on evidence that does not establish completion.
+
+A return value that cannot distinguish "tile written" from "tile silently discarded" is not
+a basis for claiming restoration.
+
+### 5.4 What Chronicle does instead
 
 - a record whose **before** state carries a block entity is tagged `tileBeforeUnknown`
 - a record whose **after** state carries one is tagged `tileAfterUnknown`
 - recovery **refuses** such a record in the affected direction and counts it as a
-  **conflict**, with the reason in the operation summary
+  **conflict**, naming the material and the reason in the operation summary:
+  `original block entity contents were not captured (FAWE edit); refusing to write an empty
+  minecraft:chest`
+- the refusal is all-or-nothing for a resume: one uncaptured tile stops the whole resume
+  rather than applying the rest and reporting success
 
 The refusal is direction-aware, which matters:
 
@@ -193,6 +273,25 @@ data loss. The refusal is the honest outcome, and it is visible rather than sile
 
 `tileUnknownCount()` is reported so the scale of the limitation is measurable on a real
 server rather than hypothetical.
+
+### 5.5 What would be required to lift this
+
+Listed so the next attempt starts from the real obstacles, not from the API surface:
+
+1. A **lossless** vanilla-NBT ↔ item representation, including the 1.20.5+ component model,
+   with round-trip tests over enchanted, renamed, damaged and nested items. Without this,
+   nothing else is safe to build.
+2. A tile write path that **does not clear the destination first** and whose result
+   distinguishes success from a dropped payload — or a read-back verification of the applied
+   tile against the intended one, with the operation marked failed when they differ.
+3. Double-chest pairing, furnace `BurnTime`/`CookTime`/`RecipesUsed`, sign front/back text
+   and waxing, beehive occupants, and decorated-pot sherds each proven individually.
+4. Chunk-normalised tile coordinates handled explicitly (section 5.1).
+5. Conflict detection and restart persistence for the tile payload, with the same
+   write-ahead journal guarantees blocks already have.
+
+Until every one of those is proven, the refusal stays. A safely-unsupported operation is
+better than a destructive or misleading one.
 
 ## 6. Coexistence with WorldEdit
 

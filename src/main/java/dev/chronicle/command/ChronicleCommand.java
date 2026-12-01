@@ -1317,6 +1317,8 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
         sb.append("\"dropped\":").append(pipeline.droppedCount()).append(',');
         sb.append("\"spilled\":").append(pipeline.spilledCount()).append(',');
         sb.append("\"replayed\":").append(pipeline.replayedCount()).append(',');
+        sb.append("\"replay_failed\":").append(pipeline.replayFailedCount()).append(',');
+        sb.append("\"idle\":").append(pipeline.isIdleNow()).append(',');
         sb.append("\"failed_batches\":").append(pipeline.failedBatchCount()).append(',');
         sb.append("\"queue_depth\":").append(pipeline.queueDepth()).append(',');
         sb.append("\"queue_peak\":").append(pipeline.peakQueueDepth()).append(',');

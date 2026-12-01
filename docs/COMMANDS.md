@@ -197,6 +197,8 @@ Prints one JSON object with the pipeline's exact counters, for scripts and bench
 | `persist_ms` | Capture-to-commit latency, **including queue wait** — what a user perceives as "how long until my action is queryable". |
 | `alloc` | Exact per-thread allocated bytes from the JVM's thread-allocation counter, not JFR sampling. `supported:false` on a JVM without the extension. |
 | `dropped` / `spilled` / `failed_batches` | Loss and failure accounting. Non-zero `dropped` means records were lost and is always logged. |
+| `replayed` / `replay_failed` | Records recovered from the spill file on startup, and records a replay attempt could **not** re-insert. `replay_failed` is never included in `replayed`; a non-zero value means the kept archive is the only copy of those records. |
+| `idle` | The plugin's own idle predicate: every submitted record has reached a durable outcome and nothing is queued or mid-commit. This is the condition `awaitIdle` waits for, not a queue-depth approximation. |
 
 `perf reset` clears the latency windows, the peak queue depth, the allocation baseline
 and `enqueue_samples`. It does **not** clear `submitted`, `written`, `dropped`, `spilled`

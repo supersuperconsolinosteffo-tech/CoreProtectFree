@@ -1,0 +1,585 @@
+name: Upgrade regression
+
+# A real, populated Chronicle 1.2.0 database is upgraded in place to the current build on
+# each supported engine. The old jar is compiled from the v1.2.0 tag and seeds the data with
+# real player actions; the new jar is then dropped in over the same data directory and must
+# preserve every row byte-for-byte, still roll back and restore those records, and re-check
+# cleanly on a second start.
+#
+# 1.2.0 is already schema v4, so this cycle expects NO migration. That is the point: the
+# test proves the absence of accidental schema drift, and it is the same harness that will
+# exercise a real migration when one is introduced.
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'ci-reports/**'
+      - 'vendor/**'
+      - 'docs/**'
+      - '*.md'
+      - 'benchmarks/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upgrade-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server-engines:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: MySQL 8.0.46
+            image: mysql:8.0.46
+            slug: mysql-8.0
+          - label: MySQL 8.4.13
+            image: mysql:8.4.13
+            slug: mysql-8.4
+          - label: MariaDB 11.4.14
+            image: mariadb:11.4.14
+            slug: mariadb-11.4
+    services:
+      database:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: chronicle
+          MYSQL_DATABASE: chronicle
+          MARIADB_ROOT_PASSWORD: chronicle
+          MARIADB_DATABASE: chronicle
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pchronicle || mariadb-admin ping -h 127.0.0.1 -uroot -pchronicle"
+          --health-interval=10s --health-timeout=10s --health-retries=30 --health-start-period=60s
+    env:
+      CHRONICLE_DB_ENGINE: mysql
+      CHRONICLE_DB_HOST: 127.0.0.1
+      CHRONICLE_DB_PORT: '3306'
+      CHRONICLE_DB_NAME: chronicle
+      CHRONICLE_DB_USER: root
+      CHRONICLE_DB_PASSWORD: chronicle
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build the current jar
+        run: |
+          mvn -B -ntp -DskipTests package
+          cp target/Chronicle-*.jar /tmp/chronicle-new.jar
+          ls -la /tmp/chronicle-new.jar
+
+      - name: Build the released 1.2.0 jar from its tag
+        run: |
+          # The old build is compiled from the v1.2.0 tag, not downloaded: the release
+          # asset host is not reachable from every runner, and building the tag proves the
+          # seed data really came from that source. No branch is created or switched.
+          mkdir -p /tmp/old-src
+          git archive v1.2.0 | tar -x -C /tmp/old-src
+          cd /tmp/old-src
+          mvn -B -ntp -DskipTests package
+          cp target/Chronicle-*.jar /tmp/chronicle-old.jar
+          ls -la /tmp/chronicle-old.jar
+
+      - name: Install Python MySQL driver
+        run: python3 -m pip install --break-system-packages 'pymysql==1.1.1'
+
+      - name: Verify the database engine and record its exact version
+        run: |
+          mkdir -p ci-reports
+          python3 - <<'PY' | tee ci-reports/upgrade-${{ matrix.slug }}-engine.txt
+          import os, pymysql
+          c = pymysql.connect(host=os.environ["CHRONICLE_DB_HOST"],
+                              port=int(os.environ["CHRONICLE_DB_PORT"]),
+                              user=os.environ["CHRONICLE_DB_USER"],
+                              password=os.environ["CHRONICLE_DB_PASSWORD"],
+                              database=os.environ["CHRONICLE_DB_NAME"])
+          with c.cursor() as cur:
+              cur.execute("SELECT VERSION(), @@version_comment")
+              version, comment = cur.fetchone()
+              cur.execute("SELECT @@transaction_isolation, @@autocommit, @@sql_mode")
+              iso, auto, mode = cur.fetchone()
+          print("engine_version=" + version)
+          print("version_comment=" + comment)
+          print("transaction_isolation=" + iso)
+          print("autocommit=" + str(auto))
+          print("sql_mode=" + mode)
+          c.close()
+          PY
+
+      - name: Download Paper 1.21 (pinned build)
+        run: |
+          mkdir -p .testserver/plugins ci-reports
+          UA='chronicle-ci/1.0'
+          LOG=ci-reports/upgrade-${{ matrix.slug }}-paper-download.txt
+          : > "$LOG"
+          OK=0
+          curl -sS -H "User-Agent: $UA" \
+            "https://fill.papermc.io/v3/projects/paper/versions/1.21/builds?channel=STABLE" \
+            -o /tmp/paper-v3.json 2>>"$LOG" || true
+          WANT="${PAPER_PIN_BUILD:-99}"
+          SEL=$(jq -c --argjson want "$WANT" '[.[] | select(.id == $want)] | first // empty' \
+            /tmp/paper-v3.json 2>/dev/null)
+          if [ -z "$SEL" ]; then
+            echo "pinned build $WANT unavailable; falling back to latest stable" >> "$LOG"
+            SEL=$(jq -c '.[0]' /tmp/paper-v3.json 2>/dev/null)
+          fi
+          URL=$(echo "$SEL" | jq -r '.downloads["server:default"].url // empty' 2>/dev/null)
+          BUILD=$(echo "$SEL" | jq -r '.id // empty' 2>/dev/null)
+          SHA=$(echo "$SEL" | jq -r '.downloads["server:default"].checksums.sha256 // empty' 2>/dev/null)
+          echo "build=$BUILD url=$URL" >> "$LOG"
+          if [ -n "$URL" ]; then
+            curl -fsSL -H "User-Agent: $UA" -o .testserver/paper.jar "$URL" && OK=1
+            if [ "$OK" -eq 1 ] && [ -n "$SHA" ]; then
+              echo "$SHA  .testserver/paper.jar" | sha256sum -c - >> "$LOG" 2>&1 || OK=0
+            fi
+            [ "$OK" -eq 1 ] && echo "PAPER_BUILD=$BUILD" >> "$GITHUB_ENV"
+          fi
+          if [ "$OK" -ne 1 ] || [ ! -s .testserver/paper.jar ]; then
+            echo "Paper download FAILED" >> "$LOG"; cat "$LOG"; exit 1
+          fi
+          ls -la .testserver/paper.jar | tee -a "$LOG"
+
+      - name: Assemble server with the OLD (1.2.0) build
+        run: |
+          cd .testserver
+          printf 'eula=true\n' > eula.txt
+          cat > server.properties <<'EOF'
+          online-mode=false
+          level-type=minecraft:flat
+          generate-structures=false
+          spawn-protection=0
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          enable-rcon=true
+          rcon.port=25575
+          rcon.password=chronicletest
+          level-name=world
+          motd=Chronicle upgrade regression CI
+          EOF
+          mkdir -p config
+          cat > config/paper-global.yml <<'EOF'
+          proxies:
+            velocity:
+              enabled: false
+          EOF
+          cp /tmp/chronicle-old.jar plugins/
+          cp ../vendor/worldedit-bukkit-7.3.9.jar plugins/
+          mkdir -p plugins/Chronicle
+          python3 - <<'PY'
+          import os, re
+          src = open('../src/main/resources/config.yml', encoding='utf-8').read()
+          engine = os.environ['CHRONICLE_DB_ENGINE']
+          if engine == 'mysql':
+              src = src.replace('  type: sqlite', '  type: mysql', 1)
+              src = re.sub(r'(  mysql:\n(?:    .*\n)+)',
+                           '  mysql:\n'
+                           '    host: ' + os.environ['CHRONICLE_DB_HOST'] + '\n'
+                           '    port: ' + os.environ['CHRONICLE_DB_PORT'] + '\n'
+                           '    database: ' + os.environ['CHRONICLE_DB_NAME'] + '\n'
+                           '    username: ' + os.environ['CHRONICLE_DB_USER'] + '\n'
+                           '    password: "' + os.environ['CHRONICLE_DB_PASSWORD'] + '"\n'
+                           '    ssl: false\n'
+                           '    lock-wait-seconds: 10\n'
+                           '    connect-timeout-ms: 15000\n'
+                           '    socket-timeout-ms: 120000\n', src, count=1)
+              src = src.replace('  pool-size: 4', '  pool-size: 8', 1)
+          open('plugins/Chronicle/config.yml', 'w', encoding='utf-8').write(src)
+          PY
+          ls -la plugins/
+
+      - name: Start the OLD build
+        run: |
+          cd .testserver
+          nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui > server.out 2>&1 &
+          echo $! > server.pid
+          for i in $(seq 1 180); do
+            grep -q 'Done (' server.out 2>/dev/null && { echo "server up after ${i}s"; break; }
+            sleep 1
+          done
+          grep -q 'Done (' server.out || { tail -60 server.out; exit 1; }
+          grep -a 'Chronicle 1.2.0 enabled' server.out || {
+            echo "the seed build must be 1.2.0"; grep -a Chronicle server.out | tail -20; exit 1; }
+          grep -a 'Storage engine:' server.out | tail -2
+
+      - name: Install bot client
+        run: |
+          mkdir -p .testbot ci-reports
+          cd .testbot
+          node --version > ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt 2>&1
+          npm init -y >> ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt 2>&1 || true
+          if ! npm install mineflayer --no-audit --no-fund >> ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt 2>&1; then
+            npm install mineflayer@4.20.1 --no-audit --no-fund \
+              >> ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt 2>&1 || {
+                tail -60 ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt; exit 1; }
+          fi
+          node -e "require('mineflayer'); console.log('mineflayer loads OK')" \
+            >> ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt 2>&1 || {
+              tail -60 ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt; exit 1; }
+          tail -10 ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt
+
+      - name: Start bots
+        run: |
+          cd .testbot
+          nohup node bot.js > bot.out 2>&1 &
+          BOT_NAME=TestBotB BOT_CONTROL_PORT=25581 nohup node bot.js > bot-b.out 2>&1 &
+          sleep 25
+          curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot.out; exit 1; }
+          curl -fsS -X POST localhost:25581 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot-b.out; exit 1; }
+
+      - name: Seed, upgrade, verify
+        id: suite
+        env:
+          CHRONICLE_UPGRADE_NEW_JAR: /tmp/chronicle-new.jar
+        run: |
+          python3 tools/rcon.py "op TestBot" || true
+          python3 tools/rcon.py "op TestBotB" || true
+          set +e
+          # U01 populates real history under 1.2.0; U10 swaps the jar and restarts over the
+          # same data directory; U02-U04 assert the new build preserved it and can still
+          # roll it back, restore it and re-check it on a second start.
+          python3 tools/testsuite.py U01 U10 U02 U03 U04 | tee upgrade-suite.out
+          CODE=${PIPESTATUS[0]}
+          echo "exit=$CODE" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Collect evidence
+        if: always()
+        run: |
+          mkdir -p ci-reports
+          {
+            echo "# Upgrade regression evidence (1.2.0 -> current)"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo "Paper: 1.21 build ${{ env.PAPER_BUILD }}"
+            echo "Engine: ${{ matrix.label }}"
+            echo
+            echo '```'
+            cat upgrade-suite.out 2>/dev/null || echo "suite produced no output"
+            echo '```'
+            echo
+            echo "## Build provenance"
+            echo
+            echo '```'
+            sha256sum /tmp/chronicle-old.jar /tmp/chronicle-new.jar 2>/dev/null || true
+            ls -la .testserver/plugins/*.jar 2>/dev/null || true
+            echo '```'
+            echo
+            echo "## Plugin startup, both builds"
+            echo
+            echo '```'
+            zgrep -ahE 'Chronicle|Storage engine|Migrating|schema created' \
+              .testserver/logs/*.log.gz 2>/dev/null | tail -40 || true
+            grep -aE 'Chronicle|Storage engine|Migrating|schema created' \
+              .testserver/logs/latest.log 2>/dev/null | tail -40 || true
+            echo '```'
+            echo
+            echo "## Errors and warnings"
+            echo
+            echo '```'
+            zgrep -ahE 'SEVERE|Exception|refusing to start' \
+              .testserver/logs/*.log.gz 2>/dev/null | tail -40 || true
+            grep -aE 'SEVERE|Exception|refusing to start' \
+              .testserver/logs/latest.log 2>/dev/null | tail -40 || true
+            echo '```'
+          } > ci-reports/upgrade-${{ matrix.slug }}.md
+          cp build/test-results.json ci-reports/upgrade-${{ matrix.slug }}-results.json \
+            2>/dev/null || true
+          cat ci-reports/upgrade-${{ matrix.slug }}.md
+
+      - name: Stop server
+        if: always()
+        run: |
+          python3 tools/rcon.py "stop" || true
+          sleep 10
+          [ -f .testserver/server.pid ] && kill -9 "$(cat .testserver/server.pid)" 2>/dev/null || true
+
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: ${{ matrix.label }} upgrade evidence for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/upgrade-${{ matrix.slug }}.md \
+            ci-reports/upgrade-${{ matrix.slug }}-results.json
+
+      - name: Fail if the suite failed
+        if: always() && steps.suite.outputs.exit != '0'
+        run: |
+          echo "Upgrade suite exit code: ${{ steps.suite.outputs.exit }}"
+          exit 1
+
+  sqlite:
+    name: SQLite
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: SQLite (bundled driver)
+            slug: sqlite
+    env:
+      CHRONICLE_DB_ENGINE: sqlite
+      CHRONICLE_DB_HOST: 127.0.0.1
+      CHRONICLE_DB_PORT: '3306'
+      CHRONICLE_DB_NAME: chronicle
+      CHRONICLE_DB_USER: root
+      CHRONICLE_DB_PASSWORD: chronicle
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build the current jar
+        run: |
+          mvn -B -ntp -DskipTests package
+          cp target/Chronicle-*.jar /tmp/chronicle-new.jar
+          ls -la /tmp/chronicle-new.jar
+
+      - name: Build the released 1.2.0 jar from its tag
+        run: |
+          # The old build is compiled from the v1.2.0 tag, not downloaded: the release
+          # asset host is not reachable from every runner, and building the tag proves the
+          # seed data really came from that source. No branch is created or switched.
+          mkdir -p /tmp/old-src
+          git archive v1.2.0 | tar -x -C /tmp/old-src
+          cd /tmp/old-src
+          mvn -B -ntp -DskipTests package
+          cp target/Chronicle-*.jar /tmp/chronicle-old.jar
+          ls -la /tmp/chronicle-old.jar
+
+      - name: Install Python MySQL driver
+        run: python3 -m pip install --break-system-packages 'pymysql==1.1.1'
+
+      - name: Download Paper 1.21 (pinned build)
+        run: |
+          mkdir -p .testserver/plugins ci-reports
+          UA='chronicle-ci/1.0'
+          LOG=ci-reports/upgrade-${{ matrix.slug }}-paper-download.txt
+          : > "$LOG"
+          OK=0
+          curl -sS -H "User-Agent: $UA" \
+            "https://fill.papermc.io/v3/projects/paper/versions/1.21/builds?channel=STABLE" \
+            -o /tmp/paper-v3.json 2>>"$LOG" || true
+          WANT="${PAPER_PIN_BUILD:-99}"
+          SEL=$(jq -c --argjson want "$WANT" '[.[] | select(.id == $want)] | first // empty' \
+            /tmp/paper-v3.json 2>/dev/null)
+          if [ -z "$SEL" ]; then
+            echo "pinned build $WANT unavailable; falling back to latest stable" >> "$LOG"
+            SEL=$(jq -c '.[0]' /tmp/paper-v3.json 2>/dev/null)
+          fi
+          URL=$(echo "$SEL" | jq -r '.downloads["server:default"].url // empty' 2>/dev/null)
+          BUILD=$(echo "$SEL" | jq -r '.id // empty' 2>/dev/null)
+          SHA=$(echo "$SEL" | jq -r '.downloads["server:default"].checksums.sha256 // empty' 2>/dev/null)
+          echo "build=$BUILD url=$URL" >> "$LOG"
+          if [ -n "$URL" ]; then
+            curl -fsSL -H "User-Agent: $UA" -o .testserver/paper.jar "$URL" && OK=1
+            if [ "$OK" -eq 1 ] && [ -n "$SHA" ]; then
+              echo "$SHA  .testserver/paper.jar" | sha256sum -c - >> "$LOG" 2>&1 || OK=0
+            fi
+            [ "$OK" -eq 1 ] && echo "PAPER_BUILD=$BUILD" >> "$GITHUB_ENV"
+          fi
+          if [ "$OK" -ne 1 ] || [ ! -s .testserver/paper.jar ]; then
+            echo "Paper download FAILED" >> "$LOG"; cat "$LOG"; exit 1
+          fi
+          ls -la .testserver/paper.jar | tee -a "$LOG"
+
+      - name: Assemble server with the OLD (1.2.0) build
+        run: |
+          cd .testserver
+          printf 'eula=true\n' > eula.txt
+          cat > server.properties <<'EOF'
+          online-mode=false
+          level-type=minecraft:flat
+          generate-structures=false
+          spawn-protection=0
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          enable-rcon=true
+          rcon.port=25575
+          rcon.password=chronicletest
+          level-name=world
+          motd=Chronicle upgrade regression CI
+          EOF
+          mkdir -p config
+          cat > config/paper-global.yml <<'EOF'
+          proxies:
+            velocity:
+              enabled: false
+          EOF
+          cp /tmp/chronicle-old.jar plugins/
+          cp ../vendor/worldedit-bukkit-7.3.9.jar plugins/
+          mkdir -p plugins/Chronicle
+          python3 - <<'PY'
+          import os, re
+          src = open('../src/main/resources/config.yml', encoding='utf-8').read()
+          engine = os.environ['CHRONICLE_DB_ENGINE']
+          if engine == 'mysql':
+              src = src.replace('  type: sqlite', '  type: mysql', 1)
+              src = re.sub(r'(  mysql:\n(?:    .*\n)+)',
+                           '  mysql:\n'
+                           '    host: ' + os.environ['CHRONICLE_DB_HOST'] + '\n'
+                           '    port: ' + os.environ['CHRONICLE_DB_PORT'] + '\n'
+                           '    database: ' + os.environ['CHRONICLE_DB_NAME'] + '\n'
+                           '    username: ' + os.environ['CHRONICLE_DB_USER'] + '\n'
+                           '    password: "' + os.environ['CHRONICLE_DB_PASSWORD'] + '"\n'
+                           '    ssl: false\n'
+                           '    lock-wait-seconds: 10\n'
+                           '    connect-timeout-ms: 15000\n'
+                           '    socket-timeout-ms: 120000\n', src, count=1)
+              src = src.replace('  pool-size: 4', '  pool-size: 8', 1)
+          open('plugins/Chronicle/config.yml', 'w', encoding='utf-8').write(src)
+          PY
+          ls -la plugins/
+
+      - name: Start the OLD build
+        run: |
+          cd .testserver
+          nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui > server.out 2>&1 &
+          echo $! > server.pid
+          for i in $(seq 1 180); do
+            grep -q 'Done (' server.out 2>/dev/null && { echo "server up after ${i}s"; break; }
+            sleep 1
+          done
+          grep -q 'Done (' server.out || { tail -60 server.out; exit 1; }
+          grep -a 'Chronicle 1.2.0 enabled' server.out || {
+            echo "the seed build must be 1.2.0"; grep -a Chronicle server.out | tail -20; exit 1; }
+          grep -a 'Storage engine:' server.out | tail -2
+
+      - name: Install bot client
+        run: |
+          mkdir -p .testbot ci-reports
+          cd .testbot
+          node --version > ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt 2>&1
+          npm init -y >> ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt 2>&1 || true
+          if ! npm install mineflayer --no-audit --no-fund >> ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt 2>&1; then
+            npm install mineflayer@4.20.1 --no-audit --no-fund \
+              >> ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt 2>&1 || {
+                tail -60 ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt; exit 1; }
+          fi
+          node -e "require('mineflayer'); console.log('mineflayer loads OK')" \
+            >> ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt 2>&1 || {
+              tail -60 ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt; exit 1; }
+          tail -10 ../ci-reports/upgrade-${{ matrix.slug }}-npm-install.txt
+
+      - name: Start bots
+        run: |
+          cd .testbot
+          nohup node bot.js > bot.out 2>&1 &
+          BOT_NAME=TestBotB BOT_CONTROL_PORT=25581 nohup node bot.js > bot-b.out 2>&1 &
+          sleep 25
+          curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot.out; exit 1; }
+          curl -fsS -X POST localhost:25581 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot-b.out; exit 1; }
+
+      - name: Seed, upgrade, verify
+        id: suite
+        env:
+          CHRONICLE_UPGRADE_NEW_JAR: /tmp/chronicle-new.jar
+        run: |
+          python3 tools/rcon.py "op TestBot" || true
+          python3 tools/rcon.py "op TestBotB" || true
+          set +e
+          # U01 populates real history under 1.2.0; U10 swaps the jar and restarts over the
+          # same data directory; U02-U04 assert the new build preserved it and can still
+          # roll it back, restore it and re-check it on a second start.
+          python3 tools/testsuite.py U01 U10 U02 U03 U04 | tee upgrade-suite.out
+          CODE=${PIPESTATUS[0]}
+          echo "exit=$CODE" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Collect evidence
+        if: always()
+        run: |
+          mkdir -p ci-reports
+          {
+            echo "# Upgrade regression evidence (1.2.0 -> current)"
+            echo
+            echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
+            echo "Paper: 1.21 build ${{ env.PAPER_BUILD }}"
+            echo "Engine: ${{ matrix.label }}"
+            echo
+            echo '```'
+            cat upgrade-suite.out 2>/dev/null || echo "suite produced no output"
+            echo '```'
+            echo
+            echo "## Build provenance"
+            echo
+            echo '```'
+            sha256sum /tmp/chronicle-old.jar /tmp/chronicle-new.jar 2>/dev/null || true
+            ls -la .testserver/plugins/*.jar 2>/dev/null || true
+            echo '```'
+            echo
+            echo "## Plugin startup, both builds"
+            echo
+            echo '```'
+            zgrep -ahE 'Chronicle|Storage engine|Migrating|schema created' \
+              .testserver/logs/*.log.gz 2>/dev/null | tail -40 || true
+            grep -aE 'Chronicle|Storage engine|Migrating|schema created' \
+              .testserver/logs/latest.log 2>/dev/null | tail -40 || true
+            echo '```'
+            echo
+            echo "## Errors and warnings"
+            echo
+            echo '```'
+            zgrep -ahE 'SEVERE|Exception|refusing to start' \
+              .testserver/logs/*.log.gz 2>/dev/null | tail -40 || true
+            grep -aE 'SEVERE|Exception|refusing to start' \
+              .testserver/logs/latest.log 2>/dev/null | tail -40 || true
+            echo '```'
+          } > ci-reports/upgrade-${{ matrix.slug }}.md
+          cp build/test-results.json ci-reports/upgrade-${{ matrix.slug }}-results.json \
+            2>/dev/null || true
+          cat ci-reports/upgrade-${{ matrix.slug }}.md
+
+      - name: Stop server
+        if: always()
+        run: |
+          python3 tools/rcon.py "stop" || true
+          sleep 10
+          [ -f .testserver/server.pid ] && kill -9 "$(cat .testserver/server.pid)" 2>/dev/null || true
+
+      - name: Commit evidence
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: ${{ matrix.label }} upgrade evidence for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/upgrade-${{ matrix.slug }}.md \
+            ci-reports/upgrade-${{ matrix.slug }}-results.json
+
+      - name: Fail if the suite failed
+        if: always() && steps.suite.outputs.exit != '0'
+        run: |
+          echo "Upgrade suite exit code: ${{ steps.suite.outputs.exit }}"
+          exit 1

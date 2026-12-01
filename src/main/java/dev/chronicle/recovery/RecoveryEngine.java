@@ -185,6 +185,10 @@ public final class RecoveryEngine {
         RecoveryTask task = new RecoveryTask(plugin, journal, dbExecutor, opId, requester,
                 plan.kind, plan.policy, items, config.blocksPerTick, config.chunkLoadTimeoutMs,
                 messages, () -> active.remove(opId));
+        // Everything the planner excluded must still be reported. Without this the
+        // operation row says skipped=0 conflicts=0 even though matched records were left
+        // untouched, which reads as full success.
+        task.setPlanExclusions(plan.skippedCount(), plan.conflictCount());
         task.setWorldIdResolver(world -> store.resolveWorldId(config.serverId, world.getName()));
         task.setRevertMarker((ids, reverted) -> store.markReverted(ids, reverted));
         task.setEventResolver(store::byId);

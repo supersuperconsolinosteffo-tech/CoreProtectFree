@@ -75,6 +75,8 @@ public final class LoggingPipeline implements AutoCloseable {
     private final AtomicLong written = new AtomicLong();
     private final AtomicLong spilled = new AtomicLong();
     private final AtomicLong replayed = new AtomicLong();
+    /** Spilled records a replay attempt could not re-insert. Never counted as replayed. */
+    private final AtomicLong replayFailed = new AtomicLong();
     private final AtomicLong dropped = new AtomicLong();
     private final AtomicLong failedBatches = new AtomicLong();
     private final AtomicLong lastBatchNanos = new AtomicLong();
@@ -131,6 +133,10 @@ public final class LoggingPipeline implements AutoCloseable {
     /** Producer side. Called on the server thread; must never block for long. */
     public void submit(LogEvent event) {
         if (!running.get()) {
+            // Counted as submitted as well as dropped: it was offered to the pipeline and
+            // refused. Leaving it out of `submitted` made the settled sum exceed it, which
+            // would keep awaitIdle from ever reporting idle after a shutdown.
+            submitted.incrementAndGet();
             dropped.incrementAndGet();
             return;
         }
@@ -190,8 +196,14 @@ public final class LoggingPipeline implements AutoCloseable {
                     continue;
                 }
                 if (paused.get()) {
-                    // Paused: hold the record and keep waiting rather than losing it.
-                    queue.offer(first);
+                    // Paused: put the record back rather than losing it. The offer can
+                    // fail -- a paused pipeline under load has a full queue, which is the
+                    // case pausing is most likely to be used in -- so the record is routed
+                    // to the spill path instead of being discarded by an ignored return
+                    // value.
+                    if (!queue.offer(first)) {
+                        routeOverflow(first);
+                    }
                     Thread.sleep(flushIntervalMs);
                     continue;
                 }
@@ -274,7 +286,13 @@ public final class LoggingPipeline implements AutoCloseable {
                 try {
                     Thread.sleep(100L * attempt);
                 } catch (InterruptedException ie) {
+                    // Shutdown interrupts the writer. Returning here used to abandon the
+                    // batch: the records were in no queue and in no counter, so they were
+                    // lost silently and the accounting could never reconcile. Write them
+                    // to the spill file synchronously instead -- the spiller thread is
+                    // being interrupted too, so it cannot be relied on to do it.
                     Thread.currentThread().interrupt();
+                    appendSpill(batch);
                     return;
                 }
             }
@@ -359,6 +377,11 @@ public final class LoggingPipeline implements AutoCloseable {
         for (LogEvent e : events) {
             store.advanceSequencePast(e.seq);
         }
+        // Replaying re-submits records to the pipeline. Counting them in `submitted` keeps
+        // the durability identity exact across a spill/replay episode: such a record is
+        // settled once as `spilled` and once as `written`, against two submissions. Without
+        // this, `written` exceeded `submitted` after every replay.
+        submitted.addAndGet(events.size());
         int ok = 0;
         List<LogEvent> batch = new ArrayList<>(batchSize);
         for (LogEvent e : events) {
@@ -372,6 +395,15 @@ public final class LoggingPipeline implements AutoCloseable {
             ok += flushReplay(batch);
         }
         replayed.addAndGet(ok);
+        if (ok < events.size()) {
+            // Never report a partial replay as a complete one. The archive below is kept,
+            // so the records are recoverable, but they are counted as unsettled-by-replay
+            // and named in the log rather than silently included in "replayed".
+            replayFailed.addAndGet(events.size() - ok);
+            log.severe("[Chronicle] spill replay recovered " + ok + " of " + events.size()
+                    + " records; " + (events.size() - ok) + " were NOT replayed. The archive"
+                    + " is kept and is the only copy of those records.");
+        }
         File backup = new File(spillFile.getParentFile(),
                 spillFile.getName() + ".replayed-" + System.currentTimeMillis());
         if (spillFile.renameTo(backup)) {
@@ -432,6 +464,20 @@ public final class LoggingPipeline implements AutoCloseable {
 
     public long replayedCount() {
         return replayed.get();
+    }
+
+    /** Records a replay attempt failed to re-insert. Excluded from {@link #replayedCount}. */
+    public long replayFailedCount() {
+        return replayFailed.get();
+    }
+
+    /**
+     * True when every submitted record has reached a durable outcome and nothing is in
+     * flight. Exposed so a test or an operator can assert the same condition
+     * {@link #awaitIdle} waits for, rather than approximating it from the queue depth.
+     */
+    public boolean isIdleNow() {
+        return isIdle();
     }
 
     public long failedBatchCount() {
@@ -501,7 +547,13 @@ public final class LoggingPipeline implements AutoCloseable {
         return lastBatchNanos.get() / 1_000_000.0;
     }
 
-    /** Blocks until the queue is empty or the timeout elapses. Used by tests and shutdown. */
+    /**
+     * Blocks until every submitted record has reached a durable outcome, or the timeout
+     * elapses. Used by tests and by shutdown.
+     *
+     * <p>Returns {@code false} on timeout; it never reports idle merely because the queues
+     * looked empty at one instant.</p>
+     */
     public boolean awaitIdle(long timeoutMs) {
         long deadline = System.currentTimeMillis() + timeoutMs;
         while (System.currentTimeMillis() < deadline) {
@@ -521,8 +573,31 @@ public final class LoggingPipeline implements AutoCloseable {
         return isIdle();
     }
 
+    /**
+     * Idle, precisely: <em>every record handed to the pipeline has reached a durable
+     * terminal outcome</em> -- committed to the database, fsynced to the spill file, or
+     * explicitly counted as dropped -- and nothing is queued, buffered or mid-commit.
+     *
+     * <p>The queues alone are not that condition. The writer removes records from
+     * {@code queue} into a local batch list <em>before</em> it adds them to {@code inFlight},
+     * so there is a window in which a drained batch is in neither: a check of
+     * {@code queue.isEmpty() && inFlight == 0} can return true with a whole batch still
+     * uncommitted. The same window exists in the spiller between draining {@code overflow}
+     * and acknowledging the bytes.</p>
+     *
+     * <p>The settled sum closes every such window without a lock, because it is monotonic
+     * in the right direction: {@code submitted} is incremented before a record can be
+     * observed anywhere, and a terminal counter is incremented only after the outcome is
+     * durable. A record in transit is therefore always counted in {@code submitted} and not
+     * yet in the settled sum, so the comparison cannot be satisfied early. {@code >=} rather
+     * than {@code ==} tolerates a counter overshoot, never a shortfall.</p>
+     */
     private boolean isIdle() {
-        return queue.isEmpty() && overflow.isEmpty() && inFlight.get() == 0;
+        if (!queue.isEmpty() || !overflow.isEmpty() || inFlight.get() != 0) {
+            return false;
+        }
+        long settled = written.get() + spilled.get() + dropped.get() + replayFailed.get();
+        return settled >= submitted.get();
     }
 
     /** Records drained from the queue whose batch is still committing. */

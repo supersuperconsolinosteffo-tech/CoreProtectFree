@@ -181,13 +181,64 @@ incremented inside the write loop, so a failing close — what a full disk does 
 same records counted as both saved and lost. The invariant the counters now satisfy is:
 
 ```
-submitted = written + queued + spilled + dropped
+submitted = written + queued + inFlight + spilled + dropped
 ```
 
 with `spilled` meaning "durable in the spill file, awaiting replay" and `dropped` meaning
 "could not be saved anywhere, and the operator was told". This costs nothing in a healthy
 run: `appendSpill` is only reached after a batch has failed three times or the queue has
 overflowed.
+
+### What "idle" means, precisely
+
+`awaitIdle(timeoutMs)` returns true only when **every record handed to the pipeline has
+reached a durable terminal outcome** — committed to the database, fsynced to the spill file,
+or explicitly counted as dropped — and nothing is queued, buffered or mid-commit. It returns
+false on timeout; it never reports idle because the queues looked empty at one instant.
+
+The queues alone cannot express that. The writer moves records from `queue` into a local
+batch list *before* it adds them to `inFlight`, so there is a window in which a drained batch
+is in neither term; the spiller has the same window between draining `overflow` and
+acknowledging the bytes. A predicate built only from `queue.isEmpty() && inFlight == 0` can
+therefore be satisfied while a whole batch is still uncommitted.
+
+The condition actually enforced is:
+
+```
+queue empty AND overflow empty AND inFlight == 0
+AND written + spilled + dropped + replayFailed >= submitted
+```
+
+This closes every transfer window without a lock, because the two sides are monotonic in
+opposite directions: `submitted` is incremented before a record can be observed anywhere
+else, and a terminal counter is incremented only after the outcome is durable. A record in
+transit is always in `submitted` and not yet in the settled sum, so the comparison cannot be
+satisfied early. `>=` tolerates an overshoot, never a shortfall.
+
+Three accounting paths had to be closed for that sum to mean anything:
+
+- **A record offered to a closed pipeline** is counted as `submitted` *and* `dropped`. It was
+  offered and refused; counting only the drop made the settled sum exceed `submitted`, so
+  idle became unreachable after a shutdown.
+- **A replay re-submits records**, so `replaySpill` increments `submitted` by the number it
+  replays. Such a record is settled twice — once as `spilled`, once as `written` — against two
+  submissions. Without this, `written` exceeded `submitted` after every spill/replay episode.
+- **A partial replay is never reported as a complete one.** Records it could not re-insert are
+  counted in `replay_failed`, excluded from `replayed`, and named in a SEVERE line that also
+  states the archive is the only remaining copy.
+
+`/chronicle perf` exposes the predicate as `idle`, so a test or an operator asserts the same
+condition the plugin waits for instead of approximating it from the queue depth.
+
+Two durability holes on the failure path were closed at the same time:
+
+- **An interrupt during retry backoff** (which is what shutdown delivers) used to return
+  without accounting the batch at all: the records were in no queue and in no counter. The
+  batch is now written to the spill file synchronously, because the spiller thread is being
+  interrupted too and cannot be relied on.
+- **The paused writer** put its record back with `queue.offer(first)` and ignored the result.
+  A paused pipeline under load has a full queue — the case pausing is most likely to be used
+  in — so the put-back failed and the record vanished. It is now routed to the spill path.
 
 **Sequence numbers are owned by the capture counter, not by the database.** `seq` is
 assigned when the event is captured, and `initialize()` re-seeds the counter from

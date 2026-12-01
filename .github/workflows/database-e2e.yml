@@ -183,7 +183,12 @@ jobs:
                        '    database: ' + os.environ['CHRONICLE_DB_NAME'] + '\n'
                        '    username: ' + os.environ['CHRONICLE_DB_USER'] + '\n'
                        '    password: "' + os.environ['CHRONICLE_DB_PASSWORD'] + '"\n'
-                       '    ssl: false\n', src, count=1)
+                       '    ssl: false\n'
+                       # Set explicitly rather than relying on the jar's defaults being
+                       # merged, so the evidence shows the waits the run actually used.
+                       '    lock-wait-seconds: 10\n'
+                       '    connect-timeout-ms: 15000\n'
+                       '    socket-timeout-ms: 120000\n', src, count=1)
           # A remote engine benefits from more connections than SQLite's single writer.
           src = src.replace('  pool-size: 4', '  pool-size: 8', 1)
           open('plugins/Chronicle/config.yml', 'w', encoding='utf-8').write(src)
@@ -255,7 +260,7 @@ jobs:
           python3 tools/testsuite.py \
             T01 T02 T03 T04 T05 T07 T08 T09 T10 T11 T12 T13 T14 T15 T16 T17 T18 T19 \
             T21 T22 T24 T25 T26 T27 T28 T29 T30 T31 T32 T33 T34 T35 T36 T37 T38 \
-            T49 T50 T51 T39 T40 T41 T42 \
+            T49 T50 T51 T52 T39 T40 T41 T42 \
             | tee e2e-suite.out
           CODE=${PIPESTATUS[0]}
           if [ "$CODE" -ne 0 ]; then

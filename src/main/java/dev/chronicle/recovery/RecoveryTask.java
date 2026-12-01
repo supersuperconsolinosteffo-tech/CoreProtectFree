@@ -85,6 +85,19 @@ public final class RecoveryTask extends BukkitRunnable {
     private int applied;
     private int skipped;
     private int conflicts;
+    /**
+     * Changes the planner already decided not to apply, carried into the final report.
+     *
+     * <p>{@code execute()} builds work items only from applicable changes, so a
+     * CONFLICT_SKIP, ALREADY_REVERTED, WORLD_MISSING or UNSUPPORTED decision never reaches
+     * the applier and was never counted. The operation then finished with
+     * {@code skipped=0 conflicts=0} while positions had in fact been left alone -- a silent
+     * skip reported as full success. These counts close that gap: the durable operation row
+     * and the completion message account for every matched record, not just the ones the
+     * applier touched.</p>
+     */
+    private int planSkipped;
+    private int planConflicts;
     private int total;
     private int processed;
     private long startedAt;
@@ -116,6 +129,15 @@ public final class RecoveryTask extends BukkitRunnable {
                 selectionIds.add(item.event().id());
             }
         }
+    }
+
+    /**
+     * Records what the planner excluded before the applier started. Must be called before
+     * {@link #begin()}; counted into the final skipped/conflict totals.
+     */
+    public void setPlanExclusions(int skipped, int conflicts) {
+        this.planSkipped = Math.max(0, skipped);
+        this.planConflicts = Math.max(0, Math.min(conflicts, skipped));
     }
 
     public long operationId() {
@@ -529,10 +551,11 @@ public final class RecoveryTask extends BukkitRunnable {
             cancel();
         }
         int a = applied;
-        int s = skipped;
-        int c = conflicts;
+        int s = skipped + planSkipped;
+        int c = conflicts + planConflicts;
         String summary = kind.name().toLowerCase(java.util.Locale.ROOT)
-                + " applied=" + a + " skipped=" + s + " conflicts=" + c;
+                + " applied=" + a + " skipped=" + s + " conflicts=" + c
+                + (planSkipped > 0 ? " (" + planSkipped + " excluded at plan time)" : "");
         dbExecutor.execute(() -> {
             journal.finish(operationId, state, a, s, c, summary);
             if (onComplete != null) {
