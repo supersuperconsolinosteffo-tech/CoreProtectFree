@@ -175,9 +175,13 @@ public final class ChroniclePlugin extends JavaPlugin {
 
     private Database openDatabase() {
         if ("mysql".equals(config.databaseType)) {
+            // A driver jar the administrator drops in plugins/Chronicle/lib is used when
+            // the server does not supply one. This makes MySQL usable on a hosted server
+            // where the server's own libraries cannot be modified.
             return Database.mysql(getLogger(), config.mysqlHost, config.mysqlPort,
                     config.mysqlDatabase, config.mysqlUsername, config.mysqlPassword,
-                    config.mysqlSsl, config.poolSize, config.tablePrefix);
+                    config.mysqlSsl, config.poolSize, config.tablePrefix,
+                    new File(getDataFolder(), "lib"));
         }
         return Database.sqlite(getLogger(), new File(getDataFolder(), config.sqliteFile),
                 config.poolSize, config.tablePrefix);

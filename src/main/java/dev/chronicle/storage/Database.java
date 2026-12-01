@@ -63,6 +63,16 @@ public final class Database implements AutoCloseable {
     public static Database mysql(Logger log, String host, int port, String database,
                                  String user, String password, boolean useSsl,
                                  int poolSize, String prefix) {
+        return mysql(log, host, port, database, user, password, useSsl, poolSize, prefix, null);
+    }
+
+    /**
+     * @param libDir optional directory searched for a JDBC driver jar when the server does
+     *               not supply one; normally {@code plugins/Chronicle/lib}
+     */
+    public static Database mysql(Logger log, String host, int port, String database,
+                                 String user, String password, boolean useSsl,
+                                 int poolSize, String prefix, File libDir) {
         Properties p = new Properties();
         p.setProperty("user", user);
         p.setProperty("password", password);
@@ -75,7 +85,11 @@ public final class Database implements AutoCloseable {
         p.setProperty("characterEncoding", "utf8");
         p.setProperty("connectionTimeZone", "UTC");
         String url = "jdbc:mysql://" + host + ":" + port + "/" + database;
-        ensureServerDriver(url);
+        try {
+            JdbcDrivers.ensure(log, url, libDir);
+        } catch (java.sql.SQLException e) {
+            throw new StorageException(e.getMessage(), e);
+        }
         return new Database(log, SqlDialect.MYSQL, url, p, poolSize, 10000L, prefix);
     }
 
@@ -92,21 +106,20 @@ public final class Database implements AutoCloseable {
      * {@code ServiceLoader}: a plugin class loader does not always see the server
      * library's {@code META-INF/services} entries.</p>
      */
+    /**
+     * Makes a missing server JDBC driver an explicit, actionable failure.
+     *
+     * <p>Resolution and the {@code plugins/Chronicle/lib} fallback live in
+     * {@link JdbcDrivers}. The previous message asserted that Paper ships
+     * {@code mysql-connector-j}; that was never verified on every server, so the remedy is
+     * now a directory the administrator controls rather than a claim about the server.</p>
+     */
     private static void ensureServerDriver(String url) {
-        for (String cn : new String[]{"com.mysql.cj.jdbc.Driver", "org.mariadb.jdbc.Driver",
-                "com.mysql.jdbc.Driver"}) {
-            try {
-                Class.forName(cn);
-                return;
-            } catch (Throwable ignored) {
-                // Try the next known driver class.
-            }
+        try {
+            JdbcDrivers.ensure(Logger.getLogger("Chronicle"), url, null);
+        } catch (java.sql.SQLException e) {
+            throw new StorageException(e.getMessage(), e);
         }
-        throw new StorageException("no MySQL/MariaDB JDBC driver is available for " + url
-                + ". Paper normally ships mysql-connector-j as a server library; if this"
-                + " server does not, place a MySQL Connector/J or MariaDB Connector/J jar"
-                + " in the server's libraries, or use storage.type: sqlite."
-                + " Chronicle does not bundle a MySQL driver.");
     }
 
     public SqlDialect dialect() {
@@ -737,5 +750,8 @@ public final class Database implements AutoCloseable {
     public void close() {
         closed = true;
         pool.close();
+        // Release a driver class loader opened for plugins/Chronicle/lib. Without this a
+        // reload would leak the loader and keep the jar file handle open.
+        JdbcDrivers.closeLibLoader();
     }
 }

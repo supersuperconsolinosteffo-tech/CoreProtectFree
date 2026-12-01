@@ -3,16 +3,27 @@
 
 Drives an actual Paper 1.21 server through a real Minecraft client (mineflayer)
 so that block breaks, placements, container clicks and commands produce genuine
-server events. Assertions read the plugin's own SQLite database and the live
-world state through the client, never a mock.
+server events. Assertions read the plugin's own database and the live world state
+through the server, never a mock.
+
+The suite runs against SQLite, MySQL or MariaDB. The engine is selected by environment,
+not by a separate code path, so the SAME assertions are applied to every engine: a
+storage-contract test that only inserts and selects cannot prove that rollback and
+restoration work on a real world.
 
 Usage:
     python3 tools/testsuite.py [test-name-filter ...]
 
 Environment:
-    CHRONICLE_SERVER   server root (default .testserver)
-    CHRONICLE_BOT      bot control URL (default http://127.0.0.1:25580)
-    CHRONICLE_RCON     rcon host:port (default 127.0.0.1:25575)
+    CHRONICLE_SERVER      server root (default .testserver)
+    CHRONICLE_BOT         bot control URL (default http://127.0.0.1:25580)
+    CHRONICLE_RCON        rcon host:port (default 127.0.0.1:25575)
+    CHRONICLE_DB_ENGINE   sqlite (default) | mysql
+    CHRONICLE_DB_HOST     MySQL/MariaDB host (default 127.0.0.1)
+    CHRONICLE_DB_PORT     MySQL/MariaDB port (default 3306)
+    CHRONICLE_DB_NAME     database name (default chronicle)
+    CHRONICLE_DB_USER     user (default root)
+    CHRONICLE_DB_PASSWORD password (default empty)
 """
 import json
 import os
@@ -26,6 +37,13 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SERVER = os.environ.get("CHRONICLE_SERVER", os.path.join(ROOT, ".testserver"))
 DB = os.path.join(SERVER, "plugins", "Chronicle", "chronicle.db")
+ENGINE = os.environ.get("CHRONICLE_DB_ENGINE", "sqlite").lower()
+MYSQL = dict(host=os.environ.get("CHRONICLE_DB_HOST", "127.0.0.1"),
+             port=int(os.environ.get("CHRONICLE_DB_PORT", "3306")),
+             database=os.environ.get("CHRONICLE_DB_NAME", "chronicle"),
+             user=os.environ.get("CHRONICLE_DB_USER", "root"),
+             password=os.environ.get("CHRONICLE_DB_PASSWORD", ""))
+PREFIX = os.environ.get("CHRONICLE_DB_PREFIX", "chr_")
 BOT_URL = os.environ.get("CHRONICLE_BOT", "http://127.0.0.1:25580")
 BOT_B_URL = os.environ.get("CHRONICLE_BOT_B", "http://127.0.0.1:25581")
 RCON = os.path.join(ROOT, "tools", "rcon.py")
@@ -103,22 +121,125 @@ def perf_counters():
     return None
 
 
+class Cursor:
+    """Engine-neutral cursor. `fetchone`/`fetchall` return dicts on both engines.
+
+    SQLite's `?` placeholders are translated to MySQL's `%s`, so every assertion in this
+    file is written once and runs unchanged against all three engines. Literal `%` in a
+    statement is escaped for MySQL, which treats it as a format specifier.
+    """
+
+    def __init__(self, conn, raw, engine):
+        self._conn = conn
+        self._raw = raw
+        self._engine = engine
+
+    def execute(self, sql, args=()):
+        if self._engine == "mysql":
+            sql = sql.replace("%", "%%").replace("?", "%s")
+        self._raw.execute(sql, args)
+        return self
+
+    def fetchone(self):
+        return self._raw.fetchone()
+
+    def fetchall(self):
+        return self._raw.fetchall()
+
+    def __iter__(self):
+        return iter(self._raw.fetchall())
+
+
+class Conn:
+    """Engine-neutral connection with the context-manager behaviour the suite relies on.
+
+    SQLite's `with conn` commits but does not close; the suite depends on that for its
+    read helpers, so this wrapper closes explicitly on exit for both engines. Leaving a
+    MySQL connection open per assertion would exhaust the server's connection limit.
+    """
+
+    def __init__(self, engine, readonly=True):
+        self.engine = engine
+        if engine == "mysql":
+            import pymysql
+            self._c = pymysql.connect(cursorclass=pymysql.cursors.DictCursor,
+                                      autocommit=True, connect_timeout=15,
+                                      read_timeout=60, write_timeout=60, **MYSQL)
+        else:
+            uri = f"file:{DB}?mode=ro" if readonly else DB
+            self._c = sqlite3.connect(uri, uri=readonly, timeout=15,
+                                      isolation_level=None if not readonly else "")
+            self._c.row_factory = sqlite3.Row
+            if not readonly:
+                self._c.execute("PRAGMA busy_timeout=20000")
+
+    def execute(self, sql, args=()):
+        return Cursor(self, self._c.cursor(), self.engine).execute(sql, args)
+
+    def commit(self):
+        self._c.commit()
+
+    def close(self):
+        self._c.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+        return False
+
+
 def db():
-    conn = sqlite3.connect(f"file:{DB}?mode=ro", uri=True, timeout=15)
-    conn.row_factory = sqlite3.Row
-    return conn
+    return Conn(ENGINE, readonly=True)
 
 
 def rows(sql, args=()):
     with db() as conn:
-        return [dict(r) for r in conn.execute(sql, args)]
+        return [dict(r) for r in conn.execute(sql, args).fetchall()]
 
 
 def scalar(sql, args=()):
     with db() as conn:
-        cur = conn.execute(sql, args)
-        row = cur.fetchone()
-        return row[0] if row else None
+        row = conn.execute(sql, args).fetchone()
+        if row is None:
+            return None
+        return list(row.values())[0] if isinstance(row, dict) else row[0]
+
+
+def sqlite_only(reason):
+    """Skip a check that is inherently SQLite-specific, loudly and with a reason.
+
+    A skipped check is reported as NOTRUN, never as passed. The engine-neutral equivalent
+    is asserted separately where one exists.
+    """
+    if ENGINE != "sqlite":
+        raise NotRun(f"{reason} (engine={ENGINE})")
+
+
+class NotRun(Exception):
+    pass
+
+
+def integrity_ok():
+    """Engine-appropriate integrity assertion.
+
+    SQLite has PRAGMA integrity_check. MySQL/MariaDB have CHECK TABLE, which reports
+    'OK' per table; anything else is a failure. Both are real engine checks, not a
+    substitute invented by the harness.
+    """
+    if ENGINE == "sqlite":
+        return scalar("PRAGMA integrity_check") == "ok"
+    with db() as conn:
+        tables = [list(r.values())[0] for r in conn.execute("SHOW TABLES").fetchall()]
+        for t in tables:
+            res = conn.execute(f"CHECK TABLE `{t}`").fetchall()
+            for r in res:
+                if str(r.get("Msg_type", "")).lower() == "error":
+                    return False
+                if str(r.get("Msg_text", "")).lower() not in ("ok", "table is already up to date"):
+                    return False
+    return True
 
 
 def decoded(row):
@@ -177,7 +298,9 @@ def flush(wait=1.2, timeout=45):
         time.sleep(0.25)
         try:
             current = scalar("SELECT COUNT(*) FROM chr_event")
-        except sqlite3.Error:
+        except Exception:
+            # The engine may be momentarily unavailable (fault injection, restart, a
+            # MySQL connection limit). Keep polling rather than aborting the drain wait.
             continue
         if current == last:
             stable += 1
@@ -1054,9 +1177,11 @@ def t20():
     flush()
     submitted = scalar("SELECT COUNT(*) FROM chr_event")
     check(submitted > 0, "expected records")
-    wal = os.path.join(SERVER, "plugins", "Chronicle", "chronicle.db-wal")
-    # A checkpointed, closed database must still contain every record.
-    check(os.path.exists(DB), "database file must exist")
+    # A checkpointed, closed database must still contain every record. The file-existence
+    # check is SQLite-specific; on a server engine the equivalent durability assertion is
+    # that a fresh connection still sees every row, which follows below.
+    if ENGINE == "sqlite":
+        check(os.path.exists(DB), "database file must exist")
     eq(scalar("SELECT COUNT(*) FROM chr_event"), submitted,
        "record count must be stable after the writer drains")
 
@@ -1325,8 +1450,8 @@ def t28():
           "the applier never reached a RUNNING state with durable journal records")
 
     with db() as conn:
-        integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
-    eq(integrity, "ok", "the database must survive a hard kill without corruption")
+        integrity = integrity_ok()
+    eq(integrity, True, "the database must survive a hard kill without corruption")
     ops_after = scalar("SELECT COUNT(*) FROM chr_operation")
     check(ops_after > ops_before, "the operation must be journaled before any block is applied")
     unfinished = rows("SELECT * FROM chr_operation WHERE state IN ('RUNNING','PENDING')")
@@ -1548,6 +1673,11 @@ def main():
     print(f"Chronicle real-server suite: {len(selected)} tests")
     print(f"server={SERVER}")
     print(f"bot={BOT_URL}")
+    if ENGINE == "mysql":
+        print(f"database=mysql://{MYSQL['user']}@{MYSQL['host']}:{MYSQL['port']}"
+              f"/{MYSQL['database']}")
+    else:
+        print(f"database=sqlite:{DB}")
     print("-" * 72)
     started = time.time()
     for name, fn in selected:
@@ -1556,6 +1686,10 @@ def main():
             ensure_ready()
             fn()
             status, detail = "PASSED", ""
+        except NotRun as e:
+            # A check that cannot apply to this engine is reported as NOTRUN, never as
+            # passed. Conflating the two is how a suite claims coverage it does not have.
+            status, detail = "NOTRUN", str(e)
         except Failure as e:
             status, detail = "FAILED", str(e)
         except Exception as e:
@@ -1563,13 +1697,16 @@ def main():
         elapsed = (time.time() - t0) * 1000
         RESULTS.append({"test": name, "status": status, "detail": detail,
                         "ms": round(elapsed, 1)})
-        mark = "PASS" if status == "PASSED" else "FAIL"
+        mark = {"PASSED": "PASS", "NOTRUN": "NOTRUN"}.get(status, "FAIL")
         print(f"[{mark}] {name} ({elapsed:.0f}ms)")
         if detail:
             print(f"       {detail}")
     print("-" * 72)
     passed = sum(1 for r in RESULTS if r["status"] == "PASSED")
-    print(f"{passed}/{len(RESULTS)} passed in {time.time() - started:.1f}s")
+    notrun = sum(1 for r in RESULTS if r["status"] == "NOTRUN")
+    failed = sum(1 for r in RESULTS if r["status"] == "FAILED")
+    print(f"{passed}/{len(RESULTS)} passed, {failed} failed, {notrun} not run"
+          f" in {time.time() - started:.1f}s (engine={ENGINE})")
     out = os.path.join(ROOT, "build", "test-results.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     # Merge with previous runs. T28 kills the server and T29 must run after a
@@ -1608,14 +1745,19 @@ def main():
         r["recorded_at"] = stamp
         merged[r["test"]] = r
     with open(out, "w", encoding="utf-8") as fh:
-        json.dump({"environment": {"server": "Paper 1.21-99", "api": "1.21-R0.1-SNAPSHOT",
+        db_desc = ("SQLite WAL" if ENGINE == "sqlite" else
+                   f"MySQL protocol {MYSQL['host']}:{MYSQL['port']}/{MYSQL['database']}")
+        json.dump({"environment": {"server": "Paper 1.21 (build recorded in CI evidence)",
+                                   "api": "1.21-R0.1-SNAPSHOT",
                                    "client": "mineflayer (real protocol client)",
-                                   "database": "SQLite WAL",
+                                   "database": db_desc,
+                                   "engine": ENGINE,
                                    "jar_path": jar,
                                    "jar_sha256": digest},
                    "results": [merged[k] for k in sorted(merged)]}, fh, indent=2)
     print(f"results written to {out} ({len(merged)} total recorded)")
-    return 0 if passed == len(RESULTS) else 1
+    # NOTRUN does not fail the run, but it is never counted as a pass either.
+    return 0 if failed == 0 else 1
 
 
 
@@ -1979,7 +2121,7 @@ def t38():
     coords = {(f["x"], f["y"], f["z"]) for f in found}
     eq(len(coords), expected, "each coordinate recorded exactly once")
     with db() as conn:
-        eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
+        eq(integrity_ok(), True,
            "database integrity after shutdown under load")
     spill = os.path.join(SERVER, "plugins", "Chronicle", "overflow.spill")
     spill_size = os.path.getsize(spill) if os.path.exists(spill) else 0
@@ -2164,11 +2306,64 @@ def ensure_ready():
             return
 
 
+def block_writes(conn):
+    """Hold the engine's write path so the pipeline's commits cannot complete.
+
+    SQLite: BEGIN EXCLUSIVE takes the WAL write lock; readers keep working.
+    MySQL/MariaDB: a locking read of the newest seq takes an InnoDB next-key lock on the
+    supremum gap. Sequence numbers increase monotonically, so every subsequent insert
+    lands in that gap and blocks, while plain MVCC readers are unaffected -- the same
+    observable contract as the SQLite case, which is what the test asserts.
+
+    LOCK TABLES is deliberately NOT used: it would also block reads and would force the
+    plugin's statements on other tables to fail with a lock error, which is a different
+    fault from the one under test.
+    """
+    if ENGINE == "sqlite":
+        conn.execute("BEGIN EXCLUSIVE")
+    else:
+        conn.execute("SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        conn.execute("START TRANSACTION")
+        conn.execute(f"SELECT seq FROM {PREFIX}event ORDER BY seq DESC LIMIT 1 FOR UPDATE")
+
+
+def unblock_writes(conn):
+    conn.execute("ROLLBACK")
+
+
+def inject_fault(conn):
+    """Make every chr_event INSERT fail with a real engine error.
+
+    SQLite uses RAISE(ABORT); MySQL/MariaDB use SIGNAL SQLSTATE. Both are genuine
+    engine-level rejections on the real insert path, not a simulated exception in the
+    harness, so the pipeline's retry/spill behaviour is exercised identically.
+    """
+    if ENGINE == "sqlite":
+        conn.execute("CREATE TRIGGER chr_fault_inject BEFORE INSERT ON chr_event"
+                     " BEGIN SELECT RAISE(ABORT, 'chronicle fault injection'); END")
+    else:
+        conn.execute(f"CREATE TRIGGER chr_fault_inject BEFORE INSERT ON {PREFIX}event"
+                     " FOR EACH ROW SIGNAL SQLSTATE '45000'"
+                     " SET MESSAGE_TEXT = 'chronicle fault injection'")
+
+
+def clear_fault(conn):
+    if ENGINE == "sqlite":
+        conn.execute("DROP TRIGGER IF EXISTS chr_fault_inject")
+    else:
+        conn.execute("DROP TRIGGER IF EXISTS chr_fault_inject")
+
+
+def trigger_exists_sql():
+    if ENGINE == "sqlite":
+        return "SELECT COUNT(*) FROM sqlite_master WHERE name='chr_fault_inject'"
+    return ("SELECT COUNT(*) FROM information_schema.TRIGGERS"
+            f" WHERE TRIGGER_NAME='chr_fault_inject' AND TRIGGER_SCHEMA='{MYSQL['database']}'")
+
+
 def rw_db(timeout=20000):
     """A read-write connection for fault injection. Never used on an archived original."""
-    conn = sqlite3.connect(DB, timeout=timeout / 1000.0, isolation_level=None)
-    conn.execute(f"PRAGMA busy_timeout={timeout}")
-    return conn
+    return Conn(ENGINE, readonly=False)
 
 
 def wait_for(predicate, timeout, label):
@@ -2232,7 +2427,7 @@ def t39():
 
     lock = rw_db()
     try:
-        lock.execute("BEGIN EXCLUSIVE")      # WAL: writers blocked, readers still work
+        block_writes(lock)                   # writers blocked, readers still work
         got = burst(bx, bz, dx, dy, dz)
         eq(got, expected, "burst size")
         # Each batch costs 3 attempts x 10 s busy_timeout plus 100/200 ms backoff, and
@@ -2266,7 +2461,7 @@ def t39():
               f" {rows_now} < {rows_before}")
     finally:
         try:
-            lock.execute("ROLLBACK")
+            unblock_writes(lock)
         finally:
             lock.close()
 
@@ -2279,7 +2474,7 @@ def t39():
     eq({f["after_name"] for f in found}, {"minecraft:smooth_quartz"},
        "replayed records must keep their material")
     with db() as conn:
-        eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
+        eq(integrity_ok(), True,
            "integrity after spill replay")
     after = perf_counters() or {}
     check(after.get("replayed", 0) >= expected,
@@ -2306,8 +2501,7 @@ def t40():
 
     fault = rw_db()
     try:
-        fault.execute("CREATE TRIGGER chr_fault_inject BEFORE INSERT ON chr_event"
-                      " BEGIN SELECT RAISE(ABORT, 'chronicle fault injection'); END")
+        inject_fault(fault)
         got = burst(bx, bz, dx, dy, dz, material="minecraft:polished_andesite")
         eq(got, expected, "burst size")
         wait_for(lambda: (perf_counters() or {}).get("spilled", 0)
@@ -2325,7 +2519,7 @@ def t40():
               "the underlying SQLException must be logged, not swallowed")
     finally:
         try:
-            fault.execute("DROP TRIGGER IF EXISTS chr_fault_inject")
+            clear_fault(fault)
         finally:
             fault.close()
 
@@ -2335,7 +2529,7 @@ def t40():
     eq({f["after_name"] for f in found}, {"minecraft:polished_andesite"},
        "replayed records must keep their material")
     with db() as conn:
-        eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
+        eq(integrity_ok(), True,
            "integrity after worker-exception replay")
     after = perf_counters() or {}
     check(after.get("replayed", 0) >= expected,
@@ -2343,7 +2537,7 @@ def t40():
     eq(after.get("dropped", 0), 0, "no loss across the whole episode")
     # Capture must be healthy again, with no leftover fault.
     with db() as conn:
-        eq(conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE name='chr_fault_inject'")
+        eq(conn.execute(trigger_exists_sql())
            .fetchone()[0], 0, "the injected fault must be gone")
 
 
@@ -2370,8 +2564,7 @@ def t41():
     os.symlink("/dev/full", SPILL)
     fault = rw_db()
     try:
-        fault.execute("CREATE TRIGGER chr_fault_inject BEFORE INSERT ON chr_event"
-                      " BEGIN SELECT RAISE(ABORT, 'chronicle fault injection'); END")
+        inject_fault(fault)
         got = burst(bx, bz, dx, dy, dz, material="minecraft:cut_copper")
         eq(got, expected, "burst size")
         wait_for(lambda: (perf_counters() or {}).get("dropped", 0)
@@ -2398,7 +2591,7 @@ def t41():
         check(perf_counters() is not None, "perf must still report while degraded")
     finally:
         try:
-            fault.execute("DROP TRIGGER IF EXISTS chr_fault_inject")
+            clear_fault(fault)
         finally:
             fault.close()
         if os.path.islink(SPILL):
@@ -2421,7 +2614,7 @@ def t41():
                  " AND cause='place'", (tx, FLOOR_Y + 1, tz)) >= 1,
           "the post-recovery placement must be logged")
     with db() as conn:
-        eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
+        eq(integrity_ok(), True,
            "integrity after a disk-full episode")
 
 
@@ -2454,8 +2647,7 @@ def t42():
 
     fault = rw_db()
     try:
-        fault.execute("CREATE TRIGGER chr_fault_inject BEFORE INSERT ON chr_event"
-                      " BEGIN SELECT RAISE(ABORT, 'chronicle fault injection'); END")
+        inject_fault(fault)
         burst(bx, bz, dx, dy, dz, material="minecraft:oxidized_copper")
 
         def accounted():
@@ -2467,7 +2659,7 @@ def t42():
         wait_for(accounted, 300, "the burst to spill")
     finally:
         try:
-            fault.execute("DROP TRIGGER IF EXISTS chr_fault_inject")
+            clear_fault(fault)
         finally:
             fault.close()
 
@@ -2506,7 +2698,7 @@ def t42():
           "the counter must not have been re-seeded backwards")
     eq(dup_seqs(), 0, "no sequence number may be issued twice across a spill/replay restart")
     with db() as conn:
-        eq(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok",
+        eq(integrity_ok(), True,
            "integrity after the replay episode")
 
 # ---------------------------------------------------------------- FAWE integration
