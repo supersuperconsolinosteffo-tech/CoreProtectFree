@@ -2,6 +2,12 @@
 
 ## 1.1.0 — current
 
+Released as [`v1.1.0`](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/releases/tag/v1.1.0).
+Jar `Chronicle-1.1.0.jar`, 13,205,927 bytes, sha256
+`f2267af7d2b1c102460a4dc93da5e947298125b4e65f69c3f78c0b059ae20e3e` — byte-identical to the
+artifact the CI real-server suite passed 39/39 against. Builds are reproducible
+(`project.build.outputTimestamp`), so the checksum ties to the tested commit.
+
 Performance release. **Schema v4** — indexes only; no table, column or row is altered, and
 a 1.0.1 database is migrated automatically on first start. Every existing record stays
 byte-identical, queryable and reversible.

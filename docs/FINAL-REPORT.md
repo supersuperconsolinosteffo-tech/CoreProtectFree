@@ -3,6 +3,10 @@
 **Repository:** `supersuperconsolinosteffo-tech/CoreProtectFree`
 **Branch:** `arena/173607db-coreprotectfree`
 **Baseline:** `v1.0.1` (`262a915d573cfb4804e984f54d1f205f1024afaf`)
+**Released:** [`v1.1.0`](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/releases/tag/v1.1.0)
+at commit `ed97fc1c6f6a57a6942b9198cdf13d7db6dde509`, jar sha256
+`f2267af7d2b1c102460a4dc93da5e947298125b4e65f69c3f78c0b059ae20e3e` — **identical to the jar
+CI passed 39/39 real-server tests on** (see §9).
 **Date:** 2026-11-30
 
 The previous cycle's report is preserved unchanged at
@@ -246,11 +250,35 @@ database that is not redistributable. Those three run locally and are part of th
 when the pinned build is not in the current STABLE channel, which is what happened — the
 suite passed on 130 anyway, so the evidence covers both.)
 
-**The release artifact is the CI-tested artifact.** `project.build.outputTimestamp` is now
-set, so archive entries no longer carry the build time and the same sources produce the
-same bytes. The Maven jar CI ran 39/39 against is
-`f2267af7d2b1c102460a4dc93da5e947298125b4e65f69c3f78c0b059ae20e3e`; the published release
-asset is compared against it below.
+### Release integrity — the published jar *is* the tested jar
+
+`project.build.outputTimestamp` is now set, so archive entries no longer carry the build
+time and the same sources produce the same bytes. That makes the strongest available claim
+possible, and it was checked rather than assumed:
+
+| | SHA-256 |
+|---|---|
+| Maven jar CI ran **39/39** integration tests against | `f2267af7d2b1c102460a4dc93da5e947298125b4e65f69c3f78c0b059ae20e3e` |
+| **Published `v1.1.0` release asset** | `f2267af7d2b1c102460a4dc93da5e947298125b4e65f69c3f78c0b059ae20e3e` |
+
+**They are identical.** The artifact users download is byte-for-byte the artifact the
+real-server suite passed on.
+
+- Tag `v1.1.0` → commit `ed97fc1c6f6a57a6942b9198cdf13d7db6dde509`
+- Release workflow run [46598920275](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/actions/runs/46598920275) — success
+- Asset `Chronicle-1.1.0.jar`, **13,205,927 bytes**, plus `.sha256` and `RELEASE-NOTES.md`
+- The tag differs from the integration-tested commit `dbd0d72` only in `docs/` and
+  `ci-reports/` — no source file changed, which is why the hashes match.
+
+Verify a download:
+
+```sh
+sha256sum -c Chronicle-1.1.0.jar.sha256
+```
+
+**Earlier releases were not touched.** `v1.0.0` (`bba1df8`, 13,181,950 B) and `v1.0.1`
+(`262a915`, 13,182,927 B) keep their original tags, commits and assets; `v1.0.1` is marked
+superseded in the changelog, not rewritten.
 
 **A process failure worth recording.** Seven cycle-2 commits were written and believed
 pushed, but GitHub's pre-receive hook had rejected every one: `git add -A` had tracked
