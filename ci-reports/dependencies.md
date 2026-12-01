@@ -1,11 +1,11 @@
 # Dependency evidence
 
-Run: 46661845449  Commit: a2fd062c863df03a2e54ba5c43ccb5471fa99eef
+Run: 46663261334  Commit: 331d5d4504f67a95112c9a610894855c2f186afc
 
 ## Resolved compile/runtime tree
 
 ```
-dev.chronicle:chronicle:jar:1.1.1
+dev.chronicle:chronicle:jar:1.2.0
 +- io.papermc.paper:paper-api:jar:1.21-R0.1-SNAPSHOT:provided
 |  +- com.mojang:brigadier:jar:1.2.9:provided
 |  +- com.google.guava:guava:jar:32.1.2-jre:provided
