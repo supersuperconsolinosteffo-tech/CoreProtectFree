@@ -5,64 +5,64 @@
     "client": "mineflayer (real protocol client)",
     "database": "SQLite WAL",
     "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle-1.1.1.jar",
-    "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42"
+    "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20"
   },
   "results": [
     {
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 13716.7,
-      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
-      "recorded_at": "2026-12-01T13:35:04Z"
+      "ms": 11634.5,
+      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
+      "recorded_at": "2026-12-01T13:54:15Z"
     },
     {
       "test": "T43-fawe-capture-basic",
-      "status": "FAILED",
-      "detail": "one record per block in the 4x2x4 FAWE selection: expected 32, got 0",
-      "ms": 18686.3,
-      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
-      "recorded_at": "2026-12-01T13:36:44Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 21126.2,
+      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
+      "recorded_at": "2026-12-01T13:54:15Z"
     },
     {
       "test": "T44-fawe-large-cuboid",
       "status": "FAILED",
-      "detail": "every block of the multi-chunk cuboid must be captured: expected 768, got 0",
-      "ms": 15415.9,
-      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
-      "recorded_at": "2026-12-01T13:36:44Z"
+      "detail": "the edit must span multiple chunks, saw 1",
+      "ms": 20691.5,
+      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
+      "recorded_at": "2026-12-01T13:54:48Z"
     },
     {
       "test": "T45-fawe-replace",
-      "status": "FAILED",
-      "detail": "only the 63 stone blocks match the mask, not the gold control: expected 63, got 0",
-      "ms": 16999.3,
-      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
-      "recorded_at": "2026-12-01T13:36:44Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 24435.3,
+      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
+      "recorded_at": "2026-12-01T13:54:15Z"
     },
     {
       "test": "T46-fawe-multiplayer-attribution",
-      "status": "FAILED",
-      "detail": "two 4x1x4 edits produce exactly 32 records: expected 32, got 0",
-      "ms": 22813.3,
-      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
-      "recorded_at": "2026-12-01T13:36:44Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 24695.6,
+      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
+      "recorded_at": "2026-12-01T13:54:15Z"
     },
     {
       "test": "T47-fawe-no-double-logging",
       "status": "FAILED",
-      "detail": "exactly one record per block: expected 16, got 0",
-      "ms": 12881.4,
-      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
-      "recorded_at": "2026-12-01T13:36:44Z"
+      "detail": "status must report the FAWE integration: '[Chronicle] Chronicle 1.1.1 backend=sqlite server=server-1\\n[Chronicle] submitted=2616 written=2616 queue=0 overflow=0 dropped=0 spilled=0 replayed=0\\n[Chronicle] rate=1.09/s lastBatch=0.41ms mspt=0.68 heap=871/2048MB\\n[Chronicle] filtered=0 failedBatches=0 pool=1\\n[Chronicle]   block: 2614\\n[Chronicle]   session: 2\\n[Chronicle] running operations=0 active inspectors=0'",
+      "ms": 12422.9,
+      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
+      "recorded_at": "2026-12-01T13:54:48Z"
     },
     {
       "test": "T48-fawe-container-safety",
-      "status": "FAILED",
-      "detail": "the single overwritten chest must be captured: expected 1, got 0",
-      "ms": 13264.1,
-      "jar_sha256": "91229676ae7747e955c9070c9ecbe95cf8be09536bec424540b048d065241f42",
-      "recorded_at": "2026-12-01T13:36:44Z"
+      "status": "PASSED",
+      "detail": "",
+      "ms": 41582.1,
+      "jar_sha256": "af84a287ca4291637829fd591de60c9eafc52e8c87f6de990d45cdc759044e20",
+      "recorded_at": "2026-12-01T13:54:15Z"
     }
   ]
 }
