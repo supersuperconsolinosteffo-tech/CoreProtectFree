@@ -48,7 +48,8 @@ def main():
             new dev.chronicle.metrics.LatencyHistogram();
     private final AtomicLong peakQueueDepth = new AtomicLong();
     private final AtomicLong batches = new AtomicLong();
-    private final AtomicLong enqueueNanos = new AtomicLong();""")
+    private final AtomicLong enqueueNanos = new AtomicLong();
+    private final AtomicLong enqueueSamples = new AtomicLong();""")
     patch(p, """        event.seal();
         submitted.incrementAndGet();
         if (queue.offer(event)) {
@@ -57,6 +58,7 @@ def main():
           """        long t0 = System.nanoTime();
         event.seal();
         enqueueNanos.addAndGet(System.nanoTime() - t0);
+        enqueueSamples.incrementAndGet();
         submitted.incrementAndGet();
         if (queue.offer(event)) {
             int depth = queue.size();
@@ -109,8 +111,12 @@ def main():
     }
 
     public double enqueueMicros() {
-        long n = submitted.get();
+        long n = enqueueSamples.get();
         return n == 0 ? 0.0 : enqueueNanos.get() / (double) n / 1000.0;
+    }
+
+    public long enqueueSampleCount() {
+        return enqueueSamples.get();
     }
 
     public void resetLatencyMetrics() {
@@ -119,6 +125,7 @@ def main():
         peakQueueDepth.set(0);
         batches.set(0);
         enqueueNanos.set(0);
+        enqueueSamples.set(0);
     }
 
     public double lastBatchMillis() {""")

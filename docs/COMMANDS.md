@@ -158,7 +158,7 @@ Prints one JSON object with the pipeline's exact counters, for scripts and bench
 /chronicle perf
 {"submitted":462691,"written":462691,"dropped":0,"spilled":0,"replayed":0,
  "failed_batches":0,"queue_depth":0,"queue_peak":18200,"overflow_depth":0,
- "batches":503,"enqueue_us":0.117,
+ "batches":503,"enqueue_us":0.351,"enqueue_samples":154046,
  "batch_ms":{"count":503,"mean":8.01,"p50":7.34,"p95":24.642,"p99":31.457,"max":40.977},
  "persist_ms":{"count":503,"mean":144.171,"p50":92.275,"p95":419.43,"p99":486.539,"max":539.0},
  "alloc":{"supported":true,"capture_bytes":461517544,"writer_bytes":81282352,
@@ -169,13 +169,23 @@ Prints one JSON object with the pipeline's exact counters, for scripts and bench
 | Field | Meaning |
 |---|---|
 | `queue_depth` / `queue_peak` | Current and highest observed queue depth. The peak survives the drain, so saturation is visible after the fact. |
-| `enqueue_us` | Mean producer-side `seal()` + `offer()` cost per event, in microseconds. This is the work that competes with the tick loop. |
+| `enqueue_us` | Mean producer-side `seal()` + `offer()` cost per event, in microseconds, **over the current window**. This is the work that competes with the tick loop. |
+| `enqueue_samples` | Events in that window. The denominator for `enqueue_us`; it is cleared by `perf reset`, unlike the lifetime `submitted`. |
 | `batch_ms` | Batch commit latency percentiles. |
 | `persist_ms` | Capture-to-commit latency, **including queue wait** — what a user perceives as "how long until my action is queryable". |
 | `alloc` | Exact per-thread allocated bytes from the JVM's thread-allocation counter, not JFR sampling. `supported:false` on a JVM without the extension. |
 | `dropped` / `spilled` / `failed_batches` | Loss and failure accounting. Non-zero `dropped` means records were lost and is always logged. |
 
-`perf reset` clears the latency windows, the peak queue depth and the allocation baseline.
+`perf reset` clears the latency windows, the peak queue depth, the allocation baseline
+and `enqueue_samples`. It does **not** clear `submitted`, `written`, `dropped`, `spilled`
+or `replayed`: those are lifetime counters and the durability invariant
+`submitted = written + queued + spilled + dropped` is checked against them.
+
+Because `enqueue_us` and `alloc` are windowed while `submitted`/`written` are lifetime,
+**do not divide one by the other**. To get bytes/event for a window, snapshot `written`
+at the reset and divide by the delta. Doing otherwise understates the result by the
+number of windows already measured — the defect documented in
+[METRIC-CORRECTION.md](../benchmarks/cycle2/METRIC-CORRECTION.md).
 It never touches queued or stored records.
 
 Percentiles come from a preallocated lock-free histogram (~3% bucket error) and are

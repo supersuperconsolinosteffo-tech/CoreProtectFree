@@ -254,6 +254,26 @@ def server_state_is(x, y, z, state):
     return "players online" in out
 
 
+def wait_server_block(x, y, z, state, timeout=12.0):
+    """Poll the server until the block matches `state`; True on match, False on timeout.
+
+    This, not `world_block`, is the oracle for a world-state assertion. The client only
+    receives chunks near its own position, so a block it has never been near reads None
+    indefinitely — `forceload` keeps the *server* chunk loaded, not the client's copy.
+    A block the client saw earlier reads stale until the update packet arrives, and
+    `world_block` returns a stale non-None value immediately because it only polls for
+    None. Both failure modes appeared in T30: 'expected air, got oak_door' on a warm
+    cache, and 'expected oak_door, got None' on a cold one.
+    """
+    deadline = time.time() + timeout
+    while True:
+        if server_state_is(x, y, z, state):
+            return True
+        if time.time() >= deadline:
+            return False
+        time.sleep(0.4)
+
+
 def blockstate(x, y, z):
     """Full block state from the bot, e.g. minecraft:oak_stairs[facing=east,...]."""
     r = bot("blockstate", x=x, y=y, z=z)
@@ -732,14 +752,16 @@ def t12():
     dx, dy, dz = ARENA_X + 22, FLOOR_Y + 1, ARENA_Z + 16
     setblock(dx, dy, dz, "minecraft:oak_door[half=lower,facing=east]")
     setblock(dx, dy + 1, dz, "minecraft:oak_door[half=upper,facing=east]")
-    time.sleep(0.4)
-    eq(world_block(dx, dy + 1, dz), "oak_door", "upper half present")
+    check(wait_server_block(dx, dy + 1, dz, "minecraft:oak_door[half=upper]"),
+          "upper half present")
     before = max_seq()
+    approach(dx, dy, dz)
     r = dig(dx, dy, dz)
     check(r.get("ok"), f"door dig failed: {r}")
     flush()
-    eq(world_block(dx, dy, dz), "air", "lower half removed")
-    eq(world_block(dx, dy + 1, dz), "air", "upper half must also be removed")
+    check(wait_server_block(dx, dy, dz, "minecraft:air"), "lower half removed")
+    check(wait_server_block(dx, dy + 1, dz, "minecraft:air"),
+          "upper half must also be removed")
     found = events("e.seq > ? AND e.category = 0 AND e.x = ? AND e.z = ?",
                    (before, dx, dz))
     check(found, "door break must be recorded")
@@ -1455,16 +1477,19 @@ def t30():
     setblock(dx, dy + 1, dz, "minecraft:air")
     setblock(dx, dy, dz, "minecraft:oak_door[half=lower,facing=east]")
     setblock(dx, dy + 1, dz, "minecraft:oak_door[half=upper,facing=east]")
-    time.sleep(0.5)
-    eq(world_block(dx, dy + 1, dz), "oak_door", "upper half must exist before the break")
+    # The server is the oracle here, not the client cache: this fixture is at the far
+    # corner of the arena and the bot has not been teleported there yet, so its chunk
+    # may never have been sent to the client at all.
+    check(wait_server_block(dx, dy + 1, dz, "minecraft:oak_door[half=upper]"),
+          "upper half must exist before the break")
 
     before = max_seq()
     approach(dx, dy, dz)
     r = dig(dx, dy, dz)
     check(r.get("ok"), f"door dig failed: {r}")
     flush()
-    eq(world_block(dx, dy, dz), "air", "lower half removed")
-    eq(world_block(dx, dy + 1, dz), "air", "upper half removed")
+    check(wait_server_block(dx, dy, dz, "minecraft:air"), "lower half removed")
+    check(wait_server_block(dx, dy + 1, dz, "minecraft:air"), "upper half removed")
 
     logged = events("e.seq > ? AND e.category = 0 AND e.x = ? AND e.z = ?",
                     (before, dx, dz))

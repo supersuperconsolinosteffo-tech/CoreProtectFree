@@ -79,6 +79,11 @@ public final class LoggingPipeline implements AutoCloseable {
     private final AtomicLong peakQueueDepth = new AtomicLong();
     private final AtomicLong batches = new AtomicLong();
     private final AtomicLong enqueueNanos = new AtomicLong();
+    // Denominator for enqueueNanos. It must be reset together with it: `submitted` is a
+    // lifetime counter (the durability invariant needs it), so dividing a since-reset
+    // numerator by a lifetime denominator understates the mean by the number of windows
+    // already measured. See resetLatencyMetrics().
+    private final AtomicLong enqueueSamples = new AtomicLong();
 
     public LoggingPipeline(Logger log, EventStore store, File spillFile, int capacity,
                            int batchSize, long flushIntervalMs, SaturationPolicy policy,
@@ -120,6 +125,7 @@ public final class LoggingPipeline implements AutoCloseable {
         long t0 = System.nanoTime();
         event.seal();
         enqueueNanos.addAndGet(System.nanoTime() - t0);
+        enqueueSamples.incrementAndGet();
         submitted.incrementAndGet();
         if (queue.offer(event)) {
             int depth = queue.size();
@@ -429,10 +435,23 @@ public final class LoggingPipeline implements AutoCloseable {
         return batches.get();
     }
 
-    /** Mean producer-side seal+offer cost in microseconds. */
+    /**
+     * Mean producer-side seal+offer cost in microseconds, over the current window.
+     *
+     * <p>The denominator is {@link #enqueueSamples}, not {@code submitted}. Both the
+     * numerator and that denominator are cleared by {@link #resetLatencyMetrics()}, so
+     * the mean always describes the same set of events. Using the lifetime
+     * {@code submitted} here divided a since-reset numerator by an ever-growing count,
+     * which understated the cost by the number of windows already measured.</p>
+     */
     public double enqueueMicros() {
-        long n = submitted.get();
+        long n = enqueueSamples.get();
         return n == 0 ? 0.0 : enqueueNanos.get() / (double) n / 1000.0;
+    }
+
+    /** Number of events in the current producer-timing window. */
+    public long enqueueSampleCount() {
+        return enqueueSamples.get();
     }
 
     /** Clears latency/peak counters. Diagnostic only; never touches queued records. */
@@ -442,6 +461,7 @@ public final class LoggingPipeline implements AutoCloseable {
         peakQueueDepth.set(0);
         batches.set(0);
         enqueueNanos.set(0);
+        enqueueSamples.set(0);
     }
 
     public double lastBatchMillis() {

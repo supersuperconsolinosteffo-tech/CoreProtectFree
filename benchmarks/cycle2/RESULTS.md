@@ -8,13 +8,13 @@ output is in `raw/`; the workload and environment are in `../METHODOLOGY.md` and
 
 | Metric (median of 3) | 1.0.1 | 1.1.0 | Change |
 |---|---|---|---|
-| Bytes allocated / event | 2,508.60 | 1,771.50 | **−29.4%** |
-| — capture thread | 2,124.80 | 1,504.40 | **−29.2%** |
-| — writer thread | 383.80 | 267.10 | **−30.4%** |
+| Bytes allocated / event | 5,015.15 | 3,542.46 | **−29.4%** |
+| — capture thread | 4,247.83 | 3,008.36 | **−29.2%** |
+| — writer thread | 767.32 | 534.10 | **−30.4%** |
 | Marginal disk bytes / row | 354.17 | 254.64 | **−28.1%** |
 | Whole-process CPU ms / 1000 events | 67.63 | 64.52 | **−4.6%** |
 | Throughput events/s | 9,565.40 | 9,614.90 | **+0.5%** |
-| **Producer cost / event (seal + enqueue)** | **0.513 µs** | **0.117 µs** | **−77.2%** |
+| **Producer cost / event (seal + enqueue)** | **1.811 µs** | **0.494 µs** | **−72.7%** |
 | Event table bytes (~463k rows) | 92,729,344 | 44,085,248 | **−52.5%** |
 | Actor lookup, newest 200 | 612.082 ms | 0.486 ms | **1,259× faster** |
 
@@ -27,7 +27,7 @@ WorldEdit applying 153,600 blocks and Paper's own block, lighting and chunk work
 the baseline JFR profile found Chronicle frames in only **4.21%** of execution samples.
 
 The CPU claim that *is* supported is the producer-side one: the work Chronicle performs
-on the server thread per captured event fell **77.2%**, measured by a timer around
+on the server thread per captured event fell **72.7%**, measured by a timer around
 `seal()` + `offer()`. That is the part that competes with the tick loop.
 
 **No claim is made that Chronicle is faster than CoreProtect.** See the comparison below.
@@ -107,14 +107,23 @@ figure is Chronicle-only.
 
 | Metric | rep 1 | rep 2 | rep 3 |
 |---|---|---|---|
-| alloc B/event — 1.0.1 | 6,301.2 | 2,508.6 | 1,663.6 |
-| alloc B/event — 1.1.0 | 4,918.5 | 1,771.5 | 1,172.4 |
+| alloc B/event — 1.0.1 | 6,301.2 | 5,015.2 | 5,000.5 |
+| alloc B/event — 1.1.0 | 4,918.5 | 3,542.5 | 3,521.3 |
+| producer µs/event — 1.0.1 | 2.460 | 1.811 | 1.542 |
+| producer µs/event — 1.1.0 | 1.520 | 0.494 | 0.351 |
 | disk B/row — 1.0.1 | 354.17 | 357.03 | 353.56 |
 | disk B/row — 1.1.0 | 251.24 | 254.64 | 255.51 |
 
-Allocation falls across repetitions in **both** builds as the JIT warms and caches fill.
-The reduction holds at every repetition (−22%, −29%, −30%), so it is not a warm-up
-artefact. Rep 1 is a JIT outlier in both builds and the median is reported.
+Allocation drops from rep 1 to rep 2 as the JIT warms, then is **flat** (5,015 → 5,001
+and 3,543 → 3,521). The reduction holds at every repetition (−22%, −29%, −30%). Rep 1 is
+a JIT outlier in both builds and the median is reported.
+
+> **These are corrected values.** An earlier version of this table showed allocation
+> falling steadily to 1,664 and 1,172 B/event. That fall was an artefact: `perf reset`
+> cleared the allocation numerator but not the cumulative `written` denominator, so
+> reps 2 and 3 were understated by exactly 2× and 3×. The flat rep-2/rep-3 values above
+> are what a warmed JVM actually does. See
+> [METRIC-CORRECTION.md](METRIC-CORRECTION.md).
 
 ## Storage breakdown (~463k rows)
 

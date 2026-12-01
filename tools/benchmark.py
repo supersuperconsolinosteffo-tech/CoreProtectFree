@@ -228,6 +228,12 @@ def run(config, regions, out_dir, base_x=None, tag=None):
         _w0 = _p0 + "-wal"
         bytes_before += os.path.getsize(_w0) if os.path.exists(_w0) else 0
     perf(config, reset=True)
+    # `perf reset` re-zeroes the allocation baselines, but `written` is a lifetime
+    # counter that keeps growing across repetitions. Dividing a since-reset numerator
+    # by it understates bytes/event by the number of repetitions already run (exactly
+    # 2x on rep 2, 3x on rep 3). Snapshot the counter here and divide by the delta.
+    p0 = perf(config) or {}
+    written_before = p0.get("written") or 0
     rss0, cpu0 = proc_sample(pid)
     idle_mspt = mspt()
     result["idle_mspt"] = idle_mspt
@@ -303,7 +309,11 @@ def run(config, regions, out_dir, base_x=None, tag=None):
     p1 = perf(config)
     if p1:
         result["pipeline"] = p1
-        n_ev = p1.get("written") or 0
+        # Window-local event count: allocation is measured since the reset, so its
+        # denominator must cover exactly the same events.
+        n_ev = max(0, (p1.get("written") or 0) - written_before)
+        result["alloc_window_events"] = n_ev
+        result["written_lifetime"] = p1.get("written") or 0
         alloc = p1.get("alloc") or {}
         if alloc.get("supported") and n_ev > 0:
             cap = alloc.get("capture_bytes", -1)

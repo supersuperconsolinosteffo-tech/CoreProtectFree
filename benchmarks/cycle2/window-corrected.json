@@ -1,0 +1,187 @@
+{
+  "recomputed": {
+    "chronicle-inst101": [
+      {
+        "rep": 1,
+        "events": 154587,
+        "written_cumulative": 154587,
+        "rows_logged_independent": 154449,
+        "denominator_cross_check_delta": 138,
+        "inflation_factor": 1.0,
+        "alloc_bytes_per_event": 6301.2,
+        "capture_bytes_per_event": 5529.48,
+        "writer_bytes_per_event": 771.72,
+        "producer_us_per_event": 2.46,
+        "capture_mb": 854.786,
+        "writer_mb": 119.298,
+        "published_alloc_bytes_per_event": 6301.2,
+        "published_producer_us_per_event": 2.46
+      },
+      {
+        "rep": 2,
+        "events": 154711,
+        "written_cumulative": 309298,
+        "rows_logged_independent": 154511,
+        "denominator_cross_check_delta": 200,
+        "inflation_factor": 1.9992,
+        "alloc_bytes_per_event": 5015.15,
+        "capture_bytes_per_event": 4247.83,
+        "writer_bytes_per_event": 767.32,
+        "producer_us_per_event": 1.8113,
+        "capture_mb": 657.186,
+        "writer_mb": 118.713,
+        "published_alloc_bytes_per_event": 2508.6,
+        "published_producer_us_per_event": 0.906
+      },
+      {
+        "rep": 3,
+        "events": 154197,
+        "written_cumulative": 463495,
+        "rows_logged_independent": 153997,
+        "denominator_cross_check_delta": 200,
+        "inflation_factor": 3.0059,
+        "alloc_bytes_per_event": 5000.51,
+        "capture_bytes_per_event": 4244.09,
+        "writer_bytes_per_event": 756.43,
+        "producer_us_per_event": 1.542,
+        "capture_mb": 654.426,
+        "writer_mb": 116.639,
+        "published_alloc_bytes_per_event": 1663.6,
+        "published_producer_us_per_event": 0.513
+      }
+    ],
+    "chronicle-stage2": [
+      {
+        "rep": 1,
+        "events": 154393,
+        "written_cumulative": 154393,
+        "rows_logged_independent": 154282,
+        "denominator_cross_check_delta": 111,
+        "inflation_factor": 1.0,
+        "alloc_bytes_per_event": 4838.62,
+        "capture_bytes_per_event": 4294.02,
+        "writer_bytes_per_event": 544.59,
+        "producer_us_per_event": 1.298,
+        "capture_mb": 662.967,
+        "writer_mb": 84.081,
+        "published_alloc_bytes_per_event": 4838.6,
+        "published_producer_us_per_event": 1.298
+      },
+      {
+        "rep": 2,
+        "events": 154492,
+        "written_cumulative": 308885,
+        "rows_logged_independent": 154317,
+        "denominator_cross_check_delta": 175,
+        "inflation_factor": 1.9994,
+        "alloc_bytes_per_event": 3512.9,
+        "capture_bytes_per_event": 2976.9,
+        "writer_bytes_per_event": 535.99,
+        "producer_us_per_event": 0.5458,
+        "capture_mb": 459.908,
+        "writer_mb": 82.807,
+        "published_alloc_bytes_per_event": 1757.0,
+        "published_producer_us_per_event": 0.273
+      },
+      {
+        "rep": 3,
+        "events": 154089,
+        "written_cumulative": 462974,
+        "rows_logged_independent": 153940,
+        "denominator_cross_check_delta": 149,
+        "inflation_factor": 3.0046,
+        "alloc_bytes_per_event": 3512.27,
+        "capture_bytes_per_event": 2982.65,
+        "writer_bytes_per_event": 529.61,
+        "producer_us_per_event": 0.5078,
+        "capture_mb": 459.594,
+        "writer_mb": 81.607,
+        "published_alloc_bytes_per_event": 1169.0,
+        "published_producer_us_per_event": 0.169
+      }
+    ],
+    "chronicle-v4": [
+      {
+        "rep": 1,
+        "events": 154300,
+        "written_cumulative": 154300,
+        "rows_logged_independent": 154171,
+        "denominator_cross_check_delta": 129,
+        "inflation_factor": 1.0,
+        "alloc_bytes_per_event": 4918.49,
+        "capture_bytes_per_event": 4374.75,
+        "writer_bytes_per_event": 543.74,
+        "producer_us_per_event": 1.52,
+        "capture_mb": 675.023,
+        "writer_mb": 83.9,
+        "published_alloc_bytes_per_event": 4918.5,
+        "published_producer_us_per_event": 1.52
+      },
+      {
+        "rep": 2,
+        "events": 154345,
+        "written_cumulative": 308645,
+        "rows_logged_independent": 154209,
+        "denominator_cross_check_delta": 136,
+        "inflation_factor": 1.9997,
+        "alloc_bytes_per_event": 3542.46,
+        "capture_bytes_per_event": 3008.36,
+        "writer_bytes_per_event": 534.1,
+        "producer_us_per_event": 0.4939,
+        "capture_mb": 464.326,
+        "writer_mb": 82.435,
+        "published_alloc_bytes_per_event": 1771.5,
+        "published_producer_us_per_event": 0.247
+      },
+      {
+        "rep": 3,
+        "events": 154046,
+        "written_cumulative": 462691,
+        "rows_logged_independent": 153895,
+        "denominator_cross_check_delta": 151,
+        "inflation_factor": 3.0036,
+        "alloc_bytes_per_event": 3521.35,
+        "capture_bytes_per_event": 2993.71,
+        "writer_bytes_per_event": 527.65,
+        "producer_us_per_event": 0.3514,
+        "capture_mb": 461.168,
+        "writer_mb": 81.282,
+        "published_alloc_bytes_per_event": 1172.4,
+        "published_producer_us_per_event": 0.117
+      }
+    ]
+  },
+  "summary": {
+    "alloc_bytes_per_event": {
+      "baseline": 5015.15,
+      "optimised": 3542.46,
+      "change_pct": -29.4
+    },
+    "capture_bytes_per_event": {
+      "baseline": 4247.83,
+      "optimised": 3008.36,
+      "change_pct": -29.2
+    },
+    "writer_bytes_per_event": {
+      "baseline": 767.32,
+      "optimised": 534.1,
+      "change_pct": -30.4
+    },
+    "producer_us_per_event": {
+      "baseline": 1.8113,
+      "optimised": 0.4939,
+      "change_pct": -72.7
+    },
+    "capture_mb": {
+      "baseline": 657.186,
+      "optimised": 464.326,
+      "change_pct": -29.3
+    },
+    "writer_mb": {
+      "baseline": 118.713,
+      "optimised": 82.435,
+      "change_pct": -30.6
+    }
+  },
+  "max_denominator_disagreement_pct": 0.13
+}

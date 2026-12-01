@@ -27,10 +27,10 @@ histogram on the write path.
 
 | Metric | 1.0.1 instrumented | Stage 2 | Change |
 |---|---|---|---|
-| **Producer cost per event (seal + enqueue)** | **0.513 µs** | **0.169 µs** | **−67.1%** |
-| **Bytes allocated per event (total)** | **2,508.6** | **1,757.0** | **−30.0%** |
-| — capture thread | 2,124.8 | 1,488.9 | −29.9% |
-| — writer thread | 383.8 | 268.1 | −30.1% |
+| **Producer cost per event (seal + enqueue)** | **1.811 µs** | **0.546 µs** | **−69.9%** |
+| **Bytes allocated per event (total)** | **5,015.2** | **3,512.9** | **−30.0%** |
+| — capture thread | 4,247.8 | 2,982.7 | −29.8% |
+| — writer thread | 767.3 | 536.0 | −30.1% |
 | **Marginal disk bytes per row** | **354.2** | **248.8** | **−29.7%** |
 | Event table bytes (~463k rows) | 92,729,344 | 44,101,632 | **−52.4%** |
 | Whole-process CPU ms / 1000 events | 67.63 | 62.27 | −7.9% (see caveat) |
@@ -40,18 +40,22 @@ Per-repetition values, showing the spread rather than only the median:
 
 | Metric | rep 1 | rep 2 | rep 3 |
 |---|---|---|---|
-| alloc B/event — 1.0.1 | 6,301.2 | 2,508.6 | 1,663.6 |
-| alloc B/event — stage 2 | 4,838.6 | 1,757.0 | 1,169.0 |
+| alloc B/event — 1.0.1 | 6,301.2 | 5,015.2 | 5,000.5 |
+| alloc B/event — stage 2 | 4,838.6 | 3,512.9 | 3,512.3 |
 | disk B/row — 1.0.1 | 354.17 | 357.03 | 353.56 |
 | disk B/row — stage 2 | 248.65 | 251.94 | 248.83 |
 
-Allocation falls across repetitions in **both** builds as the JIT warms and caches fill;
-the reduction is consistent at every repetition (−23%, −30%, −30%), so it is not a
-warm-up artefact. Disk bytes per row are stable to within 1% in both builds.
+Allocation drops from rep 1 to rep 2 as the JIT warms and is then flat; the reduction is
+consistent at every repetition (−22%, −30%, −30%). Disk bytes per row are stable to
+within 1% in both builds.
+
+> **These are corrected values.** The per-event figures originally published here used a
+> since-reset numerator over a lifetime denominator, understating reps 2 and 3 by 2× and
+> 3×. See [METRIC-CORRECTION.md](METRIC-CORRECTION.md).
 
 ## What did and did not improve
 
-**Producer-side CPU cost per event fell 67%** (0.513 → 0.169 µs). This is the honest CPU
+**Producer-side CPU cost per event fell 70%** (1.811 → 0.546 µs). This is the honest CPU
 result: it measures the work Chronicle does on the server thread per captured event,
 which is what competes with the tick loop.
 

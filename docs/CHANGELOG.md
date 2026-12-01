@@ -16,14 +16,19 @@ byte-identical, queryable and reversible.
 
 | Metric | 1.0.1 | 1.1.0 | Change |
 |---|---|---|---|
-| Bytes allocated / event | 2,508.6 | 1,771.5 | **−29.4%** |
+| Bytes allocated / event | 5,015.2 | 3,542.5 | **−29.4%** |
 | Marginal disk bytes / row | 354.2 | 254.6 | **−28.1%** |
-| Producer cost / event | 0.513 µs | 0.117 µs | **−77.2%** |
+| Producer cost / event | 1.811 µs | 0.494 µs | **−72.7%** |
 | Event table bytes (~463k rows) | 92.7 MB | 44.1 MB | **−52.5%** |
 | Actor lookup, newest 200 | 612.082 ms | 0.486 ms | **1,259× faster** |
 
 Whole-process CPU and throughput did **not** improve measurably; Chronicle frames were
 only 4.21% of baseline execution samples. No overall-server speedup is claimed.
+
+These per-event figures are **corrected**: `perf reset` cleared the numerators but not the
+lifetime denominators, understating repetitions 2 and 3 by 2× and 3×. The allocation
+reduction is unchanged; the producer reduction is −72.7%, not the −77.2% first published.
+See [METRIC-CORRECTION.md](../benchmarks/cycle2/METRIC-CORRECTION.md).
 
 ### Changed
 

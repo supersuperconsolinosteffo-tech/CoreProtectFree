@@ -11,9 +11,9 @@ Full data and method: [`benchmarks/cycle2/RESULTS.md`](../benchmarks/cycle2/RESU
 
 | Metric (median of 3) | 1.0.1 | 1.1.0 | Change |
 |---|---|---|---|
-| Bytes allocated / event | 2,508.6 | 1,771.5 | **−29.4%** |
+| Bytes allocated / event | 5,015.2 | 3,542.5 | **−29.4%** |
 | Marginal disk bytes / row | 354.2 | 254.6 | **−28.1%** |
-| Producer cost / event (seal + enqueue) | 0.513 µs | 0.117 µs | **−77.2%** |
+| Producer cost / event (seal + enqueue) | 1.811 µs | 0.494 µs | **−72.7%** |
 | Event table bytes (~463k rows) | 92.7 MB | 44.1 MB | **−52.5%** |
 | Actor lookup, newest 200 | 612.082 ms | 0.486 ms | **1,259× faster** |
 | Whole-process CPU ms / 1000 events | 67.63 | 64.52 | −4.6% (**noise**) |
@@ -22,7 +22,13 @@ Full data and method: [`benchmarks/cycle2/RESULTS.md`](../benchmarks/cycle2/RESU
 **Whole-process CPU and throughput did not improve measurably.** The baseline JFR profile
 found Chronicle frames in only 4.21% of execution samples; the process is dominated by
 WorldEdit and Paper. The supported CPU claim is the producer-side one: Chronicle's own
-per-event work on the server thread fell 77.2%.
+per-event work on the server thread fell 72.7%.
+
+> **Corrected values.** These per-event figures were recomputed after publication: a
+> reset cleared the numerators but not the cumulative denominators, understating later
+> repetitions. The allocation reduction is unchanged; the producer reduction is −72.7%,
+> not −77.2%. See
+> [`METRIC-CORRECTION.md`](../benchmarks/cycle2/METRIC-CORRECTION.md).
 
 Allocation is the JVM's exact per-thread counter, not JFR sampling. Both builds carried
 identical instrumentation, so measurement overhead is not credited to the optimisation.

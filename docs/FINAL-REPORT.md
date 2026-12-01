@@ -26,22 +26,32 @@ sides, 462,691 events per build. Raw JSON: `benchmarks/cycle2/raw/`.
 
 | Metric | 1.0.1 | 1.1.0 | Change |
 |---|---|---|---|
-| Bytes allocated / event | 2,508.60 | 1,771.50 | **−29.4%** |
+| Bytes allocated / event | 5,015.15 | 3,542.46 | **−29.4%** |
 | Marginal disk bytes / row | 354.17 | 254.64 | **−28.1%** |
-| Producer cost / event (server thread) | 0.513 µs | 0.117 µs | **−77.2%** |
+| Producer cost / event (server thread) | 1.811 µs | 0.494 µs | **−72.7%** |
 | Event table size (~463k rows) | 92,729,344 B | 44,085,248 B | **−52.5%** |
-| Capture-thread allocation | 653.9 MB | 461.5 MB | −29.4% |
-| Writer-thread allocation | 116.2 MB | 81.3 MB | −30.4% |
+| Capture-thread allocation | 657.19 MB | 464.33 MB | −29.3% |
+| Writer-thread allocation | 118.71 MB | 82.44 MB | −30.6% |
 | Actor lookup, newest 200 | 612.082 ms | 0.486 ms | **1,259×** |
 | Whole-process CPU ms / 1000 events | 67.63 | 64.52 | −4.6% — **noise, not claimed** |
 | Throughput (events/s) | 9,565.4 | 9,614.9 | +0.5% — **noise, not claimed** |
+
+> **Corrected after publication.** The per-event figures above were recomputed: `perf
+> reset` cleared the measurement numerators but not the cumulative denominators, so
+> repetitions 2 and 3 were understated by exactly 2× and 3×. The allocation reduction is
+> unchanged (−29.4%, the ratio cancelled); the producer reduction is **−72.7%**, not the
+> −77.2% first published, because that row also quoted rep 3 as a median. Absolute
+> bytes/event were about half their true value. The plugin is fixed, a regression test
+> pins it, and every figure here is recovered from the preserved raw JSON and
+> cross-checked against an independent row count to within 0.13%. Full account:
+> [METRIC-CORRECTION.md](../benchmarks/cycle2/METRIC-CORRECTION.md).
 
 **Why no whole-server speedup is claimed.** The baseline JFR profile put Chronicle frames
 in only **4.21%** of execution samples. The workload is dominated by WorldEdit applying
 153,600 blocks and by Paper's own block, lighting and chunk work. A 29% cut in Chronicle's
 allocation cannot move that total measurably on a 2-vCPU host, and it did not. The CPU
 claim that *is* supported is the producer-side one: the work done **on the server thread
-per captured event** fell 77.2%, measured with a timer around `seal()` + `offer()`. That
+per captured event** fell 72.7%, measured with a timer around `seal()` + `offer()`. That
 is the part that competes with the tick loop.
 
 Full write-up: [benchmarks/cycle2/RESULTS.md](../benchmarks/cycle2/RESULTS.md).
@@ -76,7 +86,7 @@ figures belong to `9f2dbdc9460f…`, and the released jar adds only failure-path
 |---|---|---|---|
 | `PayloadCodec` v2 (1-byte keys, varints, elided namespace, 16-byte UUIDs) | JFR: `PayloadCodec.encode` = **19.1%** of Chronicle allocation; `ByteArrayOutputStream(64)` grew 64→128→256 and copied again | WorldEdit payload 131 B → 53 B | Format is self-describing; v1 reader retained verbatim; `KNOWN_KEYS` append-only and pinned by a unit test; 22,136 codec checks + an **independent Python decoder** agreeing on all 95,257 real v1 payloads |
 | Default block-data omission | Same payload, 53 B → **32 B** | −39.6% on that payload | Only when provably equal to the material default, which `WorldApplier.targetImage` already reconstructs. T33 proves six **non-default** states are stored verbatim and restored exactly |
-| `MaterialCache`, world-identity cache, actor/world memos, typed `ActivityKey` | JFR: `BlockImage.of` 6.1%, `EventStore.lambda$2` 14.6%, `LogEvent.put` 5.4% | Allocation/event −29.4%; producer µs/event −77.2% | Caches are keyed on immutable identity; no behaviour change; all 50 capture handlers byte-identical to 1.0.1 |
+| `MaterialCache`, world-identity cache, actor/world memos, typed `ActivityKey` | JFR: `BlockImage.of` 6.1%, `EventStore.lambda$2` 14.6%, `LogEvent.put` 5.4% | Allocation/event −29.4%; producer µs/event −72.7% | Caches are keyed on immutable identity; no behaviour change; all 50 capture handlers byte-identical to 1.0.1 |
 | Schema v4 indexes | `actor_no_time` query **612 ms** on a 463k-row database | **0.486 ms** | Indexes only, transactional, resumable; every event row proven byte-identical after migration |
 | `EnumSet` blacklist | `getKey().toString()` + list scan per event | Config lookup off the hot path | `config.yml` byte-identical to 1.0.1 — no default weakened |
 
@@ -89,10 +99,17 @@ Rejected candidates, each with the measurement that killed it, are in
 
 | Component | 1.0.1 | 1.1.0 |
 |---|---|---|
+| Rows | 463,495 | 462,691 |
 | Event table | 92,729,344 B | **44,085,248 B** (−52.5%) |
 | Indexes | 68,341,760 B | 69,664,768 B |
 | Whole file | 161,136,640 B | **113,815,552 B** (−29.4%) |
-| Bytes / row | 347.8 | **246.0** |
+| Bytes / row | 347.7 | **246.0** (−29.2%) |
+
+The two runs are separate benchmark executions and their row counts differ by 804
+(0.17%), so the byte totals are not a like-for-like count. **Bytes per row is the
+normalised figure** and it agrees with the totals (−29.2% vs −29.4%), which is why the
+claim is stated per row as well as per file. Both databases were checkpointed
+(`wal_checkpoint(TRUNCATE)`) and measured with the server stopped.
 
 Indexes are now **61.2%** of the file. That is the honest trade: the payload work shrank
 the table by half, and the read-path work added an index. Five index variants were
@@ -130,7 +147,7 @@ decode v2 payloads**. Once new events are written, 1.1.0 is a one-way upgrade fo
 data. Its unguarded `WHERE op = ?` would also scan instead of using the partial index —
 a performance difference on a rare query, not a correctness one.
 
-## 6. Two real bugs found by failure injection
+## 6. Real bugs found by failure injection and audit
 
 Stage 5 attacked the running plugin with real mechanisms — another process holding
 SQLite's write lock, a `RAISE(ABORT)` trigger throwing inside the writer's transaction,
@@ -159,7 +176,18 @@ before the buffered stream was flushed, so a failing close left records counted 
 successful flush, `sync()` and close — which also makes the spill durable against power
 loss rather than merely handed to the page cache. Failure path only.
 
-A third, smaller defect: CI caught a malformed fixture in a unit test written during this
+**6.3 The measurement window divided by a lifetime counter.** `perf reset` cleared
+`enqueueNanos` and the allocation baselines but not `submitted`/`written`, which are
+lifetime counters because the durability invariant needs them. Every per-event figure
+after rep 1 was therefore understated by the number of windows already measured — 2.00×
+and 3.01×, recoverable exactly from the raw files. The falling curve looked like JIT
+warm-up and was explained away as such. Fixed by clearing `enqueueSamples` with the
+numerator and dividing by it; `submitted` is untouched, so durability accounting is
+unaffected. This changed no plugin behaviour, only the numbers reported about it — but
+they were published, so they are corrected openly in
+[METRIC-CORRECTION.md](../benchmarks/cycle2/METRIC-CORRECTION.md) rather than edited away.
+
+A fourth, smaller defect: CI caught a malformed fixture in a unit test written during this
 cycle (a 38-character string where the test asserted 36). That test had never actually
 executed before — see §9.
 
