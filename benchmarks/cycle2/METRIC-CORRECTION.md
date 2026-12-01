@@ -101,9 +101,22 @@ delta, recording `alloc_window_events` and `written_lifetime` in the output.
 `tools/instrument-baseline.py` received the identical change so the baseline stays
 comparable.
 
-`src/test/java/dev/chronicle/storage/PerfWindowTest.java` pins the behaviour: after a
-reset the sample count is zero while `submitted` is not, and a second window counts only
-its own events. Against the old code the first assertion fails.
+`perf` also exposes `enqueue_nanos`, so the window is auditable from the outside:
+`enqueue_us` must equal `enqueue_nanos / enqueue_samples / 1000`.
+
+`src/test/java/dev/chronicle/storage/PerfWindowTest.java` pins that identity exactly
+(tolerance 1e-9, no timing slack). The strong case submits 2,000 events, resets, then
+submits 20: the old code returned `nanos / 2020` instead of `nanos / 20`, so the assertion
+fails by a factor of ~101. A second case checks the same identity across a reset.
+
+**A note on the first attempt at this test.** It asserted only that the sample count was
+zero after a reset and that the mean was 0.0. The old code passes the latter — `0 / 100`
+is still `0.0` — so that version would not have caught the defect. Running the negative
+control is what exposed it, and the identity assertion replaced it. A regression test is
+only worth what its negative control demonstrates.
+
+T37 asserts the same identity against the live server, before and after a reset, and that
+`submitted` survives while `enqueue_samples` does not.
 
 ## Lesson
 

@@ -78,6 +78,8 @@ class PerfWindowTest {
         assertEquals(50L, p.enqueueSampleCount(),
                 "the second window must be counted on its own, not added to the first");
         assertEquals(150L, p.submittedCount(), "lifetime counter keeps accumulating");
+        assertEquals(p.enqueueWindowNanos() / 50.0 / 1000.0, p.enqueueMicros(), 1e-9,
+                "the second window's mean must use its own 50 events, not all 150");
     }
 
     @Test
@@ -96,15 +98,22 @@ class PerfWindowTest {
         for (int i = 0; i < 20; i++) {
             p.submit(event(i));
         }
-        double mean = p.enqueueMicros();
-        assertEquals(20L, p.enqueueSampleCount());
-        assertTrue(mean >= 0.0, "mean must be non-negative");
-        assertTrue(Double.isFinite(mean), "mean must be finite");
+        long nanos = p.enqueueWindowNanos();
+        long samples = p.enqueueSampleCount();
+        assertEquals(20L, samples);
+        assertTrue(nanos > 0L, "the window must have recorded real producer work");
 
-        // seal() of a tiny payload is far below a millisecond. A mean diluted by the
-        // 2000 earlier events would be ~100x smaller still, so this upper bound is
-        // generous; the strong assertion is the sample count above.
-        assertTrue(mean < 1000.0, "producer mean must stay in a plausible range: " + mean);
+        // The defining identity. Against the old code the mean was
+        // nanos / submitted(2020), so it came out ~101x smaller than nanos / 20 and
+        // this assertion fails. It is exact, so it needs no timing tolerance.
+        assertEquals(nanos / (double) samples / 1000.0, p.enqueueMicros(), 1e-9,
+                "enqueue_us must be window nanos / window samples, not / lifetime submitted");
+
+        // And it must not be the diluted value the old code produced.
+        double diluted = nanos / (double) p.submittedCount() / 1000.0;
+        assertTrue(p.enqueueMicros() > diluted * 10,
+                "mean must not be diluted by the " + p.submittedCount()
+                        + " lifetime events: " + p.enqueueMicros() + " vs " + diluted);
     }
 
     @Test

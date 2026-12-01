@@ -1879,6 +1879,20 @@ def t37():
           "reset must clear the peak queue depth")
     check(q["alloc"]["capture_bytes"] < p["alloc"]["capture_bytes"],
           "reset must re-zero the allocation baseline")
+    # The window identity. A reset that clears the numerator but not the denominator
+    # still produces a plausible-looking number, so assert the arithmetic itself.
+    for label, snap in (("before reset", p), ("after reset", q)):
+        if "enqueue_samples" in snap and "enqueue_nanos" in snap:
+            n, ns = snap["enqueue_samples"], snap["enqueue_nanos"]
+            if n > 0:
+                expect = ns / n / 1000.0
+                check(abs(snap["enqueue_us"] - expect) < 0.002,
+                      f"{label}: enqueue_us must equal enqueue_nanos/enqueue_samples"
+                      f"/1000 ({expect:.4f}), got {snap['enqueue_us']}")
+    check(q["enqueue_samples"] < p["enqueue_samples"],
+          "reset must clear the producer-timing denominator, not just the numerator")
+    check(q["submitted"] >= p["submitted"],
+          "reset must not clear the lifetime submitted counter")
     check(scalar("SELECT COUNT(*) FROM chr_event") >= rows_before,
           "reset must not delete any record (ambient capture may add new ones)")
 

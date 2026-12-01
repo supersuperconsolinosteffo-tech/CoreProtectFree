@@ -454,6 +454,17 @@ public final class LoggingPipeline implements AutoCloseable {
         return enqueueSamples.get();
     }
 
+    /**
+     * Total producer-side nanoseconds in the current window.
+     *
+     * <p>Exposed so {@code enqueue_us} can be audited rather than trusted: it must equal
+     * {@code enqueueWindowNanos() / enqueueSampleCount() / 1000}. That identity is what
+     * a lifetime denominator silently breaks.</p>
+     */
+    public long enqueueWindowNanos() {
+        return enqueueNanos.get();
+    }
+
     /** Clears latency/peak counters. Diagnostic only; never touches queued records. */
     public void resetLatencyMetrics() {
         batchLatency.reset();
