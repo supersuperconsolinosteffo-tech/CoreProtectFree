@@ -537,6 +537,24 @@ def approach(x, y, z):
         time.sleep(0.2)
 
 
+def give_and_wait(item, count=8, timeout=20):
+    """Give an item and wait until the client actually holds it.
+
+    A fixed sleep after /give is not a guarantee: on a slower engine the inventory packet
+    had not arrived, and the next placement failed with 'item not in inventory'. That is a
+    harness race, not a plugin defect, and it cascaded into every later upgrade check.
+    """
+    name = item.split(":")[-1]
+    bot("give", item=item if ":" in item else "minecraft:" + item, count=count)
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        inv = bot("inventory", timeout=30)
+        if any(i.get("name") == name for i in inv.get("items", [])):
+            return True
+        time.sleep(0.3)
+    raise Failure(f"the client never received {item} after /give")
+
+
 def place(item, ref, face):
     target = (ref[0] + face[0], ref[1] + face[1], ref[2] + face[2])
     approach(target[0], target[1], target[2])
@@ -832,12 +850,19 @@ def t52():
     asserts the durable operation row and the message the operator actually sees.
     """
     cx, cy, cz = ARENA_X + 26, FLOOR_Y + 1, ARENA_Z + 20
-    setblock(cx, FLOOR_Y, cz, "minecraft:stone")
-    setblock(cx, cy, cz, "minecraft:air")
-    bot("give", item="minecraft:red_wool", count=8)
-    time.sleep(0.4)
+    # Two placements: one will be superseded, one won't. With only a conflicting record the
+    # plan has nothing applicable and correctly creates no operation at all, so the
+    # reporting path would never run.
+    kx = cx + 2
+    for px in (cx, kx):
+        setblock(px, FLOOR_Y, cz, "minecraft:stone")
+        setblock(px, cy, cz, "minecraft:air")
+    time.sleep(0.3)
+    give_and_wait("minecraft:red_wool", 8)
     r = place("red_wool", (cx, FLOOR_Y, cz), (0, 1, 0))
     check(r.get("ok"), f"place failed: {r}")
+    r = place("red_wool", (kx, FLOOR_Y, cz), (0, 1, 0))
+    check(r.get("ok"), f"second place failed: {r}")
     flush()
     # A newer change by a DIFFERENT real player, so it is outside the u:TestBot selection
     # and must be detected as a conflict rather than silently overwritten. A console
@@ -864,10 +889,13 @@ def t52():
     time.sleep(2.0)
     check(server_state_is(cx, cy, cz, "minecraft:blue_wool"),
           "a conflicting position must not be overwritten by the default SKIP policy")
+    check(wait_server_block(kx, cy, cz, "minecraft:air", timeout=45),
+          "the non-conflicting placement must still be rolled back")
     newer = rows("SELECT id, kind, state, applied, skipped, conflicts FROM chr_operation"
                  " WHERE id > ? ORDER BY id DESC LIMIT 1", (ops_before,))
-    check(newer, "the rollback must be journalled")
+    check(newer, f"the rollback must be journalled; replies: {replies}")
     op = newer[0]
+    check(op["applied"] >= 1, f"the non-conflicting record must be applied: {op}")
     check(op["conflicts"] >= 1,
           f"the skipped conflict must be counted in the operation row: {op}")
     check(op["skipped"] >= 1,
@@ -890,8 +918,7 @@ def t08():
     time.sleep(0.3)
     setblock(cx, cy, cz, "minecraft:chest")
     time.sleep(0.5)
-    bot("give", item="minecraft:apple", count=16)
-    time.sleep(0.5)
+    give_and_wait("minecraft:apple", 16)
 
     def net_since(seq):
         found = events("e.seq > ? AND e.category = 1 AND e.x = ? AND e.y = ? AND e.z = ?",
@@ -3439,9 +3466,10 @@ def t49():
     print(f"       [resume] genuinely pending example: {example}")
 
     ops_before = scalar("SELECT COUNT(*) FROM chr_operation")
-    print(f"       [resume] resume replies: {pcmd(f'/chronicle resume {op_id} #confirm', wait=5000)}")
+    print(f"       [resume] resume replies: "
+          f"{pcmd_answer(f'/chronicle resume {op_id} #confirm', wait=20000)}")
 
-    deadline = time.time() + 120
+    deadline = time.time() + 240
     resume_op = None
     while time.time() < deadline:
         cand = rows("SELECT * FROM chr_operation WHERE kind = 'RESUME' ORDER BY id DESC")
@@ -3638,9 +3666,8 @@ def u01():
     rcon(f"fill {bx} {FLOOR_Y + 1} {bz} {bx + 15} {FLOOR_Y + 3} {bz + 15} minecraft:air")
     time.sleep(0.8)
     before = max_seq()
-    bot("give", item="minecraft:purpur_block", count=16)
-    bot("give", item="minecraft:apple", count=16)
-    time.sleep(0.5)
+    give_and_wait("minecraft:purpur_block", 16)
+    give_and_wait("minecraft:apple", 16)
 
     placed = []
     for i in range(6):
@@ -3664,8 +3691,7 @@ def u01():
     flush()
 
     sx, sy, sz = bx + 10, FLOOR_Y + 1, bz + 4
-    bot("give", item="minecraft:oak_sign", count=4)
-    time.sleep(0.3)
+    give_and_wait("minecraft:oak_sign", 4)
     r = place("oak_sign", (sx, FLOOR_Y, sz), (0, 1, 0))
     check(r.get("ok"), f"seed sign placement failed: {r}")
     flush()
