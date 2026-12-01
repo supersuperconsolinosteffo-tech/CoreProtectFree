@@ -1,0 +1,52 @@
+{
+  "environment": {
+    "server": "Paper 1.21-99",
+    "api": "1.21-R0.1-SNAPSHOT",
+    "client": "mineflayer (real protocol client)",
+    "database": "SQLite WAL",
+    "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle-1.2.0.jar",
+    "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891"
+  },
+  "results": [
+    {
+      "test": "T01-block-place-capture",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 7048.3,
+      "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
+      "recorded_at": "2026-12-01T15:44:48Z"
+    },
+    {
+      "test": "T49-note",
+      "status": "PASSED",
+      "detail": "operation 1: 9409 planned rows, 512 applied, 8897 pending at the moment of resume",
+      "ms": 0,
+      "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
+      "recorded_at": "2026-12-01T15:44:48Z"
+    },
+    {
+      "test": "T49-resume-after-crash",
+      "status": "FAILED",
+      "detail": "the applier never reached RUNNING with applied journal records; the kill would not test resume. operations: #2 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796139636667 a:[block]'; #1 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796139556828 a:[block]'",
+      "ms": 135693.5,
+      "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
+      "recorded_at": "2026-12-01T15:48:20Z"
+    },
+    {
+      "test": "T50-resume-idempotent",
+      "status": "FAILED",
+      "detail": "T49 must have completed a resume for this test to mean anything",
+      "ms": 45.4,
+      "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
+      "recorded_at": "2026-12-01T15:48:20Z"
+    },
+    {
+      "test": "T51-resume-refuses-conflict",
+      "status": "FAILED",
+      "detail": "the unrelated edit must actually be in the world before resuming",
+      "ms": 76312.2,
+      "jar_sha256": "b060194486e765fc034828aadba010fa6c188dcfb98310d11eb1a8e4b522d891",
+      "recorded_at": "2026-12-01T15:48:20Z"
+    }
+  ]
+}
