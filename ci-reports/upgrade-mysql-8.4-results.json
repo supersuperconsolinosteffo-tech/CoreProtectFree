@@ -1,0 +1,53 @@
+{
+  "environment": {
+    "server": "Paper 1.21 (build recorded in CI evidence)",
+    "api": "1.21-R0.1-SNAPSHOT",
+    "client": "mineflayer (real protocol client)",
+    "database": "MySQL protocol 127.0.0.1:3306/chronicle",
+    "engine": "mysql",
+    "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.2.0.jar",
+    "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e"
+  },
+  "results": [
+    {
+      "test": "U01-upgrade-seed-populated-history",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 162021.5,
+      "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e",
+      "recorded_at": "2026-12-01T22:01:55Z"
+    },
+    {
+      "test": "U02-upgrade-preserves-history-exactly",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 62.7,
+      "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e",
+      "recorded_at": "2026-12-01T22:01:55Z"
+    },
+    {
+      "test": "U03-upgrade-rollback-and-restore-old-records",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 18765.1,
+      "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e",
+      "recorded_at": "2026-12-01T22:01:55Z"
+    },
+    {
+      "test": "U04-upgrade-restart-rechecks-cleanly",
+      "status": "FAILED",
+      "detail": "a restart must not add or remove seeded rows: expected 247, got 248",
+      "ms": 52311.6,
+      "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e",
+      "recorded_at": "2026-12-01T22:01:55Z"
+    },
+    {
+      "test": "U10-upgrade-swap-to-new-build",
+      "status": "FAILED",
+      "detail": "the old build must be installed before it can be replaced",
+      "ms": 46.5,
+      "jar_sha256": "fd9bf93fc9bd675ba4061086c5e80236aa75d71007a1c8a105eb8d3c3ab59f5e",
+      "recorded_at": "2026-12-01T22:01:55Z"
+    }
+  ]
+}
