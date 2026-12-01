@@ -94,6 +94,7 @@ public final class FaweIntegration {
     private volatile String[] dataByOrdinal = new String[0];
 
     private volatile boolean warnedUnsupported;
+    private volatile boolean loggedAttachPath;
 
     public FaweIntegration(Plugin plugin, Recorder recorder) {
         this.plugin = plugin;
@@ -170,7 +171,9 @@ public final class FaweIntegration {
         int unresolved = 0;
         for (int i = 0; i < states.length; i++) {
             BlockState st = states[i];
-            if (st == null) {
+            if (st == null || i == BlockTypesCache.ReservedIDs.__RESERVED__) {
+                // Ordinal 0 is FAWE's "not set" sentinel, not a block. Counting it as an
+                // unresolvable material produced a spurious startup warning.
                 continue;
             }
             String id = st.getBlockType().getId();
@@ -226,6 +229,55 @@ public final class FaweIntegration {
         return computed;
     }
 
+    /**
+     * Finds the processor holder inside FAWE's extent chain.
+     *
+     * <p>With parallel queueing enabled -- the normal case -- the event's extent is a
+     * {@code ParallelQueueExtent}, which is a {@code PassthroughExtent} and <b>not</b> a
+     * holder. The holder is the queue extent underneath it. Testing only the outermost
+     * extent is what made the first implementation capture nothing while reporting a clean
+     * attach, so the chain is walked instead.</p>
+     *
+     * <p>{@code AbstractDelegateExtent} is used for the walk because it exists in both
+     * WorldEdit and FAWE, so this does not depend on a FAWE-specific wrapper type.</p>
+     */
+    private static IBatchProcessorHolder findHolder(Extent extent) {
+        Extent cursor = extent;
+        for (int depth = 0; depth < 64 && cursor != null; depth++) {
+            if (cursor instanceof IBatchProcessorHolder holder) {
+                return holder;
+            }
+            if (cursor instanceof com.sk89q.worldedit.extent.AbstractDelegateExtent delegate) {
+                cursor = delegate.getExtent();
+                continue;
+            }
+            return null;
+        }
+        return null;
+    }
+
+    /**
+     * Joins the processor into the holder FAWE's workers actually consult.
+     *
+     * <p>{@code ParallelQueueExtent} captures its queue's {@code BatchProcessorHolder} at
+     * construction and passes that <em>same object</em> to every per-thread queue it creates
+     * ({@code handler.getQueue(world, this.processor, this.postProcessor)}). Replacing the
+     * template queue's processor would therefore be invisible to the workers. Joining into
+     * the nested holder mutates the shared object in place, which every worker sees.</p>
+     *
+     * <p>{@code IBatchProcessorHolder.join} is the mutating form
+     * ({@code setProcessor(getProcessor().join(other))}); {@code IBatchProcessor.join} merely
+     * returns a combined processor and would be a no-op here.</p>
+     */
+    private static void attach(IBatchProcessorHolder holder, IBatchProcessor processor) {
+        IBatchProcessor inner = holder.getProcessor();
+        if (inner instanceof IBatchProcessorHolder shared) {
+            shared.join(processor);
+        } else {
+            holder.join(processor);
+        }
+    }
+
     /** Event-bus subscriber. Kept separate so registration cannot leak the outer class. */
     public final class Handler {
 
@@ -238,7 +290,8 @@ public final class FaweIntegration {
                 return;
             }
             Extent extent = event.getExtent();
-            if (!(extent instanceof IBatchProcessorHolder)) {
+            IBatchProcessorHolder holder = findHolder(extent);
+            if (holder == null) {
                 // FAWE's "world native access" mode hands out the raw world extent, which
                 // cannot hold a batch processor. Say so once instead of losing records
                 // silently.
@@ -277,8 +330,21 @@ public final class FaweIntegration {
                     ? ActorRef.player(name, uuid.toString()) : ActorRef.plugin("fawe");
             String session = UUID.randomUUID().toString();
             try {
-                extent.addProcessor(new CaptureProcessor(ref, actor, session));
+                attach(holder, new CaptureProcessor(ref, actor, session));
                 sessions.incrementAndGet();
+                if (!loggedAttachPath) {
+                    loggedAttachPath = true;
+                    // One line of evidence about where the processor actually landed, so a
+                    // future FAWE change that moves the holder is diagnosable from a log
+                    // rather than from a silent zero-capture run.
+                    IBatchProcessor inner = holder.getProcessor();
+                    plugin.getLogger().info("FAWE capture attached to "
+                            + holder.getClass().getSimpleName()
+                            + (inner instanceof IBatchProcessorHolder
+                                    ? " via shared " + inner.getClass().getSimpleName()
+                                    : " directly")
+                            + " (extent " + extent.getClass().getSimpleName() + ")");
+                }
             } catch (Throwable t) {
                 errors.incrementAndGet();
                 plugin.getLogger().warning("FAWE integration: could not attach processor: " + t);

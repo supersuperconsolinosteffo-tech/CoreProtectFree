@@ -70,11 +70,45 @@ public Extent addProcessor(IBatchProcessor processor) {
 Because the extent instance is not replaced, the allowlist check never applies. This is
 the supported path FAWE's message points at.
 
-Chronicle attaches one processor per edit session from the `BEFORE_CHANGE` subscriber:
+Chronicle attaches one processor per edit session from the `BEFORE_CHANGE` subscriber.
+
+Two details matter, and both were found by running the suite rather than by reading:
+
+**The holder is not the outermost extent.** With parallel queueing (the normal case) the
+event's extent is a `ParallelQueueExtent`, which is a `PassthroughExtent` and **not** an
+`IBatchProcessorHolder`. The holder is the queue extent underneath. Chronicle walks the
+`AbstractDelegateExtent` chain to find it. An `instanceof` test on the outermost extent
+alone reported a clean attach and captured nothing.
+
+**The processor must go into the *shared* holder.** `ParallelQueueExtent` captures its
+queue's `BatchProcessorHolder` at construction and passes that same object to every
+per-thread queue it creates:
 
 ```java
-extent.addProcessor(new CaptureProcessor(ref, actor, session));
+// ParallelQueueExtent, FAWE 2.16.3
+this.processor = (BatchProcessorHolder) getExtent().getProcessor();
+...
+SingleThreadQueueExtent queue = (SingleThreadQueueExtent)
+        handler.getQueue(world, this.processor, this.postProcessor);
 ```
+
+Replacing the template queue's processor would be invisible to those workers. Chronicle
+therefore joins into the nested holder, mutating the shared object in place:
+
+```java
+IBatchProcessor inner = holder.getProcessor();
+if (inner instanceof IBatchProcessorHolder shared) {
+    shared.join(processor);      // setProcessor(getProcessor().join(other)) -- mutates
+} else {
+    holder.join(processor);
+}
+```
+
+`IBatchProcessorHolder.join` is the mutating form. `IBatchProcessor.join` only *returns* a
+combined processor, so calling that would be a no-op.
+
+The plugin logs where the processor landed once per session lifetime, so a future FAWE
+change that moves the holder is diagnosable from a log instead of a silent zero-capture run.
 
 FAWE then calls `processSet(IChunk chunk, IChunkGet get, IChunkSet set)` once per chunk
 section batch, handing over **both** the original chunk and the pending writes. That is
