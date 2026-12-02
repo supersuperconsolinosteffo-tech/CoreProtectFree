@@ -1,11 +1,8 @@
 # Paper API compatibility: 1.21-R0.1-SNAPSHOT
 
-Run: 46954223208  Commit: 9a0545d26f0dd3447ecb6adaae17c2d5a65687e6
+Run: 46958646747  Commit: e7b1382a9fba44cc0f2ee60152df8e5902fcab40
 
-- Compiles: **FAILED**
-
-```
-```
+- Compiles: **PASSED**
 
 > Compiling against an API is a necessary but not sufficient condition
 > for runtime support. Only Paper 1.21-99 has been exercised on a real
