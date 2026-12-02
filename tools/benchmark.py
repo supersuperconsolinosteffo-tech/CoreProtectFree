@@ -186,7 +186,12 @@ def run(config, regions, out_dir, base_x=None, tag=None):
 
     # ---- environment -----------------------------------------------------
     result["java"] = subprocess.run(
-        [os.path.join(ROOT, ".tools", "jdk21-full", "bin", "java"), "-version"],
+        # `java` from PATH. This used to point at a local sandbox toolchain
+        # (.tools/jdk21-full/bin/java) that does not exist on a hosted runner, so the
+        # whole benchmark aborted with FileNotFoundError before measuring anything.
+        # JAVA_HOME is honoured when set, which is what setup-java provides.
+        [os.path.join(os.environ["JAVA_HOME"], "bin", "java")
+         if os.environ.get("JAVA_HOME") else "java", "-version"],
         capture_output=True, text=True).stderr.strip().splitlines()[:1]
     result["paper"] = re.sub(r"\u00a7.", "", rcon("version"))
     with open("/proc/cpuinfo") as f:

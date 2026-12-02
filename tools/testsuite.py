@@ -3924,7 +3924,7 @@ def u04():
     text = log_text()
     check("schema created at version" not in text,
           "an existing database must not be reported as freshly created")
-    expected_migrations = 1 if m["schema_version"] < source_schema_version() else 0
+    expected_migrations = 1 if int(m["schema_version"]) < source_schema_version() else 0
     actual_migrations = text.count("Migrating Chronicle schema")
     eq(actual_migrations, expected_migrations,
        "exactly one migration may run across the upgrade, and a restart must not add another")
