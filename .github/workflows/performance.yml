@@ -58,17 +58,26 @@ jobs:
 
       - name: Build the current jar
         run: |
-          mvn -B -ntp -DskipTests package
+          mkdir -p ci-reports
+          # The job log endpoint redirects to a host this environment cannot reach, so a
+          # failed build here was undiagnosable. Keep the output in a committed file.
+          if ! mvn -B -ntp -DskipTests package > ci-reports/perf-build-new.log 2>&1; then
+            echo "maven failed; last 80 lines:"; tail -80 ci-reports/perf-build-new.log; exit 1
+          fi
+          tail -5 ci-reports/perf-build-new.log
+          ls -la target/Chronicle-*.jar
           cp target/Chronicle-*.jar /tmp/chronicle-new.jar
           sha256sum /tmp/chronicle-new.jar | tee ci-reports/perf-new-jar.txt
-          ls -la /tmp/chronicle-new.jar
 
       - name: Build the released 1.2.0 jar from its tag
         run: |
           mkdir -p /tmp/old-src ci-reports
           git archive v1.2.0 | tar -x -C /tmp/old-src
           cd /tmp/old-src
-          mvn -B -ntp -DskipTests package
+          if ! mvn -B -ntp -DskipTests package > "$GITHUB_WORKSPACE/ci-reports/perf-build-old.log" 2>&1; then
+            echo "maven failed for v1.2.0; last 80 lines:"
+            tail -80 "$GITHUB_WORKSPACE/ci-reports/perf-build-old.log"; exit 1
+          fi
           cp target/Chronicle-*.jar /tmp/chronicle-old.jar
           sha256sum /tmp/chronicle-old.jar | tee -a ci-reports/perf-new-jar.txt
           ls -la /tmp/chronicle-old.jar
@@ -255,7 +264,8 @@ jobs:
           bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
             "CI: performance comparison for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/performance.md ci-reports/perf-environment.txt \
-            ci-reports/perf-new-jar.txt ci-reports/perf-server-old.log \
+            ci-reports/perf-new-jar.txt ci-reports/perf-build-new.log \
+            ci-reports/perf-build-old.log ci-reports/perf-server-old.log \
             ci-reports/perf-server-new.log ci-reports/perf-bot-old.log \
             ci-reports/perf-bot-new.log ci-reports/chronicle-old.json \
             ci-reports/chronicle-new.json ci-reports/recovery-old.json \
