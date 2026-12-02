@@ -105,6 +105,27 @@ public final class RecoveryTask extends BukkitRunnable {
     private volatile boolean cancelled;
     private boolean finished;
     private final java.util.Map<Long, Long> chunkRequests = new java.util.HashMap<>();
+    private int unavailable;
+    private long blockingOp = -1L;
+    private Runnable claimReleaser = () -> { };
+
+    /**
+     * Records how many applicable records this operation could not own because another
+     * operation claimed them first, and which operation that was.
+     */
+    public void setUnavailable(int count, long ownerOperation) {
+        this.unavailable = Math.max(0, count);
+        this.blockingOp = ownerOperation;
+    }
+
+    /** Releases this operation's record claims on every terminal state. */
+    public void setClaimReleaser(Runnable releaser) {
+        this.claimReleaser = releaser == null ? () -> { } : releaser;
+    }
+
+    public int unavailableCount() {
+        return unavailable;
+    }
 
     public RecoveryTask(Plugin plugin, OperationJournal journal, Executor dbExecutor,
                         long operationId, CommandSender requester, RecoveryPlan.Kind kind,
@@ -563,18 +584,44 @@ public final class RecoveryTask extends BukkitRunnable {
         int a = applied;
         int s = skipped + planSkipped;
         int c = conflicts + planConflicts;
+        // An operation that owned nothing and applied nothing did not succeed. Reporting
+        // COMPLETED here is what made two concurrent rollbacks look like two clean
+        // successes while every block had been applied twice.
+        String effectiveState = state;
+        if (unavailable > 0 && a == 0 && OperationJournal.STATE_COMPLETED.equals(state)) {
+            effectiveState = OperationJournal.STATE_ABORTED;
+        }
         String summary = kind.name().toLowerCase(java.util.Locale.ROOT)
                 + " applied=" + a + " skipped=" + s + " conflicts=" + c
-                + (planSkipped > 0 ? " (" + planSkipped + " excluded at plan time)" : "");
+                + " unavailable=" + unavailable
+                + (planSkipped > 0 ? " (" + planSkipped + " excluded at plan time)" : "")
+                + (unavailable > 0 ? " (" + unavailable + " record(s) owned by operation "
+                        + blockingOp + ")" : "");
+        final String terminalState = effectiveState;
         dbExecutor.execute(() -> {
-            journal.finish(operationId, state, a, s, c, summary);
-            if (onComplete != null) {
-                onComplete.run();
+            try {
+                journal.finish(operationId, terminalState, a, s, c, unavailable, summary);
+            } finally {
+                // Release in a finally: a claim that outlives its operation would make the
+                // record permanently unrollbackable. Startup purges whatever a crash left.
+                try {
+                    claimReleaser.run();
+                } catch (Throwable t) {
+                    plugin.getLogger().warning("could not release record claims for operation "
+                            + operationId + ": " + t);
+                }
+                if (onComplete != null) {
+                    onComplete.run();
+                }
             }
         });
         if (requester != null) {
             requester.sendMessage(messages.prefixed("recovery.complete",
-                    a, s, c, operationId, state.toLowerCase(java.util.Locale.ROOT)));
+                    a, s, c, operationId, terminalState.toLowerCase(java.util.Locale.ROOT)));
+            if (unavailable > 0) {
+                requester.sendMessage(messages.prefixed("recovery.unavailable",
+                        unavailable, blockingOp));
+            }
         }
     }
 }

@@ -104,11 +104,11 @@ public final class DatabaseCompatVerify {
         });
 
         test("D02", "fresh schema: tables, indexes, version", () -> {
-            require(db.readIntMeta("schema_version", 0) == 4,
-                    "schema_version is " + db.readIntMeta("schema_version", 0) + ", expected 4");
+            require(db.readIntMeta("schema_version", 0) == Database.SCHEMA_VERSION,
+                    "schema_version is " + db.readIntMeta("schema_version", 0) + ", expected " + Database.SCHEMA_VERSION);
             Set<String> tables = listTables(db, prefix);
             String[] wantTables = {"meta", "world", "actor", "material", "event", "operation",
-                    "operation_record", "activity", "checkpoint", "saved_query"};
+                    "operation_record", "activity", "checkpoint", "saved_query", "claim"};
             for (String t : wantTables) {
                 require(tables.contains(prefix + t), "missing table " + prefix + t
                         + " (have " + tables + ")");
@@ -135,7 +135,7 @@ public final class DatabaseCompatVerify {
             Set<String> after = listIndexes(db, prefix + "event");
             require(before.equals(after), "index set changed on re-init: " + before
                     + " -> " + after);
-            require(db.readIntMeta("schema_version", 0) == 4, "version drifted");
+            require(db.readIntMeta("schema_version", 0) == Database.SCHEMA_VERSION, "version drifted");
         });
 
         long[] batchSeqBase = new long[1];
@@ -361,7 +361,7 @@ public final class DatabaseCompatVerify {
             long after = count(reopened, prefix + "event");
             require(after == before, "row count changed across restart: " + before
                     + " -> " + after);
-            require(reopened.readIntMeta("schema_version", 0) == 4, "version lost");
+            require(reopened.readIntMeta("schema_version", 0) == Database.SCHEMA_VERSION, "version lost");
             // Hand the reopened instance back for the remaining checks.
             dbRef[0] = reopened;
             storeRef[0] = rs2;
@@ -406,7 +406,7 @@ public final class DatabaseCompatVerify {
 
             Database upgraded = open(p1, new File(workdir, "compat-v1.db"));
             upgraded.initialize();
-            require(upgraded.readIntMeta("schema_version", 0) == 4, "did not reach v4");
+            require(upgraded.readIntMeta("schema_version", 0) == Database.SCHEMA_VERSION, "did not reach the current schema version");
             require(upgraded.hasColumn("operation", "outcome_hash"), "outcome_hash not added");
             require(upgraded.hasColumn("operation", "hash_version"), "hash_version not added");
             List<String> afterRows = dumpRows(upgraded, p1 + "event");
@@ -457,7 +457,7 @@ public final class DatabaseCompatVerify {
 
             Database again = open(p2, new File(workdir, "compat-m4.db"));
             again.initialize();
-            require(again.readIntMeta("schema_version", 0) == 4, "not migrated to 4");
+            require(again.readIntMeta("schema_version", 0) == Database.SCHEMA_VERSION, "not migrated to the current schema version");
             require(listIndexes(again, p2 + "event").contains("ix_event_actor_seq"),
                     "ix_event_actor_seq not recreated");
             require(listIndexes(again, p2 + "event").contains("ix_event_op"),
@@ -466,7 +466,7 @@ public final class DatabaseCompatVerify {
                     "rows changed during migration");
             again.initialize();
             again.initialize();
-            require(again.readIntMeta("schema_version", 0) == 4, "version drifted on re-run");
+            require(again.readIntMeta("schema_version", 0) == Database.SCHEMA_VERSION, "version drifted on re-run");
             require(dumpRows(again, p2 + "event").equals(beforeRows), "rows changed on re-run");
             again.close();
         });
@@ -982,6 +982,215 @@ public final class DatabaseCompatVerify {
                     + " payload bytes verified");
         });
 
+        // ---------------------------------------------- record ownership under contention
+        // The same guarantee as RecordClaimTest, exercised on the real engine this job runs
+        // against. Contention is made deterministic with a CyclicBarrier: every claimant is
+        // released at the same instant. No sleep is used to create the race.
+        final EventStore claimStore = store;
+        final Database claimDb = db;
+
+        test("D25", "two operations cannot both own the same records", () -> {
+            OperationJournal j = new OperationJournal(claimDb);
+            List<Long> recs = new ArrayList<>();
+            for (long i = 1; i <= 500; i++) {
+                recs.add(i);
+            }
+            long a = j.begin("ROLLBACK", "adminA", UUID.randomUUID().toString(), "D25");
+            long b = j.begin("ROLLBACK", "adminB", UUID.randomUUID().toString(), "D25");
+            List<Set<Long>> got = claimRace(claimStore, List.of(a, b), List.of(recs, recs));
+            Set<Long> union = new HashSet<>(got.get(0));
+            union.addAll(got.get(1));
+            require(union.size() == recs.size(), "every record must be owned");
+            require(got.get(0).size() + got.get(1).size() == recs.size(),
+                    "no record may be owned twice: " + got.get(0).size() + " + "
+                            + got.get(1).size() + " for " + recs.size() + " records");
+            Set<Long> shared = new HashSet<>(got.get(0));
+            shared.retainAll(got.get(1));
+            require(shared.isEmpty(), "operations share " + shared.size() + " records");
+            j.finish(a, OperationJournal.STATE_COMPLETED, 0, 0, 0, 0, "D25");
+            j.finish(b, OperationJournal.STATE_COMPLETED, 0, 0, 0, 0, "D25");
+            claimStore.releaseClaims(a);
+            claimStore.releaseClaims(b);
+        });
+
+        test("D26", "partial overlap protects shared records without blocking the rest", () -> {
+            OperationJournal j = new OperationJournal(claimDb);
+            List<Long> wa = new ArrayList<>();
+            List<Long> wb = new ArrayList<>();
+            for (long i = 1; i <= 300; i++) {
+                wa.add(i);
+            }
+            for (long i = 201; i <= 500; i++) {
+                wb.add(i);
+            }
+            long a = j.begin("ROLLBACK", "adminA", UUID.randomUUID().toString(), "D26");
+            long b = j.begin("ROLLBACK", "adminB", UUID.randomUUID().toString(), "D26");
+            List<Set<Long>> got = claimRace(claimStore, List.of(a, b), List.of(wa, wb));
+            require(got.get(0).size() + got.get(1).size() == 500,
+                    "500 distinct records must be owned exactly once between them");
+            for (long i = 1; i <= 200; i++) {
+                require(got.get(0).contains(i), "A's exclusive record " + i + " was blocked");
+            }
+            for (long i = 301; i <= 500; i++) {
+                require(got.get(1).contains(i), "B's exclusive record " + i + " was blocked");
+            }
+            for (long i = 201; i <= 300; i++) {
+                require(got.get(0).contains(i) ^ got.get(1).contains(i),
+                        "contested record " + i + " must have exactly one owner");
+            }
+            claimStore.releaseClaims(a);
+            claimStore.releaseClaims(b);
+        });
+
+        test("D27", "independent selections never interfere", () -> {
+            OperationJournal j = new OperationJournal(claimDb);
+            List<Long> wa = new ArrayList<>();
+            List<Long> wb = new ArrayList<>();
+            for (long i = 1; i <= 200; i++) {
+                wa.add(i);
+            }
+            for (long i = 1000; i < 1200; i++) {
+                wb.add(i);
+            }
+            long a = j.begin("ROLLBACK", "adminA", UUID.randomUUID().toString(), "D27");
+            long b = j.begin("ROLLBACK", "adminB", UUID.randomUUID().toString(), "D27");
+            List<Set<Long>> got = claimRace(claimStore, List.of(a, b), List.of(wa, wb));
+            require(got.get(0).size() == 200 && got.get(1).size() == 200,
+                    "disjoint work must not be blocked: " + got.get(0).size() + "/"
+                            + got.get(1).size());
+            claimStore.releaseClaims(a);
+            claimStore.releaseClaims(b);
+        });
+
+        test("D28", "eight concurrent workers own each record exactly once", () -> {
+            OperationJournal j = new OperationJournal(claimDb);
+            List<Long> recs = new ArrayList<>();
+            for (long i = 1; i <= 400; i++) {
+                recs.add(i);
+            }
+            List<Long> ops = new ArrayList<>();
+            List<List<Long>> wanted = new ArrayList<>();
+            for (int i = 0; i < 8; i++) {
+                ops.add(j.begin("ROLLBACK", "worker" + i, UUID.randomUUID().toString(), "D28"));
+                wanted.add(recs);
+            }
+            List<Set<Long>> got = claimRace(claimStore, ops, wanted);
+            int summed = 0;
+            int winners = 0;
+            Set<Long> union = new HashSet<>();
+            for (Set<Long> g : got) {
+                summed += g.size();
+                union.addAll(g);
+                if (!g.isEmpty()) {
+                    winners++;
+                }
+            }
+            require(summed == 400 && union.size() == 400,
+                    "each record owned once: summed=" + summed + " union=" + union.size());
+            require(winners == 1, "exactly one worker may win, got " + winners);
+            for (long op : ops) {
+                claimStore.releaseClaims(op);
+            }
+        });
+
+        test("D29", "a failed operation releases its claims for the waiter", () -> {
+            OperationJournal j = new OperationJournal(claimDb);
+            List<Long> recs = new ArrayList<>();
+            for (long i = 1; i <= 100; i++) {
+                recs.add(i);
+            }
+            long failing = j.begin("ROLLBACK", "failing", UUID.randomUUID().toString(), "D29");
+            long waiting = j.begin("ROLLBACK", "waiting", UUID.randomUUID().toString(), "D29");
+            require(claimStore.claimRecords(recs, failing).size() == 100, "first must own all");
+            require(claimStore.claimRecords(recs, waiting).isEmpty(),
+                    "the waiter must get nothing while the first holds them");
+            j.finish(failing, OperationJournal.STATE_FAILED, 0, 0, 0, 100, "injected failure");
+            claimStore.releaseClaims(failing);
+            require(claimStore.claimRecords(recs, waiting).size() == 100,
+                    "a failed operation must not block the records for ever");
+            claimStore.releaseClaims(waiting);
+        });
+
+        test("D30", "completion releases claims and a repeat can claim again", () -> {
+            OperationJournal j = new OperationJournal(claimDb);
+            List<Long> recs = new ArrayList<>();
+            for (long i = 1; i <= 50; i++) {
+                recs.add(i);
+            }
+            long first = j.begin("ROLLBACK", "first", UUID.randomUUID().toString(), "D30");
+            require(claimStore.claimRecords(recs, first).size() == 50, "first must own all");
+            j.finish(first, OperationJournal.STATE_COMPLETED, 50, 0, 0, 0, "done");
+            claimStore.releaseClaims(first);
+            long second = j.begin("ROLLBACK", "second", UUID.randomUUID().toString(), "D30");
+            require(claimStore.claimRecords(recs, second).size() == 50,
+                    "a completed operation must not leave a permanent lock");
+            claimStore.releaseClaims(second);
+            claimStore.releaseClaims(second);
+            require(claimStore.claimOwner(1L) == -1L, "no owner after release");
+        });
+
+        test("D31", "abandoned claims are purged, live ones are kept", () -> {
+            OperationJournal j = new OperationJournal(claimDb);
+            List<Long> abandoned = new ArrayList<>();
+            List<Long> live = new ArrayList<>();
+            for (long i = 90001; i <= 90060; i++) {
+                abandoned.add(i);
+            }
+            for (long i = 95001; i <= 95060; i++) {
+                live.add(i);
+            }
+            long crashed = j.begin("ROLLBACK", "crashed", UUID.randomUUID().toString(), "D31");
+            long other = j.begin("ROLLBACK", "other", UUID.randomUUID().toString(), "D31");
+            claimStore.claimRecords(abandoned, crashed);
+            claimStore.claimRecords(live, other);
+            j.markRunning(crashed);
+            j.markRunning(other);
+            // The crash: no finish, no release. Startup reconciles only the dead operation.
+            j.finish(crashed, OperationJournal.STATE_INTERRUPTED, 0, 0, 0, 0, "crash");
+            int released = claimStore.purgeStaleClaims();
+            require(released >= abandoned.size(),
+                    "every abandoned claim must be released, got " + released);
+            for (long id : abandoned) {
+                require(claimStore.claimOwner(id) == -1L, "abandoned record still locked");
+            }
+            for (long id : live) {
+                require(claimStore.claimOwner(id) == other,
+                        "a live operation must keep its claims");
+            }
+            claimStore.releaseClaims(other);
+        });
+
+        test("D32", "no permanent lock survives a reopen", () -> {
+            OperationJournal j = new OperationJournal(claimDb);
+            List<Long> recs = new ArrayList<>();
+            for (long i = 98001; i <= 98040; i++) {
+                recs.add(i);
+            }
+            long op = j.begin("ROLLBACK", "reopen", UUID.randomUUID().toString(), "D32");
+            claimStore.claimRecords(recs, op);
+            j.markRunning(op);
+            // Same process, fresh connection pool: what a restart does to the storage layer.
+            Database reopened = open(prefix, new File(workdir, "compat-main.db"));
+            reopened.initialize();
+            EventStore s2 = new EventStore(reopened);
+            OperationJournal j2 = new OperationJournal(reopened);
+            j2.finish(op, OperationJournal.STATE_INTERRUPTED, 0, 0, 0, 0, "restart");
+            s2.purgeStaleClaims();
+            long after = j2.begin("ROLLBACK", "after", UUID.randomUUID().toString(), "D32");
+            require(s2.claimRecords(recs, after).size() == recs.size(),
+                    "records must be claimable again after a restart");
+            s2.releaseClaims(after);
+            reopened.close();
+        });
+
+        test("D33", "an empty selection claims nothing", () -> {
+            OperationJournal j = new OperationJournal(claimDb);
+            long op = j.begin("ROLLBACK", "empty", UUID.randomUUID().toString(), "D33");
+            require(claimStore.claimRecords(new ArrayList<>(), op).isEmpty(),
+                    "an empty selection must claim nothing");
+            claimStore.releaseClaims(op);
+        });
+
         try {
             dbRef[0].close();
         } catch (RuntimeException ignored) {
@@ -1277,6 +1486,33 @@ public final class DatabaseCompatVerify {
 
     private interface Body {
         void run() throws Exception;
+    }
+
+    /** Releases every claimant at the same instant and returns what each actually owns. */
+    private static List<Set<Long>> claimRace(EventStore store, List<Long> ops,
+                                             List<List<Long>> wanted) throws Exception {
+        int n = ops.size();
+        java.util.concurrent.CyclicBarrier start = new java.util.concurrent.CyclicBarrier(n);
+        java.util.concurrent.ExecutorService pool =
+                java.util.concurrent.Executors.newFixedThreadPool(n);
+        List<java.util.concurrent.Future<Set<Long>>> futures = new ArrayList<>(n);
+        try {
+            for (int i = 0; i < n; i++) {
+                final long op = ops.get(i);
+                final List<Long> mine = wanted.get(i);
+                futures.add(pool.submit(() -> {
+                    start.await(30, java.util.concurrent.TimeUnit.SECONDS);
+                    return store.claimRecords(mine, op);
+                }));
+            }
+            List<Set<Long>> got = new ArrayList<>(n);
+            for (java.util.concurrent.Future<Set<Long>> f : futures) {
+                got.add(f.get(90, java.util.concurrent.TimeUnit.SECONDS));
+            }
+            return got;
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     private static void test(String id, String name, Body body) {

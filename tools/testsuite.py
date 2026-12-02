@@ -429,6 +429,22 @@ def server_state_is(x, y, z, state):
     return "players online" in out
 
 
+def server_block_name(x, y, z):
+    """The block the SERVER holds at a position, or "" when it cannot be read.
+
+    Used to check a test's premise before acting on it: a dig against a block that was
+    never placed is a fixture failure, not a capture failure, and must be reported as one.
+    Air is returned as "minecraft:air" so a caller can distinguish "absent" from "unreadable".
+    """
+    out = rcon(f"data get block {x} {y} {z} id")
+    m = re.search(r'"(minecraft:[a-z_]+)"', out)
+    if m:
+        return m.group(1)
+    if server_state_is(x, y, z, "minecraft:air"):
+        return "minecraft:air"
+    return ""
+
+
 def wait_server_block(x, y, z, state, timeout=12.0):
     """Poll the server until the block matches `state`; True on match, False on timeout.
 
@@ -578,6 +594,13 @@ def dig(x, y, z):
 
     A genuine server rejection is returned unchanged for the caller to report.
     """
+    # Verify the premise first. If the block is not actually there, the placement failed
+    # and "dig did not remove the block" would be a misleading diagnosis of a fixture
+    # problem. The server, not the client cache, answers this.
+    name = server_block_name(x, y, z)
+    if name == "minecraft:air":
+        return {"ok": False, "error": "dig target is air on the server "
+                                      "(the placement did not land)", "premise": False}
     result = None
     for attempt in range(4):
         if attempt:
@@ -612,6 +635,15 @@ def dig(x, y, z):
         time.sleep(0.8)
     return {"ok": False, "error": "dig did not remove the block (server oracle)",
             "last": result}
+
+
+def source_schema_version():
+    """The schema version this build declares, read from the source it was built from."""
+    src = open(os.path.join(ROOT, "src", "main", "java", "dev", "chronicle", "storage",
+                            "Database.java"), encoding="utf-8").read()
+    m = re.search(r"SCHEMA_VERSION\s*=\s*(\d+)", src)
+    check(m is not None, "SCHEMA_VERSION constant must exist")
+    return int(m.group(1))
 
 
 def max_seq():
@@ -2165,7 +2197,8 @@ def t37():
                 "failed_batches", "queue_depth", "queue_peak", "batches",
                 "batch_ms", "persist_ms", "alloc", "schema"):
         check(key in p, f"perf output must expose {key}")
-    eq(p["schema"], 4, "live schema must be v4")
+    eq(p["schema"], source_schema_version(),
+       "live schema must match the version this build declares")
     check(p["submitted"] >= p["written"], "submitted must be at least written")
     check("replay_failed" in p, "perf must expose replay_failed")
     check("idle" in p, "perf must expose the plugin's own idle predicate")
@@ -2520,6 +2553,26 @@ def wait_for(predicate, timeout, label):
     raise Failure(f"timed out after {timeout}s waiting for {label}")
 
 
+def _worldedit_affected(reply, nominal):
+    """How many blocks WorldEdit says it changed, falling back to the nominal volume.
+
+    A //set can legitimately affect fewer blocks than the selection holds -- positions
+    already holding the material produce no change, and an interrupted edit can land
+    partially. The fixture must know its own yield before the durability assertion runs,
+    otherwise a short edit is misreported as records the plugin lost.
+    """
+    for m in reply:
+        low = m.lower()
+        if "operation completed" in low or "block" in low:
+            nums = re.findall(r"(\d[\d,]*)", m)
+            if nums:
+                try:
+                    return int(nums[-1].replace(",", ""))
+                except ValueError:
+                    pass
+    return nominal
+
+
 def burst(bx, bz, dx=16, dy=4, dz=16, material="minecraft:smooth_quartz"):
     """A real WorldEdit volume, attributed to the real player. Returns its coordinates."""
     rcon(f"forceload add {bx - 8} {bz - 8} {bx + dx + 8} {bz + dz + 8}")
@@ -2537,7 +2590,7 @@ def burst(bx, bz, dx=16, dy=4, dz=16, material="minecraft:smooth_quartz"):
         pcmd(f"//pos2 {bx + dx - 1},{FLOOR_Y + dy},{bz + dz - 1}", wait=2000)
         reply = pcmd(f"//set {material}", wait=20000)
         if any("operation completed" in m.lower() for m in reply):
-            return dx * dy * dz
+            return _worldedit_affected(reply, dx * dy * dz)
         # Re-setting the same volume is idempotent: positions already holding the material
         # produce no change, so a retry cannot double-count an edit that did land.
         print(f"       [we] //set gave no completion reply (attempt {attempt + 1}/3): {reply}")
@@ -3804,8 +3857,13 @@ def u02():
     """The new build must open the old database without rewriting a single byte of history."""
     m = _upgrade_marker()
     schema = scalar("SELECT v FROM chr_meta WHERE k = 'schema_version'")
-    eq(schema, m["schema_version"],
-       "the schema version must be what the migration guard decided, not silently bumped")
+    # v5 adds record claims, so a real migration from the 1.2.0 schema is now expected.
+    # The assertion is that the database reached exactly the version this build declares
+    # -- not that it stayed where the old build left it, and not that it overshot.
+    eq(schema, source_schema_version(),
+       "the upgrade must land on the version this build declares")
+    check(schema >= m["schema_version"],
+          "the schema version must never go backwards across an upgrade")
     digest, count = _upgrade_row_checksum(m["event_ids"])
     eq(count, m["row_count"], "no seeded row may be lost or duplicated by the upgrade")
     eq(digest, m["row_checksum"],
@@ -3864,8 +3922,10 @@ def u04():
     text = log_text()
     check("schema created at version" not in text,
           "an existing database must not be reported as freshly created")
-    check("Migrating Chronicle schema" not in text,
-          "a database already at the current version must not be migrated again")
+    expected_migrations = 1 if m["schema_version"] < source_schema_version() else 0
+    actual_migrations = text.count("Migrating Chronicle schema")
+    eq(actual_migrations, expected_migrations,
+       "exactly one migration may run across the upgrade, and a restart must not add another")
     check(integrity_ok(), "engine integrity after the second start")
 
 
@@ -3894,7 +3954,7 @@ def burst_b(bx, bz, dx=16, dy=8, dz=16, material="minecraft:smooth_quartz"):
         pcmdb(f"//pos2 {bx + dx - 1},{FLOOR_Y + dy},{bz + dz - 1}", wait=2000)
         reply = pcmdb(f"//set {material}", wait=25000)
         if any("operation completed" in m.lower() for m in reply):
-            return dx * dy * dz
+            return _worldedit_affected(reply, dx * dy * dz)
         print(f"       [we-b] //set gave no completion reply (attempt {attempt + 1}/3): {reply}")
         wait_for(lambda: bot_ready(25581), 40, "the second client to be ready")
         rcon("op TestBotB")
@@ -3913,7 +3973,7 @@ def _wait_op_finished(op_id, timeout=240):
     deadline = time.time() + timeout
     last = None
     while time.time() < deadline:
-        r = rows("SELECT id, state, applied, skipped, conflicts, summary"
+        r = rows("SELECT id, state, applied, skipped, conflicts, unavailable, summary"
                  " FROM chr_operation WHERE id = ?", (op_id,))
         if r:
             last = r[0]
@@ -4102,6 +4162,17 @@ def t54():
           f"across {len(ops)} operations for a volume of {expected}")
     eq(total_applied, expected,
        "the region must be fully rolled back exactly once between the two requests")
+    # The loser must say so. Two COMPLETED rows with zero conflicts is what made the
+    # double-apply look like two clean successes.
+    unavailable_total = sum(o["unavailable"] for o in ops)
+    if len(ops) > 1:
+        check(unavailable_total >= 1,
+              f"the operation that could not own the records must report them unavailable: "
+              f"{[(o['id'], o['applied'], o['unavailable'], o['state']) for o in ops]}")
+        for o in ops:
+            if o["applied"] == 0 and o["unavailable"] > 0:
+                check(str(o["state"]).upper() != "COMPLETED",
+                      f"an operation that owned nothing must not report COMPLETED: {o}")
 
     for op in ops:
         plan_rows, applied_rows = _op_journal_counts(op["id"])
@@ -4137,11 +4208,14 @@ def t55():
     after_seq = scalar("SELECT COALESCE(MAX(seq), 0) FROM chr_event")
 
     started = time.time()
+    yields = []
     for i in range(rounds):
         # Attributed to the FIRST player deliberately. T53 selects u:TestBotB #global,
         # so flooding as TestBotB put 13,824 unrelated edits inside T53's time window on
         # a retry and it measured 13824 against an expected 2048.
-        burst(base_x + i * (dx + 8), bz, dx, dy, dz)
+        made = burst(base_x + i * (dx + 8), bz, dx, dy, dz)
+        yields.append(made)
+        print(f"       [flood] round {i + 1}: WorldEdit affected {made} blocks")
         # Deliberately no flush(): the point is to keep the producer ahead of the writer.
         mid = perf_counters()
         if mid is not None:
@@ -4154,16 +4228,19 @@ def t55():
 
     flush(timeout=180)
     c = assert_pipeline_reconciles("after a sustained flood")
-    print(f"       [flood] {expected} blocks in {submit_seconds:.1f}s; "
+    print(f"       [flood] {sum(yields)} blocks in {submit_seconds:.1f}s; "
           f"peak={c.get('queue_peak')} dropped={c.get('dropped')} "
           f"spilled={c.get('spilled')} replay_failed={c.get('replay_failed')}")
 
     total = 0
     for i in range(rounds):
         found = volume_rows(base_x + i * (dx + 8), bz, dx, dy, dz, after_seq)
-        assert_volume_intact(found, per, f"T55 flood round {i + 1}")
+        # The expected count is what the fixture actually created, not the nominal volume.
+        assert_volume_intact(found, yields[i], f"T55 flood round {i + 1}")
         total += len(found)
-    eq(total, expected, "every acknowledged block of the flood must be durable exactly once")
+    eq(total, sum(yields),
+       "every block the fixture created must be durable exactly once")
+    check(total > 0, "the flood must have created real work")
 
     eq(c.get("dropped"), 0, "a flood must not silently drop records")
     eq(c.get("replay_failed"), 0, "a flood must not leave records unreplayable")
@@ -4213,13 +4290,13 @@ def t56():
     # window, and the next openContainer then never fires. Close whatever is open first.
     botb("closeWindow")
     time.sleep(0.3)
-    botb("give", item="minecraft:golden_carrot", count=4)
+    botb("give", item="minecraft:amethyst_shard", count=4)
     time.sleep(0.6)
     approach_b(cx, cy, cz)
     opened = botb("openContainer", x=cx, y=cy, z=cz, timeout=60)
     check(opened.get("ok"), f"bot B could not open the chest: {opened}")
     before_seq = max_seq()
-    dep = botb("deposit", item="golden_carrot", count=4, timeout=60)
+    dep = botb("deposit", item="amethyst_shard", count=4, timeout=60)
     check(dep.get("ok"), f"bot B deposit failed: {dep}")
     time.sleep(0.6)
     botb("closeWindow")
@@ -4230,7 +4307,7 @@ def t56():
 
     def carrots():
         return sum(i["count"] for i in botb("inventory")["items"]
-                   if i["name"] == "golden_carrot")
+                   if i["name"] == "amethyst_shard")
 
     def admin_inv():
         return sorted((i["name"], i["count"]) for i in bot("inventory")["items"])
@@ -4240,16 +4317,34 @@ def t56():
 
     # --- repeating a recovery must not invent contents -------------------------------
     sel = "/chronicle rollback u:TestBotB a:inventory t:2m r:20 #confirm"
-    pcmdb(sel, wait=6000)
-    time.sleep(1.5)
-    flush()
+
+    def recover_once(label):
+        """Issue the recovery and wait for the durable terminal state, never a sleep."""
+        before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
+        pcmdb(sel, wait=8000)
+        created = _wait_for_new_ops(before, timeout=60, settle=2.0)
+        if not created:
+            return None
+        op = _wait_op_finished(created[-1]["id"])
+        print(f"       [refusal] {label} op={op['id']} state={op['state']} "
+              f"applied={op['applied']} skipped={op['skipped']} "
+              f"unavailable={op['unavailable']}")
+        flush()
+        return op
+
+    first = recover_once("first recovery")
+    check(first is not None,
+          "the first inventory recovery must create an operation; nothing was journalled")
+    check(first["applied"] >= 1,
+          f"the first recovery must actually apply the recorded change: {first}")
     once = carrots()
     eq(once, 4, "one recovery must restore exactly the recorded amount")
-    pcmdb(sel, wait=6000)
-    time.sleep(1.5)
-    flush()
+    second = recover_once("repeat recovery")
     eq(carrots(), once,
        "repeating the same recovery must not invent a second copy of the items")
+    if second is not None:
+        eq(second["applied"], 0,
+           f"the repeat must apply nothing, the records are already reverted: {second}")
     eq(admin_inv(), admin_before,
        "another player's inventory recovery must never touch the administrator")
 
@@ -4258,7 +4353,7 @@ def t56():
     opened = botb("openContainer", x=cx, y=cy, z=cz, timeout=60)
     check(opened.get("ok"), f"bot B could not reopen the chest: {opened}")
     before_seq = max_seq()
-    dep = botb("deposit", item="golden_carrot", count=4, timeout=60)
+    dep = botb("deposit", item="amethyst_shard", count=4, timeout=60)
     check(dep.get("ok"), f"the second deposit failed: {dep}")
     time.sleep(0.5)
     botb("closeWindow")

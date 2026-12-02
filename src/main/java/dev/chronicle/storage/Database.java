@@ -24,7 +24,7 @@ import java.util.logging.Logger;
 public final class Database implements AutoCloseable {
 
     /** Current schema version. Bump and add a migration step for every structural change. */
-    public static final int SCHEMA_VERSION = 4;
+    public static final int SCHEMA_VERSION = 5;
 
     private final Logger log;
     private final SqlDialect dialect;
@@ -401,6 +401,9 @@ public final class Database implements AutoCloseable {
             if (current < 4) {
                 migrateTo4();
             }
+            if (current < 5) {
+                migrateTo5();
+            }
             writeStringMeta("schema_version", Integer.toString(SCHEMA_VERSION));
         }
     }
@@ -497,6 +500,36 @@ public final class Database implements AutoCloseable {
      * index is detected from its stored SQL rather than from the version marker, so a
      * database that was interrupted mid-swap is still repaired correctly.</p>
      */
+    /**
+     * v5 adds record ownership for recovery operations.
+     *
+     * <p>Both steps are additive and idempotent, so an interrupted migration is safe to
+     * re-run. No existing row or column is rewritten: history is untouched, which is what
+     * the upgrade regression asserts byte-for-byte.</p>
+     */
+    private void migrateTo5() {
+        writeAutoCommit(c -> {
+            try (Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE IF NOT EXISTS " + table("claim")
+                        + " (event_id BIGINT NOT NULL PRIMARY KEY, op BIGINT NOT NULL,"
+                        + " claimed BIGINT NOT NULL)");
+            }
+            ensureIndex(c, new IndexSpec("ix_claim_op", "claim", "op", null));
+            return null;
+        });
+        if (!hasColumn("operation", "unavailable")) {
+            writeAutoCommit(c -> {
+                try (Statement st = c.createStatement()) {
+                    st.execute("ALTER TABLE " + table("operation")
+                            + " ADD COLUMN unavailable INT NOT NULL DEFAULT 0");
+                }
+                return null;
+            });
+        }
+        log.info("Schema v5: record claims added (chr_claim) and operation.unavailable; "
+                + "no history rows or columns were changed");
+    }
+
     private void migrateTo4() {
         // Step 1: additive, safe to run twice, and useful even if step 2 is interrupted.
         writeAutoCommit(c -> {
@@ -672,7 +705,8 @@ public final class Database implements AutoCloseable {
                 + " applied INT NOT NULL DEFAULT 0, skipped INT NOT NULL DEFAULT 0,"
                 + " conflicts INT NOT NULL DEFAULT 0, prev_hash " + vc64
                 + " NOT NULL, hash " + vc64 + " NOT NULL, outcome_hash " + vc64 + ","
-                + " hash_version INT NOT NULL DEFAULT 2)");
+                + " hash_version INT NOT NULL DEFAULT 2,"
+                + " unavailable INT NOT NULL DEFAULT 0)");
 
         s.add("CREATE TABLE IF NOT EXISTS " + table("operation_record")
                 + " (id " + pk + ", op BIGINT NOT NULL, event_id BIGINT NOT NULL,"
@@ -697,6 +731,13 @@ public final class Database implements AutoCloseable {
                 + " (name " + vc128 + " NOT NULL PRIMARY KEY, owner " + vc64
                 + " NOT NULL, created BIGINT NOT NULL, spec " + txt + " NOT NULL)");
 
+        // Record ownership. The primary key IS the mutual exclusion: two operations
+        // cannot both insert the same event_id, on any engine, without either of them
+        // having to take a lock explicitly. See EventStore.claimRecords.
+        s.add("CREATE TABLE IF NOT EXISTS " + table("claim")
+                + " (event_id BIGINT NOT NULL PRIMARY KEY, op BIGINT NOT NULL,"
+                + " claimed BIGINT NOT NULL)");
+
         return s;
     }
 
@@ -717,6 +758,8 @@ public final class Database implements AutoCloseable {
         // narrow old time window 7,800x slower because the planner had to walk past
         // every newer row. Measured: 612 ms -> 0.486 ms, old window unchanged at 0.010 ms.
         s.add(new IndexSpec("ix_event_actor_seq", "event", "actor, seq", null));
+        // Release and stale-claim purge are both "everything owned by this operation".
+        s.add(new IndexSpec("ix_claim_op", "claim", "op", null));
         s.add(new IndexSpec("ix_event_time", "event", "time", null));
         s.add(new IndexSpec("ix_event_cat", "event", "category, time", null));
         s.add(new IndexSpec("ix_event_seq", "event", "seq", null));

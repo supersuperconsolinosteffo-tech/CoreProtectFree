@@ -332,6 +332,20 @@ public final class OperationJournal {
 
     public void finish(long id, String state, int applied, int skipped, int conflicts,
                        String summary) {
+        finish(id, state, applied, skipped, conflicts, 0, summary);
+    }
+
+    /**
+     * Records the terminal state, including how many records were unavailable because
+     * another operation owned them.
+     *
+     * <p>{@code unavailable} is kept separate from {@code skipped} and {@code conflicts}:
+     * "another operation is applying this right now" is a different fact from "a newer
+     * edit superseded it", and collapsing them would let a blocked operation look like a
+     * clean success.</p>
+     */
+    public void finish(long id, String state, int applied, int skipped, int conflicts,
+                       int unavailable, String summary) {
         db.write(c -> {
             Operation op = readOperation(c, id);
             if (op == null) {
@@ -341,13 +355,14 @@ public final class OperationJournal {
                     summary);
             try (PreparedStatement ps = c.prepareStatement("UPDATE " + db.table("operation")
                     + " SET state = ?, finished = ?, applied = ?, skipped = ?, conflicts = ?,"
-                    + " summary = ?, outcome_hash = ? WHERE id = ?")) {
+                    + " unavailable = ?, summary = ?, outcome_hash = ? WHERE id = ?")) {
                 int i = 1;
                 ps.setString(i++, state);
                 ps.setLong(i++, System.currentTimeMillis());
                 ps.setInt(i++, applied);
                 ps.setInt(i++, skipped);
                 ps.setInt(i++, conflicts);
+                ps.setInt(i++, unavailable);
                 ps.setString(i++, summary == null ? "" : summary);
                 ps.setString(i++, outcome);
                 ps.setLong(i, id);

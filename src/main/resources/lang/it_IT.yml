@@ -72,6 +72,7 @@ recovery:
   started: "<green>Operazione {0} avviata</green> <gray>({1} modifiche in coda).</gray>"
   progress: "<gray>Avanzamento: {0}/{1} elaborati, {2} applicati, {3} saltati.</gray>"
   complete: "<green>Operazione {3} terminata: {4}.</green> <gray>{0} applicati, {1} saltati, {2} conflitti. Inverti con /chronicle undo {3}</gray>"
+  unavailable: "<yellow>{0} record non applicati: appartengono alloperazione {1}, che li sta applicando ora. Nulla e stato sovrascritto.</yellow>"
 
 undo:
   usage: "<gray>Uso: <yellow>/chronicle undo <id-operazione> [#confirm]</yellow></gray>"

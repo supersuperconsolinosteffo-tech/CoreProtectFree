@@ -333,6 +333,110 @@ public final class EventStore {
         }
     }
 
+    /**
+     * Atomically takes ownership of the given history records for one operation.
+     *
+     * <p>This is the fix for concurrent rollbacks applying the same record twice. Planning
+     * decides eligibility from a query snapshot, and the reverted flag is only written
+     * after a record has been applied, so two operations that plan at the same time both
+     * see {@code reverted = 0} and both apply everything. The window is the whole
+     * operation, not a few instructions.</p>
+     *
+     * <p>Ownership is decided by the database, not by Java. {@code event_id} is the primary
+     * key of {@code chr_claim}, and the insert is an insert-ignore, so exactly one
+     * operation can own a record and the loser's insert is silently dropped by the engine.
+     * That is atomic per statement on SQLite, MySQL and MariaDB alike, and it needs no
+     * explicit table lock, no SELECT ... FOR UPDATE and no assumption about gap locking or
+     * isolation levels. Two servers sharing one database are covered by the same key.</p>
+     *
+     * <p>The owned set is read back with a SELECT inside the same transaction rather than
+     * inferred from JDBC batch update counts, because those counts are not portable:
+     * drivers differ on whether an ignored insert reports 0, 1 or SUCCESS_NO_INFO. Asking
+     * the table who owns what is authoritative on every engine.</p>
+     *
+     * <p>Partial overlap is handled per record: an operation claims the records that are
+     * free and is told which ones it did not get, so unrelated work is never blocked.</p>
+     *
+     * @return the ids this operation now owns; everything else belongs to another operation
+     */
+    public Set<Long> claimRecords(Collection<Long> eventIds, long operationId) {
+        Set<Long> owned = new LinkedHashSet<>();
+        if (eventIds.isEmpty()) {
+            return owned;
+        }
+        long now = System.currentTimeMillis();
+        return db.write(c -> {
+            try (PreparedStatement ps = c.prepareStatement(db.dialect().insertIgnore() + " "
+                    + db.table("claim") + " (event_id, op, claimed) VALUES (?, ?, ?)")) {
+                for (Long id : eventIds) {
+                    ps.setLong(1, id);
+                    ps.setLong(2, operationId);
+                    ps.setLong(3, now);
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+            }
+            try (PreparedStatement ps = c.prepareStatement("SELECT event_id FROM "
+                    + db.table("claim") + " WHERE op = ?")) {
+                ps.setLong(1, operationId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        owned.add(rs.getLong(1));
+                    }
+                }
+            }
+            return owned;
+        });
+    }
+
+    /** Drops every claim held by an operation. Called on every terminal state. */
+    public void releaseClaims(long operationId) {
+        db.write(c -> {
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM " + db.table("claim")
+                    + " WHERE op = ?")) {
+                ps.setLong(1, operationId);
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    /**
+     * Releases claims abandoned by a crash, at startup.
+     *
+     * <p>A claim must never outlive the operation that holds it, or a record would be
+     * permanently unrollbackable after a kill -9. Only claims whose operation is no longer
+     * RUNNING or PENDING are removed, so a second server sharing the database keeps its
+     * live claims. {@code OperationJournal.recoverInterrupted()} runs first and moves this
+     * server's abandoned operations to INTERRUPTED, which is what makes their claims
+     * eligible here.</p>
+     *
+     * @return how many abandoned claims were released
+     */
+    public int purgeStaleClaims() {
+        return db.write(c -> {
+            String live = "SELECT id FROM " + db.table("operation")
+                    + " WHERE state IN ('RUNNING', 'PENDING')";
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM " + db.table("claim")
+                    + " WHERE op NOT IN (" + live + ")")) {
+                return ps.executeUpdate();
+            }
+        });
+    }
+
+    /** Which operation owns a record, or -1 when it is free. Used for reporting. */
+    public long claimOwner(long eventId) {
+        return db.read(c -> {
+            try (PreparedStatement ps = c.prepareStatement("SELECT op FROM " + db.table("claim")
+                    + " WHERE event_id = ?")) {
+                ps.setLong(1, eventId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getLong(1) : -1L;
+                }
+            }
+        });
+    }
+
     public void markReverted(Collection<Long> eventIds, boolean reverted) {
         if (eventIds.isEmpty()) {
             return;

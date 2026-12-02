@@ -72,6 +72,7 @@ recovery:
   started: "<green>Operation {0} started</green> <gray>({1} changes queued).</gray>"
   progress: "<gray>Progress: {0}/{1} processed, {2} applied, {3} skipped.</gray>"
   complete: "<green>Operation {3} finished: {4}.</green> <gray>{0} applied, {1} skipped, {2} conflicts. Reverse it with /chronicle undo {3}</gray>"
+  unavailable: "<yellow>{0} record(s) were not applied: they are owned by operation {1}, which is applying them now. Nothing was overwritten.</yellow>"
 
 undo:
   usage: "<gray>Usage: <yellow>/chronicle undo <operation-id> [#confirm]</yellow></gray>"

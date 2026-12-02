@@ -179,14 +179,47 @@ public final class RecoveryEngine {
     /** Begins executing a plan. Must be called on the server thread. */
     public RecoveryTask execute(RecoveryPlan plan, CommandSender requester, String actorName,
                                 String actorUuid) {
-        List<RecoveryTask.WorkItem> items = new ArrayList<>();
+        long opId = journal.begin(plan.kind.name(), actorName, actorUuid, plan.spec.describe());
+
+        // Claim the records BEFORE anything is applied. Planning decided eligibility from
+        // a query snapshot, and `reverted` is only written after a record has been applied,
+        // so two operations planning concurrently both saw every record as free and both
+        // applied the whole region: 9,216 applies for 4,608 blocks, both COMPLETED with
+        // zero conflicts. The claim closes that window in the database, where the primary
+        // key on event_id makes ownership atomic on SQLite, MySQL and MariaDB alike.
+        List<PlannedChange> applicable = new ArrayList<>();
         for (PlannedChange change : plan.changes) {
             if (change.applicable()) {
-                items.add(RecoveryTask.WorkItem.of(change.event,
-                        plan.kind != RecoveryPlan.Kind.RESTORE));
+                applicable.add(change);
             }
         }
-        long opId = journal.begin(plan.kind.name(), actorName, actorUuid, plan.spec.describe());
+        List<Long> wanted = new ArrayList<>(applicable.size());
+        for (PlannedChange change : applicable) {
+            wanted.add(change.event.id());
+        }
+        Set<Long> owned;
+        try {
+            owned = store.claimRecords(wanted, opId);
+        } catch (RuntimeException e) {
+            // Never leave a PENDING operation behind if ownership could not be established.
+            journal.finish(opId, OperationJournal.STATE_FAILED, 0, 0, 0,
+                    "could not claim records: " + e.getMessage());
+            throw e;
+        }
+        List<RecoveryTask.WorkItem> items = new ArrayList<>();
+        int unavailable = 0;
+        long blockingOp = -1L;
+        for (PlannedChange change : applicable) {
+            if (owned.contains(change.event.id())) {
+                items.add(RecoveryTask.WorkItem.of(change.event,
+                        plan.kind != RecoveryPlan.Kind.RESTORE));
+            } else {
+                unavailable++;
+                if (blockingOp < 0) {
+                    blockingOp = store.claimOwner(change.event.id());
+                }
+            }
+        }
         RecoveryTask task = new RecoveryTask(plugin, journal, dbExecutor, opId, requester,
                 plan.kind, plan.policy, items, config.blocksPerTick, config.chunkLoadTimeoutMs,
                 messages, () -> active.remove(opId));
@@ -194,6 +227,8 @@ public final class RecoveryEngine {
         // operation row says skipped=0 conflicts=0 even though matched records were left
         // untouched, which reads as full success.
         task.setPlanExclusions(plan.skippedCount(), plan.conflictCount());
+        task.setUnavailable(unavailable, blockingOp);
+        task.setClaimReleaser(() -> store.releaseClaims(opId));
         task.setWorldIdResolver(world -> store.resolveWorldId(config.serverId, world.getName()));
         task.setRevertMarker((ids, reverted) -> store.markReverted(ids, reverted));
         task.setEventResolver(store::byId);

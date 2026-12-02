@@ -118,6 +118,14 @@ public final class ChroniclePlugin extends JavaPlugin {
         recorder.registerCaptureThread();
         journal = new OperationJournal(database);
         int interrupted = journal.recoverInterrupted();
+        // Claims must never outlive their operation. recoverInterrupted() has just moved
+        // this server's abandoned operations to INTERRUPTED, which makes their claims
+        // eligible; a live operation on another server sharing the database keeps its own.
+        int released = eventStore.purgeStaleClaims();
+        if (released > 0) {
+            getLogger().info("Released " + released + " record claim(s) abandoned by a "
+                    + "previous run; those records can be rolled back again");
+        }
         if (interrupted > 0) {
             getLogger().warning(interrupted + " recovery operation(s) were interrupted by a "
                     + "previous shutdown. Their journal records were preserved and nothing "
