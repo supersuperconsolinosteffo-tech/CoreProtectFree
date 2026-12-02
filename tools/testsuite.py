@@ -2573,6 +2573,17 @@ def _worldedit_affected(reply, nominal):
     return nominal
 
 
+def _worldedit_count(reply):
+    """The integer WorldEdit reports for //count, or None if it did not answer."""
+    for m in reply:
+        low = m.lower()
+        if "count" in low or "block" in low:
+            digits = re.findall(r"[0-9][0-9,]*", m)
+            if digits:
+                return int(digits[-1].replace(",", ""))
+    return None
+
+
 def burst(bx, bz, dx=16, dy=4, dz=16, material="minecraft:smooth_quartz"):
     """A real WorldEdit volume, attributed to the real player. Returns its coordinates."""
     rcon(f"forceload add {bx - 8} {bz - 8} {bx + dx + 8} {bz + dz + 8}")
@@ -2590,7 +2601,19 @@ def burst(bx, bz, dx=16, dy=4, dz=16, material="minecraft:smooth_quartz"):
         pcmd(f"//pos2 {bx + dx - 1},{FLOOR_Y + dy},{bz + dz - 1}", wait=2000)
         reply = pcmd(f"//set {material}", wait=20000)
         if any("operation completed" in m.lower() for m in reply):
-            return _worldedit_affected(reply, dx * dy * dz)
+            # The affected-count in a //set reply is NOT the volume that exists. When an
+            # earlier attempt landed part of the edit, the completing attempt reports only
+            # the blocks it still had to change, so the reply under-counts (a real run
+            # reported 1920 for a region that held 4608). Ask WorldEdit to count the
+            # material in the same selection: that is the fixture's true yield, measured
+            # from the world and independent of the plugin's own records.
+            counted = pcmd(f"//count {material}", wait=20000)
+            n = _worldedit_count(counted)
+            if n is None:
+                raise AssertionError(
+                    f"the fixture cannot establish how many blocks WorldEdit created: "
+                    f"{counted}")
+            return n
         # Re-setting the same volume is idempotent: positions already holding the material
         # produce no change, so a retry cannot double-count an edit that did land.
         print(f"       [we] //set gave no completion reply (attempt {attempt + 1}/3): {reply}")
@@ -4286,12 +4309,23 @@ def t56():
     In every case the journal must survive with the plan intact, so a refusal stays
     auditable and can be retried once the ambiguity is gone.
     """
-    cx, cy, cz = ARENA_X + 40, FLOOR_Y + 1, ARENA_Z + 48
-    setblock(cx, FLOOR_Y, cz, "minecraft:stone")
-    setblock(cx, cy, cz, "minecraft:air")
-    setblock(cx, cy + 1, cz, "minecraft:air")
-    setblock(cx, cy, cz, "minecraft:chest")
-    time.sleep(0.5)
+    # A dedicated site, far from every arena region other tests roll back. The chest used
+    # to sit at ARENA_X+40/ARENA_Z+48, inside the range of the global and arena-wide
+    # recoveries in T53/T54, so it could be reverted away mid-test and the reopen then
+    # failed with "no block" -- a fixture collision, not a plugin fault.
+    cx, cy, cz = 72000, FLOOR_Y + 1, 72000
+    rcon(f"forceload add {cx - 4} {cz - 4} {cx + 4} {cz + 4}")
+
+    def ensure_chest():
+        """Establish and VERIFY the initial state instead of assuming it."""
+        setblock(cx, FLOOR_Y, cz, "minecraft:stone")
+        setblock(cx, cy, cz, "minecraft:air")
+        setblock(cx, cy + 1, cz, "minecraft:air")
+        setblock(cx, cy, cz, "minecraft:chest")
+        wait_for(lambda: server_block_name(cx, cy, cz) == "minecraft:chest", 30,
+                 "the refusal-test chest to exist before it is opened")
+
+    ensure_chest()
     wait_for(lambda: bot_ready(25581), 40, "the second client before the refusal test")
     rcon("op TestBotB")
     # A previous attempt that failed mid-transaction leaves the client holding an open
@@ -4348,6 +4382,16 @@ def t56():
     once = carrots()
     eq(once, 4, "one recovery must restore exactly the recorded amount")
     second = recover_once("repeat recovery")
+    # The record-level guarantee, which holds no matter what else the time window picks
+    # up: the ORIGINAL deposit may be applied by exactly one operation, ever. This is the
+    # duplication invariant stated directly against the journal rather than inferred from
+    # an item count that a later, unrelated record could legitimately change.
+    for r in inv:
+        applied_by = scalar(
+            "SELECT COUNT(*) FROM chr_operation_record WHERE event_id = ? AND applied = 1",
+            (r["id"],))
+        eq(applied_by, 1,
+           f"deposit record {r['id']} must be applied exactly once across all operations")
     eq(carrots(), once,
        "repeating the same recovery must not invent a second copy of the items")
     if second is not None:
@@ -4357,6 +4401,7 @@ def t56():
        "another player's inventory recovery must never touch the administrator")
 
     # --- an offline owner must be refused, not guessed -------------------------------
+    ensure_chest()
     approach_b(cx, cy, cz)
     opened = botb("openContainer", x=cx, y=cy, z=cz, timeout=60)
     check(opened.get("ok"), f"bot B could not reopen the chest: {opened}")
