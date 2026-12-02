@@ -259,6 +259,8 @@ jobs:
         if: always()
         run: |
           mkdir -p ci-reports
+          exec > ci-reports/perf-compare.txt 2>&1
+          set -x
           python3 tools/perf_compare.py \
             --old benchmarks/raw/chronicle-old.json \
             --new benchmarks/raw/chronicle-new.json \
@@ -267,8 +269,9 @@ jobs:
             --commit "${GITHUB_SHA}" \
             --out ci-reports/performance.md
           cat ci-reports/performance.md
-          cp benchmarks/raw/chronicle-old.json benchmarks/raw/chronicle-new.json \
-             benchmarks/raw/recovery-old.json benchmarks/raw/recovery-new.json ci-reports/
+          for f in chronicle-old chronicle-new recovery-old recovery-new; do
+            [ -f "benchmarks/raw/$f.json" ] && cp "benchmarks/raw/$f.json" ci-reports/ || true
+          done
 
       - name: Commit the evidence
         if: always()
@@ -277,7 +280,8 @@ jobs:
             "CI: performance comparison for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/performance.md ci-reports/perf-environment.txt \
             ci-reports/perf-new-jar.txt ci-reports/perf-build-new.log \
-            ci-reports/perf-build-old.log ci-reports/perf-phase-old.txt \
+            ci-reports/perf-build-old.log ci-reports/perf-compare.txt \
+            ci-reports/perf-phase-old.txt \
             ci-reports/perf-phase-new.txt ci-reports/perf-server-old.txt \
             ci-reports/perf-server-new.txt ci-reports/perf-bot-old.txt \
             ci-reports/perf-bot-new.txt ci-reports/chronicle-old.json \
