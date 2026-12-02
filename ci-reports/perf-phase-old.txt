@@ -2,7 +2,7 @@
 + rm -rf plugins/Chronicle world world_nether world_the_end
 + mkdir -p plugins/Chronicle
 + cp /tmp/chronicle-old.jar plugins/Chronicle.jar
-+ echo 2794
++ echo 2797
 + nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui
 ++ seq 1 240
 + for i in $(seq 1 240)
@@ -106,61 +106,188 @@
 + sleep 1
 + for i in $(seq 1 240)
 + grep -q 'Done (' server-old.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-old.out
-+ echo 'up after 35s'
-up after 35s
++ echo 'up after 34s'
+up after 34s
 + break
 + grep -q 'Done (' server-old.out
 + grep -a 'Chronicle 1.2.0 enabled' server-old.out
-[19:50:37 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 504ms (backend=sqlite, server-id=server-1, locale=en_US)
+[20:02:48 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 446ms (backend=sqlite, server-id=server-1, locale=en_US)
 + cd ../.testbot
 + sleep 25
 + nohup node bot.js
 + curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' -d '{"op":"ping"}'
-{"id":1,"ok":true,"ready":true,"pos":{"x":-3.5,"y":-60,"z":5.5}}
+{"id":1,"ok":true,"ready":true,"pos":{"x":-8.5,"y":-60,"z":-5.5}}
 + cd ..
 + python3 tools/rcon.py 'op TestBot'
 Made TestBot a server operator
 + python3 tools/benchmark.py chronicle --regions 8 --dy 3 --tag old --base-x 71000
-Traceback (most recent call last):
-  File "/home/runner/work/CoreProtectFree/CoreProtectFree/tools/benchmark.py", line 472, in <module>
-    main()
-    ~~~~^^
-  File "/home/runner/work/CoreProtectFree/CoreProtectFree/tools/benchmark.py", line 468, in main
-    run(args.config, args.regions, args.out, args.base_x, args.tag)
-    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/CoreProtectFree/CoreProtectFree/tools/benchmark.py", line 188, in run
-    result["java"] = subprocess.run(
-                     ~~~~~~~~~~~~~~^
-        [os.path.join(ROOT, ".tools", "jdk21-full", "bin", "java"), "-version"],
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        capture_output=True, text=True).stderr.strip().splitlines()[:1]
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 555, in run
-    with Popen(*popenargs, **kwargs) as process:
-         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 1039, in __init__
-    self._execute_child(args, executable, preexec_fn, close_fds,
-    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                        pass_fds, cwd, env,
-                        ^^^^^^^^^^^^^^^^^^^
-    ...<5 lines>...
-                        gid, gids, uid, umask,
-                        ^^^^^^^^^^^^^^^^^^^^^^
-                        start_new_session, process_group)
-                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 1875, in _execute_child
-    self._posix_spawn(args, executable, env, restore_signals, close_fds,
-    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                      p2cread, p2cwrite,
-                      ^^^^^^^^^^^^^^^^^^
-                      c2pread, c2pwrite,
-                      ^^^^^^^^^^^^^^^^^^
-                      errread, errwrite)
-                      ^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/subprocess.py", line 1819, in _posix_spawn
-    self.pid = os.posix_spawn(executable, args, env, **kwargs)
-               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/CoreProtectFree/CoreProtectFree/.tools/jdk21-full/bin/java'
+{
+  "alloc_bytes_per_event": 13155.0,
+  "alloc_mb_per_million_events": 395.51,
+  "alloc_window_events": 30065,
+  "base_x": 71000,
+  "blocks_confirmed_by_worldedit": 38400,
+  "blocks_per_region": 4800,
+  "capture_bytes_per_event": 12528.7,
+  "config": "chronicle",
+  "cpu_count": 4,
+  "cpu_model": "AMD EPYC 7763 64-Core Processor",
+  "cpu_ms_per_1000_events": 345.57,
+  "cpu_seconds_total": 10.39,
+  "db_bytes": 7430144,
+  "db_bytes_after_checkpoint": 7450624,
+  "db_bytes_cumulative_per_row": 241.92,
+  "db_bytes_delta": 7522248,
+  "db_bytes_per_million_events": 250191179,
+  "db_bytes_per_row_marginal": 250.19,
+  "finished_at": "2026-12-02T20:03:46Z",
+  "idle_mspt": {
+    "avg": 0.3,
+    "max": 15.8,
+    "min": 0.9
+  },
+  "java": [
+    "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  ],
+  "journal_mode": "wal",
+  "logged_throughput_per_s": 1942.9,
+  "mem_total_mb": 15983,
+  "paper": "Checking version, please wait...",
+  "pid": 2797,
+  "pipeline": {
+    "alloc": {
+      "capture_bytes": 376674320,
+      "supported": true,
+      "total_bytes": 395505456,
+      "writer_bytes": 18831136
+    },
+    "batch_ms": {
+      "count": 673,
+      "max": 21.266,
+      "mean": 1.287,
+      "p50": 0.295,
+      "p95": 8.258,
+      "p99": 15.729
+    },
+    "batches": 673,
+    "dropped": 0,
+    "enqueue_nanos": 40527655,
+    "enqueue_samples": 30066,
+    "enqueue_us": 1.348,
+    "failed_batches": 0,
+    "in_flight": 0,
+    "overflow_depth": 0,
+    "persist_ms": {
+      "count": 673,
+      "max": 90.0,
+      "mean": 4.01,
+      "p50": 0.0,
+      "p95": 29.36,
+      "p99": 81.789
+    },
+    "queue_depth": 0,
+    "queue_peak": 4140,
+    "replayed": 0,
+    "schema": 4,
+    "spilled": 0,
+    "submitted": 30713,
+    "written": 30713
+  },
+  "plugins": [
+    "Chronicle.jar",
+    "worldedit-bukkit-7.3.9.jar"
+  ],
+  "query_latency_after_checkpoint_ms": {
+    "point_lookup": {
+      "max_ms": 0.064,
+      "median_ms": 0.008,
+      "min_ms": 0.008,
+      "runs": 7
+    },
+    "range_scan": {
+      "max_ms": 4.286,
+      "median_ms": 1.827,
+      "min_ms": 1.819,
+      "runs": 7
+    },
+    "time_filtered": {
+      "max_ms": 2.253,
+      "median_ms": 1.721,
+      "min_ms": 1.718,
+      "runs": 7
+    }
+  },
+  "query_latency_ms": {
+    "point_lookup": {
+      "max_ms": 0.098,
+      "median_ms": 0.008,
+      "min_ms": 0.008,
+      "runs": 7
+    },
+    "range_scan": {
+      "max_ms": 2.449,
+      "median_ms": 1.858,
+      "min_ms": 1.826,
+      "runs": 7
+    },
+    "time_filtered": {
+      "max_ms": 2.263,
+      "median_ms": 1.757,
+      "min_ms": 1.718,
+      "runs": 7
+    }
+  },
+  "region_geometry": [
+    40,
+    3,
+    40
+  ],
+  "regions": 8,
+  "rows_after": 30713,
+  "rows_before": 647,
+  "rows_logged": 30066,
+  "rss_after_mb": 1738.4,
+  "rss_before_mb": 1722.9,
+  "started_at": "2026-12-02T20:03:14Z",
+  "target_block_changes": 38400,
+  "tps_after": [
+    20.0,
+    20.0,
+    20.0
+  ],
+  "wal_bytes": 4523792,
+  "write_mspt_avg": 0.15,
+  "write_mspt_max": 15.8,
+  "write_phase_seconds": 15.475,
+  "writer_bytes_per_event": 626.3,
+  "written_lifetime": 30713
+}
+
+written: /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/chronicle-old.json
++ python3 tools/perf_probe.py --tag old --reps 3 --base-x 74000
+rep 1: rollback 1527.5 ms, restore 1525.6 ms for 1536 blocks
+rep 2: rollback 1527.9 ms, restore 1526.5 ms for 1536 blocks
+rep 3: rollback 1525.4 ms, restore 1526.6 ms for 1536 blocks
+wrote /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/recovery-old.json
+{
+  "rollback_ms": {
+    "median": 1527.5,
+    "min": 1525.4,
+    "max": 1527.9,
+    "runs": 3,
+    "ms_per_block": 0.9945
+  },
+  "restore_ms": {
+    "median": 1526.5,
+    "min": 1525.6,
+    "max": 1526.6,
+    "runs": 3,
+    "ms_per_block": 0.9938
+  }
+}
++ python3 tools/rcon.py stop
+Stopping the server
++ sleep 12
++ pkill -f '[n]ode bot.js'
++ sleep 3
++ cp .testserver/server-old.out ci-reports/perf-server-old.txt

@@ -1,0 +1,269 @@
++ cd .testserver
++ rm -rf plugins/Chronicle world world_nether world_the_end
++ mkdir -p plugins/Chronicle
++ cp /tmp/chronicle-new.jar plugins/Chronicle.jar
++ echo 3220
++ nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui
+++ seq 1 240
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-new.out
++ echo 'up after 25s'
+up after 25s
++ break
++ grep -q 'Done (' server-new.out
++ grep -a 'Storage engine:' server-new.out
++ tail -2
+[20:06:25 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
++ cd ../.testbot
++ sleep 25
++ nohup node bot.js
++ curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' -d '{"op":"ping"}'
+{"id":1,"ok":true,"ready":true,"pos":{"x":3.5,"y":-60,"z":6.5}}
++ cd ..
++ python3 tools/rcon.py 'op TestBot'
+Nothing changed. The player already is an operator
++ python3 tools/benchmark.py chronicle --regions 8 --dy 3 --tag new --base-x 71000
+{
+  "alloc_bytes_per_event": 13498.2,
+  "alloc_mb_per_million_events": 414.33,
+  "alloc_window_events": 30695,
+  "base_x": 71000,
+  "blocks_confirmed_by_worldedit": 38400,
+  "blocks_per_region": 4800,
+  "capture_bytes_per_event": 12859.4,
+  "config": "chronicle",
+  "cpu_count": 4,
+  "cpu_model": "AMD EPYC 7763 64-Core Processor",
+  "cpu_ms_per_1000_events": 394.18,
+  "cpu_seconds_total": 12.1,
+  "db_bytes": 7602176,
+  "db_bytes_after_checkpoint": 7602176,
+  "db_bytes_cumulative_per_row": 241.33,
+  "db_bytes_delta": 7785208,
+  "db_bytes_per_million_events": 253614620,
+  "db_bytes_per_row_marginal": 253.61,
+  "finished_at": "2026-12-02T20:07:24Z",
+  "idle_mspt": {
+    "avg": 0.3,
+    "max": 17.6,
+    "min": 1.4
+  },
+  "java": [
+    "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  ],
+  "journal_mode": "wal",
+  "logged_throughput_per_s": 1977.1,
+  "mem_total_mb": 15983,
+  "paper": "Checking version, please wait...",
+  "pid": 3220,
+  "pipeline": {
+    "alloc": {
+      "capture_bytes": 394720248,
+      "supported": true,
+      "total_bytes": 414328392,
+      "writer_bytes": 19608144
+    },
+    "batch_ms": {
+      "count": 852,
+      "max": 71.151,
+      "mean": 1.165,
+      "p50": 0.287,
+      "p95": 8.126,
+      "p99": 15.729
+    },
+    "batches": 852,
+    "dropped": 0,
+    "enqueue_nanos": 41162531,
+    "enqueue_samples": 30697,
+    "enqueue_us": 1.341,
+    "failed_batches": 0,
+    "idle": true,
+    "in_flight": 0,
+    "overflow_depth": 0,
+    "persist_ms": {
+      "count": 852,
+      "max": 82.0,
+      "mean": 3.468,
+      "p50": 0.0,
+      "p95": 23.069,
+      "p99": 73.4
+    },
+    "queue_depth": 0,
+    "queue_peak": 3661,
+    "replay_failed": 0,
+    "replayed": 0,
+    "schema": 5,
+    "spilled": 0,
+    "submitted": 31501,
+    "written": 31501
+  },
+  "plugins": [
+    "Chronicle.jar",
+    "worldedit-bukkit-7.3.9.jar"
+  ],
+  "query_latency_after_checkpoint_ms": {
+    "point_lookup": {
+      "max_ms": 0.089,
+      "median_ms": 0.008,
+      "min_ms": 0.008,
+      "runs": 7
+    },
+    "range_scan": {
+      "max_ms": 2.441,
+      "median_ms": 1.869,
+      "min_ms": 1.829,
+      "runs": 7
+    },
+    "time_filtered": {
+      "max_ms": 2.266,
+      "median_ms": 1.892,
+      "min_ms": 1.757,
+      "runs": 7
+    }
+  },
+  "query_latency_ms": {
+    "point_lookup": {
+      "max_ms": 0.081,
+      "median_ms": 0.008,
+      "min_ms": 0.008,
+      "runs": 7
+    },
+    "range_scan": {
+      "max_ms": 2.478,
+      "median_ms": 1.869,
+      "min_ms": 1.825,
+      "runs": 7
+    },
+    "time_filtered": {
+      "max_ms": 2.9,
+      "median_ms": 1.907,
+      "min_ms": 1.725,
+      "runs": 7
+    }
+  },
+  "region_geometry": [
+    40,
+    3,
+    40
+  ],
+  "regions": 8,
+  "rows_after": 31501,
+  "rows_before": 804,
+  "rows_logged": 30697,
+  "rss_after_mb": 1603.1,
+  "rss_before_mb": 1546.1,
+  "started_at": "2026-12-02T20:06:52Z",
+  "target_block_changes": 38400,
+  "tps_after": [
+    20.0,
+    20.0,
+    20.0
+  ],
+  "wal_bytes": 4647392,
+  "write_mspt_avg": 0.15,
+  "write_mspt_max": 20.1,
+  "write_phase_seconds": 15.526,
+  "writer_bytes_per_event": 638.8,
+  "written_lifetime": 31501
+}
+
+written: /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/chronicle-new.json
++ python3 tools/perf_probe.py --tag new --reps 3 --base-x 74000
+rep 1: rollback 1528.1 ms, restore 1526.3 ms for 1536 blocks
+rep 2: rollback 1533.0 ms, restore 1528.9 ms for 1536 blocks
+rep 3: rollback 1529.8 ms, restore 1528.9 ms for 1536 blocks
+wrote /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/recovery-new.json
+{
+  "rollback_ms": {
+    "median": 1529.8,
+    "min": 1528.1,
+    "max": 1533.0,
+    "runs": 3,
+    "ms_per_block": 0.996
+  },
+  "restore_ms": {
+    "median": 1528.9,
+    "min": 1526.3,
+    "max": 1528.9,
+    "runs": 3,
+    "ms_per_block": 0.9954
+  }
+}
++ python3 tools/rcon.py stop
+Stopping the server
++ sleep 12
++ pkill -f '[n]ode bot.js'
++ sleep 3
++ cp .testserver/server-new.out ci-reports/perf-server-new.txt
