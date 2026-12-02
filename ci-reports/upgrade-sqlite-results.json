@@ -6,48 +6,48 @@
     "database": "SQLite WAL",
     "engine": "sqlite",
     "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.2.0.jar",
-    "jar_sha256": "0213fb60318c29ab6c97afab4ce30454a28969ca8da6d2acd2e277a1a6923c8a"
+    "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7"
   },
   "results": [
     {
       "test": "U01-upgrade-seed-populated-history",
       "status": "PASSED",
       "detail": "",
-      "ms": 159991.6,
-      "jar_sha256": "0213fb60318c29ab6c97afab4ce30454a28969ca8da6d2acd2e277a1a6923c8a",
-      "recorded_at": "2026-12-02T19:16:22Z"
+      "ms": 167380.7,
+      "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
+      "recorded_at": "2026-12-02T19:35:05Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 42.3,
-      "jar_sha256": "0213fb60318c29ab6c97afab4ce30454a28969ca8da6d2acd2e277a1a6923c8a",
-      "recorded_at": "2026-12-02T19:16:22Z"
+      "status": "FAILED",
+      "detail": "the upgrade must land on the version this build declares: expected 5, got '5'",
+      "ms": 35.1,
+      "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
+      "recorded_at": "2026-12-02T19:35:05Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
       "status": "PASSED",
       "detail": "",
-      "ms": 18686.0,
-      "jar_sha256": "0213fb60318c29ab6c97afab4ce30454a28969ca8da6d2acd2e277a1a6923c8a",
-      "recorded_at": "2026-12-02T19:16:22Z"
+      "ms": 18804.3,
+      "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
+      "recorded_at": "2026-12-02T19:35:05Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 83700.7,
-      "jar_sha256": "0213fb60318c29ab6c97afab4ce30454a28969ca8da6d2acd2e277a1a6923c8a",
-      "recorded_at": "2026-12-02T19:16:22Z"
+      "status": "FAILED",
+      "detail": "a restart must not change the schema version again: expected '4', got '5'",
+      "ms": 42232.8,
+      "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
+      "recorded_at": "2026-12-02T19:35:05Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
       "status": "PASSED",
       "detail": "",
-      "ms": 40001.2,
-      "jar_sha256": "0213fb60318c29ab6c97afab4ce30454a28969ca8da6d2acd2e277a1a6923c8a",
-      "recorded_at": "2026-12-02T19:16:22Z"
+      "ms": 44471.9,
+      "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
+      "recorded_at": "2026-12-02T19:35:05Z"
     }
   ]
 }
