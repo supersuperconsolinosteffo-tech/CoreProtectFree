@@ -13,41 +13,41 @@
       "test": "U01-upgrade-seed-populated-history",
       "status": "PASSED",
       "detail": "",
-      "ms": 164539.4,
+      "ms": 161634.4,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T20:08:16Z"
+      "recorded_at": "2026-12-02T20:24:02Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
       "status": "PASSED",
       "detail": "",
-      "ms": 69.9,
+      "ms": 56.0,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T20:08:16Z"
+      "recorded_at": "2026-12-02T20:24:02Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
       "status": "PASSED",
       "detail": "",
-      "ms": 18809.5,
+      "ms": 18785.2,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T20:08:16Z"
+      "recorded_at": "2026-12-02T20:24:02Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
-      "status": "FAILED",
-      "detail": "exactly one migration may run across the upgrade, and a restart must not add another: expected 1, got 0",
-      "ms": 39862.6,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 41966.2,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T20:08:16Z"
+      "recorded_at": "2026-12-02T20:24:02Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
       "status": "PASSED",
       "detail": "",
-      "ms": 44369.9,
+      "ms": 44458.7,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T20:08:16Z"
+      "recorded_at": "2026-12-02T20:24:02Z"
     }
   ]
 }
