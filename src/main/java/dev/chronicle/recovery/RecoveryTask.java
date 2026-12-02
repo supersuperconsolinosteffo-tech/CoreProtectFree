@@ -329,8 +329,18 @@ public final class RecoveryTask extends BukkitRunnable {
                     // one fewer pending record even if this resume is itself interrupted.
                     resumeSourceMarks.add(item.journal().id());
                 }
-                if (item.event() != null && item.category() == Category.BLOCK) {
-                    // Mark the history record so subsequent queries can show its state.
+                if (item.event() != null) {
+                    // Mark the history record so subsequent queries can show its state,
+                    // and so the planner's ALREADY_REVERTED exclusion can see it.
+                    //
+                    // This used to be gated on Category.BLOCK, which meant a recovered
+                    // inventory, container, entity or sign record was never flagged. The
+                    // planner then matched it again on the next request and applied it a
+                    // second time: repeating an inventory rollback handed the player a
+                    // second copy of the same items, and repeating an entity rollback
+                    // could spawn a second entity. T56 measured exactly that, 4 items
+                    // becoming 8. Every applied record is now marked, whatever its
+                    // category, and a restore clears the mark again symmetrically.
                     pendingRevertIds.add(item.event().id());
                 }
             } else {

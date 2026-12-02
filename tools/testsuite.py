@@ -3923,6 +3923,36 @@ def _wait_op_finished(op_id, timeout=240):
     raise Failure(f"operation {op_id} never reached a terminal state in {timeout}s: {last}")
 
 
+def _wait_for_new_ops(ops_before, minimum=1, timeout=90, settle=8.0):
+    """Wait for the operations a command creates to actually exist.
+
+    Planning runs on the database executor, so the command reply ("Planning rollback...")
+    arrives before any chr_operation row does. Querying immediately after the reply is a
+    race that SQLite usually wins and a remote engine usually loses -- it reported "the
+    rollback must create an operation" while the plugin was still planning, which is a
+    harness defect, not a plugin one.
+
+    Once `minimum` operations exist, wait a further `settle` seconds for a second
+    concurrent request to register, then return whatever is there.
+    """
+    deadline = time.time() + timeout
+    found = []
+    while time.time() < deadline:
+        found = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+        if len(found) >= minimum:
+            break
+        time.sleep(0.5)
+    if found:
+        end = time.time() + settle
+        while time.time() < end:
+            time.sleep(1.0)
+            more = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+            if len(more) > len(found):
+                found = more
+                end = time.time() + settle
+    return found
+
+
 def _op_journal_counts(op_id):
     """(plan rows, rows flagged applied) straight from the write-ahead journal."""
     total = scalar("SELECT COUNT(*) FROM chr_operation_record WHERE op = ?", (op_id,))
@@ -3976,7 +4006,7 @@ def t53():
     ops_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
     out = rcon("chronicle rollback u:TestBotB a:block t:4m #global #confirm")
     print(f"       [unload] rollback reply: {out.strip()[:200]}")
-    created = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+    created = _wait_for_new_ops(ops_before)
     check(created, f"the rollback must create an operation; reply: {out}")
     op_id = created[-1]["id"]
     op = _wait_op_finished(op_id)
@@ -4000,7 +4030,7 @@ def t53():
     # same on-demand path against a different target image.
     ops_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
     out = rcon("chronicle restore u:TestBotB a:block t:6m #global #confirm")
-    created = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+    created = _wait_for_new_ops(ops_before)
     check(created, f"the restore must create an operation; reply: {out}")
     rop = _wait_op_finished(created[-1]["id"])
     eq(str(rop["state"]).upper(), "COMPLETED", "the restore must complete")
@@ -4050,7 +4080,7 @@ def t54():
     print(f"       [concurrent] first: {first}")
     print(f"       [concurrent] second: {second}")
 
-    created = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+    created = _wait_for_new_ops(ops_before, settle=12.0)
     check(created, "at least one operation must be journalled")
     ops = [_wait_op_finished(r["id"]) for r in created]
     for op in ops:
@@ -4170,6 +4200,10 @@ def t56():
     time.sleep(0.5)
     wait_for(lambda: bot_ready(25581), 40, "the second client before the refusal test")
     rcon("op TestBotB")
+    # A previous attempt that failed mid-transaction leaves the client holding an open
+    # window, and the next openContainer then never fires. Close whatever is open first.
+    botb("closeWindow")
+    time.sleep(0.3)
     botb("give", item="minecraft:golden_carrot", count=4)
     time.sleep(0.6)
     approach_b(cx, cy, cz)
@@ -4271,7 +4305,7 @@ def t56():
         ops_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
         out = rcon("chronicle rollback a:entity t:30m #global #confirm")
         print(f"       [refusal] entity reply: {out.strip()[:200]}")
-        created = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+        created = _wait_for_new_ops(ops_before, timeout=45, settle=3.0)
         for r in created:
             op = _wait_op_finished(r["id"])
             plan_rows, applied_rows = _op_journal_counts(op["id"])
