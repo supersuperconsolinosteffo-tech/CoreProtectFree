@@ -1,6 +1,6 @@
 # Database end-to-end world evidence
 
-Run: 46759990356  Commit: 307bdf6c369a0dde4579ba4bf35925ae1ef1fe32
+Run: 46924347864  Commit: 0387bebee39615bb6e8400ce3fa7e0378af5270a
 Paper: 1.21 build 130
 WorldEdit: 7.3.9 (vendored)\nEngine: MySQL 8.0.46 (mysql:8.0.46)
 
@@ -10,212 +10,187 @@ server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
 bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
-[PASS] T01-block-place-capture (7130ms)
-[PASS] T02-block-break-capture (2725ms)
-[PASS] T03-blockstate-fidelity (4579ms)
-[PASS] T04-rollback-basic (10623ms)
-[PASS] T05-restore-basic (6539ms)
-[PASS] T07-conflict-skip-policy (11397ms)
-       [conflict-report] replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 conflicts (SKIP)', '[Chronicle]   block: 1', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-[FAIL] T52-conflict-skip-is-reported (17104ms)
-       the rollback must be journalled
-[PASS] T08-container-transactions (7277ms)
-[PASS] T09-lookup-filters (42ms)
-[PASS] T10-undo-journal (17152ms)
-[PASS] T11-sign-text (4713ms)
-[PASS] T12-multiblock-door (3624ms)
-[PASS] T13-integrity-verify (3081ms)
-[PASS] T14-checkpoint-roundtrip (15994ms)
-[PASS] T15-permission-separation (3334ms)
-[PASS] T16-dashboard-security (37ms)
-[PASS] T17-i18n-completeness (43ms)
-[PASS] T18-italian-locale-live (3663ms)
-[PASS] T19-inventory-restore (2187ms)
-[PASS] T21-multi-click-no-double-count (5211ms)
-[PASS] T22-worldedit-integration (16425ms)
-[PASS] T24-hash-chain-tamper-detection (10724ms)
-[PASS] T25-overwrite-permission-gate (3821ms)
-[PASS] T26-purge-safety (6087ms)
-[PASS] T27-unbounded-query-refusal (2041ms)
-[PASS] T28-crash-recovery (79155ms)
-[PASS] T29-recovery-after-crash (17591ms)
-[PASS] T32-undo-inventory-owner-not-requester (28845ms)
-[PASS] T31-version-subcommand (1620ms)
-[PASS] T30-multiblock-partner-capture (16164ms)
-[FAIL] T33-nondefault-blockstate-fidelity-and-rollback (144814ms)
-       dig failed at 348,-59,320: {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 116, 'ok': False, 'error': 'Digging aborted'}}
-[PASS] T34-payload-format-coexistence (57ms)
-[PASS] T35-burst-no-loss-and-ordering (36140ms)
-[PASS] T36-concurrent-actors-attribution (32602ms)
-[PASS] T37-perf-counters-reconcile (592ms)
-       queue depth at stop=0 peak=2870 spill_bytes=0
-[PASS] T38-shutdown-under-load-durability (75262ms)
-[PASS] T39-db-unavailable-spill-and-replay (173834ms)
-[PASS] T40-worker-exception-spill-and-replay (75871ms)
-[PASS] T41-disk-full-fails-visibly (83758ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (90012ms)
+[PASS] T01-block-place-capture (6744ms)
+[PASS] T02-block-break-capture (3464ms)
+[PASS] T03-blockstate-fidelity (4515ms)
+[PASS] T04-rollback-basic (10621ms)
+[PASS] T05-restore-basic (6532ms)
+[PASS] T07-conflict-skip-policy (11322ms)
+       [conflict-report] replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 1 to apply, 1 conflicts (SKIP)', '[Chronicle]   block: 2', '[Chronicle] Operation 3 started (1 changes queued).', '[Chronicle] Operation 3 finished: completed. 1 applied, 1 skipped, 1 conflicts. Reverse it with /chronicle undo 3']
+[PASS] T52-conflict-skip-is-reported (19545ms)
+[PASS] T08-container-transactions (6005ms)
+[PASS] T09-lookup-filters (36ms)
+[PASS] T10-undo-journal (17123ms)
+[PASS] T11-sign-text (4664ms)
+[PASS] T12-multiblock-door (3578ms)
+[PASS] T13-integrity-verify (3072ms)
+[PASS] T14-checkpoint-roundtrip (15953ms)
+[PASS] T15-permission-separation (3294ms)
+[PASS] T16-dashboard-security (30ms)
+[PASS] T17-i18n-completeness (36ms)
+[PASS] T18-italian-locale-live (3616ms)
+[PASS] T19-inventory-restore (2171ms)
+[PASS] T21-multi-click-no-double-count (5166ms)
+[PASS] T22-worldedit-integration (16728ms)
+[PASS] T24-hash-chain-tamper-detection (9668ms)
+[PASS] T25-overwrite-permission-gate (3795ms)
+[PASS] T26-purge-safety (6083ms)
+[PASS] T27-unbounded-query-refusal (2032ms)
+[PASS] T28-crash-recovery (62163ms)
+[PASS] T29-recovery-after-crash (17530ms)
+[PASS] T32-undo-inventory-owner-not-requester (21424ms)
+[PASS] T31-version-subcommand (91ms)
+[FAIL] T30-multiblock-partner-capture (41038ms)
+       door dig failed: {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 61, 'ok': True}}
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (58138ms)
+[PASS] T34-payload-format-coexistence (2049ms)
+[PASS] T35-burst-no-loss-and-ordering (35936ms)
+[PASS] T36-concurrent-actors-attribution (32588ms)
+[PASS] T37-perf-counters-reconcile (545ms)
+       queue depth at stop=0 peak=3455 spill_bytes=0
+[PASS] T38-shutdown-under-load-durability (62552ms)
+[PASS] T39-db-unavailable-spill-and-replay (159921ms)
+[PASS] T40-worker-exception-spill-and-replay (65088ms)
+[PASS] T41-disk-full-fails-visibly (70727ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (73272ms)
        [crash] region 700,700 span=96 logged=27648 bricks confirmed
        [crash] rollback replies: []
        [crash] rollback was not accepted; making the client ready and retrying
        [crash] rollback retry replies: ['[Chronicle] Planning rollback...', 'TestBot joined the game']
-       [crash] newest op #10 ROLLBACK COMPLETED plan=2 applied=2 centre=True
-       [crash] newest op #10 ROLLBACK COMPLETED plan=2 applied=2 centre=True
-       [crash] newest op #10 ROLLBACK COMPLETED plan=2 applied=2 centre=True
-       [resume] op=11 plan=27648 applied=512 pending=27136
+       [crash] newest op #12 ROLLBACK COMPLETED plan=6 applied=6 centre=True
+       [crash] newest op #13 ROLLBACK PENDING plan=0 applied=0 centre=True
+       [resume] op=13 plan=27648 applied=512 pending=27136
        [coverage] region events=27648 plan rows=27648 uncovered=0 distinct positions=27648 expected volume=27648
        [resume] region fully air=False centre still bricks=True
-       [resume] genuinely pending example: {'id': 32506, 'x': 784, 'y': -59, 'z': 787, 'target': 'minecraft:air', 'was': 'minecraft:bricks'}
-       [resume] resume replies: ['TestBot joined the game']
-[FAIL] T49-resume-after-crash (237661ms)
-       the resume never reached a terminal state. operations: #11 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796163485142 w:world r:104 a:[block]'; #10 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 params='u:TestBot since:1796164478527 w:world r:12 a:[block]'; #9 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 params='u:TestBotB since:1796164390448 w:world a:[inventory]'; #8 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 params='u:TestBot since:1796164431970 w:world r:12 a:[block]'; #7 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796164237780 a:[block]'; #6 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 params='u:TestBot since:1796164323264 w:world r:12 a:[block]'
-[FAIL] T50-resume-idempotent (42ms)
-       T49 must have completed a resume for this test to mean anything
+       [resume] genuinely pending example: {'id': 32512, 'x': 784, 'y': -59, 'z': 787, 'target': 'minecraft:air', 'was': 'minecraft:bricks'}
+       [resume] resume replies: ['Operation 13 (INTERRUPTED): 27648 pending, 0 already applied, 0 conflicts, 0 not verifiable', 'Resume started as operation 14, applying 27648 verified change(s) from operation 13.', '[Chronicle] Progress: 12544/27648 processed, 12544 applied, 0 skipped.', '[Chronicle] Operation 14 finished: completed. 27648 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 14']
+       [resume] resume applied=27648 of plan=27648 (flags at crash: 512)
+[PASS] T49-resume-after-crash (162361ms)
+       [idempotent] resume replies: ['Operation 13 (COMPLETED): 0 pending, 27648 already applied, 0 conflicts, 0 not verifiable', 'Only an INTERRUPTED operation can be resumed. This one is COMPLETED; use /chronicle history 13 to inspect it.']
+[PASS] T50-resume-idempotent (17116ms)
        [crash] region 1200,1200 span=96 logged=27648 bricks confirmed
-       [crash] rollback replies: ['TestBot joined the game']
+       [crash] rollback replies: []
        [crash] rollback was not accepted; making the client ready and retrying
        [crash] rollback retry replies: ['[Chronicle] Planning rollback...', 'TestBot joined the game']
-       [crash] newest op #11 ROLLBACK INTERRUPTED plan=27648 applied=512 centre=True
-       [crash] newest op #11 ROLLBACK INTERRUPTED plan=27648 applied=512 centre=True
-       [crash] newest op #11 ROLLBACK INTERRUPTED plan=27648 applied=512 centre=True
+       [crash] newest op #14 RESUME COMPLETED plan=27648 applied=27648 centre=True
        [coverage] region events=27648 plan rows=27648 uncovered=0 distinct positions=27648 expected volume=27648
-       [conflict] resume replies: ['Operation 12 (INTERRUPTED): 27647 pending, 0 already applied, 1 conflicts, 0 not verifiable', '  - record 60154 at world 1212,-57,1200: world holds minecraft:gold_block, expected either minecraft:bricks or minecraft:air', 'Refusing to resume: the world no longer matches the journal at the positions above. Resolve them, or roll the operation back with /chronicle undo 12.', 'TestBot joined the game']
-[PASS] T51-resume-refuses-conflict (122705ms)
+       [conflict] resume replies: ['Operation 15 (INTERRUPTED): 27647 pending, 0 already applied, 1 conflicts, 0 not verifiable', '  - record 87808 at world 1212,-57,1200: world holds minecraft:gold_block, expected either minecraft:bricks or minecraft:air', 'Refusing to resume: the world no longer matches the journal at the positions above. Resolve them, or roll the operation back with /chronicle undo 15.']
+[PASS] T51-resume-refuses-conflict (175961ms)
 ------------------------------------------------------------------------
-42/46 passed, 4 failed, 0 not run in 1382.3s (engine=mysql)
+45/46 passed, 1 failed, 0 not run in 1224.3s (engine=mysql)
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (46 total recorded)
-retrying failed tests: T33 T49 T50 T52
-Chronicle real-server suite: 4 tests
+retrying failed tests: T30
+Chronicle real-server suite: 1 tests
 server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
 bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
-[FAIL] T52-conflict-skip-is-reported (10036ms)
-       place failed: {'id': 51, 'ok': False, 'error': 'no reference block'}
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (58770ms)
-       [crash] //set gave no completion reply (attempt 1/3): ['Make a region selection first.', 'TestBot suffocated in a wall', 'TestBot joined the game']
-       [crash] //set gave no completion reply (attempt 2/3): []
-       [crash] //set gave no completion reply (attempt 3/3): ['TestBot joined the game', 'TestBot joined the game']
-       [crash] region 700,700 span=96 logged=27648 bricks confirmed
-       [crash] rollback replies: []
-       [crash] rollback was not accepted; making the client ready and retrying
-       [crash] rollback retry replies: ['[Chronicle] Planning rollback...', 'TestBot joined the game']
-       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
-       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
-       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
-       [resume] op=14 plan=27648 applied=512 pending=27136
-       [coverage] region events=27648 plan rows=27648 uncovered=0 distinct positions=27648 expected volume=27648
-       [resume] region fully air=False centre still bricks=True
-       [resume] genuinely pending example: {'id': 87808, 'x': 784, 'y': -59, 'z': 787, 'target': 'minecraft:air', 'was': 'minecraft:bricks'}
-       [resume] resume replies: ['TestBot joined the game', 'TestBotB joined the game']
-[FAIL] T49-resume-after-crash (244452ms)
-       the resume never reached a terminal state. operations: #14 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796163922659 w:world r:104 a:[block]'; #13 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 params='u:TestBot since:1796165495279 w:world r:24 a:[block]'; #12 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796163716857 w:world r:104 a:[block]'; #11 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 params='u:TestBot since:1796163485142 w:world r:104 a:[block]'; #10 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 params='u:TestBot since:1796164478527 w:world r:12 a:[block]'; #9 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 params='u:TestBotB since:1796164390448 w:world a:[inventory]'
-[FAIL] T50-resume-idempotent (1569ms)
-       T49 must have completed a resume for this test to mean anything
+[PASS] T30-multiblock-partner-capture (15390ms)
 ------------------------------------------------------------------------
-2/5 passed, 3 failed, 0 not run in 314.8s (engine=mysql)
+1/1 passed, 0 failed, 0 not run in 15.4s (engine=mysql)
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (46 total recorded)
 ```
 
 ## Plugin attachment
 
 ```
-[22:29:32 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.2.0.jar'...
-[22:29:36 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.2.0.jar' in 3284ms.
+[16:20:18 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.2.0.jar'...
+[16:20:20 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.2.0.jar' in 2491ms.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[22:29:48 INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.9+6959-7adf70b
-[22:29:51 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@62be8a51]
-[22:29:51 INFO]: [WorldEdit] Default configuration file written: config.yml
-[22:29:51 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[22:29:51 INFO]: [WorldEdit] Enabling WorldEdit v7.3.9+6959-7adf70b
-[22:30:06 INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[22:30:07 INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
-[22:30:07 INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
-[22:30:07 INFO]: [Chronicle] WorldEdit integration attached.
-[22:30:07 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 1259ms (backend=mysql, server-id=server-1, locale=en_US)
-[22:32:30 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
-[22:32:33 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[16:20:28 INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.9+6959-7adf70b
+[16:20:30 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@76799603]
+[16:20:30 INFO]: [WorldEdit] Default configuration file written: config.yml
+[16:20:30 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[16:20:30 INFO]: [WorldEdit] Enabling WorldEdit v7.3.9+6959-7adf70b
+[16:20:38 INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[16:20:39 INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
+[16:20:39 INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
+[16:20:39 INFO]: [Chronicle] WorldEdit integration attached.
+[16:20:39 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 835ms (backend=mysql, server-id=server-1, locale=en_US)
+[16:23:03 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[16:23:05 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
 ```
 
 ## Recovery / resume diagnostics
 
 ```
-[22:34:25] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[22:49:05] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[22:52:58] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[22:53:20] [Server thread/INFO]: TestBot issued server command: /chronicle resume 12 #confirm
-[22:53:30] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.verifyResume(RecoveryEngine.java:322)
-[22:53:30] [Paper Watchdog Thread/ERROR]: 		Chronicle-1.2.0.jar//dev.chronicle.recovery.RecoveryEngine.lambda$planResume$9(RecoveryEngine.java:299)
-[22:56:23] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[16:24:42] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[16:36:39] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[16:37:57] [Server thread/INFO]: TestBot issued server command: /chronicle resume 13 #confirm
+[16:38:17] [Server thread/INFO]: TestBot issued server command: /chronicle resume 13 #confirm
+[16:39:42] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[16:41:13] [Server thread/INFO]: TestBot issued server command: /chronicle resume 15 #confirm
 ```
 
 ## Errors and warnings (SEVERE / WARN / exception)
 
 ```
+	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
+Caused by: java.sql.SQLException: chronicle fault injection
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
+[16:34:43] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[22:46:31] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 3 records to disk
+[16:34:43] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[22:46:32] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[16:34:44] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[22:46:32] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[16:34:45] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[22:46:33] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[16:34:46] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[22:46:33] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[16:34:48] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 Caused by: java.sql.SQLException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:121) ~[mysql-connector-j-8.4.0.jar:8.4.0]
 	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:113) ~[mysql-connector-j-8.4.0.jar:8.4.0]
-[22:46:35] [RCON Client /127.0.0.1 #19/WARN]: Unexpected exception while parsing console command "list"
+[16:34:49] [RCON Client /127.0.0.1 #19/WARN]: Unexpected exception while parsing console command "list"
 java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
-[22:47:03] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[22:47:03] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
-[22:47:03] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[22:47:03] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
-[22:47:07] [Server thread/WARN]: [ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup] Entity uuid already exists: 3bb43f50-7bfa-4786-855e-68aa35f92ae4, mapped to Horse['Horse'/94, uuid='3bb43f50-7bfa-4786-855e-68aa35f92ae4', l='ServerLevel[world]', x=28031.10, y=-60.00, z=1042.56, cpos=[1751, 65], tl=269, v=true], can't add Horse['Horse'/97, uuid='3bb43f50-7bfa-4786-855e-68aa35f92ae4', l='ServerLevel[world]', x=28032.59, y=-60.00, z=1043.75, cpos=[1752, 65], tl=1052, v=false]
-[22:47:20] [Server thread/WARN]: [ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup] Entity uuid already exists: a466cf1f-a86a-44f6-af53-e7e8eb9431c9, mapped to Slime['Slime'/214, uuid='a466cf1f-a86a-44f6-af53-e7e8eb9431c9', l='ServerLevel[world]', x=26981.44, y=-60.00, z=1089.02, cpos=[1686, 68], tl=1767, v=true], can't add Slime['Slime'/216, uuid='a466cf1f-a86a-44f6-af53-e7e8eb9431c9', l='ServerLevel[world]', x=26975.74, y=-60.00, z=1090.46, cpos=[1685, 68], tl=1023, v=false]
-[22:49:01] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[22:49:01] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
-[22:49:01] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[22:49:01] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
-[22:49:05] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[22:52:52] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[22:52:52] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
-[22:52:52] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[22:52:52] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
-[22:52:58] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[22:53:32] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 11671ms or 233 ticks behind
-[22:56:18] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[22:56:18] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
-[22:56:18] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[22:56:18] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
-[22:56:23] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[16:35:11] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[16:35:11] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[16:35:11] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[16:35:11] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[16:35:13] [Server thread/WARN]: [ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup] Entity uuid already exists: f2863568-593e-4ae9-a84d-ffbcad3c01a3, mapped to Sheep['Sheep'/132, uuid='f2863568-593e-4ae9-a84d-ffbcad3c01a3', l='ServerLevel[world]', x=27026.61, y=-60.00, z=1070.56, cpos=[1689, 66], tl=4645, v=true], can't add Sheep['Sheep'/146, uuid='f2863568-593e-4ae9-a84d-ffbcad3c01a3', l='ServerLevel[world]', x=27023.71, y=-60.00, z=1067.50, cpos=[1688, 66], tl=4018, v=false]
+[16:36:36] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[16:36:36] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[16:36:36] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[16:36:36] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[16:36:39] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[16:38:06] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 8472ms or 169 ticks behind
+[16:38:26] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 5200ms or 104 ticks behind
+[16:39:39] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[16:39:39] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[16:39:39] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[16:39:39] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[16:39:42] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[16:41:22] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 8452ms or 169 ticks behind
 ```
 
 ## Download provenance
@@ -224,60 +199,57 @@ java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 pinned build 99 unavailable; falling back to latest stable
 build=130 url=https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5/paper-1.21-130.jar
 .testserver/paper.jar: OK
--rw-r--r-- 1 runner runner 49049109 Dec  1 22:29 .testserver/paper.jar
+-rw-r--r-- 1 runner runner 49049109 Dec  2 16:19 .testserver/paper.jar
 ```
 
 ## Attempts per test (retries disclosed)
 
 ```
-[PASS] T01-block-place-capture (7130ms)
-[PASS] T02-block-break-capture (2725ms)
-[PASS] T03-blockstate-fidelity (4579ms)
-[PASS] T04-rollback-basic (10623ms)
-[PASS] T05-restore-basic (6539ms)
-[PASS] T07-conflict-skip-policy (11397ms)
-[FAIL] T52-conflict-skip-is-reported (17104ms)
-[PASS] T08-container-transactions (7277ms)
-[PASS] T09-lookup-filters (42ms)
-[PASS] T10-undo-journal (17152ms)
-[PASS] T11-sign-text (4713ms)
-[PASS] T12-multiblock-door (3624ms)
-[PASS] T13-integrity-verify (3081ms)
-[PASS] T14-checkpoint-roundtrip (15994ms)
-[PASS] T15-permission-separation (3334ms)
-[PASS] T16-dashboard-security (37ms)
-[PASS] T17-i18n-completeness (43ms)
-[PASS] T18-italian-locale-live (3663ms)
-[PASS] T19-inventory-restore (2187ms)
-[PASS] T21-multi-click-no-double-count (5211ms)
-[PASS] T22-worldedit-integration (16425ms)
-[PASS] T24-hash-chain-tamper-detection (10724ms)
-[PASS] T25-overwrite-permission-gate (3821ms)
-[PASS] T26-purge-safety (6087ms)
-[PASS] T27-unbounded-query-refusal (2041ms)
-[PASS] T28-crash-recovery (79155ms)
-[PASS] T29-recovery-after-crash (17591ms)
-[PASS] T32-undo-inventory-owner-not-requester (28845ms)
-[PASS] T31-version-subcommand (1620ms)
-[PASS] T30-multiblock-partner-capture (16164ms)
-[FAIL] T33-nondefault-blockstate-fidelity-and-rollback (144814ms)
-[PASS] T34-payload-format-coexistence (57ms)
-[PASS] T35-burst-no-loss-and-ordering (36140ms)
-[PASS] T36-concurrent-actors-attribution (32602ms)
-[PASS] T37-perf-counters-reconcile (592ms)
-[PASS] T38-shutdown-under-load-durability (75262ms)
-[PASS] T39-db-unavailable-spill-and-replay (173834ms)
-[PASS] T40-worker-exception-spill-and-replay (75871ms)
-[PASS] T41-disk-full-fails-visibly (83758ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (90012ms)
-[FAIL] T49-resume-after-crash (237661ms)
-[FAIL] T50-resume-idempotent (42ms)
-[PASS] T51-resume-refuses-conflict (122705ms)
-retrying failed tests: T33 T49 T50 T52
-[FAIL] T52-conflict-skip-is-reported (10036ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (58770ms)
-[FAIL] T49-resume-after-crash (244452ms)
-[FAIL] T50-resume-idempotent (1569ms)
+[PASS] T01-block-place-capture (6744ms)
+[PASS] T02-block-break-capture (3464ms)
+[PASS] T03-blockstate-fidelity (4515ms)
+[PASS] T04-rollback-basic (10621ms)
+[PASS] T05-restore-basic (6532ms)
+[PASS] T07-conflict-skip-policy (11322ms)
+[PASS] T52-conflict-skip-is-reported (19545ms)
+[PASS] T08-container-transactions (6005ms)
+[PASS] T09-lookup-filters (36ms)
+[PASS] T10-undo-journal (17123ms)
+[PASS] T11-sign-text (4664ms)
+[PASS] T12-multiblock-door (3578ms)
+[PASS] T13-integrity-verify (3072ms)
+[PASS] T14-checkpoint-roundtrip (15953ms)
+[PASS] T15-permission-separation (3294ms)
+[PASS] T16-dashboard-security (30ms)
+[PASS] T17-i18n-completeness (36ms)
+[PASS] T18-italian-locale-live (3616ms)
+[PASS] T19-inventory-restore (2171ms)
+[PASS] T21-multi-click-no-double-count (5166ms)
+[PASS] T22-worldedit-integration (16728ms)
+[PASS] T24-hash-chain-tamper-detection (9668ms)
+[PASS] T25-overwrite-permission-gate (3795ms)
+[PASS] T26-purge-safety (6083ms)
+[PASS] T27-unbounded-query-refusal (2032ms)
+[PASS] T28-crash-recovery (62163ms)
+[PASS] T29-recovery-after-crash (17530ms)
+[PASS] T32-undo-inventory-owner-not-requester (21424ms)
+[PASS] T31-version-subcommand (91ms)
+[FAIL] T30-multiblock-partner-capture (41038ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (58138ms)
+[PASS] T34-payload-format-coexistence (2049ms)
+[PASS] T35-burst-no-loss-and-ordering (35936ms)
+[PASS] T36-concurrent-actors-attribution (32588ms)
+[PASS] T37-perf-counters-reconcile (545ms)
+[PASS] T38-shutdown-under-load-durability (62552ms)
+[PASS] T39-db-unavailable-spill-and-replay (159921ms)
+[PASS] T40-worker-exception-spill-and-replay (65088ms)
+[PASS] T41-disk-full-fails-visibly (70727ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (73272ms)
+[PASS] T49-resume-after-crash (162361ms)
+[PASS] T50-resume-idempotent (17116ms)
+[PASS] T51-resume-refuses-conflict (175961ms)
+retrying failed tests: T30
+[PASS] T30-multiblock-partner-capture (15390ms)
 ```
 
 ## Machine-readable results
@@ -285,14 +257,10 @@ retrying failed tests: T33 T49 T50 T52
 ```json
 {
   "total": 43,
-  "passed": 40,
-  "failed": [
-    "T49-resume-after-crash",
-    "T50-resume-idempotent",
-    "T52-conflict-skip-is-reported"
-  ],
+  "passed": 43,
+  "failed": [],
   "jar_sha256": [
-    "c0393b57f5481a35d04bd9efe6e779feaebfd821d6bf12ce26c134b89c1f39b7"
+    "39b219800d83367684a41534e3e80c0b73323048dbcdc8733494256d031b7525"
   ]
 }
 ```
