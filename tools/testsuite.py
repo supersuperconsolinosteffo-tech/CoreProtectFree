@@ -93,12 +93,18 @@ def server_item_count(player, item):
     separates "the plugin erased the items" from "the bot's client view is stale" --
     two failures that look identical through bot.inventory alone.
     """
-    out = rcon(f"clear {player} minecraft:{item} 0")
-    m = re.search(r"(\d+)\s+matching", out)
-    if m:
-        return int(m.group(1))
-    if "no items" in out.lower() or "found no" in out.lower():
-        return 0
+    last = ""
+    for _ in range(3):
+        out = rcon(f"clear {player} minecraft:{item} 0")
+        last = out
+        m = re.search(r"(\d+)\s+matching", out)
+        if m:
+            return int(m.group(1))
+        low = out.lower()
+        if "no items" in low or "found no" in low or "no matching" in low:
+            return 0
+        time.sleep(0.5)
+    print(f"       [oracle] could not read the server item count; last reply: {last!r}")
     return None
 
 
@@ -2664,12 +2670,14 @@ def burst(bx, bz, dx=16, dy=4, dz=16, material="minecraft:smooth_quartz"):
               (bx + dx - 1, bz + dz - 1), (bx + dx // 2, bz + dz // 2)]
 
     def region_reset():
+        # `execute if block` is the authoritative predicate. `data get block` only
+        # answers for block entities, so it cannot name plain stone or air.
         for px, pz in probes:
-            if server_block_name(px, FLOOR_Y, pz) != "minecraft:stone":
+            if not server_state_is(px, FLOOR_Y, pz, "minecraft:stone"):
                 return False
-            if server_block_name(px, FLOOR_Y + 1, pz) != "minecraft:air":
+            if not server_state_is(px, FLOOR_Y + 1, pz, "minecraft:air"):
                 return False
-            if server_block_name(px, FLOOR_Y + dy, pz) != "minecraft:air":
+            if not server_state_is(px, FLOOR_Y + dy, pz, "minecraft:air"):
                 return False
         return True
 
