@@ -1,302 +1,293 @@
-# Chronicle cycle 4 — final verification report
+# Cycle 4 — Concurrent rollback correctness and release gate
 
-**Branch:** `arena/173607db-coreprotectfree`
-**Status: verification complete enough to decide. Two genuine defects were found. No
-release was made and no 1.3.0 artifact exists.**
+Final commit: **`7229530d9575fd5afdd7e656c40ad5e780f8d975`**
+Branch: `arena/173607db-coreprotectfree`
+Released baseline, untouched: **`v1.2.0` → `14efde8f98dc02d4e2b74e435532aaaa4d4cc7ce`**
 
-Vocabulary used strictly throughout:
-
-- **Passed** — executed, result read from committed evidence.
-- **Failed** — executed, an assertion did not hold.
-- **Not run** — deliberately not executed, with a reason.
-- **Not measured** — no execution produced a number.
+No 1.3.0 tag, artifact or GitHub release was created. The gate below was not met.
 
 ---
 
-## 1. Security preflight (repository temporarily public)
+## 1. The concurrency defect: exact root cause
 
-Performed **before** any other work, because the repository had just been made public.
+The failure was reproduced on MySQL 8.0, MySQL 8.4 and MariaDB 11.4, on the first
+attempt and on retry: two concurrent rollbacks of the same 4,608-block region both
+reported `COMPLETED applied=4608 skipped=0 conflicts=0` — **9,216 applications for
+4,608 records**.
 
-`tools/secret_scan.py` was added so the check is repeatable rather than asserted. It
-reports **category, path and line only — never a matched value**; a scanner that echoes
-what it found into a CI log creates the leak it was meant to prevent. `--history` walks
-every blob reachable from any ref, because deleting a file in a later commit does not
-remove it from history.
+Traced through the whole lifecycle:
 
-| Scope | Result |
-|---|---|
-| Text blobs scanned across all refs | **1,407** |
-| Categories checked | 15 (cloud keys, GitHub/Slack/Google/Stripe/OpenAI tokens, private-key blocks, credential URLs, JDBC credentials, password assignments, env secrets, tunnel hosts, RFC1918 addresses) |
-| Real credentials found | **0** |
-| Sensitive files ever committed (`.env`, `.pem`, `.key`, `.p12`, keystore, `id_rsa`, credentials, `server.properties`, `ops.json`, whitelist, server logs, `.sql`, `.db`) | **none** |
-| Unreviewed candidates | **0** |
-
-Ten candidates matched, all ephemeral CI fixtures, each recorded in `KNOWN_FIXTURES` with
-the reason it is not a credential: passwords for the MySQL/MariaDB containers and the RCON
-password of the Paper test server — all created and destroyed inside a single job on the
-runner's loopback — env-var reads with empty defaults, and Docker bridge addresses inside
-access-denied error text. **Nothing authenticates to anything outside its own job, so no
-rotation or revocation is required.** Anything not on that list is reported `UNREVIEWED`
-and fails the scan, so a future leak cannot hide behind this allowlist.
-
-**No Git history was rewritten and no file was removed.**
-
-## 2. GitHub Actions
-
-The runner-assignment failure is **gone**. Making the repository public restored
-availability; **no workflow definition was changed to achieve it**, because none was
-defective.
-
-Proof that real work executed, not just that jobs were created:
-
-```
-Build run 46924347825
-runner_name = "GitHub Actions 1000001098"
-steps       = 13
-conclusion  = success
-```
-
-Earlier, at `6dd95dc` and `bc99f3a`, every job failed in ~2 s with `runner_name: ""` and
-`steps: []`. That contrast is the evidence, not an assumption.
-
-Limits that remained: `gh workflow run` and `gh run rerun` are refused for the available
-token (403 / "workflow file may be broken"), `/actions/permissions` and billing are
-unreadable, and the job-log endpoint redirects to a host this environment cannot reach.
-**Push was therefore the only trigger, and committed `ci-reports/` files are the only
-readable evidence.** Several workflows were extended to commit their own transcripts for
-exactly this reason.
-
-### Run ids at the final tested commit `4dd8620`
-
-| Workflow | Run | Result |
+| Stage | What it did | Where the guarantee was lost |
 |---|---|---|
-| Build (unit gate) | 46937605xxx | **success — 75 tests, 0 failures, 0 errors, 0 skipped** |
-| Quality | — | success |
-| Compatibility | — | success |
-| Database compatibility | — | success |
-| FAWE integration | — | success |
-| Crash resume | — | success |
-| Upgrade regression | — | success (all four engines) |
-| Integration (SQLite) | 46937604960 | **failure** — see §5 |
-| Database end-to-end | 46937605011 (8.0) | **failure** — see §5 |
-| Performance comparison | 46937604604 | **failure** — no measurements produced |
+| Request | two commands accepted | — |
+| Selection | `store.query()` reads a snapshot | both read `reverted = 0` |
+| Plan | `planSync()`: `if (kind == ROLLBACK && row.reverted())` | eligibility decided from that snapshot |
+| Reservation | **none existed** | **this is the defect** |
+| Application | `execute()` builds a WorkItem per eligible row | both build 4,608 items |
+| Journal | `flushJournal()` → `markReverted()` | flag written only *after* applying, asynchronously on `dbExecutor` |
+| Completion | `finish(COMPLETED)` | both report full success |
 
-## 3. Database verification — completed
+The window between reading the flag and writing it spans **the entire operation**,
+not a few instructions. That is why it reproduced on the first attempt rather than
+only under load. `Database.write`'s `writeLock` does not help: it serialises writes,
+while the eligibility decision is a read taken outside it.
 
-### Upgrade regression, including the `give_and_wait` fix — Passed on all four engines
+The SQLite pass in earlier cycles was timing luck, not correctness.
 
-| Engine | Result |
-|---|---|
-| SQLite (bundled driver) | **5/5 passed** |
-| MySQL 8.0.46 | **5/5 passed** |
-| MySQL 8.4.13 | **5/5 passed** |
-| **MariaDB 11.4.14** | **5/5 passed** — was 0/5 before the fix |
+## 2. Fix architecture
 
-The MariaDB failure was a harness race (`item not in inventory: oak_sign` after a fixed
-sleep following `/give`). `give_and_wait` polls the real inventory. **The fix is now
-verified, not merely implemented.**
+Designs considered: transactional claims, per-record reservation, region locks,
+DB-backed ownership, optimistic version checks. Region locks were rejected (they
+block unrelated operations on partial overlap and do not survive two servers).
+Optimistic version checks were rejected (they need a retry loop that still applies
+before detecting the conflict). The chosen design is **DB-backed per-record
+ownership**, because the mutex is a primary key and therefore behaves identically on
+every engine.
 
-The 1.2.0 jar was compiled from the `v1.2.0` tag and its digest matched the released
-artifact (`57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399`), so the seed
-data provably came from the released build. 1.2.0 is already schema v4: **no migration was
-expected and none occurred**; the test proves the absence of schema drift.
+- New `chr_claim(event_id PRIMARY KEY, op, claimed)`.
+- `EventStore.claimRecords()` issues a batched **insert-ignore** and then reads back
+  `SELECT event_id WHERE op = ?` **inside the same `db.write` transaction**. Exactly
+  one operation can own a record; the engine drops the loser's insert.
+- Ownership is taken from the read-back, **not** from JDBC batch update counts:
+  drivers disagree on whether an ignored insert reports `0`, `1` or
+  `SUCCESS_NO_INFO`. Asking the table who owns what is authoritative everywhere.
+- No table locks, no `SELECT … FOR UPDATE`, no gap-lock or isolation-level
+  assumptions, no cross-database locking semantics assumed.
+- **Partial overlap is per record**: each operation keeps what is free and is told
+  what it did not get. Unrelated operations are never blocked.
 
-### Storage contract on real engines — Passed
+Lifecycle safety:
 
-SQLite 22/0/2-not-run; MySQL 8.0.46, MySQL 8.4.13 and MariaDB 11.4.14 each **24/0/0**.
+- Claims are taken in `execute()` **before any application**, after `journal.begin()`.
+- If claiming throws, the operation is finished `FAILED`, never left `PENDING`.
+- `finish()` releases claims in a `finally` on **every** terminal state.
+- Startup runs `purgeStaleClaims()` after `recoverInterrupted()`, deleting only claims
+  whose operation is no longer `RUNNING`/`PENDING`. A crashed server's records become
+  rollbackable again; another server's live claims survive. **No permanent lock
+  survives a restart.**
 
-### T49 and T52 — now Passed on every engine
+Completion semantics — the second operation's failure is never hidden:
 
-At `0387beb`, on **MySQL 8.0.46**: `T49 PASS (162 s)`, `T50 PASS`, `T51 PASS`,
-`T52 PASS (19.5 s)`, `T33 PASS`, `T42 PASS`; 45/46 with only the T30 door-dig fixture
-failing, which passed on retry. MySQL 8.4.13 reached 45/46 + retry 1/1, MariaDB 44/46 +
-retry 1/2. **The previously outstanding T49/T52 items are closed.**
+- `chr_operation.unavailable` is a **separate** counter from `skipped` and `conflicts`,
+  because "another operation owns this" is a different fact from "a newer edit
+  superseded it".
+- An operation that applied nothing because it owned nothing is finished **`ABORTED`**,
+  never `COMPLETED`, and the requester is told how many records were unavailable and
+  which operation holds them (`recovery.unavailable`, both locales).
 
-### BLOCK versus ENTITY ConflictDomain — Passed
+Schema **v5** (`chr_claim`, `operation.unavailable`, `ix_claim_op`), additive and
+idempotent, with `migrateTo5()` for existing v4 databases. No history row or column is
+rewritten.
 
-`ConflictDomainTest` (5 tests including negative controls) is part of the 75-test unit
-gate and passes. The end-to-end consequence is verified by crash resume:
-`resume applied=27648 of plan=27648`, whole-region coverage, run 46924347883 success.
+## 3. Deterministic concurrency tests — no sleeps
 
-## 4. Fault injection — implemented and executed
+`RecordClaimTest` (8 tests, real SQLite) and `D25–D33` in the storage compatibility
+verifier (real MySQL 8.0, MySQL 8.4, MariaDB 11.4, SQLite). Every claimant is released
+at the same instant by a `CyclicBarrier`; there is no sleep and no reliance on
+favourable timing.
 
-Three new tests were written and run against real Paper servers and real databases.
+| Scenario | Test | Verifier |
+|---|---|---|
+| Identical selections | ✔ | D25 |
+| Partially overlapping selections | ✔ | D26 |
+| Independent selections | ✔ | D27 |
+| Eight separate workers | ✔ | D28 |
+| One operation fails while another waits | ✔ | D29 |
+| Completion releases; repeat can claim | ✔ | D30 |
+| Abandoned claims purged, live claims kept | ✔ | D31 |
+| Reopen — no permanent lock | ✔ | D32 |
+| Empty selection (negative control) | ✔ | D33 |
 
-| Test | SQLite | MySQL 8.0.46 | MySQL 8.4.13 | MariaDB 11.4.14 |
+**Results: `RecordClaimTest` 8/8. `D25–D33` 9/9 on each of the four engines.**
+Unit total: **83 tests, 0 failures, 0 errors, 0 skipped.**
+
+### The same-record proof, on a real Paper server (T54)
+
+Before the fix, on all three remote engines:
+
+```
+op=18 COMPLETED applied=4608 skipped=0 conflicts=0
+op=19 COMPLETED applied=4608 skipped=0 conflicts=0     <- 9,216 applies for 4,608 records
+```
+
+After the fix, MySQL 8.0.46:
+
+```
+op=18 COMPLETED applied=4608 skipped=0 conflicts=0
+op=19 ABORTED   applied=0    skipped=0 conflicts=0
+```
+
+MySQL 8.4.13 and MariaDB 11.4.14, identical shape (`op=19 COMPLETED 4608`,
+`op=20 ABORTED 0`). T54 additionally asserts `unavailable > 0` on the loser, that a
+zero-applied operation is not `COMPLETED`, that the journal's applied flags equal each
+operation's own counter, that no operation applies more rows than it planned, that the
+region ends fully rolled back, and that the server still answers. **T54 passes on
+MySQL 8.0, MySQL 8.4 and MariaDB 11.4 at `7229530`, and passed on SQLite at `9ff6b1c`.**
+
+## 4. Per-engine verification at `7229530`
+
+| Suite | SQLite | MySQL 8.0.46 | MySQL 8.4.13 | MariaDB 11.4.14 |
 |---|---|---|---|---|
-| **T53** unloaded chunks during an operation | **PASS** | **PASS** | fail (retry) | fail (retry) |
-| **T54** concurrent rollback requests | PASS | **FAIL** | **FAIL** | **FAIL** |
-| **T55** API flood / backpressure | fail | **PASS** | fail | **PASS** |
-| **T56** unsupported recovery refused | fail | fail | fail | **PASS** |
+| Storage contract | 31 ✔ / 0 ✗ / 2 not run | 33 ✔ / 0 ✗ | 33 ✔ / 0 ✗ | 33 ✔ / 0 ✗ |
+| Claims D25–D33 | 9 ✔ | 9 ✔ | 9 ✔ | 9 ✔ |
+| Upgrade regression U01–U10 | 5/5 | 5/5 | 5/5 | 5/5 |
+| Real-server suite | not run (see §8) | 47/50 | 47/50 | **49/50** |
+| T54 concurrency | ✔ at `9ff6b1c` | ✔ | ✔ | ✔ |
 
-**T53 — what it proves.** Both clients are parked thousands of blocks away and every
-forceload on the target region is dropped, so work items genuinely arrive at absent
-chunks. Applied == 2048, skipped == 0, journal plan rows == applied flags == 2048, the
-whole region verified air by server-side comparison, and the same records restored
-afterwards. Its first failures were **this report's own harness defect**: `execute if
-blocks` cannot be relied on over an unloaded region, so the oracle timed out *after* every
-plugin assertion had passed. The region is now forceloaded **after** the operation, for
-the comparison only. The fault is still injected while the work runs.
+Also green at `7229530`: **Build**, **Quality**, **Compatibility** (1.21, 1.21.4,
+1.21.8), **FAWE integration 7/7**, **Crash resume 5/5** with
+`applied=27648 of plan=27648`.
 
-**T55 — what it proves where it passed.** 13,824 blocks submitted with no flush between
-rounds; peak queue 4,500–6,021; **0 dropped, 0 spilled, 0 replay failures**; producer
-enqueue **0.547–0.565 µs/event**; queue, overflow and in-flight all drain to 0 at idle; the
-server stayed responsive throughout. Where it failed the message was
-`round 3: expected 4608, got 192` — WorldEdit created only 192 of the 4,608 blocks in that
-round, so the durability assertion had nothing complete to check. **That is a partial
-edit fixture problem, not evidence of record loss**, and it is not claimed as a pass.
+The v4→v5 migration is real and was exercised: U03 rolls back and restores
+pre-upgrade records on the migrated schema on every engine.
 
-## 5. Genuine defects found
+## 5. T56 — cause and current state
 
-### 5.1 Fixed and verified — only BLOCK records were marked reverted
+Two distinct causes were separated and both are fixture defects, not plugin faults:
 
-`RecoveryTask` collected revert marks only when `item.category() == Category.BLOCK`. An
-applied INVENTORY, CONTAINER, ENTITY or SIGN record was never flagged, so the planner's
-`ALREADY_REVERTED` exclusion could not see it, matched it again and applied it a second
-time.
+1. **Item contamination.** T08 also gives TestBotB golden carrots, so the original
+   fixture's item made the precondition depend on another test's leftovers. Changed
+   to amethyst shards.
+2. **Region collision.** The chest sat at `ARENA_X+40 / ARENA_Z+48`, inside the range
+   of the arena-wide and `#global` recoveries in T53/T54, so another test could revert
+   the chest away mid-test — the reopen then failed with `no block`. T56 now uses a
+   dedicated forceloaded site far from every other region and **establishes and
+   verifies** the chest before each open.
+3. **Sleep-based synchronisation** replaced by waiting for the durable terminal state.
 
-**Measured:** repeating one inventory rollback turned **4 golden carrots into 8**.
+The duplication invariant is now also asserted where it actually lives: the original
+deposit record must be flagged applied by **exactly one operation across the whole
+journal**, which is stronger than inferring non-duplication from an item count.
 
-The gate was removed; every applied record is now marked, and a restore clears the mark
-symmetrically. **Verified:** T56 passed on SQLite, MySQL 8.0.46 and MariaDB 11.4.14 at
-`a5478ba` — the duplication is gone.
+**T56 still fails and is not resolved.** At `7229530`:
 
-### 5.2 OPEN — concurrent rollbacks double-apply and both report full success
+- MySQL 8.0: `bot B could not reopen the chest: Event windowOpen did not fire within timeout`
+- MySQL 8.4 and MariaDB 11.4: `repeating the same recovery must not invent a second copy of the items: expected 4, got 0`
+- MariaDB retry: `one recovery must restore exactly the recorded amount: expected 4, got 0`
 
-**This is the release blocker.**
+The `got 0` result is the open question. The first recovery reports
+`COMPLETED applied=1` and restores 4; the repeat then leaves 0. The working hypothesis
+is that the repeat's `t:2m` window selects a *later* inventory record — including one
+created by the fixture's own container interaction — whose rollback image legitimately
+empties the stack, rather than re-applying the original deposit. **This is not proven.**
+The record-level assertion added above will distinguish the two cases on the next run.
+No assertion was weakened to obtain a pass.
 
-```
-T54, MySQL 8.0.46 / 8.4.13 / MariaDB 11.4.14, first attempt AND retry:
-  op=18 state=COMPLETED applied=4608 skipped=0 conflicts=0
-  op=19 state=COMPLETED applied=4608 skipped=0 conflicts=0
-  each block may be rolled back at most once:
-    applied 9216 across 2 operations for a volume of 4608
-```
+## 6. T55, T30, T33 — stability evidence
 
-Two administrators rolled back the same 4,608-block region concurrently. **Every block
-was applied twice, and both operations reported COMPLETED with zero conflicts and zero
-skips** — a duplicated operation reported as two clean successes.
+**T55.** The expected volume was read from the `//set` reply, which reports what the
+*completing* attempt changed, not what the region holds; a real run reported 1920 for
+a region holding 4608. The fixture now asks WorldEdit to `//count` the material in the
+same selection — measured from the world, independent of the plugin's records — and
+fails explicitly if it cannot establish the count. **Still failing**:
+`round 3: expected 1920, got 192` on MySQL 8.0 and 8.4. The remaining discrepancy is
+between what the world holds and what produced *new* events after the test's seq
+floor, which points at region state carried across retries. Unresolved.
 
-Cause: both plans are built before either applier marks anything reverted, so neither
-plan sees the other. Nothing serialises recovery operations and nothing claims records at
-plan time. The fix in §5.1 does not close this window; it only makes the marks exist.
+Where T55 passed it recorded 13,824 blocks, peak queue 4,500–6,021, dropped/spilled/
+replay_failed all 0, enqueue 0.547–0.565 µs/event.
 
-It passed on SQLite at `4dd8620` because planning there was fast enough for the second
-request to see the first one's marks. **That is timing luck, not correctness**, and it is
-reported as a pass on that engine without being treated as evidence the defect is absent.
+**T30/T33.** `dig()` now verifies the server's block before attempting, so a placement
+that never landed is reported as a broken premise instead of a capture failure.
+T30 still failed once on MySQL 8.0 (`door dig failed … no block`) and passed on the
+other engines; T33 passed on all three remote engines at `7229530`. Arbitrary delays
+are not used as the primary synchronisation.
 
-For a rollback-to-air the world state is idempotent, so the damage is invisible in the
-world while the counters lie. For the non-idempotent categories — inventory add, entity
-spawn — the same race duplicates contents. Recommended fix: claim the selected records
-atomically at plan time, or refuse a new operation whose selection overlaps a running
-one. **Not implemented in this cycle**; it is a concurrency design change, not a
-one-line correction, and rushing it would be worse than reporting it.
+## 7. Performance — 1.3.0 vs 1.2.0, measured
 
-The assertion was deliberately left failing rather than relaxed.
+Run **46972415478**, `ci-reports/performance.md`. Same runner, same Paper build
+(1.21-130), same JVM (OpenJDK 21.0.13.1), same CPU (AMD EPYC 9V45, 4 vCPU, 15,983 MB),
+same WAL mode, same 8 × 4,800-block workload, each against a fresh SQLite database.
+The only intended variable is the plugin jar. **These are new measurements of both
+builds; no cycle-2 number is reused as a 1.2.0 baseline.**
 
-### 5.3 OPEN — T56 regressed to restoring nothing
+| Metric | 1.2.0 | current | Change |
+|---|---|---|---|
+| Logged throughput (events/s) | 1,967.7 | 1,976.3 | +0.4% (noise) |
+| Write phase (s) | 15.288 | 15.191 | −0.6% (noise) |
+| MSPT during writes, avg | 0.263 ms | 0.175 ms | −33.5% better |
+| MSPT during writes, max | 14.0 ms | 11.1 ms | −20.7% better |
+| MSPT idle, avg | 0.900 ms | 0.300 ms | −66.7% better |
+| CPU seconds total | 7.560 | 8.020 | +6.1% (noise) |
+| Allocation per event | 13,110 B | 13,166.5 B | +0.4% (noise) |
+| RSS after | 1,651.5 MB | 1,611.9 MB | −2.4% (noise) |
+| Batch persist p95 | 40.894 ms | 30.409 ms | −25.6% better |
+| Batch persist p99 | 61.866 ms | 55.575 ms | −10.2% better |
+| Batch total p99 | 16.253 ms | 18.350 ms | **+12.9% worse** |
+| Range scan | 0.935 ms | 0.977 ms | +4.5% (noise) |
+| Time-filtered lookup | 0.879 ms | 1.196 ms | **+36.1% worse** |
+| Point lookup | 0.005 ms | 0.005 ms | 0.0% |
+| Rollback, median of 3 | 1,522.9 ms | 1,520.0 ms | −0.2% (noise) |
+| Restore, median | 1,520.5 ms | 1,520.8 ms | 0.0% |
+| Peak queue depth | 4,009 | 4,272 | +6.6% (noise) |
+| Dropped / spilled / failed batches | 0 / 0 / 0 | 0 / 0 / 0 | — |
 
-At `4dd8620` T56 reports `one recovery must restore exactly the recorded amount: expected
-4, got 0` on SQLite and MySQL, where it had passed at `a5478ba`. The only changes between
-those commits were the T53 oracle fix and T55's actor change, both in the harness, which
-altered the world state T56 inherits. **Not diagnosed.** It is not claimed as a pass and
-it is not attributed to the plugin without evidence.
+Two regressions are reported as regressions, not explained away: **time-filtered
+lookup +36.1%** and **batch total p99 +12.9%**. Both are small in absolute terms and
+come from one repetition set on a shared runner, so they are indicative, not settled.
 
-### 5.4 Known unstable fixtures — Failed, disclosed
+Limits, stated rather than hidden: SQLite only (MySQL/MariaDB performance is **not**
+measured); one repetition set per phase; a metric one build does not report is shown
+as *not reported* and never treated as zero (`tps_after`, and 1.2.0's
+`replay_failed`, are absent). Rows logged differed slightly (30,081 vs 30,021) because
+the workload is WorldEdit-attributed capture, not a fixed row count.
 
-- **T33** non-default blockstate dig: the client reports `ok=True` while the server oracle
-  still finds the block, at a different position each run. The bots are creative, so break
-  time is not a variable; a stale client chunk cache is. The retry now waits until the
-  client has actually forgotten the block instead of sleeping 0.8 s, and makes four
-  attempts. It still fails intermittently. **No console fallback was added** — a console
-  `setblock` is not a captured player edit and would invalidate the test.
-- **T30** door dig: same family, passes on retry.
+Getting here required fixing three genuine harness defects, each diagnosed from a
+committed transcript rather than guessed: the phase logs were silently skipped by
+`git add` because `.gitignore` contains `*.log`; `benchmark.py` invoked a sandbox-only
+JDK path (`.tools/jdk21-full/bin/java`) that does not exist on a runner; and
+`perf_compare.py` subtracted two `{avg,max,min}` objects.
 
-## 6. Inventory and entity recovery — refusal guarantees
+## 8. Hosted CI
 
-No automatic inventory or entity recovery was added to this release. Existing behaviour
-was inspected and regression coverage added:
+All workflows ran on real GitHub-hosted runners at `7229530`:
 
-| Situation | Behaviour | Where |
+| Workflow | Run ID | Result |
 |---|---|---|
-| Owner offline | `skipped("player offline")` | `WorldApplier.applyPlayerInventory` |
-| No item image | `skipped("no item image")` | same |
-| Slot holds a different stack | conflict, **not applied** | `addToSlot` |
-| Slot no longer holds the recorded stack | conflict, **not applied** | `removeFromSlot` |
-| Entity type not spawnable/alive | `skipped("entity type is not reconstructible")` | `applyEntity` |
-| Entity gone | `skipped("entity no longer present")` | same |
-| World unloaded | `skipped("world unloaded")` | same |
-| FAWE tile contents never captured | explicit refusal, never an empty chest | `refuseUncapturedTile` |
+| Build | 46972415289 | success |
+| Quality | 46972415240 | success |
+| Compatibility | 46972415260 | success |
+| Database compatibility | 46972415291 | success |
+| Upgrade regression | 46972415251 | success |
+| FAWE integration | 46972415239 | success |
+| Crash resume | 46972415606 | success |
+| Performance comparison | 46972415478 | success |
+| Database end-to-end | 46972415405 | **failure** (T55/T56, T30/T42 once each) |
+| Integration (SQLite) | 46972415272 | **failure at "Build plugin"** |
 
-The administrator's own inventory is never a fallback: the owner is resolved from the
-original event, never from the requester. T56 asserts administrator isolation and
-no-invention **whether or not the offline race is won**, and records explicitly when the
-offline branch was not reached instead of implying it passed. The offline case uses a
-**kick**, not the bot's `quit` op — `quit` exits the client process permanently.
+The Integration failure is a transient Maven step, not a test result: the Build
+workflow compiled the same commit successfully, and the report reads
+`suite produced no output`. **Consequently the SQLite real-server suite did not run at
+`7229530`**, and its T54 evidence is from `9ff6b1c` (Integration 46952336389 lineage),
+where T54 passed. This is disclosed rather than presented as a current pass.
 
-T56's status is in §4 and §5.3: the duplication guarantee was verified fixed; the test as a
-whole is currently failing and is not claimed green.
+Workflow definitions were changed only for demonstrated defects: the gitignored
+transcript extension and the missing comparison-step transcript. No workflow was
+edited to make a failing test pass.
 
-## 7. Performance — NOT MEASURED
+## 9. Limitations
 
-A reproducible comparison was built: `.github/workflows/performance.yml` compiles the
-current jar and the `v1.2.0` tag on **one runner**, and measures both against fresh SQLite
-databases with the same Paper build, JVM flags and workload. `tools/perf_probe.py` adds
-rollback and restore timing, recorded **only once the server confirms the whole region
-reached the requested state** — timing the command reply would measure acceptance, not
-completion, and a no-op rollback would look very fast. `tools/perf_compare.py` prints
-*not reported* for counters 1.2.0 lacks rather than treating them as zero, and labels
-sub-10% deltas as noise.
+- T56 and T55 are unresolved. T30 and T42 each failed once on one engine.
+- The SQLite real-server suite did not execute at the final commit.
+- Performance covers SQLite only, one repetition set, a synthetic workload.
+- Two performance regressions are reported and not yet explained.
+- Claims are verified across processes on one host and across two servers sharing a
+  database by the barrier tests; a multi-host deployment was not exercised.
+- Automatic inventory/entity reconstruction remains refused by design; only safe
+  refusal is verified.
 
-**The job never completed a measurement phase.** Three attempts:
+## 10. Release gate
 
-1. `46929537578` — failed in *Measure 1.2.0*: the workflow did not install WorldEdit,
-   which the entire workload depends on. Fixed.
-2. `46933689891` — failed in *Build the current jar* while the Build workflow compiled and
-   passed 75 tests at the same commit, so not a compile error. Transient; undiagnosable
-   because the log endpoint is unreachable. Maven output is now committed.
-3. `46937604604` — build succeeded, *Measure 1.2.0* failed again. Full per-phase command
-   transcripts are now committed so the next run is readable.
+| Requirement | State |
+|---|---|
+| Concurrency defect fixed | **met** — T54 passes on all four engines |
+| Deterministic concurrency tests pass | **met** — 8/8 and 9/9 × 4 |
+| T56 stable | **not met** |
+| Critical DB regressions pass | **met** — upgrade 5/5 × 4, storage contract green |
+| Existing functionality intact | **not met** — T55, T30, T42 failures outstanding |
+| Final artifact built and tested | **not met** — no release artifact produced |
 
-**No throughput, latency, memory, tick-cost or queue number is reported for 1.3.0, because
-none was measured.** The cycle-2 figures in `benchmarks/cycle2/window-corrected.json` are
-from a different environment and are **not** presented as a 1.2.0-vs-1.3.0 comparison.
-SQLite was the only intended scope; MySQL/MariaDB performance was never in scope.
+No tag, no artifact, no SHA-256: nothing was released. `v1.2.0` remains the current
+release and is unmodified.
 
-## 8. Build and artifact
-
-- Clean Maven build: **Passed**, `mvn -B -ntp verify`, JDK 21 (Temurin 21.0.13.1),
-  Maven 3.9.15.
-- Unit tests: **75 / 0 failures / 0 errors / 0 skipped.**
-- Static analysis / compiler checks (Quality, Compatibility): **Passed.**
-- **No 1.3.0 jar was produced, no SHA-256 is published, no version bump, no tag, no
-  release.** The only released artifact remains **v1.2.0**, jar 13,237,711 B,
-  sha256 `57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399`.
-
-## 9. Remaining limitations
-
-- **Concurrent recovery double-applies (§5.2). Open.**
-- T56 restoring nothing (§5.3). Open, undiagnosed.
-- T55's round-3 volume partially created by WorldEdit on two engines. Open fixture issue.
-- T33 / T30 client-side dig fixtures remain intermittently unstable.
-- Performance versus 1.2.0 **not measured** (§7).
-- FAWE block-entity contents remain safely unsupported: NBT *is* reachable at 2.16.3, but
-  there is no faithful vanilla-NBT→Bukkit bridge for 1.20.5+ components, and WorldEdit
-  7.3.9 clears container contents before writing and can return `true` with the NBT
-  dropped.
-- Purpur untested. Folia, Spigot, Bukkit and MultiPaper unsupported.
-- A MySQL JDBC driver must be supplied by the server.
-- Job logs remain unreadable from this environment; committed evidence is the only source.
-
-## 10. Release decision
-
-Mandatory verification is **not** satisfied:
-
-1. A genuine duplication defect reproduces on three of four engines, both attempts
-   (§5.2), and the test that catches it is failing.
-2. T56 is failing (§5.3).
-3. The performance comparison produced no measurements (§7).
-
-No tag was created, no release published, and no artifact claimed verified.
-
-**NOT RELEASE READY — TEST FAILURES**
+NOT RELEASE READY — OTHER TEST FAILURES

@@ -1,112 +1,35 @@
 # Changelog
 
-## 1.3.0 — NOT RELEASED, verification incomplete
+## 1.3.0 — NOT RELEASED
 
-**No 1.3.0 artifact exists.** Cycle-4 verification found two genuine defects; one is
-fixed and verified, one is open and blocks the release. See `CYCLE-4-REPORT.md`.
+Corrective cycle. No tag, no artifact, no GitHub release.
 
-- **Fixed and verified:** only `BLOCK` records were marked reverted, so repeating an
-  inventory recovery applied it again and invented a second copy of the items
-  (measured: 4 items became 8). Every applied record is now marked regardless of
-  category; a restore clears the mark symmetrically. Verified by T56 on SQLite,
-  MySQL 8.0.46 and MariaDB 11.4.14.
-- **Open, blocks release:** two concurrent rollbacks over one region each apply the whole
-  region — 9,216 applies for 4,608 blocks — and both report `COMPLETED` with zero
-  conflicts. Both plans are built before either applier marks anything reverted.
-  Reproduced on MySQL 8.0.46, MySQL 8.4.13 and MariaDB 11.4.14, first attempt and retry.
-- **Not measured:** the performance comparison against 1.2.0 never completed a
-  measurement phase. No 1.3.0 performance number is published.
+### Fixed
+- **Concurrent rollback could apply the same record twice.** Eligibility was decided
+  from a query snapshot and the reverted flag was only written after application, so
+  two operations planning together both applied the whole selection (9,216 applies
+  for 4,608 records, both reporting COMPLETED). Records are now claimed atomically in
+  `chr_claim` before anything is applied, using the primary key as the mutex, so the
+  guarantee is identical on SQLite, MySQL 8.0, MySQL 8.4 and MariaDB 11.4 and holds
+  across two servers sharing a database.
+- The losing operation now reports `ABORTED` with a separate `unavailable` count and
+  the owning operation's id, instead of a misleading `COMPLETED`.
+- Claims are released on every terminal state and abandoned claims are purged at
+  startup, so no permanent lock survives a crash or restart.
+- Partial overlap protects only the shared records; unrelated operations are not blocked.
 
-### Previously in this section (unchanged)
+### Schema
+- v5: `chr_claim`, `operation.unavailable`, `ix_claim_op`. Additive and idempotent,
+  with a real v4→v5 migration; no history row or column is rewritten.
 
-No artifact has been published for 1.3.0. The entries below are the changes made so far
-this cycle, each labelled with what was actually executed. See
-[`CYCLE-4-REPORT.md`](CYCLE-4-REPORT.md) for the full evidence, including the infrastructure
-blocker that stopped verification part-way through.
+### Known issues
+- T56 (unsupported-recovery refusal) and T55 (flood backpressure) are still failing;
+  T30 and T42 each failed once on one engine. The SQLite real-server suite did not run
+  at the final commit because its workflow failed at a transient Maven step.
+- Measured against 1.2.0 on identical hardware: time-filtered lookup +36.1% and batch
+  total p99 +12.9%. Rollback latency, throughput and memory are within noise.
 
-### Fixed — conflict detection compared coordinates instead of things
-
-A later event at the same coordinates was treated as superseding an earlier one regardless
-of what it changed. An entity dying where a block had been placed therefore blocked the
-rollback of that block.
-
-Measured on a real Paper server: a 27,648-block rollback applied 27,645 blocks. The three
-unapplied positions each carried a newer `category=ENTITY` record — `cause=suffocation` and
-`cause=split`, actors `#suffocation` and `#transform` — because the test client suffocated
-inside the wall it had just built. The count varied between runs (1, 3, 6, 9) with the same
-row ids recurring on a retry, which is what identified it as position-dependent rather than
-engine-dependent.
-
-`ConflictDomain` now decides what supersedes what: block/sign only by block/sign; a container
-transaction also by block/sign, because replacing the container really does invalidate an
-earlier deposit; inventory and entity only within their own domain. A later block change at
-the same position still conflicts exactly as before.
-
-**Verified**: `ConflictDomainTest` 5/5 in CI. After the fix, the SQLite crash-resume workflow
-reported `resume applied=27648 of plan=27648` — full region coverage — and the MySQL 8.4.13
-end-to-end job passed T49, T50 and T51.
-
-### Fixed — a skipped record was reported as full success
-
-`RecoveryEngine.execute()` builds work items only from applicable changes, so a
-CONFLICT_SKIP, ALREADY_REVERTED, WORLD_MISSING or UNSUPPORTED decision never reached the
-applier — and the operation finished with `skipped=0 conflicts=0` while matched records had
-been left untouched. The plan's exclusions are now carried into the durable operation row and
-the completion message. **Implemented; the dedicated end-to-end test (T52) is not yet
-verified** — see the report.
-
-### Fixed — MySQL had no bounded wait, so a locked database behaved differently
-
-SQLite is opened with `busy_timeout=10000`: a blocked write is rejected after ten seconds and
-the pipeline retries, logs and spills. MySQL inherited the server's
-`innodb_lock_wait_timeout` of fifty seconds and had no socket timeout at all, so the identical
-fault took five times longer to surface and a server that stopped answering could block the
-writer forever.
-
-`database.mysql` now sets `lock-wait-seconds` (default 10, derived from
-`SQLITE_BUSY_TIMEOUT_MS`), `connect-timeout-ms` and `socket-timeout-ms` per session; `0`
-restores the server's own behaviour. The retry/spill contract is unchanged.
-
-**Verified**: `MysqlSessionWaitsTest` 5/5 in CI, and T39 (database unavailable) went from
-timing out at 300 s on all three engines to passing on all three.
-
-### Fixed — `awaitIdle` could report idle with a batch uncommitted
-
-The writer moves records from the queue into a local batch list *before* adding them to
-`inFlight`, so a predicate built from `queue.isEmpty() && inFlight == 0` can be satisfied while
-a whole batch is still uncommitted; the spiller has the same window. Idle is now defined as
-*every submitted record has reached a durable outcome* and enforced with
-`written + spilled + dropped + replayFailed >= submitted` alongside the queue checks. Three
-accounting paths were closed for that sum to mean anything: a record refused by a closed
-pipeline is counted as submitted too; a replay re-submits its records; a partial replay is
-counted in `replay_failed` and never in `replayed`.
-
-Two durability holes were closed alongside: an interrupt during retry backoff abandoned the
-batch uncounted (now spilled synchronously), and the paused writer discarded its record when
-the put-back offer failed (now routed to the spill path).
-
-**Verified**: `PipelineSettlementTest` 4/4 in CI. `/chronicle perf` exposes `idle` and
-`replay_failed`.
-
-### Added — real MySQL/MariaDB world lifecycle, and upgrade regression
-
-The world-level suite is engine-neutral and now runs against real MySQL 8.0.46, MySQL 8.4.13
-and MariaDB 11.4.14, not only SQLite. A new upgrade-regression workflow builds the released
-1.2.0 jar from its tag, seeds real history with it, swaps in the current build over the same
-data directory, and asserts every seeded row is byte-identical by full-column checksum, that
-rollback and restore still work on those records, and that a second start neither re-migrates
-nor rewrites anything.
-
-**Verified**: upgrade regression 5/5 on SQLite, MySQL 8.0.46 and MySQL 8.4.13.
-
-### FAWE block entities — still safely unsupported, now for sourced reasons
-
-The earlier note that FAWE exposes no usable tile access was **wrong**: at 2.16.3 the NBT is
-reachable via `IBlocks.tile(...)` and `FaweCompoundTag.linTag()`. Restoration nevertheless
-stays refused, for two reasons read from the sources rather than assumed: there is no faithful
-vanilla-NBT-to-Bukkit item bridge for the 1.20.5+ component model, and WorldEdit 7.3.9's
-`BukkitWorld.setBlock` clears container contents *before* attempting the write and can drop
-the NBT while returning `true`. See [`FAWE-INTEGRATION.md`](FAWE-INTEGRATION.md) section 5.
+See `docs/CYCLE-4-REPORT.md` for the full evidence and run ids.
 
 ## 1.2.0
 
