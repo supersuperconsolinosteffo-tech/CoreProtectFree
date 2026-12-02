@@ -2,7 +2,7 @@
 + rm -rf plugins/Chronicle world world_nether world_the_end
 + mkdir -p plugins/Chronicle
 + cp /tmp/chronicle-new.jar plugins/Chronicle.jar
-+ echo 2991
++ echo 2982
 + nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui
 ++ seq 1 240
 + for i in $(seq 1 240)
@@ -49,98 +49,95 @@
 + sleep 1
 + for i in $(seq 1 240)
 + grep -q 'Done (' server-new.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-new.out
-+ echo 'up after 16s'
-up after 16s
++ echo 'up after 15s'
+up after 15s
 + break
 + grep -q 'Done (' server-new.out
 + grep -a 'Storage engine:' server-new.out
 + tail -2
-[20:34:15 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[21:20:21 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
 + cd ../.testbot
 + sleep 25
 + nohup node bot.js
 + curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' -d '{"op":"ping"}'
-{"id":1,"ok":true,"ready":true,"pos":{"x":8.5,"y":-60,"z":2.5}}
+{"id":1,"ok":true,"ready":true,"pos":{"x":-6.5,"y":-60,"z":-7.5}}
 + cd ..
 + python3 tools/rcon.py 'op TestBot'
 Nothing changed. The player already is an operator
 + python3 tools/benchmark.py chronicle --regions 8 --dy 3 --tag new --base-x 71000
 {
-  "alloc_bytes_per_event": 13166.5,
-  "alloc_mb_per_million_events": 395.26,
-  "alloc_window_events": 30020,
+  "alloc_bytes_per_event": 13040.8,
+  "alloc_mb_per_million_events": 391.01,
+  "alloc_window_events": 29984,
   "base_x": 71000,
   "blocks_confirmed_by_worldedit": 38400,
   "blocks_per_region": 4800,
-  "capture_bytes_per_event": 12555.9,
+  "capture_bytes_per_event": 12430.7,
   "config": "chronicle",
   "cpu_count": 4,
   "cpu_model": "AMD EPYC 9V45 96-Core Processor",
-  "cpu_ms_per_1000_events": 267.15,
-  "cpu_seconds_total": 8.02,
+  "cpu_ms_per_1000_events": 224.43,
+  "cpu_seconds_total": 6.73,
   "db_bytes": 7417856,
-  "db_bytes_after_checkpoint": 7426048,
-  "db_bytes_cumulative_per_row": 244.06,
-  "db_bytes_delta": 7489024,
-  "db_bytes_per_million_events": 249459511,
-  "db_bytes_per_row_marginal": 249.46,
-  "finished_at": "2026-12-02T20:35:13Z",
+  "db_bytes_after_checkpoint": 7434240,
+  "db_bytes_cumulative_per_row": 242.85,
+  "db_bytes_delta": 7497600,
+  "db_bytes_per_million_events": 250028345,
+  "db_bytes_per_row_marginal": 250.03,
+  "finished_at": "2026-12-02T21:21:17Z",
   "idle_mspt": {
-    "avg": 0.3,
-    "max": 10.5,
-    "min": 1.5
+    "avg": 0.2,
+    "max": 11.2,
+    "min": 0.9
   },
   "java": [
     "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
   ],
   "journal_mode": "wal",
-  "logged_throughput_per_s": 1976.3,
+  "logged_throughput_per_s": 2065.5,
   "mem_total_mb": 15983,
   "paper": "Checking version, please wait...",
-  "pid": 2991,
+  "pid": 2982,
   "pipeline": {
     "alloc": {
-      "capture_bytes": 376929128,
+      "capture_bytes": 372722992,
       "supported": true,
-      "total_bytes": 395256992,
-      "writer_bytes": 18327864
+      "total_bytes": 391014216,
+      "writer_bytes": 18291224
     },
     "batch_ms": {
-      "count": 628,
-      "max": 29.004,
-      "mean": 1.203,
-      "p50": 0.352,
-      "p95": 5.505,
-      "p99": 18.35
+      "count": 625,
+      "max": 26.111,
+      "mean": 0.951,
+      "p50": 0.176,
+      "p95": 4.456,
+      "p99": 15.729
     },
-    "batches": 628,
+    "batches": 625,
     "dropped": 0,
-    "enqueue_nanos": 25022567,
-    "enqueue_samples": 30021,
-    "enqueue_us": 0.834,
+    "enqueue_nanos": 14363221,
+    "enqueue_samples": 29987,
+    "enqueue_us": 0.479,
     "failed_batches": 0,
     "idle": true,
     "in_flight": 0,
     "overflow_depth": 0,
     "persist_ms": {
-      "count": 628,
-      "max": 68.0,
-      "mean": 4.037,
+      "count": 625,
+      "max": 61.0,
+      "mean": 2.827,
       "p50": 0.0,
-      "p95": 30.409,
-      "p99": 55.575
+      "p95": 18.35,
+      "p99": 48.234
     },
     "queue_depth": 0,
-    "queue_peak": 4272,
+    "queue_peak": 3625,
     "replay_failed": 0,
     "replayed": 0,
     "schema": 5,
     "spilled": 0,
-    "submitted": 30393,
-    "written": 30393
+    "submitted": 30545,
+    "written": 30545
   },
   "plugins": [
     "Chronicle.jar",
@@ -148,41 +145,41 @@ Nothing changed. The player already is an operator
   ],
   "query_latency_after_checkpoint_ms": {
     "point_lookup": {
-      "max_ms": 0.082,
+      "max_ms": 0.057,
       "median_ms": 0.005,
       "min_ms": 0.005,
       "runs": 7
     },
     "range_scan": {
-      "max_ms": 1.478,
-      "median_ms": 0.912,
-      "min_ms": 0.902,
+      "max_ms": 1.449,
+      "median_ms": 0.965,
+      "min_ms": 0.957,
       "runs": 7
     },
     "time_filtered": {
-      "max_ms": 1.341,
-      "median_ms": 0.858,
-      "min_ms": 0.85,
+      "max_ms": 1.34,
+      "median_ms": 0.907,
+      "min_ms": 0.898,
       "runs": 7
     }
   },
   "query_latency_ms": {
     "point_lookup": {
-      "max_ms": 0.105,
+      "max_ms": 0.046,
       "median_ms": 0.005,
       "min_ms": 0.005,
       "runs": 7
     },
     "range_scan": {
-      "max_ms": 1.485,
-      "median_ms": 0.977,
-      "min_ms": 0.959,
+      "max_ms": 1.344,
+      "median_ms": 0.882,
+      "min_ms": 0.87,
       "runs": 7
     },
     "time_filtered": {
-      "max_ms": 1.457,
-      "median_ms": 1.196,
-      "min_ms": 0.844,
+      "max_ms": 1.24,
+      "median_ms": 0.819,
+      "min_ms": 0.804,
       "runs": 7
     }
   },
@@ -192,46 +189,46 @@ Nothing changed. The player already is an operator
     40
   ],
   "regions": 8,
-  "rows_after": 30393,
-  "rows_before": 372,
-  "rows_logged": 30021,
-  "rss_after_mb": 1611.9,
-  "rss_before_mb": 1587.2,
-  "started_at": "2026-12-02T20:34:42Z",
+  "rows_after": 30545,
+  "rows_before": 558,
+  "rows_logged": 29987,
+  "rss_after_mb": 1625.6,
+  "rss_before_mb": 1576.3,
+  "started_at": "2026-12-02T21:20:47Z",
   "target_block_changes": 38400,
   "tps_after": [
     20.0,
     20.0,
     20.0
   ],
-  "wal_bytes": 4400192,
-  "write_mspt_avg": 0.175,
-  "write_mspt_max": 11.1,
-  "write_phase_seconds": 15.191,
-  "writer_bytes_per_event": 610.5,
-  "written_lifetime": 30393
+  "wal_bytes": 4503192,
+  "write_mspt_avg": 0.05,
+  "write_mspt_max": 13.7,
+  "write_phase_seconds": 14.518,
+  "writer_bytes_per_event": 610.0,
+  "written_lifetime": 30545
 }
 
 written: /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/chronicle-new.json
 + python3 tools/perf_probe.py --tag new --reps 3 --base-x 74000
-rep 1: rollback 1521.4 ms, restore 1520.1 ms for 1536 blocks
-rep 2: rollback 1520.0 ms, restore 1520.8 ms for 1536 blocks
-rep 3: rollback 1518.3 ms, restore 1534.5 ms for 1536 blocks
+rep 1: rollback 1520.3 ms, restore 1519.3 ms for 1536 blocks
+rep 2: rollback 1517.6 ms, restore 1518.3 ms for 1536 blocks
+rep 3: rollback 1517.6 ms, restore 1518.9 ms for 1536 blocks
 wrote /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/recovery-new.json
 {
   "rollback_ms": {
-    "median": 1520.0,
-    "min": 1518.3,
-    "max": 1521.4,
+    "median": 1517.6,
+    "min": 1517.6,
+    "max": 1520.3,
     "runs": 3,
-    "ms_per_block": 0.9896
+    "ms_per_block": 0.988
   },
   "restore_ms": {
-    "median": 1520.8,
-    "min": 1520.1,
-    "max": 1534.5,
+    "median": 1518.9,
+    "min": 1518.3,
+    "max": 1519.3,
     "runs": 3,
-    "ms_per_block": 0.9901
+    "ms_per_block": 0.9889
   }
 }
 + python3 tools/rcon.py stop
