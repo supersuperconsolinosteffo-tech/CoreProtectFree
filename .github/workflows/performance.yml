@@ -177,7 +177,7 @@ jobs:
           # the previous failure left no committed transcript at all. Send the whole
           # phase, including a command trace, to a file that is committed even on failure.
           mkdir -p "$GITHUB_WORKSPACE/ci-reports"
-          exec > "$GITHUB_WORKSPACE/ci-reports/perf-phase-old.log" 2>&1
+          exec > "$GITHUB_WORKSPACE/ci-reports/perf-phase-old.txt" 2>&1
           set -x
           cd .testserver
           rm -rf plugins/Chronicle world world_nether world_the_end
@@ -205,7 +205,7 @@ jobs:
           sleep 12
           pkill -f '[n]ode bot.js' || true
           sleep 3
-          cp .testserver/server-old.out ci-reports/perf-server-old.log
+          cp .testserver/server-old.out ci-reports/perf-server-old.txt
 
       # ------------------------------------------------------------------ phase: NEW
       - name: Measure the current build
@@ -214,7 +214,7 @@ jobs:
           # the previous failure left no committed transcript at all. Send the whole
           # phase, including a command trace, to a file that is committed even on failure.
           mkdir -p "$GITHUB_WORKSPACE/ci-reports"
-          exec > "$GITHUB_WORKSPACE/ci-reports/perf-phase-new.log" 2>&1
+          exec > "$GITHUB_WORKSPACE/ci-reports/perf-phase-new.txt" 2>&1
           set -x
           cd .testserver
           rm -rf plugins/Chronicle world world_nether world_the_end
@@ -241,17 +241,17 @@ jobs:
           sleep 12
           pkill -f '[n]ode bot.js' || true
           sleep 3
-          cp .testserver/server-new.out ci-reports/perf-server-new.log
+          cp .testserver/server-new.out ci-reports/perf-server-new.txt
 
       - name: Collect phase logs
         if: always()
         run: |
           mkdir -p ci-reports benchmarks/raw
           for f in .testserver/server-old.out .testserver/server-new.out; do
-            [ -f "$f" ] && cp "$f" "ci-reports/perf-$(basename "$f" .out).log" || true
+            [ -f "$f" ] && cp "$f" "ci-reports/perf-$(basename "$f" .out).txt" || true
           done
           for f in .testbot/bot-old.out .testbot/bot-new.out; do
-            [ -f "$f" ] && tail -200 "$f" > "ci-reports/perf-$(basename "$f" .out).log" || true
+            [ -f "$f" ] && tail -200 "$f" > "ci-reports/perf-$(basename "$f" .out).txt" || true
           done
           ls -la ci-reports/ | tail -20
 
@@ -277,9 +277,9 @@ jobs:
             "CI: performance comparison for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/performance.md ci-reports/perf-environment.txt \
             ci-reports/perf-new-jar.txt ci-reports/perf-build-new.log \
-            ci-reports/perf-build-old.log ci-reports/perf-phase-old.log \
-            ci-reports/perf-phase-new.log ci-reports/perf-server-old.log \
-            ci-reports/perf-server-new.log ci-reports/perf-bot-old.log \
-            ci-reports/perf-bot-new.log ci-reports/chronicle-old.json \
+            ci-reports/perf-build-old.log ci-reports/perf-phase-old.txt \
+            ci-reports/perf-phase-new.txt ci-reports/perf-server-old.txt \
+            ci-reports/perf-server-new.txt ci-reports/perf-bot-old.txt \
+            ci-reports/perf-bot-new.txt ci-reports/chronicle-old.json \
             ci-reports/chronicle-new.json ci-reports/recovery-old.json \
             ci-reports/recovery-new.json || true

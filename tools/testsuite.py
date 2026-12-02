@@ -3860,9 +3860,10 @@ def u02():
     # v5 adds record claims, so a real migration from the 1.2.0 schema is now expected.
     # The assertion is that the database reached exactly the version this build declares
     # -- not that it stayed where the old build left it, and not that it overshot.
-    eq(schema, source_schema_version(),
+    # chr_meta stores the version as text; compare numerically.
+    eq(int(schema), source_schema_version(),
        "the upgrade must land on the version this build declares")
-    check(schema >= m["schema_version"],
+    check(int(schema) >= int(m["schema_version"]),
           "the schema version must never go backwards across an upgrade")
     digest, count = _upgrade_row_checksum(m["event_ids"])
     eq(count, m["row_count"], "no seeded row may be lost or duplicated by the upgrade")
@@ -3915,7 +3916,8 @@ def u04():
     digest_before, count_before = _upgrade_row_checksum(m["event_ids"])
     restart_server()
     schema = scalar("SELECT v FROM chr_meta WHERE k = 'schema_version'")
-    eq(schema, m["schema_version"], "a restart must not change the schema version again")
+    eq(int(schema), source_schema_version(),
+       "a restart must not change the schema version again")
     digest_after, count_after = _upgrade_row_checksum(m["event_ids"])
     eq(count_after, count_before, "a restart must not add or remove seeded rows")
     eq(digest_after, digest_before, "a restart must not rewrite seeded history")
