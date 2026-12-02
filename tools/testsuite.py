@@ -1868,13 +1868,23 @@ def t30():
     """
     dx, dz = ARENA_X + 72, ARENA_Z + 72
     dy = FLOOR_Y + 1
+    # A door needs a solid block under it. This site is at the far corner of the arena
+    # and nothing guaranteed a floor there, so the lower half could break the instant it
+    # was placed -- the server then held no door and bot.dig() correctly said "no block".
+    # Establish the support, then the door, and VERIFY BOTH HALVES before breaking.
+    rcon(f"forceload add {dx - 4} {dz - 4} {dx + 4} {dz + 4}")
+    setblock(dx, FLOOR_Y, dz, "minecraft:stone")
     setblock(dx, dy, dz, "minecraft:air")
     setblock(dx, dy + 1, dz, "minecraft:air")
+    check(wait_server_block(dx, FLOOR_Y, dz, "minecraft:stone"),
+          "the door's supporting block must exist before the door is placed")
     setblock(dx, dy, dz, "minecraft:oak_door[half=lower,facing=east]")
     setblock(dx, dy + 1, dz, "minecraft:oak_door[half=upper,facing=east]")
     # The server is the oracle here, not the client cache: this fixture is at the far
     # corner of the arena and the bot has not been teleported there yet, so its chunk
     # may never have been sent to the client at all.
+    check(wait_server_block(dx, dy, dz, "minecraft:oak_door[half=lower]"),
+          "lower half must exist before the break")
     check(wait_server_block(dx, dy + 1, dz, "minecraft:oak_door[half=upper]"),
           "upper half must exist before the break")
 
@@ -2646,7 +2656,10 @@ def _worldedit_count(reply):
     from the preceding //set, which is how a wrong expected volume was produced.
     """
     for m in reply:
-        hit = re.search(r"counted\s+([0-9][0-9,]*)", m, re.I)
+        # WorldEdit replies "Counted: 1024" -- with a colon. Requiring whitespace here
+        # returned None for a correct count and failed a fixture that had actually
+        # created its whole volume.
+        hit = re.search(r"counted:?\s*([0-9][0-9,]*)", m, re.I)
         if hit:
             return int(hit.group(1).replace(",", ""))
     for m in reply:
