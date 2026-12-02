@@ -33,7 +33,24 @@ jobs:
           node-version: '20'
 
       - name: Build plugin
-        run: mvn -B -ntp -DskipTests package
+        run: |
+          # A single transient Maven Central failure here aborted the whole 30-minute
+          # suite before it started (run 46972415272: "suite produced no output", while
+          # the Build workflow compiled the same commit successfully). Retry a bounded
+          # number of times and keep every attempt's output as evidence.
+          mkdir -p ci-reports
+          for attempt in 1 2 3; do
+            if mvn -B -ntp -DskipTests package \
+                > "ci-reports/integration-build-$attempt.txt" 2>&1; then
+              echo "build succeeded on attempt $attempt"
+              exit 0
+            fi
+            echo "::warning::Maven build attempt $attempt failed"
+            tail -30 "ci-reports/integration-build-$attempt.txt"
+            sleep 15
+          done
+          echo "Maven build failed on all 3 attempts"
+          exit 1
 
       - name: Download Paper 1.21
         run: |
@@ -317,7 +334,9 @@ jobs:
           bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
             "CI: integration evidence for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/integration.md ci-reports/integration-results.json \
-            ci-reports/paper-download.txt ci-reports/npm-install.txt
+            ci-reports/paper-download.txt ci-reports/npm-install.txt \
+            ci-reports/integration-build-1.txt ci-reports/integration-build-2.txt \
+            ci-reports/integration-build-3.txt
 
       - name: Fail if the suite failed
         if: always() && steps.suite.outputs.exit != '0'

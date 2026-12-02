@@ -85,6 +85,23 @@ def botb(op, timeout=60, **kwargs):
         return json.loads(response.read().decode())
 
 
+def server_item_count(player, item):
+    """How many of `item` the SERVER holds for `player`, or None if it did not answer.
+
+    `/clear <player> <item> 0` is vanilla's count-only mode: maxCount 0 reports the
+    matching total and removes nothing. This is authoritative server state, so it
+    separates "the plugin erased the items" from "the bot's client view is stale" --
+    two failures that look identical through bot.inventory alone.
+    """
+    out = rcon(f"clear {player} minecraft:{item} 0")
+    m = re.search(r"(\d+)\s+matching", out)
+    if m:
+        return int(m.group(1))
+    if "no items" in out.lower() or "found no" in out.lower():
+        return 0
+    return None
+
+
 def approach_b(x, y, z):
     botb("tp", x=x + 0.5, y=y, z=z + 2.5)
     time.sleep(0.45)
@@ -578,6 +595,41 @@ def place(item, ref, face):
                fx=face[0], fy=face[1], fz=face[2], timeout=90)
 
 
+def wait_bot_block(x, y, z, timeout=30):
+    """Wait until the CLIENT actually holds a non-air block at this position.
+
+    `bot.dig()` reports 'no block' when the chunk has not reached the client yet, even
+    though the server placed it. Teleporting near a position does not guarantee the
+    chunk was sent, so readiness is polled rather than assumed after a fixed delay.
+    """
+    def seen():
+        r = bot("block", x=x, y=y, z=z, timeout=30)
+        n = r.get("name")
+        return n is not None and n != "air" and n != "cave_air" and n != "void_air"
+    try:
+        return wait_for(seen, timeout, f"the client to receive the block at {x},{y},{z}")
+    except Failure:
+        return False
+
+
+def wait_for_item(item, count=1, port=25580, timeout=40):
+    """Wait until the player really holds `count` of `item`.
+
+    A /give issued just after a reconnect can be swallowed, and a fixed sleep turns
+    that into 'item not in inventory' at the next placement. Poll the real inventory.
+    """
+    ask = bot if port == 25580 else botb
+    name = item.split(":")[-1]
+
+    def held():
+        inv = ask("inventory", timeout=30)
+        return sum(i["count"] for i in inv.get("items", []) if i["name"] == name) >= count
+    try:
+        return wait_for(held, timeout, f"the player to hold {count} x {name}")
+    except Failure:
+        return False
+
+
 def dig(x, y, z):
     """Break a block as a real player, with the server as the oracle for success.
 
@@ -601,6 +653,13 @@ def dig(x, y, z):
     if name == "minecraft:air":
         return {"ok": False, "error": "dig target is air on the server "
                                       "(the placement did not land)", "premise": False}
+    # The server holds it; make sure the CLIENT does too before swinging, otherwise the
+    # first attempt fails with 'no block' on a chunk that was never sent.
+    if not wait_bot_block(x, y, z, timeout=20):
+        bot("tp", x=x + 0.5, y=y + 40, z=z + 200.5)
+        time.sleep(0.4)
+        bot("tp", x=x + 0.5, y=y, z=z + 2.5)
+        wait_bot_block(x, y, z, timeout=30)
     result = None
     for attempt in range(4):
         if attempt:
@@ -2574,22 +2633,48 @@ def _worldedit_affected(reply, nominal):
 
 
 def _worldedit_count(reply):
-    """The integer WorldEdit reports for //count, or None if it did not answer."""
+    """The integer WorldEdit reports for //count, or None if it did not answer.
+
+    Match the number that belongs to the count itself. Taking the last number in any
+    message that merely mentions "block" also matches timing suffixes and leftovers
+    from the preceding //set, which is how a wrong expected volume was produced.
+    """
     for m in reply:
-        low = m.lower()
-        if "count" in low or "block" in low:
-            digits = re.findall(r"[0-9][0-9,]*", m)
-            if digits:
-                return int(digits[-1].replace(",", ""))
+        hit = re.search(r"counted\s+([0-9][0-9,]*)", m, re.I)
+        if hit:
+            return int(hit.group(1).replace(",", ""))
+    for m in reply:
+        hit = re.search(r"([0-9][0-9,]*)\s+blocks?\s+counted", m, re.I)
+        if hit:
+            return int(hit.group(1).replace(",", ""))
     return None
 
 
 def burst(bx, bz, dx=16, dy=4, dz=16, material="minecraft:smooth_quartz"):
     """A real WorldEdit volume, attributed to the real player. Returns its coordinates."""
+    nominal = dx * dy * dz
     rcon(f"forceload add {bx - 8} {bz - 8} {bx + dx + 8} {bz + dz + 8}")
     rcon(f"fill {bx} {FLOOR_Y} {bz} {bx + dx - 1} {FLOOR_Y} {bz + dz - 1} minecraft:stone")
     rcon(f"fill {bx} {FLOOR_Y + 1} {bz} {bx + dx - 1} {FLOOR_Y + dy} {bz + dz - 1} air")
-    time.sleep(0.8)
+    # forceload is asynchronous and `fill` silently does nothing in an unloaded chunk.
+    # Prove the region is loaded AND reset before any edit instead of sleeping and
+    # hoping: probe every corner and the centre. A partially loaded region is what
+    # produced volumes of 1920 and 192 against a nominal 4608.
+    probes = [(bx, bz), (bx + dx - 1, bz), (bx, bz + dz - 1),
+              (bx + dx - 1, bz + dz - 1), (bx + dx // 2, bz + dz // 2)]
+
+    def region_reset():
+        for px, pz in probes:
+            if server_block_name(px, FLOOR_Y, pz) != "minecraft:stone":
+                return False
+            if server_block_name(px, FLOOR_Y + 1, pz) != "minecraft:air":
+                return False
+            if server_block_name(px, FLOOR_Y + dy, pz) != "minecraft:air":
+                return False
+        return True
+
+    wait_for(region_reset, 60,
+             f"the flood region at {bx},{bz} to be loaded and reset before the edit")
     # A command sent while the client is still spawning is swallowed, which used to be
     # reported as "//set failed" with only a join message as evidence. Wait for readiness.
     wait_for(lambda: bot_ready(25580), 40, "the client to be ready before a WorldEdit edit")
@@ -2609,11 +2694,11 @@ def burst(bx, bz, dx=16, dy=4, dz=16, material="minecraft:smooth_quartz"):
             # from the world and independent of the plugin's own records.
             counted = pcmd(f"//count {material}", wait=20000)
             n = _worldedit_count(counted)
-            if n is None:
-                raise AssertionError(
-                    f"the fixture cannot establish how many blocks WorldEdit created: "
-                    f"{counted}")
-            return n
+            if n == nominal:
+                return n
+            print(f"       [we] region holds {n} of {nominal} after attempt "
+                  f"{attempt + 1}; completing the fixture before asserting: {counted}")
+            continue
         # Re-setting the same volume is idempotent: positions already holding the material
         # produce no change, so a retry cannot double-count an edit that did land.
         print(f"       [we] //set gave no completion reply (attempt {attempt + 1}/3): {reply}")
@@ -2621,8 +2706,9 @@ def burst(bx, bz, dx=16, dy=4, dz=16, material="minecraft:smooth_quartz"):
         rcon("op TestBot")
         bot("tp", x=bx + 0.5, y=FLOOR_Y + 1, z=bz + dz + 2.5)
         time.sleep(1.0)
-    check(False, f"//set failed after 3 attempts: {reply}")
-    return dx * dy * dz
+    check(False, f"the WorldEdit fixture could not create the full {nominal}-block "
+                 f"volume at {bx},{bz} after 3 attempts: {reply}")
+    return nominal
 
 
 def volume_rows(bx, bz, dx, dy, dz, after_seq):
@@ -2920,7 +3006,10 @@ def t42():
         setblock(tx + i, FLOOR_Y, tz, "minecraft:stone")
         setblock(tx + i, FLOOR_Y + 1, tz, "air")
     bot("give", item="minecraft:purpur_block", count=8)
-    time.sleep(0.4)
+    # After a restart and spill replay the client has just reconnected; a /give issued
+    # in that window can be swallowed. Wait for the real inventory instead of sleeping.
+    check(wait_for_item("minecraft:purpur_block", 3),
+          "the player must actually hold the post-replay building material")
     for i in range(3):
         r = place("purpur_block", (tx + i, FLOOR_Y, tz), (0, 1, 0))
         check(r.get("ok"), f"post-replay place failed: {r}")
@@ -4292,6 +4381,32 @@ def t55():
     assert_pipeline_reconciles("on the settled pipeline after the flood")
 
 
+def _t56_dump(label, actor="TestBotB", item="amethyst_shard"):
+    """Print every inventory record and journal row relevant to the refusal test.
+
+    This is the evidence that distinguishes record re-application from a later,
+    unrelated record: it shows each event's action, signed amount, reverted flag and
+    owning operation, plus which operations flagged it applied.
+    """
+    ev = rows("SELECT e.id, e.seq, e.action, e.amount, e.slot, e.reverted, e.time "
+              "FROM chr_event e JOIN chr_actor a ON a.id = e.actor "
+              "WHERE a.name = ? AND e.category = 2 ORDER BY e.seq", (actor,))
+    print(f"       [t56:{label}] INVENTORY records for {actor}: {len(ev)}")
+    for e in ev:
+        ops = rows("SELECT op, applied FROM chr_operation_record WHERE event_id = ? "
+                   "ORDER BY op", (e["id"],))
+        claim = rows("SELECT op FROM chr_claim WHERE event_id = ?", (e["id"],))
+        print(f"         id={e['id']} seq={e['seq']} action={ACTION.get(e['action'])} "
+              f"amount={e['amount']} slot={e['slot']} reverted={e['reverted']} "
+              f"journal={ops} claim={claim}")
+    ops = rows("SELECT id, kind, state, applied, skipped, conflicts, unavailable "
+               "FROM chr_operation ORDER BY id DESC LIMIT 6")
+    for o in ops:
+        print(f"         op={o['id']} {o['kind']} {o['state']} applied={o['applied']} "
+              f"skipped={o['skipped']} conflicts={o['conflicts']} "
+              f"unavailable={o['unavailable']}")
+
+
 @test("T56-unsupported-recovery-is-refused")
 def t56():
     """Ambiguous recovery must be refused, reported and journalled -- never guessed.
@@ -4355,7 +4470,10 @@ def t56():
         return sorted((i["name"], i["count"]) for i in bot("inventory")["items"])
 
     eq(carrots(), 0, "precondition: the deposit must have emptied the owner's stack")
+    eq(server_item_count("TestBotB", "amethyst_shard"), 0,
+       "precondition: the SERVER must also hold none of the deposited item")
     admin_before = admin_inv()
+    _t56_dump("after deposit")
 
     # --- repeating a recovery must not invent contents -------------------------------
     sel = "/chronicle rollback u:TestBotB a:inventory t:2m r:20 #confirm"
@@ -4379,9 +4497,24 @@ def t56():
           "the first inventory recovery must create an operation; nothing was journalled")
     check(first["applied"] >= 1,
           f"the first recovery must actually apply the recorded change: {first}")
+    _t56_dump("after first recovery")
+    # The earliest point at which the four items can be missing. Assert the SERVER's
+    # contents first, so a stale client view can never be mistaken for a plugin fault,
+    # and print both views when they disagree.
+    srv_once = server_item_count("TestBotB", "amethyst_shard")
     once = carrots()
+    print(f"       [t56] after first recovery: server={srv_once} client={once}")
+    eq(srv_once, 4, "the SERVER must hold exactly the four recorded items after one recovery")
     eq(once, 4, "one recovery must restore exactly the recorded amount")
+    # The record that was applied must be the deposit, and it must now be reverted.
+    for r in inv:
+        flag = scalar("SELECT reverted FROM chr_event WHERE id = ?", (r["id"],))
+        eq(flag, 1, f"the applied deposit record {r['id']} must be marked reverted")
     second = recover_once("repeat recovery")
+    _t56_dump("after repeat recovery")
+    srv_second = server_item_count("TestBotB", "amethyst_shard")
+    print(f"       [t56] after repeat: server={srv_second} client={carrots()} "
+          f"second_op={second}")
     # The record-level guarantee, which holds no matter what else the time window picks
     # up: the ORIGINAL deposit may be applied by exactly one operation, ever. This is the
     # duplication invariant stated directly against the journal rather than inferred from
@@ -4392,6 +4525,9 @@ def t56():
             (r["id"],))
         eq(applied_by, 1,
            f"deposit record {r['id']} must be applied exactly once across all operations")
+    eq(srv_second, once,
+       "the SERVER must still hold exactly what one recovery produced; a repeat must "
+       "neither duplicate nor erase the owner's items")
     eq(carrots(), once,
        "repeating the same recovery must not invent a second copy of the items")
     if second is not None:
