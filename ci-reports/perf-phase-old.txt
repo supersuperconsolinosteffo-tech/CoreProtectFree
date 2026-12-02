@@ -1,0 +1,166 @@
++ cd .testserver
++ rm -rf plugins/Chronicle world world_nether world_the_end
++ mkdir -p plugins/Chronicle
++ cp /tmp/chronicle-old.jar plugins/Chronicle.jar
++ echo 2794
++ nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui
+++ seq 1 240
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ echo 'up after 35s'
+up after 35s
++ break
++ grep -q 'Done (' server-old.out
++ grep -a 'Chronicle 1.2.0 enabled' server-old.out
+[19:50:37 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 504ms (backend=sqlite, server-id=server-1, locale=en_US)
++ cd ../.testbot
++ sleep 25
++ nohup node bot.js
++ curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' -d '{"op":"ping"}'
+{"id":1,"ok":true,"ready":true,"pos":{"x":-3.5,"y":-60,"z":5.5}}
++ cd ..
++ python3 tools/rcon.py 'op TestBot'
+Made TestBot a server operator
++ python3 tools/benchmark.py chronicle --regions 8 --dy 3 --tag old --base-x 71000
+Traceback (most recent call last):
+  File "/home/runner/work/CoreProtectFree/CoreProtectFree/tools/benchmark.py", line 472, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/CoreProtectFree/CoreProtectFree/tools/benchmark.py", line 468, in main
+    run(args.config, args.regions, args.out, args.base_x, args.tag)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/CoreProtectFree/CoreProtectFree/tools/benchmark.py", line 188, in run
+    result["java"] = subprocess.run(
+                     ~~~~~~~~~~~~~~^
+        [os.path.join(ROOT, ".tools", "jdk21-full", "bin", "java"), "-version"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        capture_output=True, text=True).stderr.strip().splitlines()[:1]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1875, in _execute_child
+    self._posix_spawn(args, executable, env, restore_signals, close_fds,
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      p2cread, p2cwrite,
+                      ^^^^^^^^^^^^^^^^^^
+                      c2pread, c2pwrite,
+                      ^^^^^^^^^^^^^^^^^^
+                      errread, errwrite)
+                      ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1819, in _posix_spawn
+    self.pid = os.posix_spawn(executable, args, env, **kwargs)
+               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/CoreProtectFree/CoreProtectFree/.tools/jdk21-full/bin/java'

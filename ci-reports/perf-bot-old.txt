@@ -1,0 +1,20 @@
+[bot] control API on 25580
+[bot] login as TestBot
+PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
+    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
+    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
+    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
+    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
+    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
+[bot] CHAT TestBot joined the game
+[bot] spawned at (-3.5, -60, 5.5)
+@@{"id":1,"ok":true,"ready":true,"pos":{"x":-3.5,"y":-60,"z":5.5}}
+[bot] CHAT [Rcon: Made TestBot a server operator]
+@@{"id":2,"ok":true,"ready":true,"pos":{"x":-3.5,"y":-60,"z":5.5}}
+[bot] CHAT [Rcon: Gamerule doMobSpawning is now set to: false]
+[bot] CHAT [Rcon: The difficulty has been set to Peaceful]
