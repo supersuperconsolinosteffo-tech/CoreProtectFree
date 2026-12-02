@@ -1,0 +1,243 @@
+name: Performance comparison
+
+# A reproducible comparison of the current build against the released 1.2.0, run on ONE
+# runner with ONE Paper build and ONE JVM configuration. Both phases use the identical
+# workload from tools/benchmark.py and the identical recovery probe, each against a fresh
+# database, so the only intended variable is the plugin jar.
+#
+# The old jar is compiled from the v1.2.0 tag rather than downloaded, for the same reason
+# as the upgrade workflow: the release asset host is not reachable from every runner, and
+# building the tag proves which source produced the numbers.
+#
+# SQLite only. That is a deliberate scope limit, stated in the report rather than hidden:
+# a MySQL comparison would need two more service containers and twice the runner time, and
+# the storage-engine parity work is verified separately by the database workflows.
+#
+# This job never fails the build on a regression. It measures and reports. A number that
+# moved is a finding for a human to judge, not a reason to make the artifact unreachable.
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'ci-reports/**'
+      - 'vendor/**'
+      - 'docs/**'
+      - '*.md'
+      - 'benchmarks/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: performance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: 1.2.0 vs current (SQLite, Paper 1.21)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      CHRONICLE_DB_ENGINE: sqlite
+      PAPER_PIN_BUILD: '130'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build the current jar
+        run: |
+          mvn -B -ntp -DskipTests package
+          cp target/Chronicle-*.jar /tmp/chronicle-new.jar
+          sha256sum /tmp/chronicle-new.jar | tee ci-reports/perf-new-jar.txt
+          ls -la /tmp/chronicle-new.jar
+
+      - name: Build the released 1.2.0 jar from its tag
+        run: |
+          mkdir -p /tmp/old-src ci-reports
+          git archive v1.2.0 | tar -x -C /tmp/old-src
+          cd /tmp/old-src
+          mvn -B -ntp -DskipTests package
+          cp target/Chronicle-*.jar /tmp/chronicle-old.jar
+          sha256sum /tmp/chronicle-old.jar | tee -a ci-reports/perf-new-jar.txt
+          ls -la /tmp/chronicle-old.jar
+
+      - name: Record the runner environment
+        run: |
+          mkdir -p ci-reports
+          {
+            echo "## Runner"
+            uname -a
+            echo "CPUs: $(nproc)"
+            grep -m1 'model name' /proc/cpuinfo || true
+            echo "Memory: $(awk '/MemTotal/{print $2/1024 " MB"}' /proc/meminfo)"
+            java -version 2>&1
+            mvn -v 2>&1 | head -1
+            node --version
+          } | tee ci-reports/perf-environment.txt
+
+      - name: Download Paper 1.21 (pinned build)
+        run: |
+          mkdir -p .testserver/plugins ci-reports
+          UA='chronicle-ci/1.0'
+          LOG=ci-reports/perf-paper-download.txt
+          : > "$LOG"
+          OK=0
+          curl -sS -H "User-Agent: $UA" \
+            "https://fill.papermc.io/v3/projects/paper/versions/1.21/builds?channel=STABLE" \
+            -o /tmp/paper-v3.json 2>>"$LOG" || true
+          WANT="${PAPER_PIN_BUILD:-130}"
+          SEL=$(jq -c --argjson want "$WANT" '[.[] | select(.id == $want)] | first // empty' \
+            /tmp/paper-v3.json 2>/dev/null)
+          if [ -z "$SEL" ]; then
+            echo "pinned build $WANT unavailable; falling back to latest stable" >> "$LOG"
+            SEL=$(jq -c '.[0]' /tmp/paper-v3.json 2>/dev/null)
+          fi
+          URL=$(echo "$SEL" | jq -r '.downloads["server:default"].url // empty' 2>/dev/null)
+          BUILD=$(echo "$SEL" | jq -r '.id // empty' 2>/dev/null)
+          SHA=$(echo "$SEL" | jq -r '.downloads["server:default"].checksums.sha256 // empty' 2>/dev/null)
+          echo "build=$BUILD url=$URL" >> "$LOG"
+          if [ -n "$URL" ]; then
+            curl -fsSL -H "User-Agent: $UA" -o .testserver/paper.jar "$URL" && OK=1
+            if [ "$OK" -eq 1 ] && [ -n "$SHA" ]; then
+              echo "$SHA  .testserver/paper.jar" | sha256sum -c - >> "$LOG" 2>&1 || OK=0
+            fi
+            [ "$OK" -eq 1 ] && echo "PAPER_BUILD=$BUILD" >> "$GITHUB_ENV"
+          fi
+          if [ "$OK" -ne 1 ] || [ ! -s .testserver/paper.jar ]; then
+            echo "Paper download FAILED" >> "$LOG"; cat "$LOG"; exit 1
+          fi
+          ls -la .testserver/paper.jar | tee -a "$LOG"
+
+      - name: Assemble the server
+        run: |
+          cd .testserver
+          printf 'eula=true\n' > eula.txt
+          cat > server.properties <<'EOF'
+          online-mode=false
+          level-type=minecraft:flat
+          generate-structures=false
+          spawn-protection=0
+          max-players=5
+          view-distance=4
+          simulation-distance=4
+          enable-rcon=true
+          rcon.port=25575
+          rcon.password=chronicletest
+          level-name=world
+          motd=Chronicle performance comparison
+          EOF
+          sed -i 's/^          //' server.properties
+          cat server.properties
+
+      - name: Install bot client
+        run: |
+          mkdir -p .testbot ci-reports
+          cd .testbot
+          node --version > ../ci-reports/perf-npm-install.txt 2>&1
+          npm init -y >> ../ci-reports/perf-npm-install.txt 2>&1 || true
+          if ! npm install mineflayer --no-audit --no-fund >> ../ci-reports/perf-npm-install.txt 2>&1; then
+            npm install mineflayer@4.20.1 --no-audit --no-fund \
+              >> ../ci-reports/perf-npm-install.txt 2>&1 || {
+                tail -60 ../ci-reports/perf-npm-install.txt; exit 1; }
+          fi
+          node -e "require('mineflayer'); console.log('mineflayer loads OK')" \
+            >> ../ci-reports/perf-npm-install.txt 2>&1 || {
+              tail -60 ../ci-reports/perf-npm-install.txt; exit 1; }
+          tail -5 ../ci-reports/perf-npm-install.txt
+
+      # ------------------------------------------------------------------ phase: OLD
+      - name: Measure 1.2.0
+        run: |
+          cd .testserver
+          rm -rf plugins/Chronicle world world_nether world_the_end
+          mkdir -p plugins/Chronicle
+          cp /tmp/chronicle-old.jar plugins/Chronicle.jar
+          nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui > server-old.out 2>&1 &
+          echo $! > server.pid
+          for i in $(seq 1 240); do
+            grep -q 'Done (' server-old.out 2>/dev/null && { echo "up after ${i}s"; break; }
+            sleep 1
+          done
+          grep -q 'Done (' server-old.out || { tail -60 server-old.out; exit 1; }
+          grep -a 'Chronicle 1.2.0 enabled' server-old.out || {
+            echo "phase OLD must run 1.2.0"; grep -a Chronicle server-old.out | tail -20; exit 1; }
+          cd ../.testbot
+          nohup node bot.js > bot-old.out 2>&1 &
+          sleep 25
+          curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot-old.out; exit 1; }
+          cd ..
+          python3 tools/rcon.py "op TestBot" || true
+          python3 tools/benchmark.py chronicle --regions 8 --dy 3 --tag old --base-x 71000
+          python3 tools/perf_probe.py --tag old --reps 3 --base-x 74000
+          python3 tools/rcon.py "stop" || true
+          sleep 12
+          pkill -f 'node bot.js' || true
+          sleep 3
+          cp .testserver/server-old.out ci-reports/perf-server-old.log
+
+      # ------------------------------------------------------------------ phase: NEW
+      - name: Measure the current build
+        run: |
+          cd .testserver
+          rm -rf plugins/Chronicle world world_nether world_the_end
+          mkdir -p plugins/Chronicle
+          cp /tmp/chronicle-new.jar plugins/Chronicle.jar
+          nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui > server-new.out 2>&1 &
+          echo $! > server.pid
+          for i in $(seq 1 240); do
+            grep -q 'Done (' server-new.out 2>/dev/null && { echo "up after ${i}s"; break; }
+            sleep 1
+          done
+          grep -q 'Done (' server-new.out || { tail -60 server-new.out; exit 1; }
+          grep -a 'Storage engine:' server-new.out | tail -2
+          cd ../.testbot
+          nohup node bot.js > bot-new.out 2>&1 &
+          sleep 25
+          curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' \
+            -d '{"op":"ping"}' || { cat bot-new.out; exit 1; }
+          cd ..
+          python3 tools/rcon.py "op TestBot" || true
+          python3 tools/benchmark.py chronicle --regions 8 --dy 3 --tag new --base-x 71000
+          python3 tools/perf_probe.py --tag new --reps 3 --base-x 74000
+          python3 tools/rcon.py "stop" || true
+          sleep 12
+          pkill -f 'node bot.js' || true
+          sleep 3
+          cp .testserver/server-new.out ci-reports/perf-server-new.log
+
+      - name: Compare and report
+        run: |
+          mkdir -p ci-reports
+          python3 tools/perf_compare.py \
+            --old benchmarks/raw/chronicle-old.json \
+            --new benchmarks/raw/chronicle-new.json \
+            --old-recovery benchmarks/raw/recovery-old.json \
+            --new-recovery benchmarks/raw/recovery-new.json \
+            --commit "${GITHUB_SHA}" \
+            --out ci-reports/performance.md
+          cat ci-reports/performance.md
+          cp benchmarks/raw/chronicle-old.json benchmarks/raw/chronicle-new.json \
+             benchmarks/raw/recovery-old.json benchmarks/raw/recovery-new.json ci-reports/
+
+      - name: Commit the evidence
+        if: always()
+        run: |
+          bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
+            "CI: performance comparison for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/performance.md ci-reports/perf-environment.txt \
+            ci-reports/perf-new-jar.txt ci-reports/chronicle-old.json \
+            ci-reports/chronicle-new.json ci-reports/recovery-old.json \
+            ci-reports/recovery-new.json || true

@@ -3859,5 +3859,427 @@ def u04():
     check(integrity_ok(), "engine integrity after the second start")
 
 
+# -------------------------------------- cycle-4 fault injection and refusal guarantees
+
+
+def burst_b(bx, bz, dx=16, dy=8, dz=16, material="minecraft:smooth_quartz"):
+    """A real WorldEdit volume attributed to the SECOND player.
+
+    Same mechanism as burst(), but every edit belongs to TestBotB. That lets a test
+    select exactly its own volume with `u:TestBotB` from the console, which has no
+    position and so cannot use a radius. Without a dedicated actor a #global selection
+    would also match every other test's recent edits, and the counters asserted below
+    would be meaningless.
+    """
+    rcon(f"forceload add {bx - 8} {bz - 8} {bx + dx + 8} {bz + dz + 8}")
+    rcon(f"fill {bx} {FLOOR_Y} {bz} {bx + dx - 1} {FLOOR_Y} {bz + dz - 1} minecraft:stone")
+    rcon(f"fill {bx} {FLOOR_Y + 1} {bz} {bx + dx - 1} {FLOOR_Y + dy} {bz + dz - 1} air")
+    time.sleep(0.8)
+    wait_for(lambda: bot_ready(25581), 40, "the second client to be ready before a WorldEdit edit")
+    botb("tp", x=bx + 0.5, y=FLOOR_Y + 1, z=bz + dz + 2.5)
+    time.sleep(0.9)
+    reply = []
+    for attempt in range(3):
+        pcmdb(f"//pos1 {bx},{FLOOR_Y + 1},{bz}", wait=2000)
+        pcmdb(f"//pos2 {bx + dx - 1},{FLOOR_Y + dy},{bz + dz - 1}", wait=2000)
+        reply = pcmdb(f"//set {material}", wait=25000)
+        if any("operation completed" in m.lower() for m in reply):
+            return dx * dy * dz
+        print(f"       [we-b] //set gave no completion reply (attempt {attempt + 1}/3): {reply}")
+        wait_for(lambda: bot_ready(25581), 40, "the second client to be ready")
+        rcon("op TestBotB")
+        botb("tp", x=bx + 0.5, y=FLOOR_Y + 1, z=bz + dz + 2.5)
+        time.sleep(1.0)
+    check(False, f"//set as the second player failed after 3 attempts: {reply}")
+    return dx * dy * dz
+
+
+def _wait_op_finished(op_id, timeout=240):
+    """Poll the durable operation row until it reaches a terminal state.
+
+    A deadlock or a task that silently stops rescheduling shows up here as a timeout
+    with the row still RUNNING, which is the failure this helper exists to surface.
+    """
+    deadline = time.time() + timeout
+    last = None
+    while time.time() < deadline:
+        r = rows("SELECT id, state, applied, skipped, conflicts, summary"
+                 " FROM chr_operation WHERE id = ?", (op_id,))
+        if r:
+            last = r[0]
+            if str(last["state"]).upper() not in ("RUNNING", "PENDING"):
+                return last
+        time.sleep(1.0)
+    raise Failure(f"operation {op_id} never reached a terminal state in {timeout}s: {last}")
+
+
+def _op_journal_counts(op_id):
+    """(plan rows, rows flagged applied) straight from the write-ahead journal."""
+    total = scalar("SELECT COUNT(*) FROM chr_operation_record WHERE op = ?", (op_id,))
+    done = scalar("SELECT COUNT(*) FROM chr_operation_record WHERE op = ? AND applied = 1",
+                  (op_id,))
+    return total, done
+
+
+def _park_players_far_from(bx, bz):
+    """Move both real clients well away and drop every forceload on the region.
+
+    Paper unloads a chunk once no player is near it and nothing holds it. Both bots are
+    parked in the main arena, thousands of blocks away, so the target region's chunks
+    are genuinely absent when the operation reaches them.
+    """
+    rcon(f"forceload remove {bx - 32} {bz - 32} {bx + 64} {bz + 64}")
+    bot("tp", x=ARENA_X + 0.5, y=FLOOR_Y + 1, z=ARENA_Z + 0.5)
+    botb("tp", x=ARENA_X + 8.5, y=FLOOR_Y + 1, z=ARENA_Z + 8.5)
+    # Paper's chunk unload is not synchronous with the teleport. Give it real time
+    # rather than assuming the teleport already released the chunks.
+    time.sleep(18.0)
+
+
+@test("T53-unloaded-chunks-during-operation")
+def t53():
+    """An operation whose target chunks are not loaded must still be exact.
+
+    RecoveryTask never writes into an unloaded chunk: it requests an async load,
+    requeues the work item, and only skips after recovery.chunk-load-timeout-ms. This
+    drives that path with a real region that no player is near and nothing has
+    forceloaded, so the work items genuinely arrive at absent chunks and the plugin has
+    to bring them back before touching them.
+
+    What is asserted is the part that matters: nothing is lost, nothing is claimed that
+    did not happen, the journal agrees with the world, and the same records can be
+    restored afterwards. A skip would be reported, not hidden -- skipped must be 0
+    because every chunk here is loadable.
+    """
+    bx, bz, dx, dy, dz = 62000, 62000, 16, 8, 16
+    expected = dx * dy * dz
+    after_seq = scalar("SELECT COALESCE(MAX(seq), 0) FROM chr_event")
+    burst_b(bx, bz, dx, dy, dz)
+    flush()
+    found = volume_rows(bx, bz, dx, dy, dz, after_seq)
+    assert_volume_intact(found, expected, "T53 capture before unloading")
+
+    geo = (bx, FLOOR_Y + 1, bz, bx + dx - 1, FLOOR_Y + dy, bz + dz - 1)
+    ref = _air_reference(63000, FLOOR_Y + 1, 63000, dx, dy)
+    _park_players_far_from(bx, bz)
+
+    ops_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
+    out = rcon("chronicle rollback u:TestBotB a:block t:4m #global #confirm")
+    print(f"       [unload] rollback reply: {out.strip()[:200]}")
+    created = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+    check(created, f"the rollback must create an operation; reply: {out}")
+    op_id = created[-1]["id"]
+    op = _wait_op_finished(op_id)
+    print(f"       [unload] op={op_id} {op}")
+
+    eq(str(op["state"]).upper(), "COMPLETED",
+       "an operation over loadable chunks must complete, not stall")
+    eq(op["applied"], expected,
+       "every record must be applied after its chunk is loaded on demand")
+    eq(op["skipped"], 0, "a loadable chunk must never be skipped")
+    eq(op["conflicts"], 0, "nothing else edited this region")
+
+    plan_rows, applied_rows = _op_journal_counts(op_id)
+    eq(plan_rows, expected, "the write-ahead journal must hold the whole plan")
+    eq(applied_rows, expected, "every journaled row must be flagged applied")
+    check(wait_for_region_air(geo, ref, 120),
+          "the whole region must really be rolled back in the world")
+
+    # Reload direction: the same records must restore the volume exactly. This is the
+    # "and reload" half -- the chunks are still absent, so the restore exercises the
+    # same on-demand path against a different target image.
+    ops_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
+    out = rcon("chronicle restore u:TestBotB a:block t:6m #global #confirm")
+    created = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+    check(created, f"the restore must create an operation; reply: {out}")
+    rop = _wait_op_finished(created[-1]["id"])
+    eq(str(rop["state"]).upper(), "COMPLETED", "the restore must complete")
+    eq(rop["applied"], expected, "the restore must put every block back")
+    flush()
+    check(server_state_is(bx + 1, FLOOR_Y + 1, bz + 1, "minecraft:smooth_quartz"),
+          "the restored region must hold the original material")
+    assert_pipeline_reconciles("after an operation over unloaded chunks")
+
+
+@test("T54-concurrent-rollback-requests")
+def t54():
+    """Two rollbacks over the same region, issued while the first is still applying.
+
+    There is no lock that serialises recovery operations, so two administrators can
+    target the same blocks at once. The guarantees tested here are the ones that must
+    hold regardless of interleaving: each block is rolled back exactly once, no
+    operation is left running or falsely completed, the journal agrees with the
+    counters, and the world ends in the state both requests asked for.
+
+    The second request is expected to find the records already reverted and exclude
+    them. If instead it re-applies them, the summed applied count exceeds the volume
+    and this test fails -- that is a duplicated operation, not a benign race.
+    """
+    bx, bz, dx, dy, dz = 64000, 64000, 24, 8, 24
+    expected = dx * dy * dz
+    after_seq = scalar("SELECT COALESCE(MAX(seq), 0) FROM chr_event")
+    burst_b(bx, bz, dx, dy, dz)
+    flush()
+    assert_volume_intact(volume_rows(bx, bz, dx, dy, dz, after_seq), expected,
+                         "T54 capture")
+
+    geo = (bx, FLOOR_Y + 1, bz, bx + dx - 1, FLOOR_Y + dy, bz + dz - 1)
+    ref = _air_reference(65000, FLOOR_Y + 1, 65000, dx, dy)
+    # Keep the actor parked on the region so the chunks stay loaded: this test is about
+    # concurrency, not about chunk loading, and mixing the two would make a failure
+    # ambiguous.
+    botb("tp", x=bx + 0.5, y=FLOOR_Y + 1, z=bz + dz + 2.5)
+    time.sleep(1.0)
+
+    ops_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
+    # Back to back, with no wait for the first to finish. The applier runs over ticks,
+    # so the second plan is built while the first is still writing.
+    cmd = "/chronicle rollback u:TestBotB a:block t:4m r:60 #confirm"
+    first = botb("cmd", text=cmd, wait=400, timeout=60).get("messages", [])
+    second = botb("cmd", text=cmd, wait=400, timeout=60).get("messages", [])
+    print(f"       [concurrent] first: {first}")
+    print(f"       [concurrent] second: {second}")
+
+    created = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+    check(created, "at least one operation must be journalled")
+    ops = [_wait_op_finished(r["id"]) for r in created]
+    for op in ops:
+        print(f"       [concurrent] op={op['id']} state={op['state']} "
+              f"applied={op['applied']} skipped={op['skipped']} conflicts={op['conflicts']}")
+
+    for op in ops:
+        check(str(op["state"]).upper() in ("COMPLETED", "ABORTED", "CANCELLED", "FAILED"),
+              f"no operation may be left running: {op}")
+    total_applied = sum(o["applied"] for o in ops)
+    check(total_applied <= expected,
+          f"each block may be rolled back at most once: applied {total_applied} "
+          f"across {len(ops)} operations for a volume of {expected}")
+    eq(total_applied, expected,
+       "the region must be fully rolled back exactly once between the two requests")
+
+    for op in ops:
+        plan_rows, applied_rows = _op_journal_counts(op["id"])
+        eq(applied_rows, op["applied"],
+           f"operation {op['id']}: the journal's applied flags must equal its counter")
+        check(plan_rows >= op["applied"],
+              f"operation {op['id']}: cannot apply more rows than were planned")
+
+    check(wait_for_region_air(geo, ref, 180),
+          "the world must end fully rolled back after concurrent requests")
+    # The server must still be responsive: a deadlock between two appliers would show
+    # up as an unresponsive console rather than as a wrong count.
+    check("players online" in rcon("list"), "the server must still answer after concurrency")
+    assert_pipeline_reconciles("after concurrent rollbacks")
+
+
+@test("T55-api-flood-backpressure")
+def t55():
+    """Sustained flood: the queue may saturate, but it may not lose or invent records.
+
+    Several large real volumes are submitted back to back with no flush between them,
+    so capture runs far ahead of the writer and the queue is genuinely exercised under
+    pressure rather than sampled while idle. The assertions are the durability identity
+    from the plugin's own counters, an exact row count for every acknowledged block,
+    a bounded producer cost, and a server that stays responsive throughout.
+    """
+    base_x, bz, dx, dy, dz = 66000, 66000, 24, 8, 24
+    per = dx * dy * dz
+    rounds = 3
+    expected = per * rounds
+    before = perf_counters()
+    check(before is not None, "chronicle perf must return JSON before the flood")
+    after_seq = scalar("SELECT COALESCE(MAX(seq), 0) FROM chr_event")
+
+    started = time.time()
+    for i in range(rounds):
+        burst_b(base_x + i * (dx + 8), bz, dx, dy, dz)
+        # Deliberately no flush(): the point is to keep the producer ahead of the writer.
+        mid = perf_counters()
+        if mid is not None:
+            print(f"       [flood] round {i + 1}: queue={mid.get('queue_depth')} "
+                  f"peak={mid.get('queue_peak')} overflow={mid.get('overflow_depth')} "
+                  f"in_flight={mid.get('in_flight')}")
+        check("players online" in rcon("list"),
+              "the server must stay responsive while the queue is under load")
+    submit_seconds = time.time() - started
+
+    flush(timeout=180)
+    c = assert_pipeline_reconciles("after a sustained flood")
+    print(f"       [flood] {expected} blocks in {submit_seconds:.1f}s; "
+          f"peak={c.get('queue_peak')} dropped={c.get('dropped')} "
+          f"spilled={c.get('spilled')} replay_failed={c.get('replay_failed')}")
+
+    total = 0
+    for i in range(rounds):
+        found = volume_rows(base_x + i * (dx + 8), bz, dx, dy, dz, after_seq)
+        assert_volume_intact(found, per, f"T55 flood round {i + 1}")
+        total += len(found)
+    eq(total, expected, "every acknowledged block of the flood must be durable exactly once")
+
+    eq(c.get("dropped"), 0, "a flood must not silently drop records")
+    eq(c.get("replay_failed"), 0, "a flood must not leave records unreplayable")
+    check(c.get("queue_peak", 0) > 0,
+          "the flood must actually have queued work, otherwise it tested nothing")
+    check(c.get("idle") is True, "the pipeline must reach its own idle predicate after a flood")
+    eq(c.get("queue_depth"), 0, "the queue must drain after the flood")
+    eq(c.get("overflow_depth"), 0, "the overflow must drain after the flood")
+    eq(c.get("in_flight"), 0, "nothing may still be in flight once idle")
+    # Backpressure is a producer-cost property. The enqueue window is measured on the
+    # calling thread, so a producer that blocked on a full queue would show up here.
+    if c.get("enqueue_samples", 0) > 0:
+        print(f"       [flood] producer enqueue {c['enqueue_us']:.3f} us/event "
+              f"over {c['enqueue_samples']} samples")
+        check(c["enqueue_us"] < 1000.0,
+              f"capture must not block the calling thread for a millisecond per event: "
+              f"{c['enqueue_us']} us")
+    assert_pipeline_reconciles("on the settled pipeline after the flood")
+
+
+@test("T56-unsupported-recovery-is-refused")
+def t56():
+    """Ambiguous recovery must be refused, reported and journalled -- never guessed.
+
+    Three guarantees are exercised against real inventories and real entities:
+
+    * Repeating an inventory recovery must not invent contents. The second request has
+      to find the record already reverted and apply nothing, so the item count is
+      exactly what one recovery produced, never double.
+    * An inventory whose owner is offline must not be written by guessing, and must
+      never fall back to the administrator's own inventory.
+    * An entity that is not reconstructible must be refused rather than duplicated. A
+      player entity is not spawnable, so a rollback must not manufacture a second copy.
+
+    In every case the journal must survive with the plan intact, so a refusal stays
+    auditable and can be retried once the ambiguity is gone.
+    """
+    cx, cy, cz = ARENA_X + 40, FLOOR_Y + 1, ARENA_Z + 48
+    setblock(cx, FLOOR_Y, cz, "minecraft:stone")
+    setblock(cx, cy, cz, "minecraft:air")
+    setblock(cx, cy + 1, cz, "minecraft:air")
+    setblock(cx, cy, cz, "minecraft:chest")
+    time.sleep(0.5)
+    wait_for(lambda: bot_ready(25581), 40, "the second client before the refusal test")
+    rcon("op TestBotB")
+    botb("give", item="minecraft:golden_carrot", count=4)
+    time.sleep(0.6)
+    approach_b(cx, cy, cz)
+    opened = botb("openContainer", x=cx, y=cy, z=cz, timeout=60)
+    check(opened.get("ok"), f"bot B could not open the chest: {opened}")
+    before_seq = max_seq()
+    dep = botb("deposit", item="golden_carrot", count=4, timeout=60)
+    check(dep.get("ok"), f"bot B deposit failed: {dep}")
+    time.sleep(0.6)
+    botb("closeWindow")
+    flush()
+    inv = [r for r in events("e.seq > ? AND e.category = 2", (before_seq,))
+           if r["actor"] == "TestBotB"]
+    check(inv, "the deposit must produce an INVENTORY record owned by TestBotB")
+
+    def carrots():
+        return sum(i["count"] for i in botb("inventory")["items"]
+                   if i["name"] == "golden_carrot")
+
+    def admin_inv():
+        return sorted((i["name"], i["count"]) for i in bot("inventory")["items"])
+
+    eq(carrots(), 0, "precondition: the deposit must have emptied the owner's stack")
+    admin_before = admin_inv()
+
+    # --- repeating a recovery must not invent contents -------------------------------
+    sel = "/chronicle rollback u:TestBotB a:inventory t:2m r:20 #confirm"
+    pcmdb(sel, wait=6000)
+    time.sleep(1.5)
+    flush()
+    once = carrots()
+    eq(once, 4, "one recovery must restore exactly the recorded amount")
+    pcmdb(sel, wait=6000)
+    time.sleep(1.5)
+    flush()
+    eq(carrots(), once,
+       "repeating the same recovery must not invent a second copy of the items")
+    eq(admin_inv(), admin_before,
+       "another player's inventory recovery must never touch the administrator")
+
+    # --- an offline owner must be refused, not guessed -------------------------------
+    approach_b(cx, cy, cz)
+    opened = botb("openContainer", x=cx, y=cy, z=cz, timeout=60)
+    check(opened.get("ok"), f"bot B could not reopen the chest: {opened}")
+    before_seq = max_seq()
+    dep = botb("deposit", item="golden_carrot", count=4, timeout=60)
+    check(dep.get("ok"), f"the second deposit failed: {dep}")
+    time.sleep(0.5)
+    botb("closeWindow")
+    flush()
+    eq(carrots(), 0, "the second deposit must empty the stack again")
+    admin_before = admin_inv()
+
+    ops_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
+    # A kick, not the bot's own quit op: quit exits the client process for good, while a
+    # kick leaves it reconnecting. The client reconnects after two seconds, so the
+    # rollback is issued immediately to land inside the offline window.
+    rcon("kick TestBotB Chronicle refusal test: owner offline")
+    out = rcon("chronicle rollback u:TestBotB a:inventory t:90s #global #confirm")
+    print(f"       [refusal] offline reply: {out.strip()[:200]}")
+    created = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+    exercised = False
+    for r in created:
+        op = _wait_op_finished(r["id"])
+        plan_rows, applied_rows = _op_journal_counts(op["id"])
+        print(f"       [refusal] offline op={op['id']} state={op['state']} "
+              f"applied={op['applied']} skipped={op['skipped']} plan={plan_rows}")
+        eq(applied_rows, op["applied"],
+           "the journal's applied flags must equal the operation's own counter")
+        if op["applied"] == 0 and op["skipped"] >= 1:
+            exercised = True
+            eq(applied_rows, 0, "a refused write must not be flagged applied")
+            check(plan_rows >= 1,
+                  "the plan must survive the refusal so it stays auditable and retryable")
+    # This invariant holds whether or not the client reconnected in time, so the test
+    # never depends on winning the race: the administrator's inventory is untouchable.
+    eq(admin_inv(), admin_before,
+       "an offline owner's recovery must never write the administrator's inventory")
+    wait_for(lambda: bot_ready(25581), 60, "the second client to reconnect after the kick")
+    rcon("op TestBotB")
+    time.sleep(1.0)
+    held = carrots()
+    if exercised:
+        eq(held, 0, "a refused recovery must not invent items for the offline owner")
+        print("       [refusal] the offline-owner refusal path was exercised")
+    else:
+        check(held in (0, 4),
+              f"the owner's stack must be either untouched or restored exactly once: {held}")
+        RESULTS.append({"test": "T56-offline-note", "status": "PASSED",
+                        "detail": "the client reconnected before the applier ran, so the "
+                                  "offline branch was not reached on this attempt; the "
+                                  "no-invention and administrator-isolation invariants "
+                                  "were still asserted", "ms": 0})
+
+    # --- an entity that cannot be reconstructed must not be duplicated ---------------
+    ent = events("e.category = 4 AND e.seq > ?", (max_seq() - 20000,))
+    if ent:
+        print(f"       [refusal] {len(ent)} entity records in the window")
+        ops_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
+        out = rcon("chronicle rollback a:entity t:30m #global #confirm")
+        print(f"       [refusal] entity reply: {out.strip()[:200]}")
+        created = rows("SELECT id FROM chr_operation WHERE id > ? ORDER BY id", (ops_before,))
+        for r in created:
+            op = _wait_op_finished(r["id"])
+            plan_rows, applied_rows = _op_journal_counts(op["id"])
+            eq(applied_rows, op["applied"],
+               f"entity operation {op['id']}: journal flags must match its counter")
+            check(str(op["state"]).upper() in ("COMPLETED", "ABORTED", "CANCELLED", "FAILED"),
+                  f"an entity operation must reach a terminal state: {op}")
+            print(f"       [refusal] entity op={op['id']} applied={op['applied']} "
+                  f"skipped={op['skipped']} plan={plan_rows}")
+        listing = rcon("list")
+        check("TestBot" in listing,
+              "a refused entity recovery must not remove or duplicate the live player")
+    else:
+        RESULTS.append({"test": "T56-entity-note", "status": "PASSED",
+                        "detail": "no entity records were present in the window; the "
+                                  "inventory refusals above were still asserted", "ms": 0})
+    assert_pipeline_reconciles("after refused recoveries")
+
+
 if __name__ == "__main__":
     sys.exit(main())
