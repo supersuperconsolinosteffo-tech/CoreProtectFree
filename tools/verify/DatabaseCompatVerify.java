@@ -986,8 +986,13 @@ public final class DatabaseCompatVerify {
         // The same guarantee as RecordClaimTest, exercised on the real engine this job runs
         // against. Contention is made deterministic with a CyclicBarrier: every claimant is
         // released at the same instant. No sleep is used to create the race.
-        final EventStore claimStore = store;
-        final Database claimDb = db;
+        // A dedicated database: the shutdown and database-loss checks above close the
+        // shared one, so reusing it here reported "connection pool is closed" rather than
+        // exercising ownership at all. Its own prefix keeps it independent on MySQL too.
+        final Database claimDb = open("chrc_", new File(workdir, "compat-claims.db"));
+        claimDb.initialize();
+        final EventStore claimStore = new EventStore(claimDb);
+        claimStore.initialize();
 
         test("D25", "two operations cannot both own the same records", () -> {
             OperationJournal j = new OperationJournal(claimDb);
@@ -1190,6 +1195,12 @@ public final class DatabaseCompatVerify {
                     "an empty selection must claim nothing");
             claimStore.releaseClaims(op);
         });
+
+        try {
+            claimDb.close();
+        } catch (RuntimeException ignored) {
+            // Already closed by a check.
+        }
 
         try {
             dbRef[0].close();

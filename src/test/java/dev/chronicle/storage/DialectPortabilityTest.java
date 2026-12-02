@@ -78,7 +78,9 @@ class DialectPortabilityTest {
         }
         assertEquals(sqlite, mysql,
                 "the same indexes must exist on every engine; only the syntax may differ");
-        assertEquals(11, sqlite.size(), "index set changed; update the compatibility evidence");
+        // 12 since schema v5 added ix_claim_op, which backs claim release and the
+        // startup purge of abandoned claims.
+        assertEquals(12, sqlite.size(), "index set changed; update the compatibility evidence");
     }
 
     @Test
