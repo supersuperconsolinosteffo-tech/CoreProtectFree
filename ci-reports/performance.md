@@ -1,6 +1,6 @@
 # Performance comparison — Chronicle 1.2.0 vs current
 
-Commit: `476adb5d61e74daec935777c10b005998eb5efcf`
+Commit: `e6817b50d324371992bf48a435c0b4f9024c4d92`
 
 > **INCOMPLETE — no comparison is possible.** These measurements were not produced: 1.2.0 benchmark, current benchmark, 1.2.0 recovery probe, current recovery probe. The phase that should have produced them failed; see the committed phase logs. Every empty cell below is *not reported*, not zero, and no conclusion may be drawn from this file.
 
