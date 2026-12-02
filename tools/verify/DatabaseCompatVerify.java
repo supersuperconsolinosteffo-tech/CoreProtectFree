@@ -1175,7 +1175,7 @@ public final class DatabaseCompatVerify {
             claimStore.claimRecords(recs, op);
             j.markRunning(op);
             // Same process, fresh connection pool: what a restart does to the storage layer.
-            Database reopened = open(prefix, new File(workdir, "compat-main.db"));
+            Database reopened = open("chrc_", new File(workdir, "compat-claims.db"));
             reopened.initialize();
             EventStore s2 = new EventStore(reopened);
             OperationJournal j2 = new OperationJournal(reopened);
