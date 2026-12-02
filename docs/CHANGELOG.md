@@ -1,6 +1,97 @@
 # Changelog
 
-## 1.2.0 — current
+## 1.3.0 — in progress, not released
+
+No artifact has been published for 1.3.0. The entries below are the changes made so far
+this cycle, each labelled with what was actually executed. See
+[`CYCLE-4-REPORT.md`](CYCLE-4-REPORT.md) for the full evidence, including the infrastructure
+blocker that stopped verification part-way through.
+
+### Fixed — conflict detection compared coordinates instead of things
+
+A later event at the same coordinates was treated as superseding an earlier one regardless
+of what it changed. An entity dying where a block had been placed therefore blocked the
+rollback of that block.
+
+Measured on a real Paper server: a 27,648-block rollback applied 27,645 blocks. The three
+unapplied positions each carried a newer `category=ENTITY` record — `cause=suffocation` and
+`cause=split`, actors `#suffocation` and `#transform` — because the test client suffocated
+inside the wall it had just built. The count varied between runs (1, 3, 6, 9) with the same
+row ids recurring on a retry, which is what identified it as position-dependent rather than
+engine-dependent.
+
+`ConflictDomain` now decides what supersedes what: block/sign only by block/sign; a container
+transaction also by block/sign, because replacing the container really does invalidate an
+earlier deposit; inventory and entity only within their own domain. A later block change at
+the same position still conflicts exactly as before.
+
+**Verified**: `ConflictDomainTest` 5/5 in CI. After the fix, the SQLite crash-resume workflow
+reported `resume applied=27648 of plan=27648` — full region coverage — and the MySQL 8.4.13
+end-to-end job passed T49, T50 and T51.
+
+### Fixed — a skipped record was reported as full success
+
+`RecoveryEngine.execute()` builds work items only from applicable changes, so a
+CONFLICT_SKIP, ALREADY_REVERTED, WORLD_MISSING or UNSUPPORTED decision never reached the
+applier — and the operation finished with `skipped=0 conflicts=0` while matched records had
+been left untouched. The plan's exclusions are now carried into the durable operation row and
+the completion message. **Implemented; the dedicated end-to-end test (T52) is not yet
+verified** — see the report.
+
+### Fixed — MySQL had no bounded wait, so a locked database behaved differently
+
+SQLite is opened with `busy_timeout=10000`: a blocked write is rejected after ten seconds and
+the pipeline retries, logs and spills. MySQL inherited the server's
+`innodb_lock_wait_timeout` of fifty seconds and had no socket timeout at all, so the identical
+fault took five times longer to surface and a server that stopped answering could block the
+writer forever.
+
+`database.mysql` now sets `lock-wait-seconds` (default 10, derived from
+`SQLITE_BUSY_TIMEOUT_MS`), `connect-timeout-ms` and `socket-timeout-ms` per session; `0`
+restores the server's own behaviour. The retry/spill contract is unchanged.
+
+**Verified**: `MysqlSessionWaitsTest` 5/5 in CI, and T39 (database unavailable) went from
+timing out at 300 s on all three engines to passing on all three.
+
+### Fixed — `awaitIdle` could report idle with a batch uncommitted
+
+The writer moves records from the queue into a local batch list *before* adding them to
+`inFlight`, so a predicate built from `queue.isEmpty() && inFlight == 0` can be satisfied while
+a whole batch is still uncommitted; the spiller has the same window. Idle is now defined as
+*every submitted record has reached a durable outcome* and enforced with
+`written + spilled + dropped + replayFailed >= submitted` alongside the queue checks. Three
+accounting paths were closed for that sum to mean anything: a record refused by a closed
+pipeline is counted as submitted too; a replay re-submits its records; a partial replay is
+counted in `replay_failed` and never in `replayed`.
+
+Two durability holes were closed alongside: an interrupt during retry backoff abandoned the
+batch uncounted (now spilled synchronously), and the paused writer discarded its record when
+the put-back offer failed (now routed to the spill path).
+
+**Verified**: `PipelineSettlementTest` 4/4 in CI. `/chronicle perf` exposes `idle` and
+`replay_failed`.
+
+### Added — real MySQL/MariaDB world lifecycle, and upgrade regression
+
+The world-level suite is engine-neutral and now runs against real MySQL 8.0.46, MySQL 8.4.13
+and MariaDB 11.4.14, not only SQLite. A new upgrade-regression workflow builds the released
+1.2.0 jar from its tag, seeds real history with it, swaps in the current build over the same
+data directory, and asserts every seeded row is byte-identical by full-column checksum, that
+rollback and restore still work on those records, and that a second start neither re-migrates
+nor rewrites anything.
+
+**Verified**: upgrade regression 5/5 on SQLite, MySQL 8.0.46 and MySQL 8.4.13.
+
+### FAWE block entities — still safely unsupported, now for sourced reasons
+
+The earlier note that FAWE exposes no usable tile access was **wrong**: at 2.16.3 the NBT is
+reachable via `IBlocks.tile(...)` and `FaweCompoundTag.linTag()`. Restoration nevertheless
+stays refused, for two reasons read from the sources rather than assumed: there is no faithful
+vanilla-NBT-to-Bukkit item bridge for the 1.20.5+ component model, and WorldEdit 7.3.9's
+`BukkitWorld.setBlock` clears container contents *before* attempting the write and can drop
+the NBT while returning `true`. See [`FAWE-INTEGRATION.md`](FAWE-INTEGRATION.md) section 5.
+
+## 1.2.0
 
 Released as [`v1.2.0`](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/releases/tag/v1.2.0).
 Jar `Chronicle-1.2.0.jar`, **13,237,711 bytes**, sha256

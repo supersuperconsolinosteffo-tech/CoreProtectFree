@@ -1312,18 +1312,25 @@ public final class ChronicleCommand implements CommandExecutor, TabCompleter {
         var alloc = dev.chronicle.metrics.AllocationMeter.snapshot();
         StringBuilder sb = new StringBuilder(512);
         sb.append('{');
-        sb.append("\"submitted\":").append(pipeline.submittedCount()).append(',');
+        // Read order matters. The counters are sampled one at a time, so a record captured
+        // mid-build can appear in a later term after an earlier one was read. Reading
+        // `submitted` LAST makes an over-count impossible: anything counted in a queue or a
+        // terminal counter was already submitted, so the sum can never exceed it. Reading it
+        // first produced snapshots where the accounting identity failed for a sampling
+        // reason rather than a real imbalance, which is indistinguishable from loss to
+        // whoever reads the output.
         sb.append("\"written\":").append(pipeline.writtenCount()).append(',');
         sb.append("\"dropped\":").append(pipeline.droppedCount()).append(',');
         sb.append("\"spilled\":").append(pipeline.spilledCount()).append(',');
         sb.append("\"replayed\":").append(pipeline.replayedCount()).append(',');
         sb.append("\"replay_failed\":").append(pipeline.replayFailedCount()).append(',');
-        sb.append("\"idle\":").append(pipeline.isIdleNow()).append(',');
         sb.append("\"failed_batches\":").append(pipeline.failedBatchCount()).append(',');
         sb.append("\"queue_depth\":").append(pipeline.queueDepth()).append(',');
         sb.append("\"queue_peak\":").append(pipeline.peakQueueDepth()).append(',');
         sb.append("\"overflow_depth\":").append(pipeline.overflowDepth()).append(',');
         sb.append("\"in_flight\":").append(pipeline.inFlightCount()).append(',');
+        sb.append("\"submitted\":").append(pipeline.submittedCount()).append(',');
+        sb.append("\"idle\":").append(pipeline.isIdleNow()).append(',');
         sb.append("\"batches\":").append(pipeline.batchCount()).append(',');
         sb.append("\"enqueue_us\":").append(round(pipeline.enqueueMicros())).append(',');
         sb.append("\"enqueue_samples\":").append(pipeline.enqueueSampleCount()).append(',');
