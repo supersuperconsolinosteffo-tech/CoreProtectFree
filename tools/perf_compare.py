@@ -40,6 +40,9 @@ def dig(obj, *keys):
 def fmt(v, unit=""):
     if v is None:
         return "not reported"
+    if isinstance(v, dict):
+        # Show the components rather than a raw dict repr.
+        return ", ".join(f"{k}={v[k]}" for k in sorted(v))
     if isinstance(v, float):
         return f"{v:,.3f}{unit}"
     if isinstance(v, int):
@@ -50,6 +53,10 @@ def fmt(v, unit=""):
 def verdict(old, new, lower_is_better):
     if old is None or new is None:
         return "n/a"
+    # A metric that is not a number cannot be compared. Report that instead of raising,
+    # so one unexpected shape cannot destroy the whole report.
+    if not isinstance(old, (int, float)) or not isinstance(new, (int, float)):
+        return "not comparable"
     if old == 0:
         return "n/a"
     change = (new - old) / abs(old)
@@ -129,7 +136,12 @@ def main():
                      n.get("write_mspt_avg"), " ms", True))
     lines.append(row("MSPT during writes, max", o.get("write_mspt_max"),
                      n.get("write_mspt_max"), " ms", True))
-    lines.append(row("MSPT idle", o.get("idle_mspt"), n.get("idle_mspt"), " ms", True))
+    # idle_mspt is an {avg,max,min} object, not a scalar; passing the object made
+    # verdict() subtract two dicts and abort the whole comparison.
+    lines.append(row("MSPT idle, avg", dig(o, "idle_mspt", "avg"),
+                     dig(n, "idle_mspt", "avg"), " ms", True))
+    lines.append(row("MSPT idle, max", dig(o, "idle_mspt", "max"),
+                     dig(n, "idle_mspt", "max"), " ms", True))
     lines.append(row("TPS after the load", dig(o, "tps_after", "avg"),
                      dig(n, "tps_after", "avg"), "", False))
     lines.append(row("CPU seconds total", o.get("cpu_seconds_total"),
