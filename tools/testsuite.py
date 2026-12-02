@@ -579,14 +579,24 @@ def dig(x, y, z):
     A genuine server rejection is returned unchanged for the caller to report.
     """
     result = None
-    for attempt in range(3):
+    for attempt in range(4):
         if attempt:
             # The client can believe 'air' while the server still holds the block (its
             # dig animation completed, the update never arrived). Re-teleporting to the
             # same spot is a no-op and resends nothing, so step outside view distance
             # and back to force the chunk to be resent before trying again.
             bot("tp", x=x + 0.5, y=y + 40, z=z + 200.5)
-            time.sleep(0.8)
+            # A fixed sleep was not enough on a loaded runner: 0.8 s after the teleport
+            # the client could still hold the old chunk, so the next dig ran against the
+            # same stale target and failed identically. Wait until the client has
+            # actually forgotten the block, which is the condition the retry needs,
+            # rather than assuming the unload already happened.
+            forget = time.time() + 10
+            while time.time() < forget:
+                if not bot("block", x=x, y=y, z=z).get("name"):
+                    break
+                time.sleep(0.25)
+            time.sleep(0.5)
         approach(x, y, z)
         result = bot("dig", x=x, y=y, z=z, timeout=90)
         # The server decides whether the break happened, not the client's ok flag.

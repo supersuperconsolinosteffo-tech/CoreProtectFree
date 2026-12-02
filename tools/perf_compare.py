@@ -82,6 +82,16 @@ def main():
     lines.append("")
     lines.append(f"Commit: `{args.commit}`")
     lines.append("")
+    missing = [name for name, data in (("1.2.0 benchmark", o), ("current benchmark", n),
+                                       ("1.2.0 recovery probe", ro), ("current recovery probe", rn))
+               if not data]
+    if missing:
+        lines.append("> **INCOMPLETE — no comparison is possible.** These measurements "
+                     "were not produced: " + ", ".join(missing) + ". The phase that "
+                     "should have produced them failed; see the committed phase logs. "
+                     "Every empty cell below is *not reported*, not zero, and no "
+                     "conclusion may be drawn from this file.")
+        lines.append("")
     lines.append("Both phases ran on the **same runner, same Paper build, same JVM flags "
                  "and same workload**, each against a fresh SQLite database. The only "
                  "intended variable is the plugin jar. Every value below was read from "

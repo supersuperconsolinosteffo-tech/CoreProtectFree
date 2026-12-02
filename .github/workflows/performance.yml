@@ -140,6 +140,10 @@ jobs:
           EOF
           sed -i 's/^          //' server.properties
           cat server.properties
+          # tools/benchmark.py drives its load with WorldEdit //set, and perf_probe.py
+          # does the same. Without this the workload cannot run at all.
+          cp ../vendor/worldedit-bukkit-7.3.9.jar plugins/
+          ls -la plugins/
 
       - name: Install bot client
         run: |
@@ -184,7 +188,7 @@ jobs:
           python3 tools/perf_probe.py --tag old --reps 3 --base-x 74000
           python3 tools/rcon.py "stop" || true
           sleep 12
-          pkill -f 'node bot.js' || true
+          pkill -f '[n]ode bot.js' || true
           sleep 3
           cp .testserver/server-old.out ci-reports/perf-server-old.log
 
@@ -214,11 +218,24 @@ jobs:
           python3 tools/perf_probe.py --tag new --reps 3 --base-x 74000
           python3 tools/rcon.py "stop" || true
           sleep 12
-          pkill -f 'node bot.js' || true
+          pkill -f '[n]ode bot.js' || true
           sleep 3
           cp .testserver/server-new.out ci-reports/perf-server-new.log
 
+      - name: Collect phase logs
+        if: always()
+        run: |
+          mkdir -p ci-reports benchmarks/raw
+          for f in .testserver/server-old.out .testserver/server-new.out; do
+            [ -f "$f" ] && cp "$f" "ci-reports/perf-$(basename "$f" .out).log" || true
+          done
+          for f in .testbot/bot-old.out .testbot/bot-new.out; do
+            [ -f "$f" ] && tail -200 "$f" > "ci-reports/perf-$(basename "$f" .out).log" || true
+          done
+          ls -la ci-reports/ | tail -20
+
       - name: Compare and report
+        if: always()
         run: |
           mkdir -p ci-reports
           python3 tools/perf_compare.py \
@@ -238,6 +255,8 @@ jobs:
           bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
             "CI: performance comparison for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/performance.md ci-reports/perf-environment.txt \
-            ci-reports/perf-new-jar.txt ci-reports/chronicle-old.json \
+            ci-reports/perf-new-jar.txt ci-reports/perf-server-old.log \
+            ci-reports/perf-server-new.log ci-reports/perf-bot-old.log \
+            ci-reports/perf-bot-new.log ci-reports/chronicle-old.json \
             ci-reports/chronicle-new.json ci-reports/recovery-old.json \
             ci-reports/recovery-new.json || true
