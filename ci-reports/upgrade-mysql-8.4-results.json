@@ -13,41 +13,41 @@
       "test": "U01-upgrade-seed-populated-history",
       "status": "PASSED",
       "detail": "",
-      "ms": 160327.1,
+      "ms": 161206.8,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:35:44Z"
+      "recorded_at": "2026-12-02T19:45:35Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
       "status": "FAILED",
       "detail": "the upgrade must land on the version this build declares: expected 5, got '5'",
-      "ms": 34.9,
+      "ms": 29.1,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:35:44Z"
+      "recorded_at": "2026-12-02T19:45:35Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
       "status": "PASSED",
       "detail": "",
-      "ms": 18810.2,
+      "ms": 18757.9,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:35:44Z"
+      "recorded_at": "2026-12-02T19:45:35Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
       "status": "FAILED",
       "detail": "a restart must not change the schema version again: expected '4', got '5'",
-      "ms": 42035.8,
+      "ms": 41991.2,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:35:44Z"
+      "recorded_at": "2026-12-02T19:45:35Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
       "status": "PASSED",
       "detail": "",
-      "ms": 44585.0,
+      "ms": 42010.1,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:35:44Z"
+      "recorded_at": "2026-12-02T19:45:35Z"
     }
   ]
 }
