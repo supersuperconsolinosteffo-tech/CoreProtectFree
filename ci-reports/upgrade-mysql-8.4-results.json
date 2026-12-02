@@ -13,41 +13,41 @@
       "test": "U01-upgrade-seed-populated-history",
       "status": "PASSED",
       "detail": "",
-      "ms": 160502.2,
+      "ms": 166429.1,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:55:22Z"
+      "recorded_at": "2026-12-02T20:08:06Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
       "status": "PASSED",
       "detail": "",
-      "ms": 44.1,
+      "ms": 57.7,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:55:22Z"
+      "recorded_at": "2026-12-02T20:08:06Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
       "status": "PASSED",
       "detail": "",
-      "ms": 18718.9,
+      "ms": 18775.8,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:55:22Z"
+      "recorded_at": "2026-12-02T20:08:06Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
       "status": "FAILED",
-      "detail": "TypeError: '<' not supported between instances of 'str' and 'int'",
-      "ms": 31312.2,
+      "detail": "exactly one migration may run across the upgrade, and a restart must not add another: expected 1, got 0",
+      "ms": 43135.3,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:55:22Z"
+      "recorded_at": "2026-12-02T20:08:06Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
       "status": "PASSED",
       "detail": "",
-      "ms": 35391.8,
+      "ms": 42081.1,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:55:22Z"
+      "recorded_at": "2026-12-02T20:08:06Z"
     }
   ]
 }
