@@ -4022,6 +4022,12 @@ def t53():
     plan_rows, applied_rows = _op_journal_counts(op_id)
     eq(plan_rows, expected, "the write-ahead journal must hold the whole plan")
     eq(applied_rows, expected, "every journaled row must be flagged applied")
+    # The operation ran against absent chunks, which is the fault under test. The oracle
+    # is a different matter: `execute if blocks` cannot be relied on over an unloaded
+    # region, which is why the crash tests forceload before comparing. Bring the chunks
+    # back FOR THE COMPARISON ONLY, after the work has already finished.
+    rcon(f"forceload add {bx - 8} {bz - 8} {bx + dx + 8} {bz + dz + 8}")
+    time.sleep(3.0)
     check(wait_for_region_air(geo, ref, 120),
           "the whole region must really be rolled back in the world")
 
@@ -4132,7 +4138,10 @@ def t55():
 
     started = time.time()
     for i in range(rounds):
-        burst_b(base_x + i * (dx + 8), bz, dx, dy, dz)
+        # Attributed to the FIRST player deliberately. T53 selects u:TestBotB #global,
+        # so flooding as TestBotB put 13,824 unrelated edits inside T53's time window on
+        # a retry and it measured 13824 against an expected 2048.
+        burst(base_x + i * (dx + 8), bz, dx, dy, dz)
         # Deliberately no flush(): the point is to keep the producer ahead of the writer.
         mid = perf_counters()
         if mid is not None:
