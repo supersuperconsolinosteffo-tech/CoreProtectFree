@@ -2,7 +2,7 @@
 + rm -rf plugins/Chronicle world world_nether world_the_end
 + mkdir -p plugins/Chronicle
 + cp /tmp/chronicle-new.jar plugins/Chronicle.jar
-+ echo 3269
++ echo 2991
 + nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui
 ++ seq 1 240
 + for i in $(seq 1 240)
@@ -52,122 +52,95 @@
 + sleep 1
 + for i in $(seq 1 240)
 + grep -q 'Done (' server-new.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-new.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-new.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-new.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-new.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-new.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-new.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-new.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-new.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-new.out
-+ echo 'up after 25s'
-up after 25s
++ echo 'up after 16s'
+up after 16s
 + break
 + grep -q 'Done (' server-new.out
 + grep -a 'Storage engine:' server-new.out
 + tail -2
-[20:20:26 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[20:34:15 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
 + cd ../.testbot
 + sleep 25
 + nohup node bot.js
 + curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' -d '{"op":"ping"}'
-{"id":1,"ok":true,"ready":true,"pos":{"x":1.5,"y":-60,"z":-0.5}}
+{"id":1,"ok":true,"ready":true,"pos":{"x":8.5,"y":-60,"z":2.5}}
 + cd ..
 + python3 tools/rcon.py 'op TestBot'
 Nothing changed. The player already is an operator
 + python3 tools/benchmark.py chronicle --regions 8 --dy 3 --tag new --base-x 71000
 {
-  "alloc_bytes_per_event": 13172.7,
-  "alloc_mb_per_million_events": 396.14,
-  "alloc_window_events": 30073,
+  "alloc_bytes_per_event": 13166.5,
+  "alloc_mb_per_million_events": 395.26,
+  "alloc_window_events": 30020,
   "base_x": 71000,
   "blocks_confirmed_by_worldedit": 38400,
   "blocks_per_region": 4800,
-  "capture_bytes_per_event": 12555.7,
+  "capture_bytes_per_event": 12555.9,
   "config": "chronicle",
   "cpu_count": 4,
-  "cpu_model": "AMD EPYC 7763 64-Core Processor",
-  "cpu_ms_per_1000_events": 448.09,
-  "cpu_seconds_total": 13.48,
-  "db_bytes": 7483392,
-  "db_bytes_after_checkpoint": 7507968,
-  "db_bytes_cumulative_per_row": 241.52,
-  "db_bytes_delta": 7308152,
-  "db_bytes_per_million_events": 242932952,
-  "db_bytes_per_row_marginal": 242.93,
-  "finished_at": "2026-12-02T20:21:25Z",
+  "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+  "cpu_ms_per_1000_events": 267.15,
+  "cpu_seconds_total": 8.02,
+  "db_bytes": 7417856,
+  "db_bytes_after_checkpoint": 7426048,
+  "db_bytes_cumulative_per_row": 244.06,
+  "db_bytes_delta": 7489024,
+  "db_bytes_per_million_events": 249459511,
+  "db_bytes_per_row_marginal": 249.46,
+  "finished_at": "2026-12-02T20:35:13Z",
   "idle_mspt": {
     "avg": 0.3,
-    "max": 26.2,
-    "min": 1.3
+    "max": 10.5,
+    "min": 1.5
   },
   "java": [
     "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
   ],
   "journal_mode": "wal",
-  "logged_throughput_per_s": 1927.9,
-  "mem_total_mb": 15987,
+  "logged_throughput_per_s": 1976.3,
+  "mem_total_mb": 15983,
   "paper": "Checking version, please wait...",
-  "pid": 3269,
+  "pid": 2991,
   "pipeline": {
     "alloc": {
-      "capture_bytes": 377588648,
+      "capture_bytes": 376929128,
       "supported": true,
-      "total_bytes": 396142632,
-      "writer_bytes": 18553984
+      "total_bytes": 395256992,
+      "writer_bytes": 18327864
     },
     "batch_ms": {
-      "count": 641,
-      "max": 30.531,
-      "mean": 1.419,
-      "p50": 0.303,
-      "p95": 8.651,
-      "p99": 17.302
+      "count": 628,
+      "max": 29.004,
+      "mean": 1.203,
+      "p50": 0.352,
+      "p95": 5.505,
+      "p99": 18.35
     },
-    "batches": 641,
+    "batches": 628,
     "dropped": 0,
-    "enqueue_nanos": 50436102,
-    "enqueue_samples": 30073,
-    "enqueue_us": 1.677,
+    "enqueue_nanos": 25022567,
+    "enqueue_samples": 30021,
+    "enqueue_us": 0.834,
     "failed_batches": 0,
     "idle": true,
     "in_flight": 0,
     "overflow_depth": 0,
     "persist_ms": {
-      "count": 641,
-      "max": 101.0,
-      "mean": 5.125,
+      "count": 628,
+      "max": 68.0,
+      "mean": 4.037,
       "p50": 0.0,
-      "p95": 46.137,
-      "p99": 69.206
+      "p95": 30.409,
+      "p99": 55.575
     },
     "queue_depth": 0,
-    "queue_peak": 4068,
+    "queue_peak": 4272,
     "replay_failed": 0,
     "replayed": 0,
     "schema": 5,
     "spilled": 0,
-    "submitted": 30980,
-    "written": 30980
+    "submitted": 30393,
+    "written": 30393
   },
   "plugins": [
     "Chronicle.jar",
@@ -175,41 +148,41 @@ Nothing changed. The player already is an operator
   ],
   "query_latency_after_checkpoint_ms": {
     "point_lookup": {
-      "max_ms": 0.084,
-      "median_ms": 0.008,
-      "min_ms": 0.008,
+      "max_ms": 0.082,
+      "median_ms": 0.005,
+      "min_ms": 0.005,
       "runs": 7
     },
     "range_scan": {
-      "max_ms": 2.806,
-      "median_ms": 2.149,
-      "min_ms": 2.002,
+      "max_ms": 1.478,
+      "median_ms": 0.912,
+      "min_ms": 0.902,
       "runs": 7
     },
     "time_filtered": {
-      "max_ms": 2.56,
-      "median_ms": 2.034,
-      "min_ms": 2.018,
+      "max_ms": 1.341,
+      "median_ms": 0.858,
+      "min_ms": 0.85,
       "runs": 7
     }
   },
   "query_latency_ms": {
     "point_lookup": {
-      "max_ms": 0.071,
-      "median_ms": 0.008,
-      "min_ms": 0.008,
+      "max_ms": 0.105,
+      "median_ms": 0.005,
+      "min_ms": 0.005,
       "runs": 7
     },
     "range_scan": {
-      "max_ms": 3.215,
-      "median_ms": 2.024,
-      "min_ms": 2.005,
+      "max_ms": 1.485,
+      "median_ms": 0.977,
+      "min_ms": 0.959,
       "runs": 7
     },
     "time_filtered": {
-      "max_ms": 2.404,
-      "median_ms": 1.856,
-      "min_ms": 1.829,
+      "max_ms": 1.457,
+      "median_ms": 1.196,
+      "min_ms": 0.844,
       "runs": 7
     }
   },
@@ -219,46 +192,46 @@ Nothing changed. The player already is an operator
     40
   ],
   "regions": 8,
-  "rows_after": 30985,
-  "rows_before": 902,
-  "rows_logged": 30083,
-  "rss_after_mb": 1640.4,
-  "rss_before_mb": 1561.7,
-  "started_at": "2026-12-02T20:20:53Z",
+  "rows_after": 30393,
+  "rows_before": 372,
+  "rows_logged": 30021,
+  "rss_after_mb": 1611.9,
+  "rss_before_mb": 1587.2,
+  "started_at": "2026-12-02T20:34:42Z",
   "target_block_changes": 38400,
   "tps_after": [
     20.0,
     20.0,
     20.0
   ],
-  "wal_bytes": 4305432,
-  "write_mspt_avg": 0.163,
-  "write_mspt_max": 26.2,
-  "write_phase_seconds": 15.604,
-  "writer_bytes_per_event": 617.0,
-  "written_lifetime": 30980
+  "wal_bytes": 4400192,
+  "write_mspt_avg": 0.175,
+  "write_mspt_max": 11.1,
+  "write_phase_seconds": 15.191,
+  "writer_bytes_per_event": 610.5,
+  "written_lifetime": 30393
 }
 
 written: /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/chronicle-new.json
 + python3 tools/perf_probe.py --tag new --reps 3 --base-x 74000
-rep 1: rollback 1526.4 ms, restore 1526.7 ms for 1536 blocks
-rep 2: rollback 1532.7 ms, restore 1526.1 ms for 1536 blocks
-rep 3: rollback 1526.5 ms, restore 1525.2 ms for 1536 blocks
+rep 1: rollback 1521.4 ms, restore 1520.1 ms for 1536 blocks
+rep 2: rollback 1520.0 ms, restore 1520.8 ms for 1536 blocks
+rep 3: rollback 1518.3 ms, restore 1534.5 ms for 1536 blocks
 wrote /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/recovery-new.json
 {
   "rollback_ms": {
-    "median": 1526.5,
-    "min": 1526.4,
-    "max": 1532.7,
+    "median": 1520.0,
+    "min": 1518.3,
+    "max": 1521.4,
     "runs": 3,
-    "ms_per_block": 0.9938
+    "ms_per_block": 0.9896
   },
   "restore_ms": {
-    "median": 1526.1,
-    "min": 1525.2,
-    "max": 1526.7,
+    "median": 1520.8,
+    "min": 1520.1,
+    "max": 1534.5,
     "runs": 3,
-    "ms_per_block": 0.9936
+    "ms_per_block": 0.9901
   }
 }
 + python3 tools/rcon.py stop
