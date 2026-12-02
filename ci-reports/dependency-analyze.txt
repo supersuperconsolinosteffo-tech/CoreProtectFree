@@ -20,7 +20,7 @@
   processing is enabled explicitly (-proc:only, -proc:full).
   Use -Xlint:-options to suppress this message.
   Use -proc:none to disable annotation processing.
-[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/ChroniclePlugin.java:[152,41] getDescription() in org.bukkit.plugin.java.JavaPlugin has been deprecated
+[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/ChroniclePlugin.java:[160,41] getDescription() in org.bukkit.plugin.java.JavaPlugin has been deprecated
 [WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/capture/Recorder.java:[476,28] getColor() in org.bukkit.block.Sign has been deprecated
 [WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/integration/WorldEditIntegration.java:[128,56] found raw type: com.sk89q.worldedit.world.block.BlockStateHolder
   missing type arguments for generic class com.sk89q.worldedit.world.block.BlockStateHolder<B>
@@ -65,7 +65,7 @@
 [INFO] 
 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ chronicle ---
 [INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 12 source files with javac [debug release 21] to target/test-classes
+[INFO] Compiling 13 source files with javac [debug release 21] to target/test-classes
 [INFO] Annotation processing is enabled because one or more processors were found
   on the class path. A future release of javac may disable annotation processing
   unless at least one processor is specified by name (-processor), or a search
@@ -88,6 +88,6 @@
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  10.529 s
-[INFO] Finished at: 2026-12-02T19:10:16Z
+[INFO] Total time:  7.346 s
+[INFO] Finished at: 2026-12-02T19:39:23Z
 [INFO] ------------------------------------------------------------------------
