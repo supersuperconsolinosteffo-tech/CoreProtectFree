@@ -1,6 +1,23 @@
 # Changelog
 
-## 1.3.0 — in progress, not released
+## 1.3.0 — NOT RELEASED, verification incomplete
+
+**No 1.3.0 artifact exists.** Cycle-4 verification found two genuine defects; one is
+fixed and verified, one is open and blocks the release. See `CYCLE-4-REPORT.md`.
+
+- **Fixed and verified:** only `BLOCK` records were marked reverted, so repeating an
+  inventory recovery applied it again and invented a second copy of the items
+  (measured: 4 items became 8). Every applied record is now marked regardless of
+  category; a restore clears the mark symmetrically. Verified by T56 on SQLite,
+  MySQL 8.0.46 and MariaDB 11.4.14.
+- **Open, blocks release:** two concurrent rollbacks over one region each apply the whole
+  region — 9,216 applies for 4,608 blocks — and both report `COMPLETED` with zero
+  conflicts. Both plans are built before either applier marks anything reverted.
+  Reproduced on MySQL 8.0.46, MySQL 8.4.13 and MariaDB 11.4.14, first attempt and retry.
+- **Not measured:** the performance comparison against 1.2.0 never completed a
+  measurement phase. No 1.3.0 performance number is published.
+
+### Previously in this section (unchanged)
 
 No artifact has been published for 1.3.0. The entries below are the changes made so far
 this cycle, each labelled with what was actually executed. See
