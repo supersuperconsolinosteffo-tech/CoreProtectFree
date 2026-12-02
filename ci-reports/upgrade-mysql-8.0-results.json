@@ -13,41 +13,41 @@
       "test": "U01-upgrade-seed-populated-history",
       "status": "PASSED",
       "detail": "",
-      "ms": 161285.8,
+      "ms": 161849.6,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:45:36Z"
+      "recorded_at": "2026-12-02T19:55:52Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
-      "status": "FAILED",
-      "detail": "the upgrade must land on the version this build declares: expected 5, got '5'",
-      "ms": 30.6,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 58.8,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:45:36Z"
+      "recorded_at": "2026-12-02T19:55:52Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
       "status": "PASSED",
       "detail": "",
-      "ms": 18733.1,
+      "ms": 18798.4,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:45:36Z"
+      "recorded_at": "2026-12-02T19:55:52Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
       "status": "FAILED",
-      "detail": "a restart must not change the schema version again: expected '4', got '5'",
-      "ms": 42064.3,
+      "detail": "TypeError: '<' not supported between instances of 'str' and 'int'",
+      "ms": 40185.5,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:45:36Z"
+      "recorded_at": "2026-12-02T19:55:52Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
       "status": "PASSED",
       "detail": "",
-      "ms": 44294.0,
+      "ms": 44302.9,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-02T19:45:36Z"
+      "recorded_at": "2026-12-02T19:55:52Z"
     }
   ]
 }
