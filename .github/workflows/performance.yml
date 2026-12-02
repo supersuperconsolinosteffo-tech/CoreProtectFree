@@ -173,6 +173,12 @@ jobs:
       # ------------------------------------------------------------------ phase: OLD
       - name: Measure 1.2.0
         run: |
+          # The job-log endpoint redirects to a host this environment cannot reach, and
+          # the previous failure left no committed transcript at all. Send the whole
+          # phase, including a command trace, to a file that is committed even on failure.
+          mkdir -p "$GITHUB_WORKSPACE/ci-reports"
+          exec > "$GITHUB_WORKSPACE/ci-reports/perf-phase-old.log" 2>&1
+          set -x
           cd .testserver
           rm -rf plugins/Chronicle world world_nether world_the_end
           mkdir -p plugins/Chronicle
@@ -204,6 +210,12 @@ jobs:
       # ------------------------------------------------------------------ phase: NEW
       - name: Measure the current build
         run: |
+          # The job-log endpoint redirects to a host this environment cannot reach, and
+          # the previous failure left no committed transcript at all. Send the whole
+          # phase, including a command trace, to a file that is committed even on failure.
+          mkdir -p "$GITHUB_WORKSPACE/ci-reports"
+          exec > "$GITHUB_WORKSPACE/ci-reports/perf-phase-new.log" 2>&1
+          set -x
           cd .testserver
           rm -rf plugins/Chronicle world world_nether world_the_end
           mkdir -p plugins/Chronicle
@@ -265,7 +277,8 @@ jobs:
             "CI: performance comparison for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/performance.md ci-reports/perf-environment.txt \
             ci-reports/perf-new-jar.txt ci-reports/perf-build-new.log \
-            ci-reports/perf-build-old.log ci-reports/perf-server-old.log \
+            ci-reports/perf-build-old.log ci-reports/perf-phase-old.log \
+            ci-reports/perf-phase-new.log ci-reports/perf-server-old.log \
             ci-reports/perf-server-new.log ci-reports/perf-bot-old.log \
             ci-reports/perf-bot-new.log ci-reports/chronicle-old.json \
             ci-reports/chronicle-new.json ci-reports/recovery-old.json \
