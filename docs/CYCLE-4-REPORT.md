@@ -41,6 +41,16 @@ Evidence that this is not a code or workflow defect:
    `gh workflow run` is refused with the same 403, so the quota cannot be confirmed or reset
    from here.
 
+5. The blocker **persisted across a second, unrelated commit**. `bc99f3a` (documentation plus
+   a counter read-order change, no workflow edits) triggered all nine workflows again, and all
+   nine failed the same way — Build run **46827554280**, job `Maven compile + unit tests
+   (JDK 21)`, `runner_name: ""`, `steps: 0`, `started 2026-12-02T06:48:38Z`,
+   `completed 2026-12-02T06:48:40Z`. Roughly eight hours after the first failure, so this is
+   not a transient dispatch hiccup.
+6. `GET /repos/{owner}/{repo}/actions/permissions` also returns
+   `403 Resource not accessible by integration`, so the Actions policy itself cannot be read
+   with this token either.
+
 The signature — every job, no runner, two seconds, immediately after several long matrix runs
 — is consistent with the Actions minutes allowance or spending limit being exhausted. **The
 exact billing message could not be retrieved**, so this is stated as the observed behaviour
@@ -209,8 +219,12 @@ Full reasoning and the requirements to lift it are in `FAWE-INTEGRATION.md` §5.
 The sandbox has no `java`, `javac`, `mvn`, MySQL server or Docker, and the vendored jars
 cannot be fetched as real blobs, so a server cannot be run locally. What was done:
 
-- The 18-file storage/model/query/metrics subset plus `ConflictDomain` compiles cleanly with
-  the vendored ECJ against JDK 21.
+- A **19-file subset** — all of `storage`, `model` and `query`, plus `AllocationMeter`,
+  `LatencyHistogram`, `OperationJournal` and `ConflictDomain` — compiles cleanly with the
+  vendored ECJ against JDK 21, with no errors and no warnings suppressed by `-proceedOnError`.
+- `ChronicleCommand` was compiled against those classes: **no syntax errors and no unresolved
+  `submittedCount` / `replayFailedCount` / `isIdleNow` symbols**, so the read-order change and
+  the new counters resolve against the real pipeline API.
 - Every new test source resolves against those classes with **no syntax errors**; the only
   unresolved symbols are JUnit, which is not vendored. JUnit execution happens in CI.
 - Every workflow YAML parses, and the config-rewrite heredocs were **executed locally** for
