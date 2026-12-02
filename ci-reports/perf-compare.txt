@@ -1,0 +1,15 @@
++ python3 tools/perf_compare.py --old benchmarks/raw/chronicle-old.json --new benchmarks/raw/chronicle-new.json --old-recovery benchmarks/raw/recovery-old.json --new-recovery benchmarks/raw/recovery-new.json --commit 62e1602d8c54edf57760af18d3146dd8013efac0 --out ci-reports/performance.md
+Traceback (most recent call last):
+  File "/home/runner/work/CoreProtectFree/CoreProtectFree/tools/perf_compare.py", line 228, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/CoreProtectFree/CoreProtectFree/tools/perf_compare.py", line 132, in main
+    lines.append(row("MSPT idle", o.get("idle_mspt"), n.get("idle_mspt"), " ms", True))
+                 ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/CoreProtectFree/CoreProtectFree/tools/perf_compare.py", line 64, in row
+    f"{verdict(old, new, lower_is_better)} |")
+       ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/CoreProtectFree/CoreProtectFree/tools/perf_compare.py", line 55, in verdict
+    change = (new - old) / abs(old)
+              ~~~~^~~~~
+TypeError: unsupported operand type(s) for -: 'dict' and 'dict'
