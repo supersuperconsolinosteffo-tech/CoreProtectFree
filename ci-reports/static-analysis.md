@@ -1,17 +1,17 @@
 # Static analysis evidence
 
-Run: 47132546848  Commit: 8cb294b00033eedf409bcdaff3555aaec0385882
+Run: 47144461334  Commit: 68f69567c3d9b2a0b3cb64bd16d877539010a587
 Tool: SpotBugs 4.8.6.4, effort=Max, threshold=Low
 
-- Total findings: **327**
+- Total findings: **331**
 
 ## Findings by category
 
 ```
     121 category="BAD_PRACTICE"
      89 category="MALICIOUS_CODE"
+     66 category="STYLE"
      65 category="SECURITY"
-     62 category="STYLE"
      13 category="PERFORMANCE"
       4 category="MT_CORRECTNESS"
 ```
@@ -24,8 +24,8 @@ Tool: SpotBugs 4.8.6.4, effort=Max, threshold=Low
      40 type="SQL_PREPARED_STATEMENT_GENERATED_FROM_NONCONSTANT_STRING"
      30 type="EI_EXPOSE_REP"
      22 type="SQL_NONCONSTANT_STRING_PASSED_TO_EXECUTE"
+     18 type="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"
      16 type="PA_PUBLIC_MUTABLE_OBJECT_ATTRIBUTE"
-     14 type="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"
      11 type="URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD"
       9 type="URF_UNREAD_FIELD"
       8 type="RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE"
@@ -46,5 +46,5 @@ Tool: SpotBugs 4.8.6.4, effort=Max, threshold=Low
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<BugCollection sequence='0' release='' analysisTimestamp='1796309835469' version='4.8.6' timestamp='1796309818896'><Project projectName='Chronicle'><Jar>/home/runner/work/CoreProtectFree/CoreProtectFree/target/classes</Jar><AuxClasspathEntry>/home/runner/.m2/repository/io/papermc/paper/paper-api/1.21-R0.1-SNAPSHOT/paper-api-1.21-R0.1-SNAPSHOT.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/net/md-5/bungeecord-chat/1.20-R0.2-deprecated+build.18/bungeecord-chat-1.20-R0.2-deprecated+build.18.jar</AuxC
+<BugCollection sequence='0' release='' analysisTimestamp='1796313394010' version='4.8.6' timestamp='1796313370148'><Project projectName='Chronicle'><Jar>/home/runner/work/CoreProtectFree/CoreProtectFree/target/classes</Jar><AuxClasspathEntry>/home/runner/.m2/repository/io/papermc/paper/paper-api/1.21-R0.1-SNAPSHOT/paper-api-1.21-R0.1-SNAPSHOT.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar</AuxClasspathEntry><AuxClasspathEntry>/home/runner/.m2/repository/net/md-5/bungeecord-chat/1.20-R0.2-deprecated+build.18/bungeecord-chat-1.20-R0.2-deprecated+build.18.jar</AuxC
 ```
