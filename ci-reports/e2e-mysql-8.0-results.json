@@ -13,201 +13,226 @@
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 6251.4,
+      "ms": 6450.4,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T02-block-break-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 2473.7,
+      "ms": 2607.7,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T03-blockstate-fidelity",
       "status": "PASSED",
       "detail": "",
-      "ms": 4286.6,
+      "ms": 4361.8,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T04-rollback-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 10356.4,
+      "ms": 10434.4,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T05-restore-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 6522.9,
+      "ms": 6531.5,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T07-conflict-skip-policy",
       "status": "PASSED",
       "detail": "",
-      "ms": 11040.1,
+      "ms": 11176.1,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T08-container-transactions",
       "status": "PASSED",
       "detail": "",
-      "ms": 5934.5,
+      "ms": 5944.4,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T09-lookup-filters",
       "status": "PASSED",
       "detail": "",
-      "ms": 22.2,
+      "ms": 34.1,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T10-undo-journal",
       "status": "PASSED",
       "detail": "",
-      "ms": 16862.0,
+      "ms": 16954.5,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T11-sign-text",
       "status": "PASSED",
       "detail": "",
-      "ms": 4383.1,
+      "ms": 4499.6,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T12-multiblock-door",
       "status": "PASSED",
       "detail": "",
-      "ms": 3313.3,
+      "ms": 3420.8,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T13-integrity-verify",
       "status": "PASSED",
       "detail": "",
-      "ms": 3044.7,
+      "ms": 3065.0,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T14-checkpoint-roundtrip",
       "status": "PASSED",
       "detail": "",
-      "ms": 15898.2,
+      "ms": 15942.9,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T15-permission-separation",
       "status": "PASSED",
       "detail": "",
-      "ms": 3259.6,
+      "ms": 3291.0,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T16-dashboard-security",
       "status": "PASSED",
       "detail": "",
-      "ms": 18.3,
+      "ms": 29.7,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T17-i18n-completeness",
       "status": "PASSED",
       "detail": "",
-      "ms": 31.8,
+      "ms": 36.2,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T18-italian-locale-live",
       "status": "PASSED",
       "detail": "",
-      "ms": 3571.2,
+      "ms": 3608.6,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T19-inventory-restore",
       "status": "PASSED",
       "detail": "",
-      "ms": 2146.9,
+      "ms": 2168.6,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T21-multi-click-no-double-count",
       "status": "PASSED",
       "detail": "",
-      "ms": 5150.8,
+      "ms": 5157.5,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T22-worldedit-integration",
       "status": "PASSED",
       "detail": "",
-      "ms": 16666.7,
+      "ms": 16207.6,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T24-hash-chain-tamper-detection",
       "status": "PASSED",
       "detail": "",
-      "ms": 9404.6,
+      "ms": 9464.5,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T25-overwrite-permission-gate",
       "status": "PASSED",
       "detail": "",
-      "ms": 3770.3,
+      "ms": 3789.0,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T26-purge-safety",
       "status": "PASSED",
       "detail": "",
-      "ms": 6051.5,
+      "ms": 6069.2,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T27-unbounded-query-refusal",
       "status": "PASSED",
       "detail": "",
-      "ms": 2019.2,
+      "ms": 2027.5,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T28-crash-recovery",
       "status": "PASSED",
       "detail": "",
-      "ms": 53546.1,
+      "ms": 61852.7,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T28-note",
@@ -215,7 +240,7 @@
       "detail": "operation 8 interrupted in state RUNNING with 256 applied and 4549 pending journal record(s); integrity_check=ok",
       "ms": 0,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T29-note",
@@ -223,215 +248,241 @@
       "detail": "operation 8 kept 4805 journal record(s) across the crash",
       "ms": 0,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T29-recovery-after-crash",
       "status": "PASSED",
       "detail": "",
-      "ms": 16891.5,
+      "ms": 17104.4,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T30-multiblock-partner-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 15309.6,
+      "ms": 14760.0,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T30-multiblock-partner-capture#run1",
       "status": "PASSED",
       "detail": "",
-      "ms": 15617.4,
+      "ms": 15095.2,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T30-multiblock-partner-capture#run2",
       "status": "FAILED",
-      "detail": "door dig failed: {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 105, 'ok': False, 'ack': False, 'before': 'oak_door', 'observed': 'oak_door', 'signal': 'no server block_change packet', 'digError': None, 'error': 'no server block_change packet'}, 'attempts': [{'attempt': 1, 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_door', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_door', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 3, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}, {'attempt': 4, 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_door', 'client_observed': 'oak_door', 'client_error': 'no server block_change packet', 'server_removed': False}], 'first_attempt': False}",
-      "ms": 101507.1,
+      "detail": "both door halves must be recorded, not just the broken one: expected [-59, -58], got [-63, -62, -61, -60, -59, -58]",
+      "ms": 68390.4,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T30-multiblock-partner-capture#run3",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 14589.4,
+      "status": "FAILED",
+      "detail": "door dig failed: {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 104, 'ok': False, 'ack': False, 'before': 'oak_door', 'observed': 'air', 'signal': 'no server block_change packet', 'digError': None, 'trace': {'target': {'x': 372, 'y': -59, 'z': 372}, 'clientOnGround': True, 'clientPos': {'x': 372.5, 'y': -60, 'z': 374.5}, 'gameMode': 'adventure', 'held': 'purpur_block', 'eyeInWater': False, 'computedDigMs': 4550, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 4551}], 'elapsedMs': 15001, 'serverAck': False, 'serverObserved': 'air'}, 'error': 'no server block_change packet'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 4550, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 4550}], 'held': 'purpur_block', 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_door', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 4550, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 4551}], 'held': 'purpur_block', 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_door', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 4550, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 4551}], 'held': 'purpur_block', 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_door', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}], 'first_attempt': False}",
+      "ms": 94092.0,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T31-version-subcommand",
       "status": "PASSED",
       "detail": "",
-      "ms": 560.6,
+      "ms": 80.5,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T32-undo-inventory-owner-not-requester",
       "status": "PASSED",
       "detail": "",
-      "ms": 29094.0,
+      "ms": 21437.4,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T33-nondefault-blockstate-fidelity-and-rollback",
       "status": "PASSED",
       "detail": "",
-      "ms": 56654.0,
+      "ms": 57400.5,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T33-nondefault-blockstate-fidelity-and-rollback#run1",
       "status": "FAILED",
-      "detail": "dig failed at 342,-59,320: {'ok': False, 'error': 'dig target is air on the server (the placement did not land)', 'premise': False}",
-      "ms": 34052.8,
+      "detail": "dig failed at 340,-59,320: {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 674, 'ok': False, 'ack': False, 'before': 'oak_stairs', 'observed': None, 'signal': 'client disconnected before acknowledgement', 'digError': None, 'trace': {'target': {'x': 340, 'y': -59, 'z': 320}, 'clientOnGround': True, 'clientPos': {'x': 340.5, 'y': -60, 'z': 322.5}, 'gameMode': 'adventure', 'held': None, 'eyeInWater': False, 'computedDigMs': 3000, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 3000}], 'elapsedMs': 6705, 'serverAck': False, 'serverObserved': None}, 'error': 'client disconnected before acknowledgement'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 3000, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 3001}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_stairs', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 3000, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 3001}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'oak_stairs', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 3000, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 2999}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_stairs', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 3000, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 3000}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'oak_stairs', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}], 'first_attempt': False}",
+      "ms": 88421.0,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T33-nondefault-blockstate-fidelity-and-rollback#run2",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 81602.7,
+      "status": "FAILED",
+      "detail": "dig failed at 340,-59,320: {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 661, 'ok': False, 'ack': False, 'before': 'oak_stairs', 'observed': 'air', 'signal': 'no server block_change packet', 'digError': None, 'trace': {'target': {'x': 340, 'y': -59, 'z': 320}, 'clientOnGround': True, 'clientPos': {'x': 340.5, 'y': -60, 'z': 322.5}, 'gameMode': 'adventure', 'held': None, 'eyeInWater': False, 'computedDigMs': 3000, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 3001}], 'elapsedMs': 15000, 'serverAck': False, 'serverObserved': 'air'}, 'error': 'no server block_change packet'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 3000, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 3000}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_stairs', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 3000, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 3001}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_stairs', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 3000, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 3001}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_stairs', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}], 'first_attempt': False}",
+      "ms": 97597.9,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T33-nondefault-blockstate-fidelity-and-rollback#run3",
-      "status": "FAILED",
-      "detail": "dig failed at 340,-59,320: {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 260, 'ok': False, 'error': 'no block'}, 'attempts': [{'attempt': 1, 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_stairs', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'oak_stairs', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 3, 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'oak_stairs', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 4, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}], 'first_attempt': False}",
-      "ms": 99004.6,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 57434.4,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T34-payload-format-coexistence",
       "status": "PASSED",
       "detail": "",
-      "ms": 28.0,
+      "ms": 40.1,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T35-burst-no-loss-and-ordering",
       "status": "PASSED",
       "detail": "",
-      "ms": 35645.5,
+      "ms": 35857.0,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T36-concurrent-actors-attribution",
       "status": "PASSED",
       "detail": "",
-      "ms": 32373.3,
+      "ms": 32596.2,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T37-perf-counters-reconcile",
       "status": "PASSED",
       "detail": "",
-      "ms": 493.7,
+      "ms": 540.6,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T38-shutdown-under-load-durability",
       "status": "PASSED",
       "detail": "",
-      "ms": 55414.2,
+      "ms": 60317.9,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T39-db-unavailable-spill-and-replay",
       "status": "PASSED",
       "detail": "",
-      "ms": 150720.0,
+      "ms": 158129.1,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T40-worker-exception-spill-and-replay",
       "status": "PASSED",
       "detail": "",
-      "ms": 75364.4,
+      "ms": 82423.9,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T41-disk-full-fails-visibly",
       "status": "PASSED",
       "detail": "",
-      "ms": 81915.2,
+      "ms": 87027.2,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T41-disk-full-fails-visibly#run1",
       "status": "FAILED",
-      "detail": "capture must resume after the disk-full episode: {'id': 7, 'ok': False, 'ack': False, 'observed': 'air', 'signal': 'no server block_change packet', 'placeError': 'Event blockUpdate:(31012, -59, 1000) did not fire within timeout of 5000ms', 'error': 'Event blockUpdate:(31012, -59, 1000) did not fire within timeout of 5000ms'}",
-      "ms": 137914.6,
+      "detail": "capture must resume after the disk-full episode: {'id': 7, 'ok': False, 'ack': False, 'observed': None, 'signal': 'client disconnected before acknowledgement', 'placeError': 'Event blockUpdate:(31012, -59, 1000) did not fire within timeout of 5000ms', 'error': 'Event blockUpdate:(31012, -59, 1000) did not fire within timeout of 5000ms', 'verified': False}",
+      "ms": 94823.6,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T41-disk-full-fails-visibly#run2",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 81112.9,
+      "status": "FAILED",
+      "detail": "capture must resume after the disk-full episode: {'id': 7, 'ok': False, 'ack': False, 'observed': 'air', 'signal': 'no server block_change packet', 'placeError': 'Event blockUpdate:(31012, -59, 1000) did not fire within timeout of 5000ms', 'error': 'Event blockUpdate:(31012, -59, 1000) did not fire within timeout of 5000ms', 'verified': False}",
+      "ms": 95412.9,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T41-disk-full-fails-visibly#run3",
-      "status": "FAILED",
-      "detail": "capture must resume after the disk-full episode: {'id': 7, 'ok': False, 'ack': False, 'observed': None, 'signal': 'client disconnected before acknowledgement', 'placeError': 'Event blockUpdate:(31012, -59, 1000) did not fire within timeout of 5000ms', 'error': 'Event blockUpdate:(31012, -59, 1000) did not fire within timeout of 5000ms'}",
-      "ms": 86655.4,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 86560.1,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T42-sequence-monotonic-across-spill-replay",
       "status": "PASSED",
       "detail": "",
-      "ms": 85679.6,
+      "ms": 91191.1,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:13:20Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T42-sequence-monotonic-across-spill-replay#run1",
       "status": "FAILED",
-      "detail": "post-replay place failed: {'id': 8, 'ok': False, 'ack': False, 'observed': None, 'signal': 'client disconnected before acknowledgement', 'placeError': 'Event blockUpdate:(32012, -59, 1000) did not fire within timeout of 5000ms', 'error': 'Event blockUpdate:(32012, -59, 1000) did not fire within timeout of 5000ms'}",
-      "ms": 91367.3,
+      "detail": "post-replay place failed: {'id': 8, 'ok': False, 'ack': False, 'observed': None, 'signal': 'no server block_change packet', 'placeError': 'Event blockUpdate:(32012, -59, 1000) did not fire within timeout of 5000ms', 'error': 'Event blockUpdate:(32012, -59, 1000) did not fire within timeout of 5000ms', 'verified': False}",
+      "ms": 96744.4,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T42-sequence-monotonic-across-spill-replay#run2",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 84480.5,
+      "status": "FAILED",
+      "detail": "post-replay place failed: {'id': 8, 'ok': False, 'ack': False, 'observed': 'air', 'signal': 'no server block_change packet', 'placeError': 'Event blockUpdate:(32012, -59, 1000) did not fire within timeout of 5000ms', 'error': 'Event blockUpdate:(32012, -59, 1000) did not fire within timeout of 5000ms', 'verified': False}",
+      "ms": 96319.2,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T42-sequence-monotonic-across-spill-replay#run3",
-      "status": "FAILED",
-      "detail": "post-replay place failed: {'id': 10, 'ok': False, 'ack': False, 'observed': None, 'signal': 'client disconnected before acknowledgement', 'placeError': 'Event blockUpdate:(32012, -59, 1000) did not fire within timeout of 5000ms', 'error': 'Event blockUpdate:(32012, -59, 1000) did not fire within timeout of 5000ms'}",
-      "ms": 98607.3,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 91735.0,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T49-note",
@@ -439,63 +490,70 @@
       "detail": "operation 14: 27648 planned rows, 512 applied, 27136 pending at the moment of resume",
       "ms": 0,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T49-resume-after-crash",
       "status": "PASSED",
       "detail": "",
-      "ms": 93181.8,
+      "ms": 201402.1,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T50-resume-idempotent",
       "status": "PASSED",
       "detail": "",
-      "ms": 17069.6,
+      "ms": 17101.9,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T51-resume-refuses-conflict",
       "status": "PASSED",
       "detail": "",
-      "ms": 184487.5,
+      "ms": 163054.0,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T52-conflict-skip-is-reported",
       "status": "PASSED",
       "detail": "",
-      "ms": 18361.0,
+      "ms": 18533.9,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T53-unloaded-chunks-during-operation",
       "status": "PASSED",
       "detail": "",
-      "ms": 77427.2,
+      "ms": 77372.8,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T54-concurrent-rollback-requests",
       "status": "PASSED",
       "detail": "",
-      "ms": 59191.3,
+      "ms": 52776.1,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T55-api-flood-backpressure",
       "status": "PASSED",
       "detail": "",
-      "ms": 145162.5,
+      "ms": 215590.3,
+      "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:08:07Z"
     },
     {
       "test": "T56-offline-note",
@@ -503,71 +561,115 @@
       "detail": "the client reconnected before the applier ran, so the offline branch was not reached on this attempt; the no-invention and administrator-isolation invariants were still asserted",
       "ms": 0,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T56-unsupported-recovery-is-refused",
       "status": "PASSED",
       "detail": "",
-      "ms": 107534.6,
+      "ms": 95711.0,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:10:57Z"
     },
     {
       "test": "T56-unsupported-recovery-is-refused#run1",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 97786.3,
+      "status": "FAILED",
+      "detail": "the SERVER must hold exactly the four recorded items after one recovery: expected 4, got None",
+      "ms": 18051.2,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T56-unsupported-recovery-is-refused#run2",
       "status": "PASSED",
       "detail": "",
-      "ms": 95387.4,
+      "ms": 97196.3,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T56-unsupported-recovery-is-refused#run3",
-      "status": "FAILED",
-      "detail": "the SERVER must hold exactly the four recorded items after one recovery: expected 4, got 0",
-      "ms": 19120.4,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 95003.8,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T57-interaction-ack-is-authoritative",
       "status": "PASSED",
       "detail": "",
-      "ms": 17345.7,
+      "ms": 24943.3,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:11:54Z"
+      "recorded_at": "2026-12-03T14:10:57Z"
     },
     {
       "test": "T57-interaction-ack-is-authoritative#run1",
       "status": "FAILED",
-      "detail": "an applied dig must carry the server's block-change acknowledgement: {'id': 83, 'ok': False, 'ack': False, 'before': 'stone', 'observed': None, 'signal': 'client disconnected before acknowledgement', 'digError': None, 'error': 'client disconnected before acknowledgement'}",
-      "ms": 29025.4,
+      "detail": "an applied dig must carry the server's block-change acknowledgement: {'id': 179, 'ok': False, 'ack': False, 'before': 'stone', 'observed': 'air', 'signal': 'no server block_change packet', 'digError': None, 'trace': {'target': {'x': 312, 'y': -59, 'z': 312}, 'clientOnGround': True, 'clientPos': {'x': 316.7041749526038, 'y': -60, 'z': 318.5775316788893}, 'gameMode': 'adventure', 'held': 'oak_door', 'eyeInWater': False, 'computedDigMs': 7500, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'elapsedMs': 15001, 'serverAck': False, 'serverObserved': 'air'}, 'error': 'no server block_change packet'}",
+      "ms": 32937.9,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T57-interaction-ack-is-authoritative#run2",
-      "status": "PASSED",
-      "detail": "",
-      "ms": 24805.6,
+      "status": "FAILED",
+      "detail": "an applied dig must carry the server's block-change acknowledgement: {'id': 109, 'ok': False, 'ack': False, 'before': 'stone', 'observed': None, 'signal': 'client disconnected before acknowledgement', 'digError': None, 'trace': {'target': {'x': 312, 'y': -59, 'z': 312}, 'clientOnGround': True, 'clientPos': {'x': 316.4551965715632, 'y': -60, 'z': 318.30637189520615}, 'gameMode': 'adventure', 'held': None, 'eyeInWater': False, 'computedDigMs': 7500, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'elapsedMs': 7501, 'serverAck': False, 'serverObserved': None}, 'error': 'client disconnected before acknowledgement'}",
+      "ms": 32188.5,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
     },
     {
       "test": "T57-interaction-ack-is-authoritative#run3",
-      "status": "FAILED",
-      "detail": "an applied dig must carry the server's block-change acknowledgement: {'id': 83, 'ok': False, 'ack': False, 'before': 'stone', 'observed': 'air', 'signal': 'no server block_change packet', 'digError': None, 'error': 'no server block_change packet'}",
-      "ms": 35813.9,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 24952.6,
+      "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-03T10:33:48Z"
+      "recorded_at": "2026-12-03T14:48:38Z"
+    },
+    {
+      "test": "T58-dig-after-teleport-is-acknowledged",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 48898.7,
+      "category": "real-client",
+      "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
+      "recorded_at": "2026-12-03T14:10:57Z"
+    },
+    {
+      "test": "T58-dig-after-teleport-is-acknowledged#run1",
+      "status": "FAILED",
+      "detail": "every dig after a teleport must be acknowledged on the FIRST attempt: [(0, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 266, 'ok': False, 'error': 'no block'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': 'oak_door', 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': 'oak_door', 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': 'oak_door', 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}], 'first_attempt': False}), (1, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 355, 'ok': False, 'error': 'no block'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': 'oak_door', 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': 'oak_door', 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': 'oak_door', 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}], 'first_attempt': False}), (2, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 443, 'ok': False, 'error': 'no block'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}], 'first_attempt': False}), (3, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 529, 'ok': False, 'error': 'no block'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}], 'first_attempt': False}), (4, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 615, 'ok': False, 'error': 'no block'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}], 'first_attempt': False})]: expected 0, got 5",
+      "ms": 469016.5,
+      "category": "real-client",
+      "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
+      "recorded_at": "2026-12-03T14:48:38Z"
+    },
+    {
+      "test": "T58-dig-after-teleport-is-acknowledged#run2",
+      "status": "FAILED",
+      "detail": "every dig after a teleport must be acknowledged on the FIRST attempt: [(0, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 199, 'ok': False, 'ack': False, 'before': 'stone', 'observed': None, 'signal': 'client disconnected before acknowledgement', 'digError': None, 'trace': {'target': {'x': 396, 'y': -59, 'z': 396}, 'clientOnGround': True, 'clientPos': {'x': 396.5, 'y': -60, 'z': 398.5}, 'gameMode': 'adventure', 'held': None, 'eyeInWater': False, 'computedDigMs': 7500, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'elapsedMs': 11768, 'serverAck': False, 'serverObserved': None}, 'error': 'client disconnected before acknowledgement'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}], 'first_attempt': False}), (1, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 314, 'ok': False, 'error': 'no block'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}], 'first_attempt': False}), (2, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 400, 'ok': False, 'ack': False, 'before': 'stone', 'observed': None, 'signal': 'client disconnected before acknowledgement', 'digError': None, 'trace': {'target': {'x': 398, 'y': -59, 'z': 396}, 'clientOnGround': True, 'clientPos': {'x': 398.5, 'y': -60, 'z': 398.5}, 'gameMode': 'adventure', 'held': None, 'eyeInWater': False, 'computedDigMs': 7500, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'elapsedMs': 13407, 'serverAck': False, 'serverObserved': None}, 'error': 'client disconnected before acknowledgement'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7499}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}], 'first_attempt': False}), (3, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 487, 'ok': False, 'ack': False, 'before': 'stone', 'observed': None, 'signal': 'client disconnected before acknowledgement', 'digError': None, 'trace': {'target': {'x': 399, 'y': -59, 'z': 396}, 'clientOnGround': True, 'clientPos': {'x': 399.5, 'y': -60, 'z': 398.5}, 'gameMode': 'adventure', 'held': None, 'eyeInWater': False, 'computedDigMs': 7500, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'elapsedMs': 12019, 'serverAck': False, 'serverObserved': None}, 'error': 'client disconnected before acknowledgement'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}], 'first_attempt': False}), (4, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 574, 'ok': False, 'ack': False, 'before': 'stone', 'observed': 'air', 'signal': 'no server block_change packet', 'digError': None, 'trace': {'target': {'x': 400, 'y': -59, 'z': 396}, 'clientOnGround': True, 'clientPos': {'x': 400.5, 'y': -60, 'z': 398.5}, 'gameMode': 'adventure', 'held': None, 'eyeInWater': False, 'computedDigMs': 7500, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'elapsedMs': 15001, 'serverAck': False, 'serverObserved': 'air'}, 'error': 'no server block_change packet'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7499}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': 'air', 'client_error': 'no server block_change packet', 'server_removed': False}], 'first_attempt': False})]: expected 0, got 5",
+      "ms": 425286.3,
+      "category": "real-client",
+      "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
+      "recorded_at": "2026-12-03T14:48:38Z"
+    },
+    {
+      "test": "T58-dig-after-teleport-is-acknowledged#run3",
+      "status": "FAILED",
+      "detail": "every dig after a teleport must be acknowledged on the FIRST attempt: [(0, {'ok': True, 'id': 186, 'verified': True, 'first_attempt': False, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7499}], 'held': 'purpur_block', 'game_mode': 'adventure', 'client_ok': False, 'server_ack': False, 'signal': 'client disconnected before acknowledgement', 'client_before': 'stone', 'client_observed': None, 'client_error': 'client disconnected before acknowledgement', 'server_removed': False}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'survival', 'client_ok': True, 'server_ack': True, 'signal': 'server block_change', 'client_before': 'stone', 'client_observed': 'air', 'client_error': None, 'server_removed': True}]})]: expected 0, got 1",
+      "ms": 83498.1,
+      "category": "real-client",
+      "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
+      "recorded_at": "2026-12-03T14:48:38Z"
     }
   ]
 }
