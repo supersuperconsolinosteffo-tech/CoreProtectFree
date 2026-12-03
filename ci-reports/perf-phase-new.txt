@@ -2,7 +2,7 @@
 + rm -rf plugins/Chronicle world world_nether world_the_end
 + mkdir -p plugins/Chronicle
 + cp /tmp/chronicle-new.jar plugins/Chronicle.jar
-+ echo 3238
++ echo 3282
 + nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui
 ++ seq 1 240
 + for i in $(seq 1 240)
@@ -82,89 +82,89 @@ up after 24s
 + grep -q 'Done (' server-new.out
 + grep -a 'Storage engine:' server-new.out
 + tail -2
-[00:52:38 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[08:29:51 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
 + cd ../.testbot
 + sleep 25
 + nohup node bot.js
 + curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' -d '{"op":"ping"}'
-{"id":1,"ok":true,"ready":true,"pos":{"x":-3.5,"y":-60,"z":8.5}}
+{"id":1,"ok":true,"ready":true,"pos":{"x":-8.5,"y":-60,"z":-1.5}}
 + cd ..
 + python3 tools/rcon.py 'op TestBot'
 Nothing changed. The player already is an operator
 + python3 tools/benchmark.py chronicle --regions 8 --dy 3 --tag new --base-x 71000
 {
-  "alloc_bytes_per_event": 13104.9,
-  "alloc_mb_per_million_events": 393.54,
-  "alloc_window_events": 30030,
+  "alloc_bytes_per_event": 12815.3,
+  "alloc_mb_per_million_events": 389.44,
+  "alloc_window_events": 30389,
   "base_x": 71000,
   "blocks_confirmed_by_worldedit": 38400,
   "blocks_per_region": 4800,
-  "capture_bytes_per_event": 12490.5,
+  "capture_bytes_per_event": 12188.4,
   "config": "chronicle",
   "cpu_count": 4,
   "cpu_model": "AMD EPYC 7763 64-Core Processor",
-  "cpu_ms_per_1000_events": 374.24,
-  "cpu_seconds_total": 11.24,
-  "db_bytes": 7393280,
-  "db_bytes_after_checkpoint": 7409664,
-  "db_bytes_cumulative_per_row": 241.14,
-  "db_bytes_delta": 7514320,
-  "db_bytes_per_million_events": 250193780,
-  "db_bytes_per_row_marginal": 250.19,
-  "finished_at": "2026-12-03T00:53:36Z",
+  "cpu_ms_per_1000_events": 406.69,
+  "cpu_seconds_total": 12.36,
+  "db_bytes": 7454720,
+  "db_bytes_after_checkpoint": 7458816,
+  "db_bytes_cumulative_per_row": 242.25,
+  "db_bytes_delta": 7678544,
+  "db_bytes_per_million_events": 252650171,
+  "db_bytes_per_row_marginal": 252.65,
+  "finished_at": "2026-12-03T08:30:50Z",
   "idle_mspt": {
-    "avg": 0.4,
-    "max": 16.1,
-    "min": 1.2
+    "avg": 0.9,
+    "max": 20.3,
+    "min": 1.7
   },
   "java": [
     "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
   ],
   "journal_mode": "wal",
-  "logged_throughput_per_s": 1939.5,
+  "logged_throughput_per_s": 1954.3,
   "mem_total_mb": 15983,
   "paper": "Checking version, please wait...",
-  "pid": 3238,
+  "pid": 3282,
   "pipeline": {
     "alloc": {
-      "capture_bytes": 375088224,
+      "capture_bytes": 370394544,
       "supported": true,
-      "total_bytes": 393540328,
-      "writer_bytes": 18452104
+      "total_bytes": 389444648,
+      "writer_bytes": 19050104
     },
     "batch_ms": {
-      "count": 633,
-      "max": 48.187,
-      "mean": 1.473,
-      "p50": 0.311,
-      "p95": 8.651,
-      "p99": 16.253
+      "count": 717,
+      "max": 27.837,
+      "mean": 1.378,
+      "p50": 0.369,
+      "p95": 8.913,
+      "p99": 17.302
     },
-    "batches": 633,
+    "batches": 717,
     "dropped": 0,
-    "enqueue_nanos": 43899342,
-    "enqueue_samples": 30034,
-    "enqueue_us": 1.462,
+    "enqueue_nanos": 44508671,
+    "enqueue_samples": 30392,
+    "enqueue_us": 1.464,
     "failed_batches": 0,
     "idle": true,
     "in_flight": 0,
     "overflow_depth": 0,
     "persist_ms": {
-      "count": 633,
-      "max": 88.0,
-      "mean": 4.967,
-      "p50": 0.0,
-      "p95": 44.04,
-      "p99": 79.692
+      "count": 717,
+      "max": 95.0,
+      "mean": 3.828,
+      "p50": 1.016,
+      "p95": 29.36,
+      "p99": 55.575
     },
     "queue_depth": 0,
-    "queue_peak": 3664,
+    "queue_peak": 3821,
     "replay_failed": 0,
     "replayed": 0,
     "schema": 5,
     "spilled": 0,
-    "submitted": 30660,
-    "written": 30660
+    "submitted": 30773,
+    "written": 30773
   },
   "plugins": [
     "Chronicle.jar",
@@ -172,41 +172,41 @@ Nothing changed. The player already is an operator
   ],
   "query_latency_after_checkpoint_ms": {
     "point_lookup": {
-      "max_ms": 0.081,
-      "median_ms": 0.008,
+      "max_ms": 0.14,
+      "median_ms": 0.011,
       "min_ms": 0.008,
       "runs": 7
     },
     "range_scan": {
-      "max_ms": 2.69,
-      "median_ms": 2.075,
-      "min_ms": 2.052,
+      "max_ms": 3.161,
+      "median_ms": 2.093,
+      "min_ms": 2.065,
       "runs": 7
     },
     "time_filtered": {
-      "max_ms": 2.556,
-      "median_ms": 2.232,
-      "min_ms": 1.765,
+      "max_ms": 3.148,
+      "median_ms": 2.015,
+      "min_ms": 1.978,
       "runs": 7
     }
   },
   "query_latency_ms": {
     "point_lookup": {
-      "max_ms": 0.067,
+      "max_ms": 0.076,
       "median_ms": 0.008,
-      "min_ms": 0.007,
+      "min_ms": 0.008,
       "runs": 7
     },
     "range_scan": {
-      "max_ms": 3.01,
-      "median_ms": 1.889,
-      "min_ms": 1.839,
+      "max_ms": 2.587,
+      "median_ms": 2.009,
+      "min_ms": 1.952,
       "runs": 7
     },
     "time_filtered": {
-      "max_ms": 2.302,
-      "median_ms": 1.752,
-      "min_ms": 1.739,
+      "max_ms": 2.376,
+      "median_ms": 1.825,
+      "min_ms": 1.806,
       "runs": 7
     }
   },
@@ -216,51 +216,26 @@ Nothing changed. The player already is an operator
     40
   ],
   "regions": 8,
-  "rows_after": 30660,
-  "rows_before": 626,
-  "rows_logged": 30034,
-  "rss_after_mb": 1614.8,
-  "rss_before_mb": 1578.7,
-  "started_at": "2026-12-03T00:53:04Z",
+  "rows_after": 30773,
+  "rows_before": 381,
+  "rows_logged": 30392,
+  "rss_after_mb": 1592.0,
+  "rss_before_mb": 1564.6,
+  "started_at": "2026-12-03T08:30:18Z",
   "target_block_changes": 38400,
   "tps_after": [
     20.0,
     20.0,
     20.0
   ],
-  "wal_bytes": 4527912,
-  "write_mspt_avg": 0.175,
-  "write_mspt_max": 16.1,
-  "write_phase_seconds": 15.486,
-  "writer_bytes_per_event": 614.5,
-  "written_lifetime": 30660
+  "wal_bytes": 4610312,
+  "write_mspt_avg": 0.55,
+  "write_mspt_max": 176.0,
+  "write_phase_seconds": 15.551,
+  "writer_bytes_per_event": 626.9,
+  "written_lifetime": 30773
 }
 
 written: /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/chronicle-new.json
 + python3 tools/perf_probe.py --tag new --reps 3 --base-x 74000
-rep 1: rollback 1529.1 ms, restore 1527.5 ms for 1536 blocks
-rep 2: rollback 1527.0 ms, restore 1528.6 ms for 1536 blocks
-rep 3: rollback 1527.4 ms, restore 1527.9 ms for 1536 blocks
-wrote /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/recovery-new.json
-{
-  "rollback_ms": {
-    "median": 1527.4,
-    "min": 1527.0,
-    "max": 1529.1,
-    "runs": 3,
-    "ms_per_block": 0.9944
-  },
-  "restore_ms": {
-    "median": 1527.9,
-    "min": 1527.5,
-    "max": 1528.6,
-    "runs": 3,
-    "ms_per_block": 0.9947
-  }
-}
-+ python3 tools/rcon.py stop
-Stopping the server
-+ sleep 12
-+ pkill -f '[n]ode bot.js'
-+ sleep 3
-+ cp .testserver/server-new.out ci-reports/perf-server-new.txt
+//set gave no completion reply on repetition 1: ['TestBot joined the game', 'TestBot joined the game', 'TestBot joined the game', 'TestBot joined the game', 'TestBot joined the game', 'TestBot joined the game']
