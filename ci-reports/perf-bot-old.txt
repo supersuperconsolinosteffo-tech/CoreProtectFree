@@ -1,9 +1,4 @@
-[bot] END socketClosed
-@@{"id":23,"ok":true,"pos":{"x":null,"y":-59,"z":null}}
-@@{"id":24,"ok":true,"messages":[]}
-@@{"id":25,"ok":true,"messages":[]}
-@@{"id":26,"ok":true,"messages":[]}
-@@{"id":27,"ok":true,"messages":["Teleported TestBot to 71050.500000, -59.000000, 1000.500000","First position set to (71050, -59, 1000) (1440).","Second position set to (71089, -57, 1039) (4800).","Operation completed (4800 blocks affected).","Teleported TestBot to 71100.500000, -59.000000, 1000.500000","First position set to (71100, -59, 1000) (1440).","Second position set to (71139, -57, 1039) (4800).","Operation completed (4800 blocks affected)."]}
+[bot] control API on 25580
 [bot] login as TestBot
 PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
     at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
@@ -17,184 +12,20 @@ PartialReadError: Read error for undefined : Missing characters in string, found
     at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
     at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
 [bot] CHAT TestBot joined the game
-[bot] spawned at (71100.5, -59, 1000.5)
-@@{"id":28,"ok":true,"pos":{"x":71100.5,"y":-59,"z":1000.5}}
-[bot] CHAT First position set to (71200, -59, 1000) (7440).
-@@{"id":29,"ok":true,"messages":["First position set to (71200, -59, 1000) (7440)."]}
-[bot] CHAT Second position set to (71239, -57, 1039) (4800).
-@@{"id":30,"ok":true,"messages":["Second position set to (71239, -57, 1039) (4800)."]}
-[bot] CHAT Operation completed (4800 blocks affected).
-@@{"id":31,"ok":true,"messages":["Operation completed (4800 blocks affected)."]}
-[bot] CHAT Teleported TestBot to 71250.500000, -59.000000, 1000.500000
-@@{"id":32,"ok":true,"pos":{"x":71250.5,"y":-59,"z":1000.5}}
-[bot] CHAT First position set to (71250, -59, 1000) (1440).
-@@{"id":33,"ok":true,"messages":["First position set to (71250, -59, 1000) (1440)."]}
-[bot] CHAT Second position set to (71289, -57, 1039) (4800).
-@@{"id":34,"ok":true,"messages":["Second position set to (71289, -57, 1039) (4800)."]}
-[bot] CHAT Operation completed (4800 blocks affected).
-@@{"id":35,"ok":true,"messages":["Operation completed (4800 blocks affected)."]}
-[bot] CHAT Teleported TestBot to 71300.500000, -59.000000, 1000.500000
-@@{"id":36,"ok":true,"pos":{"x":71300.5,"y":-59,"z":1000.5}}
-[bot] CHAT First position set to (71300, -59, 1000) (1440).
-@@{"id":37,"ok":true,"messages":["First position set to (71300, -59, 1000) (1440)."]}
-[bot] CHAT Second position set to (71339, -57, 1039) (4800).
-@@{"id":38,"ok":true,"messages":["Second position set to (71339, -57, 1039) (4800)."]}
-[bot] CHAT Operation completed (4800 blocks affected).
-[bot] KICKED {"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.invalid_player_movement"}}}
-[bot] END socketClosed
-@@{"id":39,"ok":true,"messages":["Operation completed (4800 blocks affected)."]}
-@@{"id":40,"ok":true,"pos":{"x":null,"y":-59,"z":null}}
-@@{"id":41,"ok":true,"messages":[]}
-@@{"id":42,"ok":true,"messages":[]}
-@@{"id":43,"ok":true,"messages":[]}
-@@{"id":44,"ok":true,"messages":["Teleported TestBot to 71250.500000, -59.000000, 1000.500000","First position set to (71250, -59, 1000) (1440).","Second position set to (71289, -57, 1039) (4800).","Operation completed (4800 blocks affected).","Teleported TestBot to 71300.500000, -59.000000, 1000.500000","First position set to (71300, -59, 1000) (1440).","Second position set to (71339, -57, 1039) (4800).","Operation completed (4800 blocks affected)."]}
-[bot] login as TestBot
-PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
-    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
-    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
-    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
-    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
-    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
-[bot] CHAT TestBot joined the game
-[bot] spawned at (71300.5, -59, 1000.5)
-[bot] KICKED {"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.invalid_player_movement"}}}
-[bot] END socketClosed
-[bot] login as TestBot
-PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
-    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
-    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
-    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
-    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
-    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
-[bot] CHAT TestBot joined the game
-[bot] spawned at (71300.5, -59, 1000.5)
-[bot] KICKED {"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.invalid_player_movement"}}}
-[bot] END socketClosed
-@@{"id":45,"ok":true,"pos":{"x":null,"y":-59,"z":null}}
-[bot] login as TestBot
-PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
-    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
-    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
-    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
-    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
-    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
-[bot] CHAT TestBot joined the game
-[bot] spawned at (71300.5, -59, 1000.5)
-[bot] CHAT First position set to (74000, -59, 70000) (550730532).
-@@{"id":46,"ok":true,"messages":["First position set to (74000, -59, 70000) (550730532)."]}
-[bot] CHAT Second position set to (74015, -54, 70015) (1536).
-[bot] KICKED {"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.invalid_player_movement"}}}
-[bot] END socketClosed
-@@{"id":47,"ok":true,"messages":["Second position set to (74015, -54, 70015) (1536)."]}
-[bot] login as TestBot
-PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
-    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
-    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
-    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
-    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
-    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
-[bot] CHAT TestBot joined the game
-[bot] spawned at (71300.5, -59, 1000.5)
-[bot] KICKED {"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.invalid_player_movement"}}}
-[bot] END socketClosed
-[bot] login as TestBot
-PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
-    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
-    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
-    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
-    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
-    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
-[bot] CHAT TestBot joined the game
-[bot] spawned at (71300.5, -59, 1000.5)
-[bot] KICKED {"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.invalid_player_movement"}}}
-[bot] END socketClosed
-[bot] login as TestBot
-PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
-    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
-    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
-    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
-    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
-    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
-[bot] CHAT TestBot joined the game
-[bot] spawned at (71300.5, -59, 1000.5)
-[bot] KICKED {"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.invalid_player_movement"}}}
-[bot] END socketClosed
-[bot] login as TestBot
-PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
-    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
-    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
-    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
-    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
-    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
-[bot] CHAT TestBot joined the game
-[bot] spawned at (71300.5, -59, 1000.5)
-[bot] KICKED {"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.invalid_player_movement"}}}
-[bot] END socketClosed
-[bot] login as TestBot
-PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
-    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
-    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
-    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
-    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
-    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
-[bot] CHAT TestBot joined the game
-[bot] spawned at (71300.5, -59, 1000.5)
-[bot] KICKED {"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.invalid_player_movement"}}}
-[bot] END socketClosed
-[bot] login as TestBot
-PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
-    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
-    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
-    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
-    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
-    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
-    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
-[bot] CHAT TestBot joined the game
-[bot] spawned at (71300.5, -59, 1000.5)
-[bot] KICKED {"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.invalid_player_movement"}}}
-[bot] END socketClosed
-@@{"id":48,"ok":true,"messages":["TestBot joined the game","TestBot joined the game","TestBot joined the game","TestBot joined the game","TestBot joined the game","TestBot joined the game"]}
+[bot] spawned at (7.5, -60, 3.5)
+@@{"id":1,"ok":true,"ready":true,"pos":{"x":7.5,"y":-60,"z":3.5}}
+[bot] CHAT [Rcon: Made TestBot a server operator]
+@@{"id":2,"ok":true,"ready":true,"pos":{"x":7.5,"y":-60,"z":3.5}}
+[bot] CHAT [Rcon: Gamerule doMobSpawning is now set to: false]
+[bot] CHAT [Rcon: The difficulty has been set to Peaceful]
+[bot] CHAT [Rcon: Marked 168 chunks in minecraft:overworld from [4436, 61] to [4463, 66] to be force loaded]
+[bot] CHAT [Rcon: Successfully filled 1600 block(s)]
+[bot] CHAT [Rcon: Successfully filled 1600 block(s)]
+[bot] CHAT [Rcon: Successfully filled 1600 block(s)]
+[bot] CHAT [Rcon: Successfully filled 1600 block(s)]
+[bot] CHAT [Rcon: Successfully filled 1600 block(s)]
+[bot] CHAT [Rcon: Successfully filled 1600 block(s)]
+[bot] CHAT [Rcon: Successfully filled 1600 block(s)]
+[bot] CHAT [Rcon: Successfully filled 1600 block(s)]
+[bot] CHAT Teleported TestBot to 71000.500000, -59.000000, 1000.500000
+@@{"id":3,"ok":true,"pos":{"x":71000.5,"y":-59,"z":1000.5}}
