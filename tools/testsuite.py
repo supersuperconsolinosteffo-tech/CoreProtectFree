@@ -596,10 +596,31 @@ def give_and_wait(item, count=8, timeout=20):
 
 
 def place(item, ref, face):
+    """Place a block as a real player, with the SERVER as the verdict.
+
+    A correct client prediction can be confirmed by the server without a block-change
+    packet, so the absence of that packet is not evidence of failure. The authoritative
+    question is whether the server holds the block, and that is what decides the result.
+    The packet observation is kept in the result for the evidence trail.
+    """
     target = (ref[0] + face[0], ref[1] + face[1], ref[2] + face[2])
     approach(target[0], target[1], target[2])
-    return bot("place", item=item, rx=ref[0], ry=ref[1], rz=ref[2],
-               fx=face[0], fy=face[1], fz=face[2], timeout=90)
+    r = bot("place", item=item, rx=ref[0], ry=ref[1], rz=ref[2],
+            fx=face[0], fy=face[1], fz=face[2], timeout=90)
+    name = item if ":" in item else "minecraft:" + item
+    if server_state_is(target[0], target[1], target[2], name):
+        r["ok"] = True
+        r["verified"] = True
+        return r
+    # Not there yet: give the server a bounded chance to apply it before reporting.
+    if wait_server_block(target[0], target[1], target[2], name, timeout=6.0):
+        r["ok"] = True
+        r["verified"] = True
+        return r
+    r["ok"] = False
+    r["verified"] = False
+    r.setdefault("error", "the server does not hold the placed block (server oracle)")
+    return r
 
 
 def server_on_ground(player="TestBot"):

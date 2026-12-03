@@ -226,7 +226,12 @@ async function handle(cmd) {
         const tx = cmd.rx + cmd.fx
         const ty = cmd.ry + cmd.fy
         const tz = cmd.rz + cmd.fz
-        const ackPromise = awaitBlockAck(tx, ty, tz, false, 15000)
+        // A placement is confirmed by the server either with a block change or, when the
+        // client's own prediction was already correct, with a sequence acknowledgement
+        // that carries no block state. The packet wait is therefore an OBSERVATION with a
+        // short bound; the authoritative verdict is the server-state check the driver
+        // performs afterwards. Waiting 15 s here would stall every correct placement.
+        const ackPromise = awaitBlockAck(tx, ty, tz, false, 5000)
         let placeError = null
         try {
           await bot.placeBlock(ref, face)
