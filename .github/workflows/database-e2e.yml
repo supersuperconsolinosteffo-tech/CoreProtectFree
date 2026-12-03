@@ -260,7 +260,7 @@ jobs:
           python3 tools/testsuite.py \
             T01 T02 T03 T04 T05 T07 T08 T09 T10 T11 T12 T13 T14 T15 T16 T17 T18 T19 \
             T21 T22 T24 T25 T26 T27 T28 T29 T30 T31 T32 T33 T34 T35 T36 T37 T38 \
-            T49 T50 T51 T52 T39 T40 T41 T42 T53 T54 T55 T56 \
+            T49 T50 T51 T52 T39 T40 T41 T42 T53 T54 T55 T56 T57 \
             | tee e2e-suite.out
           CODE=${PIPESTATUS[0]}
           if [ "$CODE" -ne 0 ]; then
@@ -280,10 +280,27 @@ jobs:
           echo "exit=$CODE" >> "$GITHUB_OUTPUT"
           exit 0
 
+      - name: Interaction stability (repeated, no retry masking)
+        id: stability
+        if: always()
+        run: |
+          # The affected interaction tests are run again from independent fixtures, three
+          # times each, and EVERY run is recorded separately. There is no retry here: a
+          # failed first run stays failed in this step's result, so a later pass cannot
+          # launder it. This separates a stable harness from one that only looks green
+          # because the suite retried.
+          set +e
+          python3 tools/testsuite.py T30 T33 T41 T42 T56 T57 --repeat=3 \
+            | tee stability.out
+          SC=${PIPESTATUS[0]}
+          echo "exit=$SC" >> "$GITHUB_OUTPUT"
+          exit 0
+
       - name: Collect evidence
         if: always()
         run: |
           mkdir -p ci-reports
+          cp stability.out ci-reports/stability-e2e.txt 2>/dev/null || true
           {
             echo "# Database end-to-end world evidence"
             echo
@@ -378,4 +395,12 @@ jobs:
         if: always() && steps.suite.outputs.exit != '0'
         run: |
           echo "Database e2e suite exit code: ${{ steps.suite.outputs.exit }}"
+          exit 1
+
+      - name: Fail if any repeated interaction run failed
+        if: always() && steps.stability.outputs.exit != '0'
+        run: |
+          # Unmasked: every repetition is its own result. A first-run failure fails the
+          # job even if a later repetition passed.
+          echo "interaction stability exit code: ${{ steps.stability.outputs.exit }}"
           exit 1

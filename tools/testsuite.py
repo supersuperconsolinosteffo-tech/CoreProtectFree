@@ -644,6 +644,23 @@ def wait_for_item(item, count=1, port=25580, timeout=40):
         return False
 
 
+def report_attempts(label, result):
+    """Print the full attempt trail for an interaction, first attempt included.
+
+    A successful retry is not a clean pass. This makes the sequence visible in the
+    committed evidence so a first-attempt failure can never be hidden by a later success.
+    """
+    trail = (result or {}).get("attempts") or []
+    if len(trail) > 1 or (trail and not trail[0].get("server_removed")):
+        print(f"       [interaction] {label}: {len(trail)} attempt(s)")
+        for a in trail:
+            print(f"         #{a['attempt']} client_ok={a['client_ok']} "
+                  f"server_ack={a['server_ack']} signal={a['signal']} "
+                  f"before={a['client_before']} observed={a['client_observed']} "
+                  f"server_removed={a['server_removed']} err={a['client_error']}")
+    return result
+
+
 def dig(x, y, z, expect=None):
     """Break a block as a real player, with the server as the oracle for success.
 
@@ -674,6 +691,10 @@ def dig(x, y, z, expect=None):
         time.sleep(0.4)
         bot("tp", x=x + 0.5, y=y, z=z + 2.5)
         wait_bot_block(x, y, z, timeout=30, expect=expect)
+    # Every attempt is recorded and reported separately. A retry that eventually works
+    # must never be presented as a clean first-attempt pass: the caller and the evidence
+    # file both see the whole sequence, including the server's verdict on each one.
+    trail = []
     result = None
     for attempt in range(4):
         if attempt:
@@ -700,14 +721,29 @@ def dig(x, y, z, expect=None):
         # and it also reports failure on a retry whose first attempt actually worked
         # (the block is gone, so there is nothing left to dig). Checking the world after
         # every attempt handles both, and makes a retry idempotent.
-        if wait_server_block(x, y, z, "minecraft:air", timeout=6.0):
-            return {"ok": True, "id": result.get("id"), "verified": True}
+        gone = wait_server_block(x, y, z, "minecraft:air", timeout=6.0)
+        trail.append({
+            "attempt": attempt + 1,
+            "client_ok": bool(result.get("ok")),
+            "server_ack": bool(result.get("ack")),
+            "signal": result.get("signal"),
+            "client_before": result.get("before"),
+            "client_observed": result.get("observed"),
+            "client_error": result.get("error") or result.get("digError"),
+            "server_removed": gone,
+        })
+        if gone:
+            return {"ok": True, "id": result.get("id"), "verified": True,
+                    "first_attempt": attempt == 0, "attempts": trail}
         err = str(result.get("error", "")).lower()
-        if not result.get("ok") and "no block" not in err and "aborted" not in err:
+        if not result.get("ok") and "no block" not in err and "aborted" not in err \
+                and "acknowledgement" not in err:
+            result["attempts"] = trail
+            result["first_attempt"] = False
             return result
         time.sleep(0.8)
     return {"ok": False, "error": "dig did not remove the block (server oracle)",
-            "last": result}
+            "last": result, "attempts": trail, "first_attempt": False}
 
 
 def source_schema_version():
@@ -1898,7 +1934,7 @@ def t30():
 
     before = max_seq()
     approach(dx, dy, dz)
-    r = dig(dx, dy, dz, expect="oak_door")
+    r = report_attempts("T30 door", dig(dx, dy, dz, expect="oak_door"))
     check(r.get("ok"), f"door dig failed: {r}")
     flush()
     check(wait_server_block(dx, dy, dz, "minecraft:air"), "lower half removed")
@@ -1923,8 +1959,60 @@ def t30():
 
 # --------------------------------------------------------------------------- runner
 
+@test("T57-interaction-ack-is-authoritative")
+def t57():
+    """The harness must not report success for a mutation the server never applied.
+
+    Regression for the exact failure mode behind T30/T33/T41/T42: bot.dig() resolved on
+    the CLIENT's dig sequence and the bot then slept 200 ms and returned ok=True, so a
+    swing the server rejected looked identical to a real break. The bot now waits for
+    the server's BlockChange packet at the target coordinates.
+
+    This proves both directions against the real server:
+      * an out-of-reach dig is rejected, so no acknowledgement arrives and ok must be
+        false while the authoritative world state is unchanged;
+      * an in-range dig is acknowledged and the server really holds air afterwards.
+    """
+    # Negative control: a real block far outside reach. The bot is NOT teleported to it.
+    fx, fz = ARENA_X + 400, ARENA_Z + 400
+    rcon(f"forceload add {fx - 4} {fz - 4} {fx + 4} {fz + 4}")
+    setblock(fx, FLOOR_Y, fz, "minecraft:stone")
+    check(wait_server_block(fx, FLOOR_Y, fz, "minecraft:stone"),
+          "the out-of-reach control block must exist on the server")
+    approach(ARENA_X, FLOOR_Y + 1, ARENA_Z)
+    far = bot("dig", x=fx, y=FLOOR_Y, z=fz, timeout=90)
+    print(f"       [ack] out-of-reach dig: ok={far.get('ok')} ack={far.get('ack')} "
+          f"signal={far.get('signal')} observed={far.get('observed')}")
+    check(not far.get("ok"),
+          f"a dig the server never applied must not be reported as success: {far}")
+    check(server_state_is(fx, FLOOR_Y, fz, "minecraft:stone"),
+          "the rejected dig must have left the authoritative world state unchanged")
+
+    # Positive control: an in-range dig must be acknowledged and really remove the block.
+    nx, nz = ARENA_X + 12, ARENA_Z + 12
+    setblock(nx, FLOOR_Y, nz, "minecraft:stone")
+    setblock(nx, FLOOR_Y + 1, nz, "minecraft:stone")
+    check(wait_server_block(nx, FLOOR_Y + 1, nz, "minecraft:stone"),
+          "the in-range control block must exist on the server")
+    approach(nx, FLOOR_Y + 1, nz)
+    wait_bot_block(nx, FLOOR_Y + 1, nz, timeout=30, expect="stone")
+    near = bot("dig", x=nx, y=FLOOR_Y + 1, z=nz, timeout=90)
+    print(f"       [ack] in-range dig: ok={near.get('ok')} ack={near.get('ack')} "
+          f"signal={near.get('signal')} observed={near.get('observed')}")
+    check(near.get("ok") and near.get("ack"),
+          f"an applied dig must carry the server's block-change acknowledgement: {near}")
+    eq(near.get("signal"), "block-change",
+       "success must be evidenced by a protocol acknowledgement, not by a timeout")
+    check(wait_server_block(nx, FLOOR_Y + 1, nz, "minecraft:air"),
+          "the acknowledged dig must have removed the block on the server")
+
+
 def main():
     filters = [a for a in sys.argv[1:] if not a.startswith("-")]
+    repeat = 1
+    for a in sys.argv[1:]:
+        if a.startswith("--repeat="):
+            repeat = max(1, int(a.split("=", 1)[1]))
     selected = [(n, f) for n, f in TESTS
                 if not filters or any(x.lower() in n.lower() for x in filters)]
     print(f"Chronicle real-server suite: {len(selected)} tests")
@@ -1937,7 +2025,16 @@ def main():
         print(f"database=sqlite:{DB}")
     print("-" * 72)
     started = time.time()
-    for name, fn in selected:
+    # Each repetition is an independent run with its own fixture and its own recorded
+    # result. A later pass never overwrites an earlier failure, so repetition cannot be
+    # used to launder a first-attempt failure into a clean result.
+    schedule = []
+    for run in range(1, repeat + 1):
+        for name, fn in selected:
+            schedule.append((name if repeat == 1 else f"{name}#run{run}", fn))
+    if repeat > 1:
+        print(f"repeating the selected tests {repeat} times, each run recorded separately")
+    for name, fn in schedule:
         t0 = time.time()
         try:
             ensure_ready()
@@ -2083,7 +2180,7 @@ def t33():
         # a fixed 0.45s and called the client directly, so it bypassed both the
         # position-settle wait and the transient-error retry -- which is why T33 kept
         # failing in CI with 'Digging aborted' after every other test had converged.
-        r = dig(x, y, z, expect=material)
+        r = report_attempts(f"T33 {material}@{x},{y},{z}", dig(x, y, z, expect=material))
         check(r.get("ok"), f"dig failed at {x},{y},{z}: {r}")
         time.sleep(0.25)
     flush()

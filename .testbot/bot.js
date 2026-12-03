@@ -12,6 +12,47 @@ let ready = false
 let quitting = false
 let attempts = 0
 const log = (...a) => console.log('[bot]', ...a)
+// ---------------------------------------------------------------------------
+// Authoritative interaction acknowledgement.
+//
+// bot.dig() and bot.placeBlock() resolve when the CLIENT finishes its own
+// digging/placing sequence. They do not wait for the server to accept the mutation,
+// so `ok: true` used to be returned for an action the server never applied -- a stale
+// cached target, an out-of-reach swing, or a rejected placement all looked identical
+// to success. The fixed 200 ms sleep that followed was not a completion signal.
+//
+// The server's BlockChange packet is the real acknowledgement. It is awaited here,
+// at the exact target coordinates, and the listener is attached BEFORE the action so
+// a fast reply cannot be missed. If it never arrives, the interaction is reported as
+// NOT acknowledged rather than as success.
+const AIR = new Set(['air', 'cave_air', 'void_air'])
+
+function awaitBlockAck (x, y, z, wantAir, timeoutMs) {
+  const Vec3 = require('vec3').Vec3
+  return new Promise(resolve => {
+    let settled = false
+    const finish = (ack, name, why) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      bot.removeListener('blockUpdate', onUpdate)
+      resolve({ ack, observed: name, why })
+    }
+    const onUpdate = (oldBlock, newBlock) => {
+      if (!newBlock || !newBlock.position) return
+      const p = newBlock.position
+      if (p.x !== x || p.y !== y || p.z !== z) return
+      const air = AIR.has(newBlock.name)
+      if (wantAir ? air : !air) finish(true, newBlock.name, 'block-change')
+    }
+    const timer = setTimeout(() => {
+      const b = bot.blockAt(new Vec3(x, y, z))
+      finish(false, b ? b.name : null, 'no server block-change acknowledgement')
+    }, timeoutMs)
+    bot.on('blockUpdate', onUpdate)
+  })
+}
+
 const chatLog = []
 
 // A protocol parse error must not take the whole client down: the server is still
@@ -117,9 +158,22 @@ async function handle(cmd) {
         const item = bot.inventory.items().find(i => i.name === cmd.item)
         if (!item) return out({ id, ok: false, error: 'item not in inventory: ' + cmd.item })
         await bot.equip(item, 'hand')
-        await bot.placeBlock(ref, face)
-        await sleep(200)
-        return out({ id, ok: true })
+        const tx = cmd.rx + cmd.fx
+        const ty = cmd.ry + cmd.fy
+        const tz = cmd.rz + cmd.fz
+        const ackPromise = awaitBlockAck(tx, ty, tz, false, 15000)
+        let placeError = null
+        try {
+          await bot.placeBlock(ref, face)
+        } catch (e) {
+          placeError = (e && e.message) || String(e)
+        }
+        const ack = await ackPromise
+        return out({
+          id, ok: ack.ack, ack: ack.ack, observed: ack.observed,
+          signal: ack.why, placeError,
+          error: ack.ack ? undefined : (placeError || ack.why)
+        })
       }
       case 'dig': {
         const Vec3 = require('vec3').Vec3
@@ -132,9 +186,22 @@ async function handle(cmd) {
         if (target.name === 'air' || target.name === 'cave_air' || target.name === 'void_air') {
           return out({ id, ok: false, error: 'no block (client sees air)' })
         }
-        await bot.dig(target, true)
-        await sleep(200)
-        return out({ id, ok: true })
+        const before = target.name
+        const ackPromise = awaitBlockAck(cmd.x, cmd.y, cmd.z, true, 15000)
+        let digError = null
+        try {
+          await bot.dig(target, true)
+        } catch (e) {
+          // "Digging aborted" is a client-side cancellation. It is recorded, but the
+          // server's acknowledgement -- not this exception -- decides the outcome.
+          digError = (e && e.message) || String(e)
+        }
+        const ack = await ackPromise
+        return out({
+          id, ok: ack.ack, ack: ack.ack, before, observed: ack.observed,
+          signal: ack.why, digError,
+          error: ack.ack ? undefined : (digError || ack.why)
+        })
       }
       case 'block': {
         const Vec3 = require('vec3').Vec3
