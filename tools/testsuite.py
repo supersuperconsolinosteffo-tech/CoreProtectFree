@@ -735,9 +735,15 @@ def dig(x, y, z, expect=None):
         if gone:
             return {"ok": True, "id": result.get("id"), "verified": True,
                     "first_attempt": attempt == 0, "attempts": trail}
+        # A dig with no server acknowledgement is a proven no-op: the authoritative
+        # world state is unchanged, so no break event reached Chronicle and retrying
+        # cannot double-capture. It is retryable for exactly that reason, and every
+        # attempt stays in the trail. Anything else is a real rejection and is returned
+        # unchanged for the caller to report.
         err = str(result.get("error", "")).lower()
-        if not result.get("ok") and "no block" not in err and "aborted" not in err \
-                and "acknowledgement" not in err:
+        no_op = ("no block" in err or "aborted" in err
+                 or "no server block_change" in err or "acknowledgement" in err)
+        if not result.get("ok") and not no_op:
             result["attempts"] = trail
             result["first_attempt"] = False
             return result
@@ -2009,7 +2015,8 @@ def t57():
     check(wait_server_block(nx, FLOOR_Y + 1, nz, "minecraft:stone"),
           "the in-range control block must exist on the server")
     approach(nx, FLOOR_Y + 1, nz)
-    wait_bot_block(nx, FLOOR_Y + 1, nz, timeout=30, expect="stone")
+    check(wait_bot_block(nx, FLOOR_Y + 1, nz, timeout=30, expect="stone"),
+          "the client must hold the in-range control block before digging it")
     near = bot("dig", x=nx, y=FLOOR_Y + 1, z=nz, timeout=90)
     print(f"       [ack] in-range dig: ok={near.get('ok')} ack={near.get('ack')} "
           f"signal={near.get('signal')} observed={near.get('observed')}")
