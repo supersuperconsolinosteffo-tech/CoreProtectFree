@@ -1,0 +1,186 @@
+Chronicle real-server suite: 6 tests
+server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
+bot=http://127.0.0.1:25580
+database=sqlite:/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle/chronicle.db
+------------------------------------------------------------------------
+repeating the selected tests 3 times, each run recorded separately
+       [interaction] T30 door: 1 attempt(s)
+         #1 client_ok=False server_ack=False signal=no server block_change packet before=oak_door observed=oak_door server_removed=False err=no server block_change packet
+[FAIL] T30-multiblock-partner-capture#run1 (23707ms)
+       door dig failed: {'id': 137, 'ok': False, 'ack': False, 'before': 'oak_door', 'observed': 'oak_door', 'signal': 'no server block_change packet', 'digError': None, 'error': 'no server block_change packet', 'attempts': [{'attempt': 1, 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_door', 'client_observed': 'oak_door', 'client_error': 'no server block_change packet', 'server_removed': False}], 'first_attempt': False}
+       [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=stone
+       [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
+[PASS] T57-interaction-ack-is-authoritative#run1 (24860ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run1 (128447ms)
+[PASS] T41-disk-full-fails-visibly#run1 (83283ms)
+[PASS] T42-sequence-monotonic-across-spill-replay#run1 (86305ms)
+       [t56:after deposit] owner inventory: []
+       [t56:after deposit] INVENTORY records for TestBotB: 4
+         id=5461 seq=5461 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114232 seq=114232 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 19, 'applied': 1}] claim=[]
+         id=114540 seq=114540 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 20, 'applied': 0}] claim=[]
+         id=114932 seq=114932 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         op=24 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+         op=23 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+         op=22 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
+         op=21 ROLLBACK COMPLETED applied=11 skipped=10 conflicts=0 unavailable=0
+         op=20 ROLLBACK COMPLETED applied=0 skipped=1 conflicts=0 unavailable=0
+         op=19 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+       [refusal] first recovery op=25 state=COMPLETED applied=1 skipped=0 unavailable=0
+       [t56:after first recovery] owner inventory: [('amethyst_shard', 4, 36)]
+       [t56:after first recovery] INVENTORY records for TestBotB: 4
+         id=5461 seq=5461 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114232 seq=114232 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 19, 'applied': 1}] claim=[]
+         id=114540 seq=114540 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 20, 'applied': 0}] claim=[]
+         id=114932 seq=114932 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 25, 'applied': 1}] claim=[]
+         op=25 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+         op=24 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+         op=23 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+         op=22 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
+         op=21 ROLLBACK COMPLETED applied=11 skipped=10 conflicts=0 unavailable=0
+         op=20 ROLLBACK COMPLETED applied=0 skipped=1 conflicts=0 unavailable=0
+       [t56] after first recovery: server=4 client=4
+       [t56:after repeat recovery] owner inventory: [('amethyst_shard', 4, 36)]
+       [t56:after repeat recovery] INVENTORY records for TestBotB: 4
+         id=5461 seq=5461 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114232 seq=114232 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 19, 'applied': 1}] claim=[]
+         id=114540 seq=114540 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 20, 'applied': 0}] claim=[]
+         id=114932 seq=114932 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 25, 'applied': 1}] claim=[]
+         op=25 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+         op=24 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+         op=23 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+         op=22 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
+         op=21 ROLLBACK COMPLETED applied=11 skipped=10 conflicts=0 unavailable=0
+         op=20 ROLLBACK COMPLETED applied=0 skipped=1 conflicts=0 unavailable=0
+       [t56] after repeat: server=4 client=4 second_op=None
+       [refusal] offline reply: [Chronicle] Planning rollback...
+       [refusal] 7 entity records in the window
+       [refusal] entity reply: [Chronicle] Planning rollback...
+       [refusal] entity op=27 applied=0 skipped=19 plan=8
+[PASS] T56-unsupported-recovery-is-refused#run1 (95070ms)
+[PASS] T30-multiblock-partner-capture#run2 (14622ms)
+       [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=None
+       [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
+[PASS] T57-interaction-ack-is-authoritative#run2 (24886ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run2 (70271ms)
+[PASS] T41-disk-full-fails-visibly#run2 (83430ms)
+[PASS] T42-sequence-monotonic-across-spill-replay#run2 (86290ms)
+       [t56:after deposit] owner inventory: []
+       [t56:after deposit] INVENTORY records for TestBotB: 6
+         id=5461 seq=5461 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114232 seq=114232 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 19, 'applied': 1}] claim=[]
+         id=114540 seq=114540 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 20, 'applied': 0}] claim=[]
+         id=114932 seq=114932 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 25, 'applied': 1}] claim=[]
+         id=114942 seq=114942 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 26, 'applied': 0}] claim=[]
+         id=115249 seq=115249 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         op=29 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+         op=28 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
+         op=27 ROLLBACK COMPLETED applied=0 skipped=19 conflicts=0 unavailable=0
+         op=26 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
+         op=25 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+         op=24 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+       [refusal] first recovery op=30 state=COMPLETED applied=1 skipped=0 unavailable=0
+       [t56:after first recovery] owner inventory: [('amethyst_shard', 4, 36)]
+       [t56:after first recovery] INVENTORY records for TestBotB: 6
+         id=5461 seq=5461 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114232 seq=114232 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 19, 'applied': 1}] claim=[]
+         id=114540 seq=114540 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 20, 'applied': 0}] claim=[]
+         id=114932 seq=114932 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 25, 'applied': 1}] claim=[]
+         id=114942 seq=114942 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 26, 'applied': 0}] claim=[]
+         id=115249 seq=115249 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 30, 'applied': 1}] claim=[]
+         op=30 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+         op=29 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+         op=28 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
+         op=27 ROLLBACK COMPLETED applied=0 skipped=19 conflicts=0 unavailable=0
+         op=26 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
+         op=25 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+       [t56] after first recovery: server=4 client=4
+       [t56:after repeat recovery] owner inventory: [('amethyst_shard', 4, 36)]
+       [t56:after repeat recovery] INVENTORY records for TestBotB: 6
+         id=5461 seq=5461 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114232 seq=114232 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 19, 'applied': 1}] claim=[]
+         id=114540 seq=114540 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 20, 'applied': 0}] claim=[]
+         id=114932 seq=114932 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 25, 'applied': 1}] claim=[]
+         id=114942 seq=114942 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 26, 'applied': 0}] claim=[]
+         id=115249 seq=115249 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 30, 'applied': 1}] claim=[]
+         op=30 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+         op=29 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+         op=28 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
+         op=27 ROLLBACK COMPLETED applied=0 skipped=19 conflicts=0 unavailable=0
+         op=26 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
+         op=25 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+       [t56] after repeat: server=4 client=4 second_op=None
+       [refusal] offline reply: [Chronicle] Planning rollback...
+       [refusal] 9 entity records in the window
+       [refusal] entity reply: [Chronicle] Planning rollback...
+       [refusal] entity op=32 applied=0 skipped=15 plan=9
+[PASS] T56-unsupported-recovery-is-refused#run2 (95186ms)
+[PASS] T30-multiblock-partner-capture#run3 (14652ms)
+       [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=air
+       [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
+[PASS] T57-interaction-ack-is-authoritative#run3 (24881ms)
+       [interaction] T33 minecraft:oak_log@346,-59,320: 1 attempt(s)
+         #1 client_ok=False server_ack=False signal=no server block_change packet before=oak_log observed=oak_log server_removed=False err=no server block_change packet
+[FAIL] T33-nondefault-blockstate-fidelity-and-rollback#run3 (43958ms)
+       dig failed at 346,-59,320: {'id': 105, 'ok': False, 'ack': False, 'before': 'oak_log', 'observed': 'oak_log', 'signal': 'no server block_change packet', 'digError': None, 'error': 'no server block_change packet', 'attempts': [{'attempt': 1, 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'oak_log', 'client_observed': 'oak_log', 'client_error': 'no server block_change packet', 'server_removed': False}], 'first_attempt': False}
+[PASS] T41-disk-full-fails-visibly#run3 (82506ms)
+[PASS] T42-sequence-monotonic-across-spill-replay#run3 (86264ms)
+       [t56:after deposit] owner inventory: []
+       [t56:after deposit] INVENTORY records for TestBotB: 8
+         id=5461 seq=5461 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114232 seq=114232 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 19, 'applied': 1}] claim=[]
+         id=114540 seq=114540 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 20, 'applied': 0}] claim=[]
+         id=114932 seq=114932 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 25, 'applied': 1}] claim=[]
+         id=114942 seq=114942 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 26, 'applied': 0}] claim=[]
+         id=115249 seq=115249 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 30, 'applied': 1}] claim=[]
+         id=115255 seq=115255 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 31, 'applied': 0}] claim=[]
+         id=115558 seq=115558 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         op=33 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
+         op=32 ROLLBACK COMPLETED applied=0 skipped=15 conflicts=0 unavailable=0
+         op=31 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
+         op=30 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+         op=29 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+         op=28 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
+       [refusal] first recovery op=34 state=COMPLETED applied=1 skipped=0 unavailable=0
+       [t56:after first recovery] owner inventory: [('amethyst_shard', 4, 36)]
+       [t56:after first recovery] INVENTORY records for TestBotB: 8
+         id=5461 seq=5461 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114232 seq=114232 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 19, 'applied': 1}] claim=[]
+         id=114540 seq=114540 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 20, 'applied': 0}] claim=[]
+         id=114932 seq=114932 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 25, 'applied': 1}] claim=[]
+         id=114942 seq=114942 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 26, 'applied': 0}] claim=[]
+         id=115249 seq=115249 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 30, 'applied': 1}] claim=[]
+         id=115255 seq=115255 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 31, 'applied': 0}] claim=[]
+         id=115558 seq=115558 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 34, 'applied': 1}] claim=[]
+         op=34 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+         op=33 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
+         op=32 ROLLBACK COMPLETED applied=0 skipped=15 conflicts=0 unavailable=0
+         op=31 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
+         op=30 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+         op=29 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+       [t56] after first recovery: server=4 client=4
+       [t56:after repeat recovery] owner inventory: [('amethyst_shard', 4, 36)]
+       [t56:after repeat recovery] INVENTORY records for TestBotB: 8
+         id=5461 seq=5461 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114232 seq=114232 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 19, 'applied': 1}] claim=[]
+         id=114540 seq=114540 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 20, 'applied': 0}] claim=[]
+         id=114932 seq=114932 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 25, 'applied': 1}] claim=[]
+         id=114942 seq=114942 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 26, 'applied': 0}] claim=[]
+         id=115249 seq=115249 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 30, 'applied': 1}] claim=[]
+         id=115255 seq=115255 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 31, 'applied': 0}] claim=[]
+         id=115558 seq=115558 action=remove amount=-4 slot=0 reverted=1 journal=[{'op': 34, 'applied': 1}] claim=[]
+         op=34 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+         op=33 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
+         op=32 ROLLBACK COMPLETED applied=0 skipped=15 conflicts=0 unavailable=0
+         op=31 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
+         op=30 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
+         op=29 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
+       [t56] after repeat: server=4 client=4 second_op=None
+       [refusal] offline reply: [Chronicle] Planning rollback...
+       [refusal] 9 entity records in the window
+       [refusal] entity reply: [Chronicle] Planning rollback...
+       [refusal] entity op=36 applied=0 skipped=13 plan=8
+[PASS] T56-unsupported-recovery-is-refused#run3 (95274ms)
+------------------------------------------------------------------------
+19/21 passed, 2 failed, 0 not run in 1163.9s (engine=sqlite)
+results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (70 total recorded)
