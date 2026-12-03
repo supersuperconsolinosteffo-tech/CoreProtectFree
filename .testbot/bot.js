@@ -12,6 +12,13 @@ let ready = false
 let quitting = false
 let attempts = 0
 const log = (...a) => console.log('[bot]', ...a)
+const chatLog = []
+
+// A protocol parse error must not take the whole client down: the server is still
+// running and the next packet may be fine. Log it and keep the control API alive.
+process.on('uncaughtException', e => log('UNCAUGHT', e && e.message || e))
+process.on('unhandledRejection', e => log('UNHANDLED', e && e.message || e))
+
 // ---------------------------------------------------------------------------
 // Authoritative interaction acknowledgement.
 //
@@ -101,6 +108,11 @@ function awaitBlockAck (x, y, z, wantAir, timeoutMs) {
   })
 }
 
+// The server can kick a freshly spawned client for invalid_player_movement while it
+// settles, and a crash-recovery test kills the server outright. Exiting on 'end' turned
+// either into a dead harness and a cascade of 'connection refused' failures, so the
+// client reconnects instead. The control API stays up throughout; `ready` tracks the
+// live connection so the driver can tell the difference.
 function connect () {
   ready = false
   bot = mineflayer.createBot({
