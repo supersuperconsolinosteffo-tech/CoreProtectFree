@@ -13,6 +13,9 @@ let quitting = false
 let attempts = 0
 const log = (...a) => console.log('[bot]', ...a)
 const chatLog = []
+// Why the last connection ended. A dig lost to a disconnect is a different failure from
+// a dig the server declined, and the trace must say which happened.
+let lastDisconnect = null
 
 // A protocol parse error must not take the whole client down: the server is still
 // running and the next packet may be fine. Log it and keep the control API alive.
@@ -64,7 +67,9 @@ function awaitBlockAck (x, y, z, wantAir, timeoutMs) {
       client.removeListener('multi_block_change', onMulti)
       client.removeListener('end', onEnd)
     }
-    const onEnd = () => finish(false, null, 'client disconnected before acknowledgement')
+    const onEnd = () => finish(false, null,
+      'client disconnected before acknowledgement'
+      + (lastDisconnect ? ' (' + lastDisconnect + ')' : ''))
     const finish = (ack, name, why) => {
       if (settled) return
       settled = true
@@ -140,9 +145,10 @@ function connect () {
     auth: 'offline',
     hideErrors: false
   })
-  bot.on('login', () => log('login as', bot.username))
-  bot.on('error', e => log('ERROR', e.message))
+  bot.on('login', () => { lastDisconnect = null; log('login as', bot.username) })
+  bot.on('error', e => { lastDisconnect = 'error: ' + e.message; log('ERROR', e.message) })
   bot.on('kicked', r => {
+    lastDisconnect = 'kicked: ' + JSON.stringify(r).slice(0, 200)
     const why = JSON.stringify(r)
     log('KICKED', why)
     // Another client with the same name took our place. Reconnecting would kick it
@@ -159,6 +165,7 @@ function connect () {
   })
   bot.on('end', r => {
     ready = false
+    if (!lastDisconnect) lastDisconnect = 'end: ' + String(r)
     log('END', r)
     if (quitting) process.exit(0)
     if (++attempts > 40) { log('giving up after', attempts, 'attempts'); process.exit(1) }
@@ -318,7 +325,8 @@ async function handle(cmd) {
           pos: e ? { x: e.position.x, y: e.position.y, z: e.position.z } : null,
           yaw: e ? e.yaw : null, pitch: e ? e.pitch : null,
           gameMode: bot.game ? bot.game.gameMode : null,
-          held: bot.heldItem ? bot.heldItem.name : null
+          held: bot.heldItem ? bot.heldItem.name : null,
+          lastDisconnect
         })
       }
       case 'block': {

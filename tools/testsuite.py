@@ -653,7 +653,23 @@ def wait_grounded(player="TestBot", port=25580, timeout=30):
         if server_on_ground(player) is not True:
             return False
         st = ask("settled", timeout=30)
-        return st.get("onGround") is True
+        if st.get("onGround") is not True:
+            return False
+        # The client must also have accepted the server's teleport. Interacting before the
+        # teleport is confirmed lets mineflayer emit movement the server rejects, and the
+        # observed failure mode is a disconnect mid-dig rather than a declined break.
+        srv = rcon(f"data get entity {player} Pos")
+        nums = re.findall(r"(-?\d+\.\d+)d", srv)
+        pos = st.get("pos") or {}
+        if len(nums) >= 3 and pos:
+            try:
+                if abs(float(nums[0]) - float(pos["x"])) > 0.6:
+                    return False
+                if abs(float(nums[2]) - float(pos["z"])) > 0.6:
+                    return False
+            except (TypeError, ValueError, KeyError):
+                return False
+        return True
     try:
         return wait_for(agreed, timeout,
                         f"{player} to be on the ground on both server and client")
