@@ -1,6 +1,6 @@
 # Unit test evidence
 
-Run: 47061914187  Commit: d2de5f714212aff6551ea160d7a370ecbddd9b5f
+Run: 47066273783  Commit: acfe28cb96f3d25a2f803f232b8fff257a322609
 JDK: 21 (Temurin)
 
 ```
@@ -16,7 +16,7 @@ Apache Maven 3.9.15 (98b2cdbfdb5f1ac8781f537ea9acccaed7922349)
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.command.TimeParserTest
 -------------------------------------------------------------------------------
-Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in dev.chronicle.command.TimeParserTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in dev.chronicle.command.TimeParserTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.model.PayloadCodecTest
 -------------------------------------------------------------------------------
@@ -24,7 +24,7 @@ Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in de
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.model.PayloadFormatCompatTest
 -------------------------------------------------------------------------------
-Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.166 s -- in dev.chronicle.model.PayloadFormatCompatTest
+Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.211 s -- in dev.chronicle.model.PayloadFormatCompatTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.model.PersistedIdTest
 -------------------------------------------------------------------------------
@@ -36,35 +36,35 @@ Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in de
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.recovery.OperationJournalHashTest
 -------------------------------------------------------------------------------
-Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in dev.chronicle.recovery.OperationJournalHashTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in dev.chronicle.recovery.OperationJournalHashTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.recovery.PlanJournalTest
 -------------------------------------------------------------------------------
-Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in dev.chronicle.recovery.PlanJournalTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in dev.chronicle.recovery.PlanJournalTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.storage.DialectPortabilityTest
 -------------------------------------------------------------------------------
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in dev.chronicle.storage.DialectPortabilityTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in dev.chronicle.storage.DialectPortabilityTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.storage.MysqlSessionWaitsTest
 -------------------------------------------------------------------------------
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in dev.chronicle.storage.MysqlSessionWaitsTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in dev.chronicle.storage.MysqlSessionWaitsTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.storage.PerfWindowTest
 -------------------------------------------------------------------------------
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in dev.chronicle.storage.PerfWindowTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in dev.chronicle.storage.PerfWindowTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.storage.PipelineIdleTest
 -------------------------------------------------------------------------------
-Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.111 s -- in dev.chronicle.storage.PipelineIdleTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.731 s -- in dev.chronicle.storage.PipelineIdleTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.storage.PipelineSettlementTest
 -------------------------------------------------------------------------------
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.370 s -- in dev.chronicle.storage.PipelineSettlementTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.331 s -- in dev.chronicle.storage.PipelineSettlementTest
 -------------------------------------------------------------------------------
 Test set: dev.chronicle.storage.RecordClaimTest
 -------------------------------------------------------------------------------
-Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.137 s -- in dev.chronicle.storage.RecordClaimTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s -- in dev.chronicle.storage.RecordClaimTest
 ```
 
 ## Totals
