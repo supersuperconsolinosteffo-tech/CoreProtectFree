@@ -2,7 +2,7 @@
 + rm -rf plugins/Chronicle world world_nether world_the_end
 + mkdir -p plugins/Chronicle
 + cp /tmp/chronicle-old.jar plugins/Chronicle.jar
-+ echo 2605
++ echo 2580
 + nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui
 ++ seq 1 240
 + for i in $(seq 1 240)
@@ -88,165 +88,46 @@
 + sleep 1
 + for i in $(seq 1 240)
 + grep -q 'Done (' server-old.out
-+ sleep 1
-+ for i in $(seq 1 240)
-+ grep -q 'Done (' server-old.out
-+ echo 'up after 29s'
-up after 29s
++ echo 'up after 28s'
+up after 28s
 + break
 + grep -q 'Done (' server-old.out
 + grep -a 'Chronicle 1.2.0 enabled' server-old.out
-[07:53:56 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 335ms (backend=sqlite, server-id=server-1, locale=en_US)
+[07:56:44 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 709ms (backend=sqlite, server-id=server-1, locale=en_US)
 + cd ../.testbot
 + sleep 25
 + nohup node bot.js
 + curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' -d '{"op":"ping"}'
-{"id":1,"ok":true,"ready":true,"pos":{"x":1.5,"y":-60,"z":8.5}}
-+ cd ..
-+ python3 tools/rcon.py 'op TestBot'
-Made TestBot a server operator
-+ python3 tools/benchmark.py chronicle --regions 8 --dy 3 --tag old --base-x 71000
-{
-  "alloc_bytes_per_event": 13108.9,
-  "alloc_mb_per_million_events": 394.08,
-  "alloc_window_events": 30062,
-  "base_x": 71000,
-  "blocks_confirmed_by_worldedit": 38400,
-  "blocks_per_region": 4800,
-  "capture_bytes_per_event": 12501.2,
-  "config": "chronicle",
-  "cpu_count": 4,
-  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
-  "cpu_ms_per_1000_events": 292.06,
-  "cpu_seconds_total": 8.78,
-  "db_bytes": 7389184,
-  "db_bytes_after_checkpoint": 7389184,
-  "db_bytes_cumulative_per_row": 242.34,
-  "db_bytes_delta": 7637656,
-  "db_bytes_per_million_events": 254063468,
-  "db_bytes_per_row_marginal": 254.06,
-  "finished_at": "2026-12-03T07:54:54Z",
-  "idle_mspt": {
-    "avg": 0.7,
-    "max": 11.3,
-    "min": 1.2
-  },
-  "java": [
-    "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
-  ],
-  "journal_mode": "wal",
-  "logged_throughput_per_s": 1975.1,
-  "mem_total_mb": 15983,
-  "paper": "Checking version, please wait...",
-  "pid": 2605,
-  "pipeline": {
-    "alloc": {
-      "capture_bytes": 375810448,
-      "supported": true,
-      "total_bytes": 394078264,
-      "writer_bytes": 18267816
-    },
-    "batch_ms": {
-      "count": 624,
-      "max": 30.938,
-      "mean": 1.283,
-      "p50": 0.287,
-      "p95": 6.816,
-      "p99": 19.399
-    },
-    "batches": 624,
-    "dropped": 0,
-    "enqueue_nanos": 29405058,
-    "enqueue_samples": 30062,
-    "enqueue_us": 0.978,
-    "failed_batches": 0,
-    "in_flight": 0,
-    "overflow_depth": 0,
-    "persist_ms": {
-      "count": 624,
-      "max": 97.0,
-      "mean": 4.704,
-      "p50": 1.016,
-      "p95": 32.506,
-      "p99": 75.497
-    },
-    "queue_depth": 0,
-    "queue_peak": 4031,
-    "replayed": 0,
-    "schema": 4,
-    "spilled": 0,
-    "submitted": 30491,
-    "written": 30491
-  },
-  "plugins": [
-    "Chronicle.jar",
-    "worldedit-bukkit-7.3.9.jar"
-  ],
-  "query_latency_after_checkpoint_ms": {
-    "point_lookup": {
-      "max_ms": 0.072,
-      "median_ms": 0.007,
-      "min_ms": 0.006,
-      "runs": 7
-    },
-    "range_scan": {
-      "max_ms": 2.28,
-      "median_ms": 1.689,
-      "min_ms": 1.664,
-      "runs": 7
-    },
-    "time_filtered": {
-      "max_ms": 2.163,
-      "median_ms": 1.583,
-      "min_ms": 1.517,
-      "runs": 7
-    }
-  },
-  "query_latency_ms": {
-    "point_lookup": {
-      "max_ms": 0.066,
-      "median_ms": 0.01,
-      "min_ms": 0.006,
-      "runs": 7
-    },
-    "range_scan": {
-      "max_ms": 2.268,
-      "median_ms": 1.651,
-      "min_ms": 1.584,
-      "runs": 7
-    },
-    "time_filtered": {
-      "max_ms": 2.085,
-      "median_ms": 1.575,
-      "min_ms": 1.492,
-      "runs": 7
-    }
-  },
-  "region_geometry": [
-    40,
-    3,
-    40
-  ],
-  "regions": 8,
-  "rows_after": 30491,
-  "rows_before": 429,
-  "rows_logged": 30062,
-  "rss_after_mb": 1659.7,
-  "rss_before_mb": 1613.6,
-  "started_at": "2026-12-03T07:54:23Z",
-  "target_block_changes": 38400,
-  "tps_after": [
-    20.0,
-    20.0,
-    20.0
-  ],
-  "wal_bytes": 4610312,
-  "write_mspt_avg": 0.275,
-  "write_mspt_max": 16.9,
-  "write_phase_seconds": 15.221,
-  "writer_bytes_per_event": 607.7,
-  "written_lifetime": 30491
-}
+curl: (7) Failed to connect to localhost port 25580 after 0 ms: Could not connect to server
++ cat bot-old.out
+[bot] control API on 25580
+[bot] login as TestBot
+PartialReadError: Read error for undefined : Missing characters in string, found size is 108271 expected size was 114625
+    at new ExtendableError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:63:13)
+    at new PartialReadError (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/utils.js:70:5)
+    at Object.string (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:106:15)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:867:47)
+    at Object.ItemBookPage (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:871:9)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:461:48)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:466:15)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:468:13)
+    at Object.SlotComponent (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:719:9)
+    at eval (eval at compile (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/protodef/src/compiler.js:262:12), <anonymous>:956:49)
+/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/bot.js:127
+    chatLog.push({ t: Date.now(), m })
+    ^
 
-written: /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/chronicle-old.json
-+ python3 tools/perf_probe.py --tag old --reps 3 --base-x 74000
+ReferenceError: chatLog is not defined
+    at EventEmitter.<anonymous> (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/bot.js:127:5)
+    at EventEmitter.emit (node:events:536:35)
+    at Client.<anonymous> (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/mineflayer/lib/plugins/chat.js:141:9)
+    at Client.emit (node:events:524:28)
+    at Client.<anonymous> (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/minecraft-protocol/src/client/chat.js:165:12)
+    at Client.emit (node:events:524:28)
+    at emitPacket (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/minecraft-protocol/src/client.js:84:12)
+    at FullPacketParser.<anonymous> (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/minecraft-protocol/src/client.js:113:9)
+    at FullPacketParser.emit (node:events:524:28)
+    at addChunk (/home/runner/work/CoreProtectFree/CoreProtectFree/.testbot/node_modules/readable-stream/lib/internal/streams/readable.js:323:12)
+
+Node.js v20.20.2
++ exit 1
