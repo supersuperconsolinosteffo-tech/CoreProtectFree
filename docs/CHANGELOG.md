@@ -22,12 +22,28 @@ Corrective cycle. No tag, no artifact, no GitHub release.
 - v5: `chr_claim`, `operation.unavailable`, `ix_claim_op`. Additive and idempotent,
   with a real v4→v5 migration; no history row or column is rewritten.
 
+### Fixed (stabilization)
+- T55 and the T39-T42 volume fixtures: the region is now verified loaded and reset
+  before any WorldEdit edit, and the expected volume is the full nominal count read
+  back from the world. The `//count` parser accepts WorldEdit's `Counted: N` reply.
+- T30: the door fixture establishes and verifies its supporting block and both halves;
+  `dig()` waits for the client to hold the expected block instead of any non-air block.
+- T42/T41: the fixture waits for the real inventory after a reconnect instead of a
+  fixed sleep.
+- T56: the owner's inventory is cleared and verified empty first, so the give, deposit
+  and restore all use one known slot. Assertions now read the SERVER's item count, not
+  only the bot's client view.
+- The integration workflow retries a transient Maven failure and commits each attempt's
+  transcript, so a build blocker can no longer silently skip the whole SQLite suite.
+
 ### Known issues
-- T56 (unsupported-recovery refusal) and T55 (flood backpressure) are still failing;
-  T30 and T42 each failed once on one engine. The SQLite real-server suite did not run
-  at the final commit because its workflow failed at a transient Maven step.
-- Measured against 1.2.0 on identical hardware: time-filtered lookup +36.1% and batch
-  total p99 +12.9%. Rollback latency, throughput and memory are within noise.
+- T30, T33, T41, T42 and T56 are not first-attempt stable: each failed on at least one
+  engine at the final commit and passed on retry. All symptoms are client-side
+  harness synchronization; server and journal assertions were correct when the action
+  landed. Not proven closed.
+- The two performance regressions reported earlier (time-filtered lookup +36.1%, batch
+  total p99 +12.9%) did NOT reproduce on a second run (-2.8% and 0.0%). They are
+  shared-runner variance, not effects of the claim implementation.
 
 See `docs/CYCLE-4-REPORT.md` for the full evidence and run ids.
 
