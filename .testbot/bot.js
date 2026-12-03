@@ -43,16 +43,28 @@ const AIR = new Set(['air', 'cave_air', 'void_air'])
 // So the acknowledgement is taken from the raw protocol packets the server sends,
 // `block_change` and `multi_block_change`, and the new block's name is resolved from
 // the state id the server supplied -- never from the local world cache.
+let ackRegistry = null
+let ackRegistryVersion = null
+
 function awaitBlockAck (x, y, z, wantAir, timeoutMs) {
-  const mcData = require('minecraft-data')(bot.version)
+  // Bind to THIS client. `bot` is reassigned on reconnect, so removing listeners from
+  // the global bot would strip them from the new client and leak them on the old one.
+  const client = bot._client
   const Vec3 = require('vec3').Vec3
+  if (ackRegistry === null || ackRegistryVersion !== bot.version) {
+    ackRegistry = require('minecraft-data')(bot.version)
+    ackRegistryVersion = bot.version
+  }
+  const mcData = ackRegistry
   return new Promise(resolve => {
     let settled = false
     const cleanup = () => {
       clearTimeout(timer)
-      bot._client.removeListener('block_change', onSingle)
-      bot._client.removeListener('multi_block_change', onMulti)
+      client.removeListener('block_change', onSingle)
+      client.removeListener('multi_block_change', onMulti)
+      client.removeListener('end', onEnd)
     }
+    const onEnd = () => finish(false, null, 'client disconnected before acknowledgement')
     const finish = (ack, name, why) => {
       if (settled) return
       settled = true
@@ -100,11 +112,16 @@ function awaitBlockAck (x, y, z, wantAir, timeoutMs) {
       } catch (e) { /* ignore */ }
     }
     const timer = setTimeout(() => {
-      const b = bot.blockAt(new Vec3(x, y, z))
-      finish(false, b ? b.name : null, 'no server block_change packet')
+      let name = null
+      try {
+        const b = bot.blockAt(new Vec3(x, y, z))
+        name = b ? b.name : null
+      } catch (e) { /* the client may be gone */ }
+      finish(false, name, 'no server block_change packet')
     }, timeoutMs)
-    bot._client.on('block_change', onSingle)
-    bot._client.on('multi_block_change', onMulti)
+    client.on('block_change', onSingle)
+    client.on('multi_block_change', onMulti)
+    client.on('end', onEnd)
   })
 }
 
