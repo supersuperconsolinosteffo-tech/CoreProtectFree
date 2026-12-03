@@ -1,7 +1,9 @@
-+ python3 tools/perf_compare.py --old benchmarks/raw/chronicle-old.json --new benchmarks/raw/chronicle-new.json --old-recovery benchmarks/raw/recovery-old.json --new-recovery benchmarks/raw/recovery-new.json --commit 6fde61f2801ad6c32b24008d85e16740cbc55c1b --out ci-reports/performance.md
++ python3 tools/perf_compare.py --old benchmarks/raw/chronicle-old.json --new benchmarks/raw/chronicle-new.json --old-recovery benchmarks/raw/recovery-old.json --new-recovery benchmarks/raw/recovery-new.json --commit f7436b02f81e8c1f1c290683da967173fa791756 --out ci-reports/performance.md
 # Performance comparison — Chronicle 1.2.0 vs current
 
-Commit: `6fde61f2801ad6c32b24008d85e16740cbc55c1b`
+Commit: `f7436b02f81e8c1f1c290683da967173fa791756`
+
+> **INCOMPLETE — no comparison is possible.** These measurements were not produced: current benchmark, 1.2.0 recovery probe, current recovery probe. The phase that should have produced them failed; see the committed phase logs. Every empty cell below is *not reported*, not zero, and no conclusion may be drawn from this file.
 
 Both phases ran on the **same runner, same Paper build, same JVM flags and same workload**, each against a fresh SQLite database. The only intended variable is the plugin jar. Every value below was read from the server, the JVM's `/proc` entries, or the plugin's own database.
 
@@ -9,60 +11,62 @@ Both phases ran on the **same runner, same Paper build, same JVM flags and same 
 
 | | 1.2.0 | current |
 |---|---|---|
-| Paper | Checking version, please wait... | Checking version, please wait... |
-| Java | ['openjdk version "21.0.13.1" 2026-11-17 LTS'] | ['openjdk version "21.0.13.1" 2026-11-17 LTS'] |
-| CPU | AMD EPYC 7763 64-Core Processor | AMD EPYC 7763 64-Core Processor |
-| CPU count | 4 | 4 |
-| Total memory (MB) | 15,983 | 15,983 |
-| Journal mode | wal | wal |
-| Regions x blocks | 8 x 4,800 | 8 x 4,800 |
-| Rows logged | 30,381 | 30,034 |
+| Paper | Checking version, please wait... | not reported |
+| Java | ['openjdk version "21.0.13.1" 2026-11-17 LTS'] | not reported |
+| CPU | AMD EPYC 9V74 80-Core Processor | not reported |
+| CPU count | 4 | not reported |
+| Total memory (MB) | 15,983 | not reported |
+| Journal mode | wal | not reported |
+| Regions x blocks | 8 x 4,800 | not reported x not reported |
+| Rows logged | 30,062 | not reported |
+
+> **Warning:** the two phases report different environments. The comparison is not equivalent and the deltas below must not be read as plugin changes.
 
 ## Logging throughput and main-thread impact
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Logged throughput (events/s) | 1,954.200 | 1,939.500 | -0.8% (within noise) |
-| Write phase (s) | 15.546 s | 15.486 s | -0.4% (within noise) |
-| MSPT during writes, avg | 0.163 ms | 0.175 ms | +7.4% (within noise) |
-| MSPT during writes, max | 15.800 ms | 16.100 ms | +1.9% (within noise) |
-| MSPT idle, avg | 0.500 ms | 0.400 ms | -20.0% better |
-| MSPT idle, max | 15.800 ms | 16.100 ms | +1.9% (within noise) |
+| Logged throughput (events/s) | 1,975.100 | not reported | n/a |
+| Write phase (s) | 15.221 s | not reported | n/a |
+| MSPT during writes, avg | 0.275 ms | not reported | n/a |
+| MSPT during writes, max | 16.900 ms | not reported | n/a |
+| MSPT idle, avg | 0.700 ms | not reported | n/a |
+| MSPT idle, max | 11.300 ms | not reported | n/a |
 | TPS after the load | not reported | not reported | n/a |
-| CPU seconds total | 11.360 s | 11.240 s | -1.1% (within noise) |
+| CPU seconds total | 8.780 s | not reported | n/a |
 
 ## Memory
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Allocation per event | 12,715.600 B | 13,104.900 B | +3.1% (within noise) |
-| Capture-thread bytes per event | 12,088.100 B | 12,490.500 B | +3.3% (within noise) |
-| Writer-thread bytes per event | 627.600 B | 614.500 B | -2.1% (within noise) |
-| RSS before (MB) | 1,685.200 MB | 1,578.700 MB | -6.3% (within noise) |
-| RSS after (MB) | 1,705.300 MB | 1,614.800 MB | -5.3% (within noise) |
-| Database bytes per row (marginal) | 246.500 B | 250.190 B | +1.5% (within noise) |
+| Allocation per event | 13,108.900 B | not reported | n/a |
+| Capture-thread bytes per event | 12,501.200 B | not reported | n/a |
+| Writer-thread bytes per event | 607.700 B | not reported | n/a |
+| RSS before (MB) | 1,613.600 MB | not reported | n/a |
+| RSS after (MB) | 1,659.700 MB | not reported | n/a |
+| Database bytes per row (marginal) | 254.060 B | not reported | n/a |
 
 ## Database write latency
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Batch persist p50 | 1.016 ms | 0.000 ms | -100.0% better |
-| Batch persist p95 | 32.506 ms | 44.040 ms | +35.5% WORSE |
-| Batch persist p99 | 60.817 ms | 79.692 ms | +31.0% WORSE |
-| Batch persist max | 88.000 ms | 88.000 ms | +0.0% (within noise) |
-| Batch total p50 | 0.311 ms | 0.311 ms | +0.0% (within noise) |
-| Batch total p95 | 8.389 ms | 8.651 ms | +3.1% (within noise) |
-| Batch total p99 | 16.253 ms | 16.253 ms | +0.0% (within noise) |
-| Batch total max | 20.445 ms | 48.187 ms | +135.7% WORSE |
-| Producer enqueue per event | 1.679 us | 1.462 us | -12.9% better |
+| Batch persist p50 | 1.016 ms | not reported | n/a |
+| Batch persist p95 | 32.506 ms | not reported | n/a |
+| Batch persist p99 | 75.497 ms | not reported | n/a |
+| Batch persist max | 97.000 ms | not reported | n/a |
+| Batch total p50 | 0.287 ms | not reported | n/a |
+| Batch total p95 | 6.816 ms | not reported | n/a |
+| Batch total p99 | 19.399 ms | not reported | n/a |
+| Batch total max | 30.938 ms | not reported | n/a |
+| Producer enqueue per event | 0.978 us | not reported | n/a |
 
 ## Lookup latency
 
 | Query | 1.2.0 | current | Change |
 |---|---|---|---|
-| Range scan | 1.936 ms | 1.889 ms | -2.4% (within noise) |
-| Time-filtered | 1.803 ms | 1.752 ms | -2.8% (within noise) |
-| Point lookup | 0.008 ms | 0.008 ms | +0.0% (within noise) |
+| Range scan | 1.651 ms | not reported | n/a |
+| Time-filtered | 1.575 ms | not reported | n/a |
+| Point lookup | 0.010 ms | not reported | n/a |
 
 ## Rollback and restore latency
 
@@ -70,20 +74,20 @@ Timed to the moment the **server confirms the whole region reached the requested
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Rollback, median of 3 | 1,528.400 ms | 1,527.400 ms | -0.1% (within noise) |
-| Restore, median | 1,525.900 ms | 1,527.900 ms | +0.1% (within noise) |
-| Rollback ms/block | 0.995 ms | 0.994 ms | -0.1% (within noise) |
-Blocks per recovery: 1,536
+| Rollback, median of ? | not reported | not reported | n/a |
+| Restore, median | not reported | not reported | n/a |
+| Rollback ms/block | not reported | not reported | n/a |
+Blocks per recovery: not reported
 
 ## Queue behaviour under sustained load
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Peak queue depth | 3,939 | 3,664 | -7.0% (within noise) |
-| Dropped | 0 | 0 | n/a |
-| Spilled | 0 | 0 | n/a |
-| Failed batches | 0 | 0 | n/a |
-| Replay failures | not reported | 0 | n/a |
+| Peak queue depth | 4,031 | not reported | n/a |
+| Dropped | 0 | not reported | n/a |
+| Spilled | 0 | not reported | n/a |
+| Failed batches | 0 | not reported | n/a |
+| Replay failures | not reported | not reported | n/a |
 
 ## What this comparison does and does not establish
 
@@ -96,7 +100,9 @@ Blocks per recovery: 1,536
 + cat ci-reports/performance.md
 # Performance comparison — Chronicle 1.2.0 vs current
 
-Commit: `6fde61f2801ad6c32b24008d85e16740cbc55c1b`
+Commit: `f7436b02f81e8c1f1c290683da967173fa791756`
+
+> **INCOMPLETE — no comparison is possible.** These measurements were not produced: current benchmark, 1.2.0 recovery probe, current recovery probe. The phase that should have produced them failed; see the committed phase logs. Every empty cell below is *not reported*, not zero, and no conclusion may be drawn from this file.
 
 Both phases ran on the **same runner, same Paper build, same JVM flags and same workload**, each against a fresh SQLite database. The only intended variable is the plugin jar. Every value below was read from the server, the JVM's `/proc` entries, or the plugin's own database.
 
@@ -104,60 +110,62 @@ Both phases ran on the **same runner, same Paper build, same JVM flags and same 
 
 | | 1.2.0 | current |
 |---|---|---|
-| Paper | Checking version, please wait... | Checking version, please wait... |
-| Java | ['openjdk version "21.0.13.1" 2026-11-17 LTS'] | ['openjdk version "21.0.13.1" 2026-11-17 LTS'] |
-| CPU | AMD EPYC 7763 64-Core Processor | AMD EPYC 7763 64-Core Processor |
-| CPU count | 4 | 4 |
-| Total memory (MB) | 15,983 | 15,983 |
-| Journal mode | wal | wal |
-| Regions x blocks | 8 x 4,800 | 8 x 4,800 |
-| Rows logged | 30,381 | 30,034 |
+| Paper | Checking version, please wait... | not reported |
+| Java | ['openjdk version "21.0.13.1" 2026-11-17 LTS'] | not reported |
+| CPU | AMD EPYC 9V74 80-Core Processor | not reported |
+| CPU count | 4 | not reported |
+| Total memory (MB) | 15,983 | not reported |
+| Journal mode | wal | not reported |
+| Regions x blocks | 8 x 4,800 | not reported x not reported |
+| Rows logged | 30,062 | not reported |
+
+> **Warning:** the two phases report different environments. The comparison is not equivalent and the deltas below must not be read as plugin changes.
 
 ## Logging throughput and main-thread impact
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Logged throughput (events/s) | 1,954.200 | 1,939.500 | -0.8% (within noise) |
-| Write phase (s) | 15.546 s | 15.486 s | -0.4% (within noise) |
-| MSPT during writes, avg | 0.163 ms | 0.175 ms | +7.4% (within noise) |
-| MSPT during writes, max | 15.800 ms | 16.100 ms | +1.9% (within noise) |
-| MSPT idle, avg | 0.500 ms | 0.400 ms | -20.0% better |
-| MSPT idle, max | 15.800 ms | 16.100 ms | +1.9% (within noise) |
+| Logged throughput (events/s) | 1,975.100 | not reported | n/a |
+| Write phase (s) | 15.221 s | not reported | n/a |
+| MSPT during writes, avg | 0.275 ms | not reported | n/a |
+| MSPT during writes, max | 16.900 ms | not reported | n/a |
+| MSPT idle, avg | 0.700 ms | not reported | n/a |
+| MSPT idle, max | 11.300 ms | not reported | n/a |
 | TPS after the load | not reported | not reported | n/a |
-| CPU seconds total | 11.360 s | 11.240 s | -1.1% (within noise) |
+| CPU seconds total | 8.780 s | not reported | n/a |
 
 ## Memory
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Allocation per event | 12,715.600 B | 13,104.900 B | +3.1% (within noise) |
-| Capture-thread bytes per event | 12,088.100 B | 12,490.500 B | +3.3% (within noise) |
-| Writer-thread bytes per event | 627.600 B | 614.500 B | -2.1% (within noise) |
-| RSS before (MB) | 1,685.200 MB | 1,578.700 MB | -6.3% (within noise) |
-| RSS after (MB) | 1,705.300 MB | 1,614.800 MB | -5.3% (within noise) |
-| Database bytes per row (marginal) | 246.500 B | 250.190 B | +1.5% (within noise) |
+| Allocation per event | 13,108.900 B | not reported | n/a |
+| Capture-thread bytes per event | 12,501.200 B | not reported | n/a |
+| Writer-thread bytes per event | 607.700 B | not reported | n/a |
+| RSS before (MB) | 1,613.600 MB | not reported | n/a |
+| RSS after (MB) | 1,659.700 MB | not reported | n/a |
+| Database bytes per row (marginal) | 254.060 B | not reported | n/a |
 
 ## Database write latency
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Batch persist p50 | 1.016 ms | 0.000 ms | -100.0% better |
-| Batch persist p95 | 32.506 ms | 44.040 ms | +35.5% WORSE |
-| Batch persist p99 | 60.817 ms | 79.692 ms | +31.0% WORSE |
-| Batch persist max | 88.000 ms | 88.000 ms | +0.0% (within noise) |
-| Batch total p50 | 0.311 ms | 0.311 ms | +0.0% (within noise) |
-| Batch total p95 | 8.389 ms | 8.651 ms | +3.1% (within noise) |
-| Batch total p99 | 16.253 ms | 16.253 ms | +0.0% (within noise) |
-| Batch total max | 20.445 ms | 48.187 ms | +135.7% WORSE |
-| Producer enqueue per event | 1.679 us | 1.462 us | -12.9% better |
+| Batch persist p50 | 1.016 ms | not reported | n/a |
+| Batch persist p95 | 32.506 ms | not reported | n/a |
+| Batch persist p99 | 75.497 ms | not reported | n/a |
+| Batch persist max | 97.000 ms | not reported | n/a |
+| Batch total p50 | 0.287 ms | not reported | n/a |
+| Batch total p95 | 6.816 ms | not reported | n/a |
+| Batch total p99 | 19.399 ms | not reported | n/a |
+| Batch total max | 30.938 ms | not reported | n/a |
+| Producer enqueue per event | 0.978 us | not reported | n/a |
 
 ## Lookup latency
 
 | Query | 1.2.0 | current | Change |
 |---|---|---|---|
-| Range scan | 1.936 ms | 1.889 ms | -2.4% (within noise) |
-| Time-filtered | 1.803 ms | 1.752 ms | -2.8% (within noise) |
-| Point lookup | 0.008 ms | 0.008 ms | +0.0% (within noise) |
+| Range scan | 1.651 ms | not reported | n/a |
+| Time-filtered | 1.575 ms | not reported | n/a |
+| Point lookup | 0.010 ms | not reported | n/a |
 
 ## Rollback and restore latency
 
@@ -165,20 +173,20 @@ Timed to the moment the **server confirms the whole region reached the requested
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Rollback, median of 3 | 1,528.400 ms | 1,527.400 ms | -0.1% (within noise) |
-| Restore, median | 1,525.900 ms | 1,527.900 ms | +0.1% (within noise) |
-| Rollback ms/block | 0.995 ms | 0.994 ms | -0.1% (within noise) |
-Blocks per recovery: 1,536
+| Rollback, median of ? | not reported | not reported | n/a |
+| Restore, median | not reported | not reported | n/a |
+| Rollback ms/block | not reported | not reported | n/a |
+Blocks per recovery: not reported
 
 ## Queue behaviour under sustained load
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Peak queue depth | 3,939 | 3,664 | -7.0% (within noise) |
-| Dropped | 0 | 0 | n/a |
-| Spilled | 0 | 0 | n/a |
-| Failed batches | 0 | 0 | n/a |
-| Replay failures | not reported | 0 | n/a |
+| Peak queue depth | 4,031 | not reported | n/a |
+| Dropped | 0 | not reported | n/a |
+| Spilled | 0 | not reported | n/a |
+| Failed batches | 0 | not reported | n/a |
+| Replay failures | not reported | not reported | n/a |
 
 ## What this comparison does and does not establish
 
@@ -192,10 +200,10 @@ Blocks per recovery: 1,536
 + cp benchmarks/raw/chronicle-old.json ci-reports/
 + for f in chronicle-old chronicle-new recovery-old recovery-new
 + '[' -f benchmarks/raw/chronicle-new.json ']'
-+ cp benchmarks/raw/chronicle-new.json ci-reports/
++ true
 + for f in chronicle-old chronicle-new recovery-old recovery-new
 + '[' -f benchmarks/raw/recovery-old.json ']'
-+ cp benchmarks/raw/recovery-old.json ci-reports/
++ true
 + for f in chronicle-old chronicle-new recovery-old recovery-new
 + '[' -f benchmarks/raw/recovery-new.json ']'
-+ cp benchmarks/raw/recovery-new.json ci-reports/
++ true
