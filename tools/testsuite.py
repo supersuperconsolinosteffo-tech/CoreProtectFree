@@ -1973,19 +1973,33 @@ def t57():
         false while the authoritative world state is unchanged;
       * an in-range dig is acknowledged and the server really holds air afterwards.
     """
-    # Negative control: a real block far outside reach. The bot is NOT teleported to it.
-    fx, fz = ARENA_X + 400, ARENA_Z + 400
-    rcon(f"forceload add {fx - 4} {fz - 4} {fx + 4} {fz + 4}")
+    # Negative control. The block must be IN VIEW and IN REACH, so the client runs its
+    # whole dig sequence and mineflayer predicts air locally -- exactly the situation
+    # that used to be reported as success. Adventure mode makes the SERVER reject the
+    # break, so no block_change packet is ever sent. An out-of-reach block would not
+    # exercise this path: the client would have no chunk and would fail earlier, for a
+    # different reason.
+    fx, fz = ARENA_X + 16, ARENA_Z + 16
     setblock(fx, FLOOR_Y, fz, "minecraft:stone")
-    check(wait_server_block(fx, FLOOR_Y, fz, "minecraft:stone"),
-          "the out-of-reach control block must exist on the server")
-    approach(ARENA_X, FLOOR_Y + 1, ARENA_Z)
-    far = bot("dig", x=fx, y=FLOOR_Y, z=fz, timeout=90)
-    print(f"       [ack] out-of-reach dig: ok={far.get('ok')} ack={far.get('ack')} "
-          f"signal={far.get('signal')} observed={far.get('observed')}")
-    check(not far.get("ok"),
-          f"a dig the server never applied must not be reported as success: {far}")
-    check(server_state_is(fx, FLOOR_Y, fz, "minecraft:stone"),
+    setblock(fx, FLOOR_Y + 1, fz, "minecraft:stone")
+    check(wait_server_block(fx, FLOOR_Y + 1, fz, "minecraft:stone"),
+          "the rejected-dig control block must exist on the server")
+    approach(fx, FLOOR_Y + 1, fz)
+    check(wait_bot_block(fx, FLOOR_Y + 1, fz, timeout=30, expect="stone"),
+          "the client must hold the control block before the rejected dig")
+    rcon("gamemode adventure TestBot")
+    try:
+        rejected = bot("dig", x=fx, y=FLOOR_Y + 1, z=fz, timeout=90)
+    finally:
+        rcon("gamemode survival TestBot")
+    print(f"       [ack] server-rejected dig: ok={rejected.get('ok')} "
+          f"ack={rejected.get('ack')} signal={rejected.get('signal')} "
+          f"observed={rejected.get('observed')}")
+    check(not rejected.get("ok"),
+          f"a dig the server rejected must not be reported as success: {rejected}")
+    check(not rejected.get("ack"),
+          f"no server acknowledgement may be invented from a client prediction: {rejected}")
+    check(server_state_is(fx, FLOOR_Y + 1, fz, "minecraft:stone"),
           "the rejected dig must have left the authoritative world state unchanged")
 
     # Positive control: an in-range dig must be acknowledged and really remove the block.
@@ -2001,8 +2015,9 @@ def t57():
           f"signal={near.get('signal')} observed={near.get('observed')}")
     check(near.get("ok") and near.get("ack"),
           f"an applied dig must carry the server's block-change acknowledgement: {near}")
-    eq(near.get("signal"), "block-change",
-       "success must be evidenced by a protocol acknowledgement, not by a timeout")
+    eq(near.get("signal"), "server block_change",
+       "success must be evidenced by a server protocol packet, not by a client "
+       "prediction or a timeout")
     check(wait_server_block(nx, FLOOR_Y + 1, nz, "minecraft:air"),
           "the acknowledged dig must have removed the block on the server")
 

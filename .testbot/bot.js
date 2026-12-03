@@ -27,44 +27,80 @@ const log = (...a) => console.log('[bot]', ...a)
 // NOT acknowledged rather than as success.
 const AIR = new Set(['air', 'cave_air', 'void_air'])
 
+// mineflayer's `blockUpdate` event is NOT a server acknowledgement. digging.js
+// finishDigging() runs on a CLIENT timer, sends FINISH_DIGGING and then immediately
+// calls bot._updateBlockState(position, 0), which sets the local block to air and
+// emits blockUpdate. Listening to that would reproduce the very defect being fixed:
+// success reported from a client-side prediction.
+//
+// So the acknowledgement is taken from the raw protocol packets the server sends,
+// `block_change` and `multi_block_change`, and the new block's name is resolved from
+// the state id the server supplied -- never from the local world cache.
 function awaitBlockAck (x, y, z, wantAir, timeoutMs) {
+  const mcData = require('minecraft-data')(bot.version)
   const Vec3 = require('vec3').Vec3
   return new Promise(resolve => {
     let settled = false
+    const cleanup = () => {
+      clearTimeout(timer)
+      bot._client.removeListener('block_change', onSingle)
+      bot._client.removeListener('multi_block_change', onMulti)
+    }
     const finish = (ack, name, why) => {
       if (settled) return
       settled = true
-      clearTimeout(timer)
-      bot.removeListener('blockUpdate', onUpdate)
+      cleanup()
       resolve({ ack, observed: name, why })
     }
-    const onUpdate = (oldBlock, newBlock) => {
-      if (!newBlock || !newBlock.position) return
-      const p = newBlock.position
-      if (p.x !== x || p.y !== y || p.z !== z) return
-      const air = AIR.has(newBlock.name)
-      if (wantAir ? air : !air) finish(true, newBlock.name, 'block-change')
+    const consider = (px, py, pz, stateId) => {
+      if (settled) return
+      if (px !== x || py !== y || pz !== z) return
+      const blk = mcData.blocksByStateId[stateId]
+      const name = blk ? blk.name : null
+      if (name === null) return
+      const air = AIR.has(name)
+      if (wantAir ? air : !air) finish(true, name, 'server block_change')
+    }
+    const onSingle = (packet) => {
+      try {
+        consider(packet.location.x, packet.location.y, packet.location.z, packet.type)
+      } catch (e) { /* a malformed packet must not decide the outcome */ }
+    }
+    const onMulti = (packet) => {
+      try {
+        const single = bot.supportFeature('usesMultiblockSingleLong')
+        const threeD = bot.supportFeature('usesMultiblock3DChunkCoords')
+        const base = threeD
+          ? new Vec3(packet.chunkCoordinates.x, packet.chunkCoordinates.y,
+                     packet.chunkCoordinates.z)
+          : new Vec3(packet.chunkX, 0, packet.chunkZ)
+        for (const record of packet.records) {
+          let bx, by, bz, stateId
+          if (single) {
+            bz = (record >> 4) & 0x0f
+            bx = (record >> 8) & 0x0f
+            by = record & 0x0f
+            stateId = record >> 12
+          } else {
+            bz = record.horizontalPos & 0x0f
+            bx = (record.horizontalPos >> 4) & 0x0f
+            by = record.y
+            stateId = record.blockId
+          }
+          const pt = base.scale(16).offset(bx, by, bz)
+          consider(pt.x, pt.y, pt.z, stateId)
+        }
+      } catch (e) { /* ignore */ }
     }
     const timer = setTimeout(() => {
       const b = bot.blockAt(new Vec3(x, y, z))
-      finish(false, b ? b.name : null, 'no server block-change acknowledgement')
+      finish(false, b ? b.name : null, 'no server block_change packet')
     }, timeoutMs)
-    bot.on('blockUpdate', onUpdate)
+    bot._client.on('block_change', onSingle)
+    bot._client.on('multi_block_change', onMulti)
   })
 }
 
-const chatLog = []
-
-// A protocol parse error must not take the whole client down: the server is still
-// running and the next packet may be fine. Log it and keep the control API alive.
-process.on('uncaughtException', e => log('UNCAUGHT', e && e.message || e))
-process.on('unhandledRejection', e => log('UNHANDLED', e && e.message || e))
-
-// The server can kick a freshly spawned client for invalid_player_movement while it
-// settles, and a crash-recovery test kills the server outright. Exiting on 'end' turned
-// either into a dead harness and a cascade of 'connection refused' failures, so the
-// client reconnects instead. The control API stays up throughout; `ready` tracks the
-// live connection so the driver can tell the difference.
 function connect () {
   ready = false
   bot = mineflayer.createBot({
