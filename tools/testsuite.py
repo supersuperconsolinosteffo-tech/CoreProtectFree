@@ -601,19 +601,27 @@ def place(item, ref, face):
                fx=face[0], fy=face[1], fz=face[2], timeout=90)
 
 
-def wait_bot_block(x, y, z, timeout=30):
-    """Wait until the CLIENT actually holds a non-air block at this position.
+def wait_bot_block(x, y, z, timeout=30, expect=None):
+    """Wait until the CLIENT holds the same block the SERVER holds at this position.
 
-    `bot.dig()` reports 'no block' when the chunk has not reached the client yet, even
-    though the server placed it. Teleporting near a position does not guarantee the
-    chunk was sent, so readiness is polled rather than assumed after a fixed delay.
+    Two distinct client failures looked identical through bot.dig(): 'no block' when the
+    chunk never arrived, and ok=True with the block still standing when the client held a
+    STALE block from an earlier test and dug that instead. Non-air is therefore not
+    readiness -- the client's name must agree with the server's.
     """
+    # `data get block` only answers for block entities, so the expected name must come
+    # from the caller that placed the block. Without it, fall back to "the client sees
+    # something solid here", which still catches the never-arrived-chunk case.
+    want = expect.split("[")[0].split(":")[-1] if expect else None
+
     def seen():
-        r = bot("block", x=x, y=y, z=z, timeout=30)
-        n = r.get("name")
-        return n is not None and n != "air" and n != "cave_air" and n != "void_air"
+        n = bot("block", x=x, y=y, z=z, timeout=30).get("name")
+        if n is None or n in ("air", "cave_air", "void_air"):
+            return False
+        return want is None or n == want
     try:
-        return wait_for(seen, timeout, f"the client to receive the block at {x},{y},{z}")
+        return wait_for(seen, timeout,
+                        f"the client to hold {want or 'a solid block'} at {x},{y},{z}")
     except Failure:
         return False
 
@@ -636,7 +644,7 @@ def wait_for_item(item, count=1, port=25580, timeout=40):
         return False
 
 
-def dig(x, y, z):
+def dig(x, y, z, expect=None):
     """Break a block as a real player, with the server as the oracle for success.
 
     The client's `ok` flag is not evidence: `bot.dig()` resolves happily against a stale
@@ -661,11 +669,11 @@ def dig(x, y, z):
                                       "(the placement did not land)", "premise": False}
     # The server holds it; make sure the CLIENT does too before swinging, otherwise the
     # first attempt fails with 'no block' on a chunk that was never sent.
-    if not wait_bot_block(x, y, z, timeout=20):
+    if not wait_bot_block(x, y, z, timeout=20, expect=expect):
         bot("tp", x=x + 0.5, y=y + 40, z=z + 200.5)
         time.sleep(0.4)
         bot("tp", x=x + 0.5, y=y, z=z + 2.5)
-        wait_bot_block(x, y, z, timeout=30)
+        wait_bot_block(x, y, z, timeout=30, expect=expect)
     result = None
     for attempt in range(4):
         if attempt:
@@ -1890,7 +1898,7 @@ def t30():
 
     before = max_seq()
     approach(dx, dy, dz)
-    r = dig(dx, dy, dz)
+    r = dig(dx, dy, dz, expect="oak_door")
     check(r.get("ok"), f"door dig failed: {r}")
     flush()
     check(wait_server_block(dx, dy, dz, "minecraft:air"), "lower half removed")
@@ -2075,7 +2083,7 @@ def t33():
         # a fixed 0.45s and called the client directly, so it bypassed both the
         # position-settle wait and the transient-error retry -- which is why T33 kept
         # failing in CI with 'Digging aborted' after every other test had converged.
-        r = dig(x, y, z)
+        r = dig(x, y, z, expect=material)
         check(r.get("ok"), f"dig failed at {x},{y},{z}: {r}")
         time.sleep(0.25)
     flush()
@@ -4412,6 +4420,12 @@ def _t56_dump(label, actor="TestBotB", item="amethyst_shard"):
     ev = rows("SELECT e.id, e.seq, e.action, e.amount, e.slot, e.reverted, e.time "
               "FROM chr_event e JOIN chr_actor a ON a.id = e.actor "
               "WHERE a.name = ? AND e.category = 2 ORDER BY e.seq", (actor,))
+    try:
+        held = botb("inventory", timeout=30).get("items", [])
+        print(f"       [t56:{label}] owner inventory: "
+              f"{[(i['name'], i['count'], i['slot']) for i in held]}")
+    except Exception as exc:
+        print(f"       [t56:{label}] owner inventory unreadable: {exc}")
     print(f"       [t56:{label}] INVENTORY records for {actor}: {len(ev)}")
     for e in ev:
         ops = rows("SELECT op, applied FROM chr_operation_record WHERE event_id = ? "
@@ -4468,8 +4482,16 @@ def t56():
     # window, and the next openContainer then never fires. Close whatever is open first.
     botb("closeWindow")
     time.sleep(0.3)
+    # The recovery restores into the slot recorded on the event. Whatever an earlier test
+    # left in that slot decides whether the restore can land, which is why this test's
+    # outcome depended on the rest of the suite. Start from a known-empty inventory so
+    # the give, the deposit and the restore all use the same deterministic slot.
+    rcon("clear TestBotB")
+    wait_for(lambda: not botb("inventory", timeout=30).get("items"), 30,
+             "the owner's inventory to be empty before the refusal fixture")
     botb("give", item="minecraft:amethyst_shard", count=4)
-    time.sleep(0.6)
+    check(wait_for_item("minecraft:amethyst_shard", 4, port=25581),
+          "the owner must actually hold the four shards before depositing them")
     approach_b(cx, cy, cz)
     opened = botb("openContainer", x=cx, y=cy, z=cz, timeout=60)
     check(opened.get("ok"), f"bot B could not open the chest: {opened}")
@@ -4560,6 +4582,8 @@ def t56():
     # --- an offline owner must be refused, not guessed -------------------------------
     ensure_chest()
     approach_b(cx, cy, cz)
+    wait_for(lambda: botb("block", x=cx, y=cy, z=cz, timeout=30).get("name") == "chest",
+             40, "the second client to see the chest before reopening it")
     opened = botb("openContainer", x=cx, y=cy, z=cz, timeout=60)
     check(opened.get("ok"), f"bot B could not reopen the chest: {opened}")
     before_seq = max_seq()
