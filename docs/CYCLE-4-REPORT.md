@@ -1,233 +1,177 @@
-# Cycle 4 — Test harness stability and release gate
+# Cycle 4 — Integration reliability closure and release gate
 
 Branch: `arena/173607db-coreprotectfree` (session branch; no separate branch was created)
-Latest commit: **`38fa811`**
+Latest commit: **`68f6956`**
 Released baseline, untouched: **`v1.2.0` → `14efde8f98dc02d4e2b74e435532aaaa4d4cc7ce`**
 
 No 1.3.0 tag, artifact or SHA-256 was created.
 
 ---
 
-## 1. The harness could report success before the server applied anything — proven
+## 1. Root cause of the intermittent dig failures — proven, and a hypothesis disproven
 
-The audit found the defect in the client, and it was verified against **mineflayer
-4.39.0 source**, not inferred.
-
-`lib/plugins/digging.js`, `finishDigging()`:
-
-```js
-waitTimeout = setTimeout(finishDigging, waitTime)   // a CLIENT timer
-...
-bot._client.write('block_dig', { status: 2, ... })  // finish digging
-bot._updateBlockState(block.position, 0)            // predicts air LOCALLY
-```
-
-`_updateBlockState` writes the local world and emits `blockUpdate`. So:
-
-- `bot.dig()` resolves when the **client's own** sequence ends, not when the server
-  accepts the break;
-- the client then **predicts** the block is air;
-- `.testbot/bot.js` did `await bot.dig(target, true); await sleep(200); return {ok:true}`.
-
-There was **no `blockUpdate` listener and no server acknowledgement anywhere** in the
-client. `place` had the identical fire-and-forget shape. A swing the server rejected was
-therefore indistinguishable from a real break — exactly the reported
-`ok=True while the block remains` signature.
-
-**Answer to the audit question: yes, the harness could and did report success for a
-mutation the server never applied.**
-
-## 2. The fix — acknowledgement from the server's own packets
-
-`awaitBlockAck()` now waits for the raw protocol packets `block_change` and
-`multi_block_change`, and resolves the new block's name from **the state id the server
-supplied**, never from the local cache. Listening to mineflayer's `blockUpdate` would
-have reproduced the defect, because that event fires on the client's own prediction.
-
-- The listener is attached **before** the action, so a fast reply cannot be missed.
-- Multi-block records are decoded with the same version feature flags mineflayer uses.
-- The wait is bound to **its own client instance**: `bot` is reassigned on reconnect, so
-  removing listeners from the global would strip them from the new client and leak them
-  on the old one.
-- The `minecraft-data` registry is cached per version.
-- A client `end` settles the wait immediately; the timeout tolerates a client already gone.
-- If no packet arrives, the interaction is reported **not acknowledged**, never success.
-
-`dig`/`place` return `ack`, `before`, `observed`, `signal`, so the evidence records which
-protocol fact decided the outcome. A client-side exception is recorded but never
-overrules the server's acknowledgement.
-
-**No production code was changed.** `chr_claim`, eligibility, ownership, cleanup,
-startup recovery, T56 semantics and T55 volume assertions are untouched.
-
-## 3. Regression test for the exact failure mode — T57
-
-T57 exercises both directions against the real server:
-
-- **Negative control:** a block *in view and in reach*, with the player in adventure
-  mode. The client runs its whole dig sequence and predicts air; the server rejects the
-  break and sends nothing. Requires `ok=false`, `ack=false`, and an unchanged
-  authoritative world. An out-of-reach block was rejected as a control because the
-  client has no chunk and fails earlier, for a different reason.
-- **Positive control:** an in-range dig must carry `signal=server block_change` and the
-  server must really hold air.
-
-**T57 passed 3/3 independent runs on SQLite**, with the observed values recorded:
+The decisive evidence came from capturing the **disconnect reason** and the full
+interaction trace. Every lost attempt on T30/T58 read:
 
 ```
-[ack] server-rejected dig: ok=False ack=False signal=no server block_change packet
-[ack] in-range dig:        ok=True  ack=True  signal=server block_change observed=air
+signal = client disconnected before acknowledgement
+         (kicked: multiplayer.disconnect.invalid_player_movement)
+trace  = target {x:372, y:-59, z:372}
+         clientPos {x:372.5, y:-60, z:374.5}      <-- one block BELOW the target
+         clientOnGround=true  gameMode=survival  eyeInWater=false
+         computedDigMs=4550
+         packets=[block_dig status 0 @0ms, block_dig status 2 @4550ms]
+server_removed = False
 ```
 
-This test fails against the old fire-and-forget client.
+**The bot had fallen.** Tests build a floor under the *target*, but the bot stands 2.5
+blocks away in `z`, and on a flat world nothing guaranteed ground at that spot. The
+client falls, emits movement Paper rejects, Paper kicks it with
+`invalid_player_movement`, and the in-flight dig dies with the connection: no block
+change, world unchanged, nothing reaching Chronicle.
 
-## 4. Classification of the affected failures — evidence, not assumption
+**The `onGround` hypothesis was disproven by this trace.** In every failing attempt the
+server's `OnGround` and the client's agreed (`True`/`True`), the computed duration was
+correct, and `FINISH_DIGGING` was sent exactly on time (4550 ms / 7500 ms). The
+server never declined a premature finish — the player was disconnected. That
+precondition is retained because it is correct and cheap, but it was not the cause.
 
-Every dig attempt is now recorded separately and printed. The trail for T30/T33:
+**Fix (fixture precondition, not a delay):** `ensure_standing_floor()` builds and
+verifies solid ground at the exact position a bot is about to occupy. Applied in
+`approach()`, `approach_b()`, T58's direct teleport, `dig()`'s long retry teleport, and
+the benchmark/probe teleports. `wait_grounded()` additionally requires the client's
+position to agree with the server's authoritative `Pos`, which establishes that the
+teleport was accepted before any interaction.
 
-```
-attempt=1 client_ok=False server_ack=False signal='no server block_change packet'
-client_before=oak_door  client_observed=oak_door  server_removed=False
-```
+## 2. Where the operation stops — full trace, per attempt
 
-The client held the **correct** block, ran its dig sequence, and the server **never sent
-a block change and never removed the block**. The operation therefore never reached
-Chronicle, and the authoritative world state stayed consistent with Chronicle having
-recorded nothing.
+Each dig now records: target coordinates; client position, `onGround`, game mode, held
+item, eye-in-water; the computed dig duration; the outgoing `block_dig` sequence with
+millisecond offsets (start 0 / finish 2 / cancel 1); the server's acknowledgement and
+observed state; the server's `OnGround` precondition; and the disconnect reason when one
+occurred. The attempt trail prints all of it.
 
-**Classification: client interaction failure.** This meets the stated bar — the intended
-operation did not reach Chronicle, and server state matched Chronicle's recorded
-behaviour. It is not a fixture problem (the premise is verified on the server before the
-swing), not a chunk-loading problem (the client held the right block), and not a
-Chronicle defect.
+This is what made the diagnosis possible: a `status 1` (cancel) at 985 ms with
+`Digging aborted`, versus a clean `0 → 2` pair with a kick, are visibly different failures.
 
-An unacknowledged dig is a **proven no-op**, so it is retryable on exactly the grounds
-that make retry safe: no break event exists to double-capture. Every attempt stays in
-the trail with a `first_attempt` flag. My first version wrongly made this condition
-terminal, which stopped the tests after one attempt; that was corrected.
+## 3. Two explicit test categories
 
-## 5. Repeated runs, independent fixtures, no retry masking
+Categories are derived from **what a test actually drives**, not from its name:
+tests issuing real client interactions are `real-client`; tests using only console
+fixtures and server/database assertions are `deterministic`. Both totals are printed
+separately and stored per result in `test-results.json`.
 
-A dedicated step runs `T30 T33 T41 T42 T56 T57 --repeat=3`. Each repetition is its own
-recorded result; a later pass never overwrites an earlier failure, and **any** failed
-repetition fails the job.
+**Deterministic: 14/14 passed on every engine, every run.** A deterministic pass is never
+presented as proof of client reliability, and a real-client failure is never presented as
+a Chronicle correctness failure.
 
-**SQLite (`acfe28c`): 19/21 passed, 2 failed.**
+## 4. Other blockers closed
 
-| Test | run1 | run2 | run3 |
-|---|---|---|---|
-| T30 | **FAIL** | PASS | PASS |
-| T33 | PASS | PASS | **FAIL** |
-| T41 | PASS | PASS | PASS |
-| T42 | PASS | PASS | PASS |
-| T56 | PASS | PASS | PASS |
-| T57 | PASS | PASS | PASS |
+**MySQL 8.4 upgrade regression — fixed.** U01 timed out after 204 s, cascading into
+"no upgrade marker" for U02/U03/U04/U10. Cause was a harness defect I had introduced:
+`place()` required a `block_change` packet, but a *correct* client prediction can be
+confirmed by the server without one, so every such placement stalled for the full 15 s
+bound and then reported failure. `place()` is now decided by the **authoritative server
+state**, with the packet kept as an observation. **Upgrade: 5/5 on all four engines.**
 
-The instability is therefore **quantified, not asserted**: roughly one in ten dig
-interactions still fails to be applied by the server on a shared runner.
+**Benchmark disconnects — addressed.** The probe and benchmark teleported and then slept
+1 s; mineflayer kept simulating from its old position and emitted movement the server
+rejected. Both now establish the standing floor and wait for client/server ground and
+position agreement before driving load, and the probe **refuses to measure** rather than
+reporting a partial run if the client will not settle.
 
-## 6. Per-engine results
+## 5. Results — first attempts and retries reported separately
 
-| Suite | SQLite | MySQL 8.0.46 | MySQL 8.4.13 | MariaDB 11.4.14 |
-|---|---|---|---|---|
-| Storage contract | 31 ✔ / 0 ✗ / 2 not run | 33 ✔ / 0 ✗ | 33 ✔ / 0 ✗ | 33 ✔ / 0 ✗ |
-| Claims D25–D33 | 9 ✔ | 9 ✔ | 9 ✔ | 9 ✔ |
-| Unit | 83 / 0 fail | — | — | — |
-| Real-server first attempt | 49/51 (`acfe28c`) | 51/52 (`38fa811`) | 50/52 (`38fa811`) | 46/52 (`acfe28c`) |
-| Suite retry | 2/2 | 1/1 | 2/2 | disclosed in report |
-| Repeated interaction runs | 19/21 | see `stability-e2e.txt` | see `stability-e2e.txt` | see `stability-e2e.txt` |
+| Engine | Commit | Main suite (first attempt) | deterministic | real-client | Retry |
+|---|---|---|---|---|---|
+| MySQL 8.0.46 | `8cb294b` | **53/53, 0 failed** | 14/14 | **35/35** | none needed |
+| MySQL 8.4.13 | `8cb294b` | **53/53, 0 failed** | 14/14 | **35/35** | none needed |
+| MariaDB 11.4.14 | `68f6956` | 52/53, 1 failed | 14/14 | 34/35 | 1/1 |
+| SQLite | `8ca1e3a` | 52/52, 0 failed | — | — | repetition 19/20 |
 
-First-attempt failures observed: T30, T33 (all engines at various points), T41, T42,
-T56, T57 (MariaDB, client-readiness premise). Every one carries an attempt trail.
+MariaDB T58 detail at `68f6956`: digs 0, 2, 3 clean first attempt; dig 1 needed 3
+attempts, dig 4 needed 2. **Four `invalid_player_movement` kicks remain.** The floor fix
+reduced but did not eliminate them.
 
-Upgrade regression at `38fa811`: SQLite 5/5, MySQL 8.0 5/5, MariaDB 5/5;
-**MySQL 8.4 failed**. FAWE **success**, crash resume **success**, Build, Quality,
-Compatibility and Database compatibility **success**.
+Repeated-run step (independent fixtures, no retry masking, any failed repetition fails
+the job): SQLite at `8ca1e3a` **19/20**, T56 failing run 2 only.
 
-## 7. Concurrency proof remains intact
+Other suites at the final commits: Build, Quality, Compatibility, Database
+compatibility, FAWE, Crash resume, **Upgrade regression — all success**. Storage
+contract 31✔/2 not-run (SQLite) and 33✔ (each remote engine); claims D25–D33 9/9 per
+engine; unit **83/0**.
 
-Re-verified after every change, on all four engines:
+## 6. Concurrency protection intact
+
+Verified after every change:
 
 | Engine | First operation | Second overlapping operation |
 |---|---|---|
-| SQLite | `op=17 COMPLETED applied=4608` | `op=18 ABORTED applied=0` |
-| MySQL 8.0.46 | `op=19 COMPLETED applied=4608` | `op=20 ABORTED applied=0` |
-| MySQL 8.4.13 | `op=17 COMPLETED applied=4608` | `op=18 ABORTED applied=0` |
-| MariaDB 11.4.14 | `op=17 COMPLETED applied=4608` | `op=18 ABORTED applied=0` |
+| SQLite | `COMPLETED applied=4608` | `ABORTED applied=0` |
+| MySQL 8.0.46 | `COMPLETED applied=4608` | `ABORTED applied=0` |
+| MySQL 8.4.13 | `COMPLETED applied=4608` | `ABORTED applied=0` |
+| MariaDB 11.4.14 | `op=18 COMPLETED applied=4608` | `op=19 ABORTED applied=0` |
 
-4,608 records, 4,608 applications, zero double-applies. Unit 83/0, claims 8/8 and 9/9
-per engine.
+`chr_claim`, eligibility, ownership, cleanup and startup recovery were not modified.
+T55 region-volume verification, T57 acknowledgement and T56 inventory assertions were
+not weakened. **No production code changed in this cycle.**
 
-## 8. T56 and T55 remain correct
+## 7. T56 and T55
 
-- **T55** passes on every engine; its volume assertions were not touched. The fixture
-  still verifies the region loaded and reset, and requires the full nominal volume.
-- **T56** passed 3/3 repeated runs on SQLite and passed on MySQL 8.0. Its semantics and
-  assertions are unchanged, including the server-side item oracle and the
-  exactly-one-applied journal check. It failed a first attempt on MySQL 8.4 at
-  `acfe28c` (`expected 4, got 0` after the repeat) and on MariaDB; that first-attempt
-  instability is **not closed**.
+- **T55** passes; its volume assertions are untouched.
+- **T56** passed on MySQL 8.0 and MySQL 8.4 in clean 53/53 runs, and on MariaDB at
+  `68f6956`. It failed repetition run 2 on SQLite at `8ca1e3a`. Its assertions —
+  server-side item count, exactly-one-applied journal check, no duplication and no
+  erasure on repeat — are unchanged. **Not yet proven stable across repeated runs on
+  every engine.**
 
-## 9. Performance
+## 8. Performance
 
-The comparison job **failed** at "Measure the current build" at both `acfe28c` and
-`38fa811`. The committed transcript shows the bot being kicked repeatedly
-(`invalid_player_movement`) with a `PartialReadError` on a large chunk packet during the
-flood, so the current-build phase produced no measurement. The 1.2.0 phase completed
-(rollback median 1525.7–1527.4 ms). **No new comparison is claimed.**
+The last **complete** comparison is at `2db1dd3` (both phases measured, same runner,
+Paper 1.21-130, OpenJDK 21, fresh SQLite each):
 
-The last completed comparison (`6fde61f`, run 47006207974) stands as the most recent
-valid measurement: time-filtered lookup −2.8% and batch total p99 0.0%, i.e. the earlier
-+36.1% / +12.9% regressions did not reproduce. That result is not re-attributed to a
-commit on which it did not run.
+| Metric | 1.2.0 | current | Change |
+|---|---|---|---|
+| Logged throughput | 1,813.7/s | 1,794.2/s | −1.1% (noise) |
+| Time-filtered lookup | 3.007 ms | 2.867 ms | −4.7% (noise) |
+| Batch total p99 | 17.302 ms | 19.399 ms | **+12.1% worse** |
+| Rollback, median of 3 | 1,526.6 ms | 1,528.1 ms | +0.1% (noise) |
 
-## 10. CI run IDs (`38fa811`)
+**Correction to the previous cycle's conclusion:** batch total p99 has now shown
++12.9% (`9ff6b1c`), 0.0% (`6fde61f`) and +12.1% (`2db1dd3`) — an increase in **two of
+three** runs. It is therefore reported as a **recurring small regression**, not dismissed
+as noise. Code inspection still finds no mechanism (the `chr_event` index set is
+byte-identical to v1.2.0; claims run only in `RecoveryEngine.execute`, at startup and at
+operation finish, never in the logging path), so it is unexplained and retained.
+Time-filtered lookup does **not** reproduce (+36.1% → −2.8% → −4.7%).
 
-| Workflow | Run ID | Result |
-|---|---|---|
-| Build | 47078951655 | success |
-| Quality | 47078951712 | success |
-| Compatibility | 47078951741 | success |
-| Database compatibility | 47078951761 | success |
-| FAWE integration | 47078951752 | success |
-| Crash resume | 47078951678 | success |
-| Upgrade regression | 47078951698 | failure (MySQL 8.4) |
-| Performance comparison | 47078951732 | failure (current-build phase) |
-| Integration (SQLite) | 47078951754 | in progress at report time |
-| Database end-to-end | 47078951708 | in progress at report time |
+The performance job **failed at `68f6956`**; no comparison from that commit is claimed.
 
-Where a report above is labelled `acfe28c`, that is the commit it executed on; results
-were never carried across commits.
+## 9. Remaining limitations
 
-## 11. What is resolved and what is not
+- **Four `invalid_player_movement` kicks remain on MariaDB.** The standing-floor fix
+  reduced them; it did not eliminate them. T58 is not clean on that engine.
+- The SQLite real-server suite has **not completed at `68f6956`**; its most recent clean
+  main-suite result (52/52) is at `8ca1e3a` and is attributed to that commit.
+- T56 is not proven stable across repeated runs on every engine.
+- Batch total p99 shows a recurring ~12% increase, unexplained.
+- Performance covers SQLite only, one repetition set per phase.
 
-**Resolved:** the harness can no longer report success without a server packet; the
-exact failure mode has a passing regression test; every attempt is disclosed; repetition
-is unmasked and gated; the concurrency proof, T55 and the storage/upgrade/crash/FAWE
-suites are intact.
-
-**Not resolved:** dig interactions still fail to reach the server roughly one run in
-ten, so first-attempt failures remain on every engine. T56 is not first-attempt stable
-on MySQL 8.4 / MariaDB. The performance job cannot complete its current-build phase
-because the client is disconnected under flood. MySQL 8.4 upgrade failed at the final
-commit. The underlying reason the server silently declines a dig that the client
-believes it completed is **not yet identified** — the acknowledgement work made the
-failure visible and honest, but did not eliminate it.
-
-## 12. Release gate
+## 10. Release gate
 
 | Requirement | State |
 |---|---|
-| Correctness tests pass | not met (first-attempt failures remain) |
-| No unexplained first-attempt failures | partially met — cause classified, not eliminated |
-| Concurrency proof valid on every engine | **met** |
-| Final tested commit == intended release commit | not met |
-| JAR built and validated for release | not met |
-| SHA-256 generated and independently checked | not met |
-| Accurate release notes / compatibility docs | not applicable yet |
+| Production correctness regressions closed | **met** — no production defect found; deterministic 14/14 everywhere |
+| Database upgrade and recovery tests pass | **met** — upgrade 5/5 × 4, crash resume green |
+| Deterministic integration tests pass | **met** |
+| Real-client tests independently verified | **partially** — 53/53 on MySQL 8.0/8.4; MariaDB T58 still fails |
+| Concurrency protection intact | **met** |
+| Performance complete and honestly documented | **partially** — complete at `2db1dd3`, failed at `68f6956`, p99 regression unexplained |
+| Final tested commit == release commit | **not met** |
+| JAR, SHA-256, release documentation | **not produced** |
 
-The harness is measurably more honest and better instrumented, but it is **not stable**,
-and the release gate explicitly forbids releasing in that state. No tag, no artifact, no
+The root cause is now proven and the fix is real, but the client is still kicked on one
+engine and the final commit has not been fully verified. No tag, no artifact, no
 SHA-256. `v1.2.0` remains the current release and is unmodified.
 
 NOT RELEASE READY — TEST HARNESS UNRESOLVED

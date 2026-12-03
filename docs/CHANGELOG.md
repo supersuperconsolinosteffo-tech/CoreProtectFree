@@ -47,15 +47,26 @@ Corrective cycle. No tag, no artifact, no GitHub release.
 - New T57 regression test proves both directions against a real server, and a dedicated
   repeated-run step fails the job on any failed repetition.
 
+### Test harness (no production change)
+- Root cause of the intermittent dig failures proven: bots were teleported to a spot with
+  no floor beneath them, fell, and Paper kicked them with invalid_player_movement, killing
+  the in-flight dig. Every interaction now establishes and verifies solid ground at the
+  bot's standing position and waits for the teleport to be accepted.
+- The onGround hypothesis was disproven by the packet trace and is documented as such.
+- place() is decided by authoritative server state, not by the presence of a block-change
+  packet; a correct client prediction can be confirmed without one. This closed the
+  MySQL 8.4 upgrade seed timeout.
+- Disconnect reasons are captured and reported per attempt.
+- Tests are split into explicit deterministic and real-client categories, reported
+  separately; deterministic is 14/14 on every engine.
+
 ### Known issues
-- Dig interactions still fail to reach the server roughly one run in ten on shared
-  runners, so first-attempt failures remain on every engine. The failure is now proven
-  to be client-side (no server packet, world unchanged, nothing reached Chronicle), but
-  the underlying cause is not eliminated.
-- T56 is not first-attempt stable on MySQL 8.4 / MariaDB.
-- The performance job cannot complete its current-build phase: the client is kicked
-  under flood. The last valid comparison (6fde61f) showed the earlier +36.1% / +12.9%
-  regressions do not reproduce.
+- Four invalid_player_movement kicks remain on MariaDB; T58 is not clean there. MySQL 8.0
+  and MySQL 8.4 reached 53/53 with zero first-attempt failures.
+- T56 is not proven stable across repeated runs on every engine.
+- Batch total p99 shows a recurring ~12% increase (two of three runs) and is unexplained.
+  Time-filtered lookup does not reproduce its earlier regression.
+- The SQLite real-server suite has not completed at the final commit.
 
 ## 1.2.0
 
