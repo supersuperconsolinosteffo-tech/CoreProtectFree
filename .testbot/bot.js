@@ -252,6 +252,34 @@ async function handle(cmd) {
           return out({ id, ok: false, error: 'no block (client sees air)' })
         }
         const before = target.name
+        const trace = {
+          target: { x: cmd.x, y: cmd.y, z: cmd.z },
+          clientOnGround: bot.entity ? !!bot.entity.onGround : null,
+          clientPos: bot.entity
+            ? { x: bot.entity.position.x, y: bot.entity.position.y, z: bot.entity.position.z }
+            : null,
+          gameMode: bot.game ? bot.game.gameMode : null,
+          held: bot.heldItem ? bot.heldItem.name : null,
+          eyeInWater: ['water', 'flowing_water'].includes(
+            bot._getBlockAtEyeLevel && bot._getBlockAtEyeLevel()
+              ? bot._getBlockAtEyeLevel().name : null),
+          computedDigMs: null,
+          packets: []
+        }
+        try { trace.computedDigMs = bot.digTime(target) } catch (e) { /* recorded as null */ }
+        // Record the outgoing block_dig sequence so the evidence shows start/finish/cancel
+        // and their timing, not just the final outcome.
+        const client = bot._client
+        const origWrite = client.write.bind(client)
+        const t0 = Date.now()
+        client.write = (name, params) => {
+          if (name === 'block_dig') {
+            trace.packets.push({ dir: 'out', packet: 'block_dig',
+                                 status: params && params.status,
+                                 atMs: Date.now() - t0 })
+          }
+          return origWrite(name, params)
+        }
         const ackPromise = awaitBlockAck(cmd.x, cmd.y, cmd.z, true, 15000)
         let digError = null
         try {
@@ -262,10 +290,30 @@ async function handle(cmd) {
           digError = (e && e.message) || String(e)
         }
         const ack = await ackPromise
+        client.write = origWrite
+        trace.elapsedMs = Date.now() - t0
+        trace.serverAck = ack.ack
+        trace.serverObserved = ack.observed
         return out({
           id, ok: ack.ack, ack: ack.ack, before, observed: ack.observed,
-          signal: ack.why, digError,
+          signal: ack.why, digError, trace,
           error: ack.ack ? undefined : (digError || ack.why)
+        })
+      }
+      case 'settled': {
+        // The server divides destroy progress by 5 while a player is airborne. mineflayer
+        // computes its dig duration from the CLIENT's onGround flag, so if the two disagree
+        // after a teleport the client sends FINISH_DIGGING far too early and Paper declines
+        // the break without ever sending a block change. The driver must be able to see the
+        // client's flag and compare it with the server's authoritative one.
+        const e = bot.entity
+        return out({
+          id, ok: true,
+          onGround: e ? !!e.onGround : null,
+          pos: e ? { x: e.position.x, y: e.position.y, z: e.position.z } : null,
+          yaw: e ? e.yaw : null, pitch: e ? e.pitch : null,
+          gameMode: bot.game ? bot.game.gameMode : null,
+          held: bot.heldItem ? bot.heldItem.name : null
         })
       }
       case 'block': {

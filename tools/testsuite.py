@@ -25,6 +25,7 @@ Environment:
     CHRONICLE_DB_USER     user (default root)
     CHRONICLE_DB_PASSWORD password (default empty)
 """
+import inspect
 import json
 import os
 import re
@@ -601,6 +602,44 @@ def place(item, ref, face):
                fx=face[0], fy=face[1], fz=face[2], timeout=90)
 
 
+def server_on_ground(player="TestBot"):
+    """The SERVER's authoritative OnGround flag for a player, or None if unreadable.
+
+    Vanilla/Paper divides block-destroy progress by 5 while a player is airborne
+    (ServerPlayerGameMode.getDestroyProgress). mineflayer computes its dig duration from
+    the CLIENT's onGround flag, so when the two disagree -- typically in the window just
+    after a teleport -- the client sends FINISH_DIGGING about five times too early and
+    Paper declines the break without sending any block change. The client then keeps its
+    own predicted air. That is the intermittent "dig did nothing" failure.
+    """
+    out = rcon(f"data get entity {player} OnGround")
+    if re.search(r"\b1b\b", out):
+        return True
+    if re.search(r"\b0b\b", out):
+        return False
+    return None
+
+
+def wait_grounded(player="TestBot", port=25580, timeout=30):
+    """Wait until client AND server agree the player is standing on the ground.
+
+    This is the corrected interaction procedure, not a delay: the dig is only started
+    once the authoritative precondition for the server's own progress calculation holds.
+    """
+    ask = bot if port == 25580 else botb
+
+    def agreed():
+        if server_on_ground(player) is not True:
+            return False
+        st = ask("settled", timeout=30)
+        return st.get("onGround") is True
+    try:
+        return wait_for(agreed, timeout,
+                        f"{player} to be on the ground on both server and client")
+    except Failure:
+        return False
+
+
 def wait_bot_block(x, y, z, timeout=30, expect=None):
     """Wait until the CLIENT holds the same block the SERVER holds at this position.
 
@@ -658,6 +697,10 @@ def report_attempts(label, result):
                   f"server_ack={a['server_ack']} signal={a['signal']} "
                   f"before={a['client_before']} observed={a['client_observed']} "
                   f"server_removed={a['server_removed']} err={a['client_error']}")
+            print(f"            grounded(server)={a['server_grounded_before']} "
+                  f"onGround(client)={a['client_on_ground']} "
+                  f"computedDigMs={a['computed_dig_ms']} held={a['held']} "
+                  f"mode={a['game_mode']} packets={a['dig_packets']}")
     return result
 
 
@@ -691,6 +734,9 @@ def dig(x, y, z, expect=None):
         time.sleep(0.4)
         bot("tp", x=x + 0.5, y=y, z=z + 2.5)
         wait_bot_block(x, y, z, timeout=30, expect=expect)
+    # The server must consider the player grounded before the dig starts, or its destroy
+    # progress runs five times slower than the client assumes and the break is declined.
+    grounded = wait_grounded("TestBot", 25580, timeout=30)
     # Every attempt is recorded and reported separately. A retry that eventually works
     # must never be presented as a clean first-attempt pass: the caller and the evidence
     # file both see the whole sequence, including the server's verdict on each one.
@@ -715,6 +761,8 @@ def dig(x, y, z, expect=None):
                 time.sleep(0.25)
             time.sleep(0.5)
         approach(x, y, z)
+        if attempt:
+            grounded = wait_grounded("TestBot", 25580, timeout=30)
         result = bot("dig", x=x, y=y, z=z, timeout=90)
         # The server decides whether the break happened, not the client's ok flag.
         # bot.dig() resolves happily on a stale cached target without breaking anything,
@@ -724,6 +772,12 @@ def dig(x, y, z, expect=None):
         gone = wait_server_block(x, y, z, "minecraft:air", timeout=6.0)
         trail.append({
             "attempt": attempt + 1,
+            "server_grounded_before": grounded,
+            "client_on_ground": (result.get("trace") or {}).get("clientOnGround"),
+            "computed_dig_ms": (result.get("trace") or {}).get("computedDigMs"),
+            "dig_packets": (result.get("trace") or {}).get("packets"),
+            "held": (result.get("trace") or {}).get("held"),
+            "game_mode": (result.get("trace") or {}).get("gameMode"),
             "client_ok": bool(result.get("ok")),
             "server_ack": bool(result.get("ack")),
             "signal": result.get("signal"),
@@ -2029,6 +2083,69 @@ def t57():
           "the acknowledged dig must have removed the block on the server")
 
 
+@test("T58-dig-after-teleport-is-acknowledged")
+def t58():
+    """Regression for the exact intermittent dig failure, exercised repeatedly.
+
+    Mechanism, established from mineflayer 4.39.0 and vanilla/Paper behaviour:
+    digging.js computes its duration with `!bot.entity.onGround`, and the server divides
+    destroy progress by 5 while the player is airborne. Just after a teleport the client
+    and server can disagree about onGround, so the client sends FINISH_DIGGING about five
+    times too early, Paper declines the break and sends no block change, and the client
+    keeps its own predicted air.
+
+    The corrected procedure waits for the SERVER's authoritative OnGround flag to agree
+    with the client's before the swing. This test teleports immediately before each dig
+    -- deliberately creating that window -- and requires EVERY dig to be acknowledged on
+    its FIRST attempt. A retry here is a failure, not a pass.
+    """
+    bx, bz = ARENA_X + 96, ARENA_Z + 96
+    rcon(f"forceload add {bx - 4} {bz - 4} {bx + 8} {bz + 4}")
+    failures = []
+    for i in range(5):
+        x = bx + i
+        setblock(x, FLOOR_Y, bz, "minecraft:stone")
+        setblock(x, FLOOR_Y + 1, bz, "minecraft:stone")
+        check(wait_server_block(x, FLOOR_Y + 1, bz, "minecraft:stone"),
+              f"control block {i} must exist on the server")
+        # Teleport straight to the target, then dig with no settling delay of our own.
+        bot("tp", x=x + 0.5, y=FLOOR_Y + 1, z=bz + 2.5)
+        r = dig(x, FLOOR_Y + 1, bz, expect="stone")
+        trail = r.get("attempts") or []
+        print(f"       [t58] dig {i}: ok={r.get('ok')} "
+              f"first_attempt={r.get('first_attempt')} attempts={len(trail)}")
+        for a in trail:
+            print(f"         grounded(server)={a['server_grounded_before']} "
+                  f"onGround(client)={a['client_on_ground']} "
+                  f"computedDigMs={a['computed_dig_ms']} ack={a['server_ack']} "
+                  f"packets={a['dig_packets']}")
+        if not r.get("ok") or not r.get("first_attempt"):
+            failures.append((i, r))
+    eq(len(failures), 0,
+       f"every dig after a teleport must be acknowledged on the FIRST attempt: {failures}")
+
+
+CLIENT_CALLS = ("bot(", "botb(", "pcmd(", "pcmdb(", "place(", "dig(", "approach(",
+                "approach_b(", "give_and_wait(", "wait_for_item(", "wait_bot_block(")
+
+
+def test_category(fn):
+    """Classify a test by what it actually drives, not by its name.
+
+    A test that issues real client interactions is a real-client protocol test: its
+    outcome depends on Mineflayer and on the server accepting the interaction. A test
+    that only uses console fixtures and database/server assertions is deterministic with
+    respect to the client. The two are reported separately so a client-side failure can
+    never be read as a Chronicle correctness failure, and a deterministic pass can never
+    be claimed as proof of client reliability.
+    """
+    try:
+        src = inspect.getsource(fn)
+    except (OSError, TypeError):
+        return "real-client"
+    return "real-client" if any(c in src for c in CLIENT_CALLS) else "deterministic"
+
+
 def main():
     filters = [a for a in sys.argv[1:] if not a.startswith("-")]
     repeat = 1
@@ -2072,7 +2189,7 @@ def main():
             status, detail = "FAILED", f"{type(e).__name__}: {e}"
         elapsed = (time.time() - t0) * 1000
         RESULTS.append({"test": name, "status": status, "detail": detail,
-                        "ms": round(elapsed, 1)})
+                        "ms": round(elapsed, 1), "category": test_category(fn)})
         mark = {"PASSED": "PASS", "NOTRUN": "NOTRUN"}.get(status, "FAIL")
         print(f"[{mark}] {name} ({elapsed:.0f}ms)")
         if detail:
@@ -2083,6 +2200,20 @@ def main():
     failed = sum(1 for r in RESULTS if r["status"] == "FAILED")
     print(f"{passed}/{len(RESULTS)} passed, {failed} failed, {notrun} not run"
           f" in {time.time() - started:.1f}s (engine={ENGINE})")
+    # The two categories are reported separately and explicitly. A deterministic pass is
+    # not evidence of client reliability, and a real-client failure is not by itself a
+    # Chronicle correctness failure.
+    for cat in ("deterministic", "real-client"):
+        group = [r for r in RESULTS if r.get("category") == cat]
+        if not group:
+            continue
+        cp = sum(1 for r in group if r["status"] == "PASSED")
+        cf = sum(1 for r in group if r["status"] == "FAILED")
+        cn = sum(1 for r in group if r["status"] == "NOTRUN")
+        print(f"  [{cat}] {cp}/{len(group)} passed, {cf} failed, {cn} not run")
+        if cf:
+            print("    failed: " + " ".join(r["test"] for r in group
+                                            if r["status"] == "FAILED"))
     out = os.path.join(ROOT, "build", "test-results.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     # Merge with previous runs. T28 kills the server and T29 must run after a
