@@ -110,6 +110,7 @@ def server_item_count(player, item):
 
 
 def approach_b(x, y, z):
+    ensure_standing_floor(x + 0.5, y, z + 2.5)
     botb("tp", x=x + 0.5, y=y, z=z + 2.5)
     time.sleep(0.45)
 
@@ -541,6 +542,24 @@ def setblock(x, y, z, block):
     rcon(f"setblock {x} {y} {z} {block}")
 
 
+def ensure_standing_floor(x, y, z):
+    """Guarantee solid ground under the position a bot is about to be teleported to.
+
+    Proven root cause of the intermittent dig failures. Every lost attempt was
+    `kicked: multiplayer.disconnect.invalid_player_movement`, and the trace showed the
+    client one block BELOW the teleport target (target y=-59, clientPos.y=-60): the bot
+    had fallen. Tests place a floor under the TARGET, but the bot stands 2.5 blocks away
+    in z, and on a flat world nothing guaranteed ground there. The client falls, emits
+    movement the server rejects, Paper kicks it, and the in-flight dig is lost -- no
+    block change, world unchanged, nothing reaching Chronicle.
+
+    This is a fixture precondition, not a delay: the standing spot is built and verified
+    on the server before the teleport.
+    """
+    setblock(int(x), int(y) - 1, int(z), "minecraft:stone")
+    return wait_server_block(int(x), int(y) - 1, int(z), "minecraft:stone", timeout=15.0)
+
+
 def approach(x, y, z):
     """Teleport the bot within interaction range of a target and face it.
 
@@ -553,6 +572,7 @@ def approach(x, y, z):
     a fixed amount and hoping.
     """
     tx, ty, tz = x + 0.5, y, z + 2.5
+    ensure_standing_floor(tx, ty, tz)
     bot("tp", x=tx, y=ty, z=tz)
     time.sleep(0.45)
     deadline = time.time() + 8
@@ -785,6 +805,7 @@ def dig(x, y, z, expect=None):
             # dig animation completed, the update never arrived). Re-teleporting to the
             # same spot is a no-op and resends nothing, so step outside view distance
             # and back to force the chunk to be resent before trying again.
+            ensure_standing_floor(x + 0.5, y + 40, z + 200.5)
             bot("tp", x=x + 0.5, y=y + 40, z=z + 200.5)
             # A fixed sleep was not enough on a loaded runner: 0.8 s after the teleport
             # the client could still hold the old chunk, so the next dig ran against the
@@ -2146,6 +2167,7 @@ def t58():
         check(wait_server_block(x, FLOOR_Y + 1, bz, "minecraft:stone"),
               f"control block {i} must exist on the server")
         # Teleport straight to the target, then dig with no settling delay of our own.
+        ensure_standing_floor(x + 0.5, FLOOR_Y + 1, bz + 2.5)
         bot("tp", x=x + 0.5, y=FLOOR_Y + 1, z=bz + 2.5)
         r = dig(x, FLOOR_Y + 1, bz, expect="stone")
         trail = r.get("attempts") or []

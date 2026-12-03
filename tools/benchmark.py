@@ -233,6 +233,7 @@ def run(config, regions, out_dir, base_x=None, tag=None):
         # config would log zero changes and the comparison would be meaningless.
         rcon(f"fill {x0} {FLOOR_Y + 1} {BASE_Z} {x0 + REGION_DX - 1} "
              f"{FLOOR_Y + REGION_DY} {BASE_Z + REGION_DZ - 1} minecraft:air")
+    rcon(f"setblock {BASE_X} {FLOOR_Y} {BASE_Z} minecraft:stone")
     bot("tp", x=BASE_X + 0.5, y=FLOOR_Y + 1, z=BASE_Z + 0.5)
     wait_settled()
     time.sleep(2.0)
@@ -272,6 +273,7 @@ def run(config, regions, out_dir, base_x=None, tag=None):
     for i in range(regions):
         x0 = BASE_X + i * (REGION_DX + 10)
         x1, z1 = x0 + REGION_DX - 1, BASE_Z + REGION_DZ - 1
+        rcon(f"setblock {int(x0)} {FLOOR_Y} {BASE_Z} minecraft:stone")
         bot("tp", x=x0 + 0.5, y=FLOOR_Y + 1, z=BASE_Z + 0.5)
         wait_settled()
         time.sleep(0.25)

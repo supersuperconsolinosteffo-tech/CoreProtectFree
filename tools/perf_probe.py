@@ -138,6 +138,7 @@ def main():
         rcon(f"fill {bx} {FLOOR_Y} {bz} {bx + DX - 1} {FLOOR_Y} {bz + DZ - 1} minecraft:stone")
         rcon(f"fill {bx} {FLOOR_Y + 1} {bz} {bx + DX - 1} {FLOOR_Y + DY} {bz + DZ - 1} air")
         time.sleep(0.6)
+        rcon(f"setblock {bx} {FLOOR_Y} {int(bz + DZ + 2)} minecraft:stone")
         bot("tp", x=bx + 0.5, y=FLOOR_Y + 1, z=bz + DZ + 2.5)
         if not wait_settled():
             print(f"the client did not settle on the ground before repetition {i + 1}; "
