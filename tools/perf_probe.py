@@ -34,6 +34,25 @@ DX, DY, DZ = 16, 6, 16
 VOLUME = DX * DY * DZ
 
 
+def wait_settled(player="TestBot", timeout=40):
+    """Wait until client and server agree the player is placed and on the ground.
+
+    The flood used to teleport and then sleep 1 s. mineflayer keeps simulating physics
+    from its previous position, so it can emit movement packets the server considers
+    invalid right after a teleport; Paper answers with invalid_player_movement and kicks
+    the client, which is why the measurement phase never completed. Agreement on position
+    and ground state is the precondition for a stable client, not a delay.
+    """
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        ground = rcon(f"data get entity {player} OnGround")
+        st = bot("settled", timeout=30)
+        if "1b" in ground and st.get("onGround") is True:
+            return True
+        time.sleep(0.4)
+    return False
+
+
 def rcon(cmd, timeout=180):
     p = subprocess.run(RCON + [cmd], capture_output=True, text=True, timeout=timeout)
     return p.stdout.strip()
@@ -120,7 +139,10 @@ def main():
         rcon(f"fill {bx} {FLOOR_Y + 1} {bz} {bx + DX - 1} {FLOOR_Y + DY} {bz + DZ - 1} air")
         time.sleep(0.6)
         bot("tp", x=bx + 0.5, y=FLOOR_Y + 1, z=bz + DZ + 2.5)
-        time.sleep(1.0)
+        if not wait_settled():
+            print(f"the client did not settle on the ground before repetition {i + 1}; "
+                  f"refusing to measure an unstable client")
+            sys.exit(1)
         pcmd(f"//pos1 {bx},{FLOOR_Y + 1},{bz}", wait=2000)
         pcmd(f"//pos2 {bx + DX - 1},{FLOOR_Y + DY},{bz + DZ - 1}", wait=2000)
         reply = pcmd(f"//set minecraft:smooth_quartz", wait=30000)

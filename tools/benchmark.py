@@ -43,6 +43,22 @@ BLOCKS_PER_REGION = REGION_DX * REGION_DY * REGION_DZ
 BASE_X, BASE_Z = 1000, 1000
 
 
+def wait_settled(player="TestBot", timeout=40):
+    """Client and server must agree the player is on the ground before driving load.
+
+    A teleport followed by a fixed sleep let mineflayer emit movement the server rejects
+    (invalid_player_movement), which disconnected the client mid-measurement.
+    """
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        ground = rcon(f"data get entity {player} OnGround")
+        st = bot("settled", timeout=30)
+        if "1b" in ground and st.get("onGround") is True:
+            return True
+        time.sleep(0.4)
+    return False
+
+
 def rcon(cmd, timeout=60):
     try:
         p = subprocess.run(RCON + [cmd], capture_output=True, text=True, timeout=timeout)
@@ -218,6 +234,7 @@ def run(config, regions, out_dir, base_x=None, tag=None):
         rcon(f"fill {x0} {FLOOR_Y + 1} {BASE_Z} {x0 + REGION_DX - 1} "
              f"{FLOOR_Y + REGION_DY} {BASE_Z + REGION_DZ - 1} minecraft:air")
     bot("tp", x=BASE_X + 0.5, y=FLOOR_Y + 1, z=BASE_Z + 0.5)
+    wait_settled()
     time.sleep(2.0)
     # Baseline the row count after warm-up so the clearing above is not counted.
     flush(config)
@@ -256,6 +273,7 @@ def run(config, regions, out_dir, base_x=None, tag=None):
         x0 = BASE_X + i * (REGION_DX + 10)
         x1, z1 = x0 + REGION_DX - 1, BASE_Z + REGION_DZ - 1
         bot("tp", x=x0 + 0.5, y=FLOOR_Y + 1, z=BASE_Z + 0.5)
+        wait_settled()
         time.sleep(0.25)
         for sel in (f"//pos1 {x0},{FLOOR_Y + 1},{BASE_Z}",
                     f"//pos2 {x1},{FLOOR_Y + REGION_DY},{z1}"):
