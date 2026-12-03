@@ -1,231 +1,233 @@
-# Cycle 4 — Regression closure after the concurrency fix
+# Cycle 4 — Test harness stability and release gate
 
-Final candidate commit: **`6fde61f2801ad6c32b24008d85e16740cbc55c1b`**
 Branch: `arena/173607db-coreprotectfree` (session branch; no separate branch was created)
+Latest commit: **`38fa811`**
 Released baseline, untouched: **`v1.2.0` → `14efde8f98dc02d4e2b74e435532aaaa4d4cc7ce`**
 
-No 1.3.0 tag, artifact or release was created.
+No 1.3.0 tag, artifact or SHA-256 was created.
 
 ---
 
-## 1. The concurrency fix is preserved and re-verified
+## 1. The harness could report success before the server applied anything — proven
 
-Nothing in this stabilization cycle touched `chr_claim`, the transactional
-insert-ignore, the read-back ownership check, terminal-state release, or the startup
-purge of abandoned claims. They are byte-for-byte the implementation that was proven
-earlier, and their tests were not relaxed.
+The audit found the defect in the client, and it was verified against **mineflayer
+4.39.0 source**, not inferred.
 
-Re-run **after every change**, at the final commit `6fde61f`, on all four engines:
+`lib/plugins/digging.js`, `finishDigging()`:
 
-| Engine | First operation | Second overlapping operation |
-|---|---|---|
-| SQLite | `op=17 COMPLETED applied=4608` | `op=18 ABORTED applied=0` |
-| MySQL 8.0.46 | `op=18 COMPLETED applied=4608` | `op=19 ABORTED applied=0` |
-| MySQL 8.4.13 | `op=19 COMPLETED applied=4608` | `op=20 ABORTED applied=0` |
-| MariaDB 11.4.14 | `op=18 COMPLETED applied=4608` | `op=19 ABORTED applied=0` |
-
-4,608 records, 4,608 applications, zero double-applies, on every engine.
-`RecordClaimTest` **8/8**; verifier `D25–D33` **9/9 on each engine**; unit suite
-**83 tests, 0 failures, 0 errors, 0 skipped**.
-
-## 2. T56 — root cause
-
-The forensic dump added for this cycle produced the decisive evidence. On MySQL 8.0
-at `d3f407f`:
-
-```
-id=117926 seq=113420 action=remove amount=-4 slot=0 reverted=1
-          journal=[{'op': 21, 'applied': 1}]  claim=[]
-op=21 ROLLBACK COMPLETED applied=1 skipped=0 conflicts=0 unavailable=0
-[t56] after first recovery: server=0 client=0
+```js
+waitTimeout = setTimeout(finishDigging, waitTime)   // a CLIENT timer
+...
+bot._client.write('block_dig', { status: 2, ... })  // finish digging
+bot._updateBlockState(block.position, 0)            // predicts air LOCALLY
 ```
 
-The operation applied the correct record and reported success, yet the **server** held
-zero items. Reading the bot's inventory alone could never have shown this.
+`_updateBlockState` writes the local world and emits `blockUpdate`. So:
 
-Tracing the apply path explains it. `RecoveryTask.planRecord()` deliberately leaves
-`before`/`after` **null for every non-BLOCK category** — the images only exist once the
-change has been applied. A fresh inventory rollback therefore goes through
-`WorldApplier.applyPlayerInventory`, which restores into **the slot recorded on the
-event** via `addToSlot(inv, row.slot(), item, amount)`. That method succeeds only if the
-target slot is empty or holds a similar stack; otherwise it refuses.
+- `bot.dig()` resolves when the **client's own** sequence ends, not when the server
+  accepts the break;
+- the client then **predicts** the block is air;
+- `.testbot/bot.js` did `await bot.dig(target, true); await sleep(200); return {ok:true}`.
 
-The fixture never controlled that slot. It gave four shards to a player whose hotbar
-still held whatever earlier tests had left, so the slot the deposit recorded — and the
-slot the rollback later restored into — depended on the rest of the suite. That is why
-one commit produced 4 on three engines and 0 on the fourth.
+There was **no `blockUpdate` listener and no server acknowledgement anywhere** in the
+client. `place` had the identical fire-and-forget shape. A swing the server rejected was
+therefore indistinguishable from a real break — exactly the reported
+`ok=True while the block remains` signature.
 
-**Classification: test fixture contamination of player inventory state, not a Chronicle
-recovery defect and not an incorrect journal transition.** The journal was correct in
-every captured run: the deposit record was applied exactly once and marked reverted.
+**Answer to the audit question: yes, the harness could and did report success for a
+mutation the server never applied.**
 
-Fix: the fixture clears the owner's inventory, waits until it is empty, gives the four
-shards, and waits until they are actually held — so give, deposit and restore all use
-one known slot. The owner's real inventory is dumped at every stage.
+## 2. The fix — acknowledgement from the server's own packets
 
-Assertions added, none weakened:
-- the **server's** count (`/clear <player> <item> 0`, vanilla count-only mode) must be 4
-  after one recovery, checked *before* the client's view;
-- the applied deposit record must be flagged `reverted`;
-- the deposit record must be flagged applied by **exactly one operation** across the
-  whole journal;
-- after the repeat, the **server** must still hold exactly what one recovery produced.
+`awaitBlockAck()` now waits for the raw protocol packets `block_change` and
+`multi_block_change`, and resolves the new block's name from **the state id the server
+supplied**, never from the local cache. Listening to mineflayer's `blockUpdate` would
+have reproduced the defect, because that event fires on the client's own prediction.
 
-Where T56 passes, the dump records the intended proof: `second_op=None`, `server=4`,
-`client=4` — the repeat creates no operation at all and the items survive.
+- The listener is attached **before** the action, so a fast reply cannot be missed.
+- Multi-block records are decoded with the same version feature flags mineflayer uses.
+- The wait is bound to **its own client instance**: `bot` is reassigned on reconnect, so
+  removing listeners from the global would strip them from the new client and leak them
+  on the old one.
+- The `minecraft-data` registry is cached per version.
+- A client `end` settles the wait immediately; the timeout tolerates a client already gone.
+- If no packet arrives, the interaction is reported **not acknowledged**, never success.
 
-**T56 is still not first-attempt stable.** At the final commit it passed on SQLite,
-MySQL 8.0 and MariaDB, and failed on MySQL 8.4 (`expected 4, got 0` after the repeat),
-passing on retry. It is not closed.
+`dig`/`place` return `ack`, `before`, `observed`, `signal`, so the evidence records which
+protocol fact decided the outcome. A client-side exception is recorded but never
+overrules the server's acknowledgement.
 
-## 3. T55 — root cause and fix
+**No production code was changed.** `chr_claim`, eligibility, ownership, cleanup,
+startup recovery, T56 semantics and T55 volume assertions are untouched.
 
-Two separate fixture defects, both proven from committed output:
+## 3. Regression test for the exact failure mode — T57
 
-1. **The region was never verified as loaded and reset.** `forceload` is asynchronous
-   and `fill` silently does nothing in an unloaded chunk, so the volume could be created
-   partially — producing 1920 and 192 against a nominal 4608. `burst()` now probes every
-   corner and the centre with `execute if block` and waits for the reset state before
-   any edit, then requires `//count` to equal the full nominal volume, re-issuing the
-   idempotent edit until it does. A short volume is now a reported setup failure, never
-   a yield handed to the durability assertion.
-2. **The count parser was wrong.** WorldEdit replies `Counted: 1024` — with a colon.
-   The parser required whitespace, returned `None` for a correct count, and the new
-   full-volume gate then rejected fixtures that had created their entire volume. This
-   was my own regression and it failed T39/T40/T41/T42/T55 on every engine for one
-   cycle. The parser accepts the colon and is verified against the exact CI replies.
+T57 exercises both directions against the real server:
 
-**T55 passes on all four engines at the final commit**, as do T39, T40 and T41's
-volume fixtures. No records were dropped: dropped/spilled/replay_failed remain 0.
+- **Negative control:** a block *in view and in reach*, with the player in adventure
+  mode. The client runs its whole dig sequence and predicts air; the server rejects the
+  break and sends nothing. Requires `ok=false`, `ack=false`, and an unchanged
+  authoritative world. An out-of-reach block was rejected as a control because the
+  client has no chunk and fails earlier, for a different reason.
+- **Positive control:** an in-range dig must carry `signal=server block_change` and the
+  server must really hold air.
 
-## 4. T30 and T42
+**T57 passed 3/3 independent runs on SQLite**, with the observed values recorded:
 
-**T30.** Two distinct causes, neither a plugin defect:
-- The door was placed at the far corner of the arena with nothing guaranteeing a solid
-  block beneath it, so the lower half could break the instant it was placed. The fixture
-  now forceloads the site, places and verifies the support, and verifies **both halves**
-  on the server before breaking.
-- `bot.dig()` returned `ok=True` while the server still held the block, because the
-  client held a **stale** block from an earlier test and dug that. Non-air is not
-  readiness. `dig()` now takes the expected block and waits for the client to agree,
-  forcing a chunk resend otherwise.
+```
+[ack] server-rejected dig: ok=False ack=False signal=no server block_change packet
+[ack] in-range dig:        ok=True  ack=True  signal=server block_change observed=air
+```
 
-**Not flaky-by-assertion:** at the final commit T30 failed on MySQL 8.0 (`Digging
-aborted`) and MariaDB (`ok=True`, block still present) and passed on retry on both; it
-passed first attempt on SQLite and MySQL 8.4. The symptom set (`no block`, `Digging
-aborted`, `ok=True`) is entirely client-side. The evidence supports **harness client
-synchronization**, not database-specific behaviour and not a capture defect — the
-server-side assertions and the journal were correct whenever the dig landed. It is
-nevertheless **not stable**, and is reported as an open failure.
+This test fails against the old fire-and-forget client.
 
-**T42.** `item not in inventory: purpur_block` followed a `/give` issued 0.4 s after a
-reconnect. The test now waits for the real inventory. At the final commit T42 failed on
-SQLite with a different client symptom (`Cannot read properties of null`), passing on
-retry. Same class: client readiness after reconnect, not a sequencing or replay defect —
-the replay ordering assertions themselves passed.
+## 4. Classification of the affected failures — evidence, not assumption
 
-## 5. SQLite verification at the final commit
+Every dig attempt is now recorded separately and printed. The trail for T30/T33:
 
-The complete SQLite real-server suite **did execute** at `6fde61f` (Integration run
-47006207985). The earlier transient Maven blocker was fixed with a bounded, logged
-three-attempt retry; every attempt's transcript is committed.
+```
+attempt=1 client_ok=False server_ack=False signal='no server block_change packet'
+client_before=oak_door  client_observed=oak_door  server_removed=False
+```
 
-**48/51 first attempt, then 3/3 on retry** (T33, T41, T42). Covered and passing:
-storage contract, rollback and restore, inventory recovery, ConflictDomain, concurrent
-rollback (T54), crash resume, world lifecycle, T49–T52, T54, T56, and the fault-injection
-tests T39/T40/T41.
+The client held the **correct** block, ran its dig sequence, and the server **never sent
+a block change and never removed the block**. The operation therefore never reached
+Chronicle, and the authoritative world state stayed consistent with Chronicle having
+recorded nothing.
 
-No result in this report is attributed to a commit on which it did not run.
+**Classification: client interaction failure.** This meets the stated bar — the intended
+operation did not reach Chronicle, and server state matched Chronicle's recorded
+behaviour. It is not a fixture problem (the premise is verified on the server before the
+swing), not a chunk-loading problem (the client held the right block), and not a
+Chronicle defect.
 
-## 6. All database results at `6fde61f`
+An unacknowledged dig is a **proven no-op**, so it is retryable on exactly the grounds
+that make retry safe: no break event exists to double-capture. Every attempt stays in
+the trail with a `first_attempt` flag. My first version wrongly made this condition
+terminal, which stopped the tests after one attempt; that was corrected.
+
+## 5. Repeated runs, independent fixtures, no retry masking
+
+A dedicated step runs `T30 T33 T41 T42 T56 T57 --repeat=3`. Each repetition is its own
+recorded result; a later pass never overwrites an earlier failure, and **any** failed
+repetition fails the job.
+
+**SQLite (`acfe28c`): 19/21 passed, 2 failed.**
+
+| Test | run1 | run2 | run3 |
+|---|---|---|---|
+| T30 | **FAIL** | PASS | PASS |
+| T33 | PASS | PASS | **FAIL** |
+| T41 | PASS | PASS | PASS |
+| T42 | PASS | PASS | PASS |
+| T56 | PASS | PASS | PASS |
+| T57 | PASS | PASS | PASS |
+
+The instability is therefore **quantified, not asserted**: roughly one in ten dig
+interactions still fails to be applied by the server on a shared runner.
+
+## 6. Per-engine results
 
 | Suite | SQLite | MySQL 8.0.46 | MySQL 8.4.13 | MariaDB 11.4.14 |
 |---|---|---|---|---|
 | Storage contract | 31 ✔ / 0 ✗ / 2 not run | 33 ✔ / 0 ✗ | 33 ✔ / 0 ✗ | 33 ✔ / 0 ✗ |
 | Claims D25–D33 | 9 ✔ | 9 ✔ | 9 ✔ | 9 ✔ |
-| Upgrade regression | 5/5 | 5/5 | 5/5 | 5/5 |
-| Real-server, first attempt | 48/51 | 50/51 | 49/50 | 50/51 |
-| Real-server, retry | 3/3 | 1/1 | 2/2 | 1/1 |
-| T54 concurrency | ✔ | ✔ | ✔ | ✔ |
+| Unit | 83 / 0 fail | — | — | — |
+| Real-server first attempt | 49/51 (`acfe28c`) | 51/52 (`38fa811`) | 50/52 (`38fa811`) | 46/52 (`acfe28c`) |
+| Suite retry | 2/2 | 1/1 | 2/2 | disclosed in report |
+| Repeated interaction runs | 19/21 | see `stability-e2e.txt` | see `stability-e2e.txt` | see `stability-e2e.txt` |
 
-Also green: **FAWE 7/7**, **Crash resume 5/5** with `applied=27648 of plan=27648`,
-Build, Quality, Compatibility (1.21, 1.21.4, 1.21.8), unit 83/0.
+First-attempt failures observed: T30, T33 (all engines at various points), T41, T42,
+T56, T57 (MariaDB, client-readiness premise). Every one carries an attempt trail.
 
-Every workflow reported success — **because the retries passed**. The first-attempt
-failures above are disclosed rather than hidden behind that green status.
+Upgrade regression at `38fa811`: SQLite 5/5, MySQL 8.0 5/5, MariaDB 5/5;
+**MySQL 8.4 failed**. FAWE **success**, crash resume **success**, Build, Quality,
+Compatibility and Database compatibility **success**.
 
-## 7. Performance — the two regressions did not reproduce
+## 7. Concurrency proof remains intact
 
-Investigated before measuring again. The `chr_event` index set is **byte-identical to
-v1.2.0**, and the time-filtered benchmark is a plain `COUNT(*)` over `chr_event` with no
-join, so `chr_claim` cannot alter its plan. Claims execute only in
-`RecoveryEngine.execute`, at startup, and at operation finish — none is in the logging
-or lookup path. The write-path additions since v1.2.0 are counters and an idle
-predicate. No mechanism connected the fix to either regression.
+Re-verified after every change, on all four engines:
 
-A second independent run on the same runner class settled it:
-
-| Metric | Run at `9ff6b1c` | Run at `6fde61f` |
+| Engine | First operation | Second overlapping operation |
 |---|---|---|
-| Time-filtered lookup | 0.879 → 1.196 ms (**+36.1%**) | 1.803 → 1.752 ms (**−2.8%, noise**) |
-| Batch total p99 | 16.253 → 18.350 ms (**+12.9%**) | 16.253 → 16.253 ms (**0.0%**) |
-| Rollback, median of 3 | −0.2% (noise) | −0.1% (noise) |
-| Logged throughput | +0.4% (noise) | −0.8% (noise) |
+| SQLite | `op=17 COMPLETED applied=4608` | `op=18 ABORTED applied=0` |
+| MySQL 8.0.46 | `op=19 COMPLETED applied=4608` | `op=20 ABORTED applied=0` |
+| MySQL 8.4.13 | `op=17 COMPLETED applied=4608` | `op=18 ABORTED applied=0` |
+| MariaDB 11.4.14 | `op=17 COMPLETED applied=4608` | `op=18 ABORTED applied=0` |
 
-**Neither regression is consistent across runs; both are shared-runner variance.** No
-optimization was made, and no ownership, transaction safety or conflict detection was
-traded for performance. Note the absolute time-filtered figure differs between runs
-(1.2 ms vs 1.75 ms for both builds), which is itself evidence of runner variance rather
-than a code effect.
+4,608 records, 4,608 applications, zero double-applies. Unit 83/0, claims 8/8 and 9/9
+per engine.
 
-## 8. CI run IDs at `6fde61f`
+## 8. T56 and T55 remain correct
+
+- **T55** passes on every engine; its volume assertions were not touched. The fixture
+  still verifies the region loaded and reset, and requires the full nominal volume.
+- **T56** passed 3/3 repeated runs on SQLite and passed on MySQL 8.0. Its semantics and
+  assertions are unchanged, including the server-side item oracle and the
+  exactly-one-applied journal check. It failed a first attempt on MySQL 8.4 at
+  `acfe28c` (`expected 4, got 0` after the repeat) and on MariaDB; that first-attempt
+  instability is **not closed**.
+
+## 9. Performance
+
+The comparison job **failed** at "Measure the current build" at both `acfe28c` and
+`38fa811`. The committed transcript shows the bot being kicked repeatedly
+(`invalid_player_movement`) with a `PartialReadError` on a large chunk packet during the
+flood, so the current-build phase produced no measurement. The 1.2.0 phase completed
+(rollback median 1525.7–1527.4 ms). **No new comparison is claimed.**
+
+The last completed comparison (`6fde61f`, run 47006207974) stands as the most recent
+valid measurement: time-filtered lookup −2.8% and batch total p99 0.0%, i.e. the earlier
++36.1% / +12.9% regressions did not reproduce. That result is not re-attributed to a
+commit on which it did not run.
+
+## 10. CI run IDs (`38fa811`)
 
 | Workflow | Run ID | Result |
 |---|---|---|
-| Build | 47006207858 | success |
-| Quality | 47006207975 | success |
-| Compatibility | 47006207856 | success |
-| Database compatibility | 47006207849 | success |
-| Upgrade regression | 47006207942 | success |
-| FAWE integration | 47006207941 | success |
-| Crash resume | 47006207904 | success |
-| Performance comparison | 47006207974 | success |
-| Integration (SQLite) | 47006207985 | success after retry |
-| Database end-to-end | 47006207928 | success after retry |
+| Build | 47078951655 | success |
+| Quality | 47078951712 | success |
+| Compatibility | 47078951741 | success |
+| Database compatibility | 47078951761 | success |
+| FAWE integration | 47078951752 | success |
+| Crash resume | 47078951678 | success |
+| Upgrade regression | 47078951698 | failure (MySQL 8.4) |
+| Performance comparison | 47078951732 | failure (current-build phase) |
+| Integration (SQLite) | 47078951754 | in progress at report time |
+| Database end-to-end | 47078951708 | in progress at report time |
 
-Earlier cycles in this task: `7b4959a`, `8928807`, `d3f407f`. Each report's commit is
-recorded in its header; results were never carried across commits.
+Where a report above is labelled `acfe28c`, that is the commit it executed on; results
+were never carried across commits.
 
-## 9. Remaining limitations
+## 11. What is resolved and what is not
 
-- **T30, T33, T41, T42 and T56 are not first-attempt stable.** Each failed on at least
-  one engine at the final commit and passed on retry. The failing test differs per
-  engine and per run.
-- All remaining symptoms are client-side (`no block`, `Digging aborted`, `ok=True` with
-  the block standing, inventory-not-yet-received). The server-side and journal
-  assertions were correct whenever the action landed. This points at the mineflayer
-  harness's synchronization, but it is **not proven closed**, and a retry pass is a
-  single favorable run.
-- Performance covers SQLite only, one repetition set per phase.
-- Claims are verified across processes and across two servers sharing a database by the
-  barrier tests; a multi-host deployment was not exercised.
-- Automatic inventory/entity reconstruction remains refused by design.
+**Resolved:** the harness can no longer report success without a server packet; the
+exact failure mode has a passing regression test; every attempt is disclosed; repetition
+is unmasked and gated; the concurrency proof, T55 and the storage/upgrade/crash/FAWE
+suites are intact.
 
-## 10. Release gate
+**Not resolved:** dig interactions still fail to reach the server roughly one run in
+ten, so first-attempt failures remain on every engine. T56 is not first-attempt stable
+on MySQL 8.4 / MariaDB. The performance job cannot complete its current-build phase
+because the client is disconnected under flood. MySQL 8.4 upgrade failed at the final
+commit. The underlying reason the server silently declines a dig that the client
+believes it completed is **not yet identified** — the acknowledgement work made the
+failure visible and honest, but did not eliminate it.
+
+## 12. Release gate
 
 | Requirement | State |
 |---|---|
-| Concurrency fix preserved and re-verified | **met** — all four engines, final commit |
-| Deterministic concurrency tests | **met** — 8/8 and 9/9 × 4 |
-| Critical DB regressions | **met** — upgrade 5/5 × 4, storage green |
-| SQLite suite on the final commit | **met** — executed, 48/51 + 3/3 retry |
-| T56 stable | **not met** |
-| T30/T33/T41/T42 stable | **not met** |
-| Performance regressions assessed | **met** — not reproducible, documented |
-| All mandatory tests pass without retry | **not met** |
+| Correctness tests pass | not met (first-attempt failures remain) |
+| No unexplained first-attempt failures | partially met — cause classified, not eliminated |
+| Concurrency proof valid on every engine | **met** |
+| Final tested commit == intended release commit | not met |
+| JAR built and validated for release | not met |
+| SHA-256 generated and independently checked | not met |
+| Accurate release notes / compatibility docs | not applicable yet |
 
-The suites are green only because retries passed. The user's gate forbids declaring
-success from a single favorable run, so no tag, artifact or SHA-256 exists. `v1.2.0`
-remains the current release and is unmodified.
+The harness is measurably more honest and better instrumented, but it is **not stable**,
+and the release gate explicitly forbids releasing in that state. No tag, no artifact, no
+SHA-256. `v1.2.0` remains the current release and is unmodified.
 
-NOT RELEASE READY — TEST FAILURES
+NOT RELEASE READY — TEST HARNESS UNRESOLVED

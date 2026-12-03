@@ -36,16 +36,26 @@ Corrective cycle. No tag, no artifact, no GitHub release.
 - The integration workflow retries a transient Maven failure and commits each attempt's
   transcript, so a build blocker can no longer silently skip the whole SQLite suite.
 
-### Known issues
-- T30, T33, T41, T42 and T56 are not first-attempt stable: each failed on at least one
-  engine at the final commit and passed on retry. All symptoms are client-side
-  harness synchronization; server and journal assertions were correct when the action
-  landed. Not proven closed.
-- The two performance regressions reported earlier (time-filtered lookup +36.1%, batch
-  total p99 +12.9%) did NOT reproduce on a second run (-2.8% and 0.0%). They are
-  shared-runner variance, not effects of the claim implementation.
+### Test harness (no production change)
+- The client no longer reports success for a world mutation the server never applied.
+  bot.dig()/placeBlock() resolve on the client's own sequence and mineflayer then
+  predicts air locally, so the old `ok:true` after a 200 ms sleep proved nothing.
+  Interactions now wait for the server's raw block_change / multi_block_change packet
+  and resolve the block name from the state id the server supplied.
+- Every dig attempt is recorded separately with its server verdict; a retry can never
+  be presented as a clean first-attempt pass.
+- New T57 regression test proves both directions against a real server, and a dedicated
+  repeated-run step fails the job on any failed repetition.
 
-See `docs/CYCLE-4-REPORT.md` for the full evidence and run ids.
+### Known issues
+- Dig interactions still fail to reach the server roughly one run in ten on shared
+  runners, so first-attempt failures remain on every engine. The failure is now proven
+  to be client-side (no server packet, world unchanged, nothing reached Chronicle), but
+  the underlying cause is not eliminated.
+- T56 is not first-attempt stable on MySQL 8.4 / MariaDB.
+- The performance job cannot complete its current-build phase: the client is kicked
+  under flood. The last valid comparison (6fde61f) showed the earlier +36.1% / +12.9%
+  regressions do not reproduce.
 
 ## 1.2.0
 
