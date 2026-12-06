@@ -655,11 +655,24 @@ async function handle(cmd) {
       case 'inventory':
         return out({ id, ok: true, items: bot.inventory.items().map(i => ({ name: i.name, count: i.count, slot: i.slot })) })
       case 'drop': {
+        // Timed end to end, because the driver has to distinguish "the click took a while"
+        // from "nothing happened": on a slow engine the drop itself can take seconds, and
+        // a dropped item exists as a real world entity with a finite lifetime.
+        const dropT0 = Date.now()
         const item = bot.inventory.items().find(i => i.name === cmd.item)
-        if (!item) return out({ id, ok: false, error: 'not held' })
-        await bot.toss(item.type, null, cmd.count || 1)
+        if (!item) {
+          return out({ id, ok: false, error: 'not held (live inventory: '
+            + bot.inventory.items().map(i => i.name + 'x' + i.count).join(',') + ')',
+            ms: Date.now() - dropT0 })
+        }
+        try {
+          await bot.toss(item.type, null, cmd.count || 1)
+        } catch (e) {
+          return out({ id, ok: false, error: 'toss failed: ' + ((e && e.message) || e),
+                       ms: Date.now() - dropT0 })
+        }
         await sleep(300)
-        return out({ id, ok: true })
+        return out({ id, ok: true, ms: Date.now() - dropT0 })
       }
       case 'quit':
         quitting = true

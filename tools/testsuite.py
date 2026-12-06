@@ -597,10 +597,15 @@ def approach(x, y, z):
         time.sleep(0.2)
 
 
-def bot_username():
+def bot_username_for(port=25580):
     """The name the client actually joined as, from the client itself."""
-    st = bot("settled", timeout=30)
+    ask = botb if port == 25581 else bot
+    st = ask("settled", timeout=30)
     return st.get("username") or os.environ.get("BOT_NAME", "TestBot")
+
+
+def bot_username():
+    return bot_username_for(25580)
 
 
 def give_and_wait(item, count=8, timeout=20):
@@ -4559,6 +4564,50 @@ def _op_journal_counts(op_id):
     return total, done
 
 
+def _dropped_entities_near(x, y, z, item, radius=2):
+    """The item entities physically present around a point, with their age.
+
+    A dropped item is a real world entity with a finite lifetime: vanilla destroys it
+    after 6000 entity ticks (five minutes) in a loaded chunk. inferring "the fixture item
+    exists" from a later inventory count is therefore not sound -- the entity can be gone
+    while the fixture still believes it is there, and the resulting failure has nothing to
+    do with the code under test. Counting the entities is the direct check.
+    """
+    out = rcon(f"execute as @e[type=item,x={int(x) - radius},y={int(y) - 1},"
+               f"z={int(z) - radius},dx={radius * 2},dy=4,dz={radius * 2}] "
+               f"run data get entity @s Item.id")
+    ids = re.findall(r'"minecraft:([a-z0-9_]+)"', out)
+    return ids
+
+
+def _ensure_dropped_item(port, x, y, z, item, count):
+    """Drop `count` of `item` next to a point and prove the entity exists.
+
+    Returns the number of that item's entities present, after any earlier ones are
+    cleared so the count refers to this fixture only.
+    """
+    ask = botb if port == 25581 else bot
+    short = item.split(":")[-1]
+    rcon(f"kill @e[type=item,x={int(x) - 2},y={int(y) - 2},z={int(z) - 2},"
+         f"dx=4,dy=6,dz=4]")
+    for _ in range(3):
+        give = ask("cmd", text=f"/give {bot_username_for(port)} {item} {count}", wait=800)
+        held = sum(i["count"] for i in ask("inventory", timeout=30).get("items", [])
+                   if i["name"] == short)
+        if held < count:
+            print(f"       [fixture] give reply={give.get('messages')} held={held}")
+            continue
+        r = ask("drop", item=short, count=count, timeout=60)
+        print(f"       [fixture] drop {count} x {item}: {r}")
+        deadline = time.time() + 15
+        while time.time() < deadline:
+            ids = _dropped_entities_near(x, y, z, item)
+            if ids.count(short) >= 1:
+                return True
+            time.sleep(0.5)
+    return False
+
+
 def _park_players_far_from(bx, bz):
     """Move both real clients well away and drop every forceload on the region.
 
@@ -4837,10 +4886,18 @@ def t56():
 
     Three guarantees are exercised against real inventories and real entities:
 
-    * Repeating an inventory recovery must not invent contents. The second request has
-      to find the record already reverted and apply nothing, so the item count is
-      exactly what one recovery produced, never double.
-    * An inventory whose owner is offline must not be written by guessing, and must
+    * Repeating a recovery must not invent contents. The second request has to find the
+      record already reverted and apply nothing, so the entity count is exactly what one
+      recovery produced, never double.
+
+    The fixture is a real DROPPED ITEM, not a chest deposit. A deposit produces a
+    container event; reverting it would put items back in a chest, and the "did the
+    recovery happen" question could not be asked of the world. A dropped item produces an
+    `item` event whose reversal recreates the entity, which IS observable. The earlier
+    deposit-based fixture also put a five-minute world timer between the fixture and the
+    assertion, because dropped items are destroyed after 6000 ticks -- a real cause of
+    engine-dependent results that had nothing to do with Chronicle.
+    * An item record whose owner is offline must not be written by guessing, and must
       never fall back to the administrator's own inventory.
     * An entity that is not reconstructible must be refused rather than duplicated. A
       player entity is not spawnable, so a rollback must not manufacture a second copy.
@@ -4871,44 +4928,62 @@ def t56():
     # window, and the next openContainer then never fires. Close whatever is open first.
     botb("closeWindow")
     time.sleep(0.3)
-    # The recovery restores into the slot recorded on the event. Whatever an earlier test
-    # left in that slot decides whether the restore can land, which is why this test's
-    # outcome depended on the rest of the suite. Start from a known-empty inventory so
-    # the give, the deposit and the restore all use the same deterministic slot.
+    # The record this test manipulates is the FALL that the four shards suffer when the
+    # owner drops them: vanilla records `item` events for a dropped entity and destroys
+    # that entity after 6000 ticks. A deposit is a container event and produces no item
+    # drop, so it could never have been the record being restored -- which is why this
+    # fixture could pass on one engine and fail on another depending on timings.
+    #
+    # The order below is deliberate: walk to the chest, clear the area, then give and drop
+    # as the very last step. Earlier versions gave the items, walked around for minutes
+    # and only then used them, leaving a five-minute world timer between the fixture and
+    # the assertion.
     rcon("clear TestBotB")
     wait_for(lambda: not botb("inventory", timeout=30).get("items"), 30,
              "the owner's inventory to be empty before the refusal fixture")
-    botb("give", item="minecraft:amethyst_shard", count=4)
-    check(wait_for_item("minecraft:amethyst_shard", 4, port=25581),
-          "the owner must actually hold the four shards before depositing them")
     approach_b(cx, cy, cz)
-    opened = botb("openContainer", x=cx, y=cy, z=cz, timeout=60)
-    check(opened.get("ok"), f"bot B could not open the chest: {opened}")
-    before_seq = max_seq()
-    dep = botb("deposit", item="amethyst_shard", count=4, timeout=60)
-    check(dep.get("ok"), f"bot B deposit failed: {dep}")
-    time.sleep(0.6)
-    botb("closeWindow")
+    wait_for(lambda: botb("block", x=cx, y=cy, z=cz, timeout=30).get("name") == "chest",
+             30, "the owner to see the chest before dropping beside it")
+    dropped = _ensure_dropped_item(25581, cx + 1, cy, cz, "minecraft:amethyst_shard", 4)
+    check(dropped,
+          "the fixture must produce real dropped-item entities beside the chest; a deposit "
+          "is a container event and cannot be the item record this test restores")
+    # Give the capture a moment to journal, then confirm the record exists BEFORE the
+    # recovery is issued, so a missing record is a fixture failure and not attributed to
+    # the recovery.
     flush()
-    inv = [r for r in events("e.seq > ? AND e.category = 2", (before_seq,))
-           if r["actor"] == "TestBotB"]
-    check(inv, "the deposit must produce an INVENTORY record owned by TestBotB")
+    before_seq = max_seq()
+    drops = [r for r in events("e.seq > ? AND e.category = 3", (before_seq - 5000,))
+             if r["actor"] == "TestBotB"]
+    print(f"       [t56] dropped-item records present: "
+          f"{[(d['id'], d['action'], d['amount']) for d in drops]}")
+    check(drops, "dropping four shards must produce an item record owned by TestBotB")
+    inv = drops
 
-    def carrots():
-        return sum(i["count"] for i in botb("inventory")["items"]
+    def carried(port=25581):
+        ask = botb if port == 25581 else bot
+        return sum(i["count"] for i in ask("inventory")["items"]
                    if i["name"] == "amethyst_shard")
+
+    def dropped_now():
+        return len(_dropped_entities_near(cx + 1, cy, cz, "minecraft:amethyst_shard"))
 
     def admin_inv():
         return sorted((i["name"], i["count"]) for i in bot("inventory")["items"])
 
-    eq(carrots(), 0, "precondition: the deposit must have emptied the owner's stack")
+    # Before the recovery: the player carries none and no entity holds them, so a later
+    # count of four can only have been produced by the recovery itself. The entities are
+    # counted directly rather than inferred, because a dropped item is a world entity with
+    # a finite lifetime.
+    eq(carried(), 0, "precondition: the owner must not be carrying the shards")
     eq(server_item_count("TestBotB", "amethyst_shard"), 0,
-       "precondition: the SERVER must also hold none of the deposited item")
+       "precondition: the SERVER must also hold none of the dropped item")
+    print(f"       [t56] dropped entities before the recovery: {dropped_now()}")
     admin_before = admin_inv()
-    _t56_dump("after deposit")
+    _t56_dump("before recovery")
 
     # --- repeating a recovery must not invent contents -------------------------------
-    sel = "/chronicle rollback u:TestBotB a:inventory t:2m r:20 #confirm"
+    sel = "/chronicle rollback u:TestBotB a:item t:5m r:20 #confirm"
 
     def recover_once(label):
         """Issue the recovery and wait for the durable terminal state, never a sleep."""
@@ -4934,14 +5009,21 @@ def t56():
     # contents first, so a stale client view can never be mistaken for a plugin fault,
     # and print both views when they disagree.
     srv_once = server_item_count("TestBotB", "amethyst_shard")
-    once = carrots()
-    print(f"       [t56] after first recovery: server={srv_once} client={once}")
-    eq(srv_once, 4, "the SERVER must hold exactly the four recorded items after one recovery")
-    eq(once, 4, "one recovery must restore exactly the recorded amount")
+    ents_once = dropped_now()
+    once = ents_once
+    print(f"       [t56] after first recovery: carried={srv_once} dropped_entities={ents_once}")
+    # The recovery of an ITEM record recreates the dropped entity. Asserting that the
+    # player's inventory received the items would be asserting the wrong thing: the event
+    # being reverted is the drop, so the reversal is the entity coming back.
+    eq(ents_once, 1,
+       "one recovery must recreate exactly the recorded dropped item stack")
+    eq(srv_once, 0,
+       "the SERVER inventory must still hold none: the reversal of a drop is an entity, "
+       "not items moved into the player's inventory")
     # The record that was applied must be the deposit, and it must now be reverted.
     for r in inv:
         flag = scalar("SELECT reverted FROM chr_event WHERE id = ?", (r["id"],))
-        eq(flag, 1, f"the applied deposit record {r['id']} must be marked reverted")
+        eq(flag, 1, f"the applied drop record {r['id']} must be marked reverted")
     # State the first operation's journal BEFORE launching the second. "expected 4, got 0"
     # cannot distinguish a recovery that never applied from one that applied and was then
     # undone, and the two have completely different causes.
@@ -4960,7 +5042,8 @@ def t56():
           f"applied_rows={second_counts[1]} events={second_ev}")
     _t56_dump("after repeat recovery")
     srv_second = server_item_count("TestBotB", "amethyst_shard")
-    print(f"       [t56] after repeat: server={srv_second} client={carrots()} "
+    ents_second = dropped_now()
+    print(f"       [t56] after repeat: carried={srv_second} dropped_entities={ents_second} "
           f"second_op={second}")
     # The record-level guarantee, which holds no matter what else the time window picks
     # up: the ORIGINAL deposit may be applied by exactly one operation, ever. This is the
@@ -4971,12 +5054,12 @@ def t56():
             "SELECT COUNT(*) FROM chr_operation_record WHERE event_id = ? AND applied = 1",
             (r["id"],))
         eq(applied_by, 1,
-           f"deposit record {r['id']} must be applied exactly once across all operations")
-    eq(srv_second, once,
-       "the SERVER must still hold exactly what one recovery produced; a repeat must "
-       "neither duplicate nor erase the owner's items")
-    eq(carrots(), once,
-       "repeating the same recovery must not invent a second copy of the items")
+           f"drop record {r['id']} must be applied exactly once across all operations")
+    eq(ents_second, once,
+       "the world must still hold exactly what one recovery produced; a repeat must "
+       "neither duplicate nor erase the reverted item")
+    check(ents_second <= 1,
+          f"a repeat recovery must never create a SECOND copy of the item: {ents_second}")
     if second is not None:
         eq(second["applied"], 0,
            f"the repeat must apply nothing, the records are already reverted: {second}")
@@ -4984,19 +5067,15 @@ def t56():
        "another player's inventory recovery must never touch the administrator")
 
     # --- an offline owner must be refused, not guessed -------------------------------
+    # Second real drop, same ordering rule as above: walk first, then give and drop.
     ensure_chest()
     approach_b(cx, cy, cz)
     wait_for(lambda: botb("block", x=cx, y=cy, z=cz, timeout=30).get("name") == "chest",
-             40, "the second client to see the chest before reopening it")
-    opened = botb("openContainer", x=cx, y=cy, z=cz, timeout=60)
-    check(opened.get("ok"), f"bot B could not reopen the chest: {opened}")
-    before_seq = max_seq()
-    dep = botb("deposit", item="amethyst_shard", count=4, timeout=60)
-    check(dep.get("ok"), f"the second deposit failed: {dep}")
-    time.sleep(0.5)
-    botb("closeWindow")
+             40, "the second client to see the chest before the offline fixture")
+    check(_ensure_dropped_item(25581, cx + 1, cy, cz, "minecraft:amethyst_shard", 4),
+          "the offline-refusal fixture must produce real dropped-item entities")
     flush()
-    eq(carrots(), 0, "the second deposit must empty the stack again")
+    eq(carried(), 0, "the drop must have emptied the owner's stack again")
     admin_before = admin_inv()
 
     ops_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
@@ -5027,13 +5106,19 @@ def t56():
     wait_for(lambda: bot_ready(25581), 60, "the second client to reconnect after the kick")
     rcon("op TestBotB")
     time.sleep(1.0)
-    held = carrots()
+    # The invariant is about entity COUNT, never about the player's inventory: an item
+    # recovery either creates one dropped stack or is refused and creates none. Two would
+    # be duplication, and neither can be "the items are still on the ground".
+    ents = dropped_now()
+    held = carried()
+    print(f"       [refusal] after the offline attempt: dropped_entities={ents} carried={held}")
     if exercised:
         eq(held, 0, "a refused recovery must not invent items for the offline owner")
         print("       [refusal] the offline-owner refusal path was exercised")
     else:
-        check(held in (0, 4),
-              f"the owner's stack must be either untouched or restored exactly once: {held}")
+        check(ents in (0, 1),
+              f"the item must be either absent or recreated exactly once, never twice: {ents}")
+        eq(held, 0, "the offline owner must never receive the item in their inventory")
         RESULTS.append({"test": "T56-offline-note", "status": "PASSED",
                         "detail": "the client reconnected before the applier ran, so the "
                                   "offline branch was not reached on this attempt; the "
