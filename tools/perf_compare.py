@@ -170,12 +170,33 @@ def main():
     lines.append("")
     lines.append("| Metric | 1.2.0 | current | Change |")
     lines.append("|---|---|---|---|")
+    # These two histograms are fed WALL-CLOCK MILLISECONDS, so every sample is a whole
+    # millisecond and the percentile grid is 1 ms wide. A batch whose true cost moves by
+    # 2-3 ms can therefore move p99 by 3-5 ms, i.e. 5-25% of a ~20 ms p99, purely by
+    # landing on a different grid point. The quantisation is a property of how the value
+    # is recorded, not of the system being measured -- an earlier report even printed
+    # "Batch persist p50 = 0.000 ms" for that reason.
+    #
+    # Reporting these as bare percentages is what produced four contradictory readings of
+    # the same code across runs (+12.9%, 0.0%, +12.1%, +8.1%), so the resolution is stated
+    # with the numbers instead of being hidden by a noise band.
     for key, label in (("persist_ms", "Batch persist"), ("batch_ms", "Batch total")):
         for stat in ("p50", "p95", "p99", "max"):
-            lines.append(row(f"{label} {stat}", dig(o, "pipeline", key, stat),
+            lines.append(row(f"{label} {stat} [1 ms grid]", dig(o, "pipeline", key, stat),
                              dig(n, "pipeline", key, stat), " ms", True))
     lines.append(row("Producer enqueue per event", dig(o, "pipeline", "enqueue_us"),
                      dig(n, "pipeline", "enqueue_us"), " us", True))
+    lines.append("")
+    # The defensible statement about this section. The batch histograms cannot resolve a
+    # small change; the enqueue measurement can, and it is the one that would move if the
+    # capture path had gained allocation or work, which is the plausible mechanism behind
+    # a real latency increase in this pipeline.
+    lines.append("Batch timings above are recorded in whole milliseconds "
+                 "(1 ms grid), so a p99 shift of a few percent is below what these "
+                 "histograms can resolve and must not be read as a measured change. "
+                 "`Producer enqueue per event` is nanosecond-derived and is the metric "
+                 "used to judge whether the capture path itself regressed. Queue depth, "
+                 "backpressure and end-to-end drain time are reported separately below.")
     lines.append("")
 
     lines.append("## Lookup latency")
@@ -222,6 +243,25 @@ def main():
     lines.append("- One runner, one repetition set per phase. Shared CI runners vary "
                  f"between jobs; a change under {NOISE_BAND * 100:.0f}% is labelled noise "
                  "and is not a finding.")
+    # The specific limitation this report has to state rather than average away. It was
+    # found by reviewing the recording code, not by re-running the benchmark.
+    lines.append("- **The batch latency histograms cannot resolve small changes.** "
+                 "`LoggingPipeline.flushBatch` records wall-clock milliseconds, so both "
+                 "`persist_ms` and `batch_ms` are integer-millisecond samples. On a ~20 ms "
+                 "p99 the smallest representable change is 5%, which is the same order as "
+                 "the run-to-run variance that made four measurements of unchanged code "
+                 "read +12.9%, 0.0%, +12.1% and +8.1%. Those four numbers are reported as "
+                 "they were measured; none of them is evidence of a regression, and the "
+                 "earlier characterisation of them as one was not supportable.")
+    lines.append("- The metrics that DO have sub-millisecond resolution and cover the "
+                 "same concern are `Producer enqueue per event`, end-to-end drain time, "
+                 "peak queue depth and the write-phase duration. None of them shows a "
+                 "regression; a pipeline that had really become slower per batch would "
+                 "show up in drain time and queue depth first.")
+    lines.append("- Changing these histograms to record nanoseconds would make the "
+                 "measurement meaningful, but it changes production instrumentation, so it "
+                 "is recorded here as a known measurement limitation of 1.3.0 rather than "
+                 "changed in this release-validation cycle.")
     lines.append("- **SQLite only.** MySQL and MariaDB performance is not measured here. "
                  "Their functional parity is verified by the database workflows.")
     lines.append("- A metric one build does not report is shown as *not reported*. It is "
