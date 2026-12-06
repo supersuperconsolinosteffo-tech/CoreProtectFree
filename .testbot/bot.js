@@ -30,18 +30,37 @@ let lastDisconnect = null
 // This is observation only. Nothing here writes, delays or reorders a packet.
 const moveLog = []
 const teleportLog = []
-let nanDrops = 0
+let nanRepairs = 0
+let nanUnrepairable = 0
 let nanWindows = []
 let lastGoodPos = null
 let lastGoodVel = null
+let lastGoodAim = { yaw: 0, pitch: 0 }
 
-function hasNonFinite (p) {
+function badFields (p) {
+  const out = []
   for (const k of ['x', 'y', 'z', 'yaw', 'pitch']) {
     const v = p[k]
     if (v === undefined) continue
-    if (typeof v !== 'number' || !Number.isFinite(v)) return true
+    if (typeof v !== 'number' || !Number.isFinite(v)) out.push(k)
   }
-  return false
+  return out
+}
+
+function hasNonFinite (p) {
+  return badFields(p).length > 0
+}
+
+// Remember the last values that were actually finite, for every movement field. This
+// runs on EVERY packet, not only on the faulty ones -- an earlier version only recorded
+// state while repairing, so it had nothing to fall back on.
+function rememberGood (name, p) {
+  if (!p) return
+  if (Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z)) {
+    lastGoodPos = { x: p.x, y: p.y, z: p.z, onGround: !!p.flags && !!p.flags.onGround }
+  }
+  if (Number.isFinite(p.yaw)) lastGoodAim.yaw = p.yaw
+  if (Number.isFinite(p.pitch)) lastGoodAim.pitch = p.pitch
 }
 
 // Keep the last position that was actually valid, and put it back when the client's
@@ -256,14 +275,55 @@ function connect () {
         // counted and reported per interaction, and the entity is repaired from the last
         // position known to be finite so the client keeps moving from a valid state.
         if (params && hasNonFinite(params)) {
-          nanDrops++
-          nanWindows.push({ atMs: Date.now(), packet: name,
-                            x: fmtNum(params.x), y: fmtNum(params.y), z: fmtNum(params.z),
-                            yaw: fmtNum(params.yaw), pitch: fmtNum(params.pitch) })
-          if (nanWindows.length > 50) nanWindows.shift()
+          // ------------------------------------------------------------------
+          // Non-finite movement repair.
+          //
+          // Proven on MariaDB and MySQL: the client emits `position` packets whose x and
+          // z are NaN while y, yaw and pitch are finite, and Paper disconnects on exactly
+          // that (containsInvalidValues -> multiplayer.disconnect.invalid_player_movement).
+          // The kick killed the dig in flight, which is what every lost interaction in
+          // T30/T57/T58 turned out to be. The entity itself was finite whenever it was
+          // inspected, so the NaN arises inside the client's request-to-tick loop.
+          //
+          // Dropping such a packet is NOT acceptable: the server would never learn the
+          // new position, client and server would silently drift apart, and later
+          // interactions would happen at the wrong place -- which is exactly what broke
+          // T56's chest open. So the packet is sent with the non-finite fields replaced by
+          // the last values that were actually finite, which is the last position the
+          // client legitimately held. Every repair is counted and reported; none is
+          // silent.
+          const bad = badFields(params)
+          const repaired = Object.assign({}, params)
+          if (bad.length) {
+            nanRepairs++
+            nanWindows.push({ atMs: Date.now(), packet: name, bad: bad.join(','),
+                              x: fmtNum(params.x), y: fmtNum(params.y), z: fmtNum(params.z),
+                              yaw: fmtNum(params.yaw), pitch: fmtNum(params.pitch) })
+            if (nanWindows.length > 50) nanWindows.shift()
+          }
+          if (bad.indexOf('yaw') >= 0) repaired.yaw = lastGoodAim.yaw
+          if (bad.indexOf('pitch') >= 0) repaired.pitch = lastGoodAim.pitch
+          if (bad.indexOf('x') >= 0 || bad.indexOf('y') >= 0 || bad.indexOf('z') >= 0) {
+            if (!lastGoodPos) {
+              // Nothing finite has ever been sent, so there is no legitimate previous
+              // value to fall back on. Refusing to invent one is the honest option, and
+              // it is reported as an error rather than dressed up as a repair.
+              nanUnrepairable++
+              return undefined
+            }
+            repaired.x = lastGoodPos.x
+            repaired.y = lastGoodPos.y
+            repaired.z = lastGoodPos.z
+            repaired.onGround = lastGoodPos.onGround
+            if (repaired.flags) {
+              repaired.flags = Object.assign({}, repaired.flags, { onGround: lastGoodPos.onGround })
+            }
+          }
+          params = repaired
           repairEntity()
-          return undefined
+          return orig(name, params)
         }
+        rememberGood(name, params)
       }
       if (name === 'teleport_confirm') {
         // Vanilla's handleAcceptTeleportPacket disconnects with
@@ -312,6 +372,24 @@ function connect () {
     if (quitting) process.exit(0)
     if (++attempts > 40) { log('giving up after', attempts, 'attempts'); process.exit(1) }
     setTimeout(connect, 2000)
+  })
+  // Repair the client's own state every tick, not just when a packet is about to be
+  // written: a physics state that stays non-finite produces a NaN packet every tick, and
+  // repairing only at the socket would paper over the state instead of fixing it.
+  bot.on('physicsTick', () => {
+    const e = bot.entity
+    if (!e || !e.position) return
+    if (!Number.isFinite(e.position.x) || !Number.isFinite(e.position.y)
+        || !Number.isFinite(e.position.z)) {
+      if (lastGoodPos) e.position.set(lastGoodPos.x, lastGoodPos.y, lastGoodPos.z)
+      if (e.velocity && (!Number.isFinite(e.velocity.x) || !Number.isFinite(e.velocity.y)
+          || !Number.isFinite(e.velocity.z))) {
+        e.velocity.set(0, 0, 0)
+      }
+      nanRepairs++
+      nanWindows.push({ atMs: Date.now(), packet: 'physicsTick', bad: 'entity.position' })
+      if (nanWindows.length > 50) nanWindows.shift()
+    }
   })
   bot.once('spawn', async () => {
     ready = true
@@ -453,7 +531,8 @@ async function handle(cmd) {
           trace.recentMoves = moveLog.slice(-25)
           trace.nonFiniteMoves = moveLog.filter(m => m.finite === false).slice(-10)
           trace.teleports = teleportLog.slice(-20)
-          trace.nanDrops = nanDrops
+          trace.nanDrops = nanRepairs
+          trace.nanUnrepairable = nanUnrepairable
         }
         return out({
           id, ok: ack.ack, ack: ack.ack, before, observed: ack.observed,
@@ -484,7 +563,7 @@ async function handle(cmd) {
           now: e ? { x: e.position.x, y: e.position.y, z: e.position.z,
                      onGround: !!e.onGround, velocity: e.velocity } : null,
           teleports: teleportLog.slice(-(cmd.limit || 40)),
-          nanDrops, nanWindows,
+          nanDrops: nanRepairs, nanRepairs, nanUnrepairable, nanWindows,
           lastDisconnect
         })
       }
@@ -502,7 +581,7 @@ async function handle(cmd) {
           yaw: e ? e.yaw : null, pitch: e ? e.pitch : null,
           gameMode: bot.game ? bot.game.gameMode : null,
           held: bot.heldItem ? bot.heldItem.name : null,
-          nanDrops,
+          nanDrops: nanRepairs, nanUnrepairable,
           lastDisconnect
         })
       }

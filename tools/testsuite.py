@@ -775,9 +775,12 @@ def report_attempts(label, result):
                       f"kicks invalid_player_movement for): {nonfinite}")
             tp = a.get("teleports") or []
             if a.get("nan_drops"):
-                print(f"            non-finite move packets REFUSED TO THE WIRE: "
-                      f"{a['nan_drops']} (each one would have been an "
+                print(f"            non-finite movement values REPAIRED before send: "
+                      f"{a['nan_drops']} (each one would otherwise have been an "
                       f"invalid_player_movement kick)")
+            if a.get("nan_unrepairable"):
+                print(f"            NON-FINITE PACKETS THAT COULD NOT BE REPAIRED: "
+                      f"{a['nan_unrepairable']} (no finite position was ever sent)")
             if tp:
                 print(f"            teleport handshake: {tp[-6:]}")
             moves = a.get("recent_moves") or []
@@ -890,6 +893,7 @@ def dig(x, y, z, expect=None):
             "client_now": (move_hist or {}).get("now"),
             # Drops of non-finite movement packets are always reported, never silent.
             "nan_drops": (move_hist or {}).get("nanDrops"),
+            "nan_unrepairable": (move_hist or {}).get("nanUnrepairable"),
         })
         if gone:
             return {"ok": True, "id": result.get("id"), "verified": True,
@@ -4909,7 +4913,22 @@ def t56():
     for r in inv:
         flag = scalar("SELECT reverted FROM chr_event WHERE id = ?", (r["id"],))
         eq(flag, 1, f"the applied deposit record {r['id']} must be marked reverted")
+    # State the first operation's journal BEFORE launching the second. "expected 4, got 0"
+    # cannot distinguish a recovery that never applied from one that applied and was then
+    # undone, and the two have completely different causes.
+    first_counts = _op_journal_counts(first["id"])
+    first_ev = rows("SELECT id, seq, reverted FROM chr_event"
+                    " WHERE id IN (SELECT event_id FROM chr_operation_record WHERE op = ?)",
+                    (first["id"],))
+    print(f"       [t56] first op journal: plan={first_counts[0]} "
+          f"applied_rows={first_counts[1]} events={first_ev}")
     second = recover_once("repeat recovery")
+    second_counts = _op_journal_counts(second["id"]) if second else (0, 0)
+    second_ev = (rows("SELECT id, seq, reverted FROM chr_event"
+                      " WHERE id IN (SELECT event_id FROM chr_operation_record WHERE op = ?)",
+                      (second["id"],)) if second else [])
+    print(f"       [t56] second op journal: plan={second_counts[0]} "
+          f"applied_rows={second_counts[1]} events={second_ev}")
     _t56_dump("after repeat recovery")
     srv_second = server_item_count("TestBotB", "amethyst_shard")
     print(f"       [t56] after repeat: server={srv_second} client={carrots()} "
@@ -5022,22 +5041,25 @@ def t56():
 
 @test("T59-nonfinite-movement-never-teleported")
 def t59():
-    """No non-finite movement packet may ever reach the server.
+    """No non-finite value may ever reach the server, and none may be lost silently.
 
-    Proven cause of every remaining real-client disconnect in T30/T57/T58: the client
+    Proven cause of the remaining real-client disconnects in T30/T57/T58: the client
     emitted `position` packets with x/z of NaN while y, yaw and pitch were finite, and
     Paper disconnected on exactly that (containsInvalidValues ->
-    multiplayer.disconnect.invalid_player_movement). The kick killed the dig in flight,
-    so the visible symptom was a lost interaction rather than a client-state problem.
+    multiplayer.disconnect.invalid_player_movement). The kick killed the interaction in
+    flight, so the visible symptom was a lost dig rather than a client-state problem.
 
-    The entity itself was always finite, which is why a position check could not see it:
-    the defect is in the client's request-to-tick loop, between entity state and wire
-    traffic. The guard refuses such a packet, counts it, and repairs the entity from the
-    last finite state.
+    Two wrong answers were tried and rejected before this one:
+      * dropping the packet kept the connection alive but let the client and server drift
+        apart, so a later chest interaction happened at a position the server did not
+        agree with (T56 then failed on every engine);
+      * checking the bot's own position found nothing, because the entity was always
+        finite -- the NaN only existed in the values being sent.
+    The fix repairs each non-finite field from the last value that was genuinely finite
+    and sends the packet, so the server stays synchronised. Every repair is counted.
 
-    This test asserts the guard is doing its job during real interaction, and that the
-    interaction still completes with a server acknowledgement. A silent drop would be
-    just as bad as a kick, so the counter must be reported here.
+    This test asserts the interaction still succeeds first time, the connection survives,
+    and the repair counter is reported rather than hidden.
     """
     check(bot_ready(25580), "the client must be connected")
     x, z = ARENA_X + 104, ARENA_Z + 104
@@ -5053,26 +5075,28 @@ def t59():
         r = dig(bx, FLOOR_Y + 1, z, expect="stone")
         after = bot("settled", timeout=30).get("nanDrops") or 0
         print(f"       [t59] dig {i}: ok={r.get('ok')} first_attempt={r.get('first_attempt')} "
-              f"non-finite packets refused={after - before} total={after}")
+              f"non-finite values repaired={after - before} total={after}")
         if r.get("ok") and r.get("first_attempt"):
             ok_first += 1
-        # Whatever the guard refused, the connection must have survived it: a refused
-        # packet must not be followed by a disconnect.
         check(bot_ready(25580),
-              f"the client must still be connected after dig {i}; a refused "
-              f"non-finite packet must never be turned into a disconnect")
+              f"the client must still be connected after dig {i}; a repaired non-finite "
+              f"packet must never be turned into a disconnect")
     eq(ok_first, 3,
-       "every dig must be acknowledged on its first attempt while the non-finite guard "
+       "every dig must be acknowledged on its first attempt while the non-finite repair "
        "is active; a retry here is a failure")
     st = bot("movedetail", sinceMs=1, limit=1)
-    drops = st.get("nanDrops") or 0
+    repairs = st.get("nanRepairs") or 0
+    unrepairable = st.get("nanUnrepairable") or 0
     detail = st.get("nanWindows") or []
-    print(f"       [t59] total non-finite packets refused this run: {drops}")
+    print(f"       [t59] non-finite values repaired this run: {repairs}")
+    print(f"       [t59] non-finite packets that could not be repaired: {unrepairable}")
     if detail:
         print(f"       [t59] sample: {detail[:3]}")
-    check(st.get("lastDisconnect") in (None,) or "invalid_player_movement" not in str(
-        st.get("lastDisconnect")),
-        f"no invalid_player_movement kick may follow the guard: {st.get('lastDisconnect')}")
+    eq(unrepairable, 0,
+       "no movement packet may be dropped for want of a finite fallback value; every "
+       "repair must be possible from state that was already sent")
+    check("invalid_player_movement" not in str(st.get("lastDisconnect") or ""),
+          f"no invalid_player_movement kick may follow a repair: {st.get('lastDisconnect')}")
 
 
 if __name__ == "__main__":
