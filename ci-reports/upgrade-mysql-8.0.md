@@ -1,6 +1,6 @@
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 47700878399  Commit: 841c10eaf620e0d12c975d9d4294c07f732d882d
+Run: 47707646471  Commit: c9fd462b6e5bc7a025244f227ac291477fde380f
 Paper: 1.21 build 130
 Engine: MySQL 8.0.46
 
@@ -11,17 +11,17 @@ bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
        [seed] apples: server=16 client=16
-       [upgrade] seeded 237 rows, schema=4, checksum=582f515944187186
-[PASS] U01-upgrade-seed-populated-history (155064ms)
+       [upgrade] seeded 231 rows, schema=4, checksum=81e42327b6b969d7
+[PASS] U01-upgrade-seed-populated-history (153087ms)
        [upgrade] replaced ['chronicle-old.jar'] with chronicle-new.jar
        [upgrade] 57fc365714c804b1 -> 14e25a3905ae5166 over the same database (plugin reports 1.2.0)
-[PASS] U10-upgrade-swap-to-new-build (44119ms)
-       [upgrade] 237 rows unchanged, schema=5
-[PASS] U02-upgrade-preserves-history-exactly (55ms)
-[PASS] U03-upgrade-rollback-and-restore-old-records (18723ms)
-[PASS] U04-upgrade-restart-rechecks-cleanly (42218ms)
+[PASS] U10-upgrade-swap-to-new-build (46547ms)
+       [upgrade] 231 rows unchanged, schema=5
+[PASS] U02-upgrade-preserves-history-exactly (58ms)
+[PASS] U03-upgrade-rollback-and-restore-old-records (18771ms)
+[PASS] U04-upgrade-restart-rechecks-cleanly (44176ms)
 ------------------------------------------------------------------------
-5/5 passed, 0 failed, 0 not run in 260.2s (engine=mysql)
+5/5 passed, 0 failed, 0 not run in 262.6s (engine=mysql)
   [deterministic] 2/2 passed, 0 failed, 0 not run
   [real-client] 3/3 passed, 0 failed, 0 not run
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (5 total recorded)
@@ -32,40 +32,86 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ```
 57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399  /tmp/chronicle-old.jar
 14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7  /tmp/chronicle-new.jar
--rw-r--r-- 1 runner runner 13247500 Dec  6 21:02 .testserver/plugins/chronicle-new.jar
--rw-r--r-- 1 runner runner  6108176 Dec  6 20:59 .testserver/plugins/worldedit-bukkit-7.3.9.jar
+-rw-r--r-- 1 runner runner 13247500 Dec  6 22:07 .testserver/plugins/chronicle-new.jar
+-rw-r--r-- 1 runner runner  6108176 Dec  6 22:04 .testserver/plugins/worldedit-bukkit-7.3.9.jar
 ```
 
 ## Plugin startup, both builds
 
 ```
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[20:59:26] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[20:59:35] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[20:59:36] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
-[20:59:36] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
-[20:59:36] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[20:59:36] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 832ms (backend=mysql, server-id=server-1, locale=en_US)
-[21:02:45] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[21:02:45] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[22:04:36] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[22:04:45] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[22:04:45] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
+[22:04:45] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
+[22:04:45] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[22:04:45] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 777ms (backend=mysql, server-id=server-1, locale=en_US)
+[22:07:52] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[22:07:52] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[21:03:06] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[21:03:15] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[21:03:15] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
-[21:03:15] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
-[21:03:15] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
-[21:03:15] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[21:03:15] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 603ms (backend=mysql, server-id=server-1, locale=en_US)
-[21:03:47] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[21:03:47] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[22:08:15] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[22:08:25] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[22:08:25] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
+[22:08:25] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
+[22:08:25] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
+[22:08:25] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[22:08:25] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 605ms (backend=mysql, server-id=server-1, locale=en_US)
+[22:08:57] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[22:08:57] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[21:04:07] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[21:04:16] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[21:04:16] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
-[21:04:16] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[21:04:16] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 570ms (backend=mysql, server-id=server-1, locale=en_US)
+[22:09:18] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[22:09:27] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[22:09:27] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
+[22:09:28] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[22:09:28] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 487ms (backend=mysql, server-id=server-1, locale=en_US)
 ```
 
+
+
+## Build of the current jar
+
+```
+[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/serialize/TileCodec.java:[280,64] valueOf(java.lang.String) in org.bukkit.block.banner.PatternType has been deprecated
+[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/main/java/dev/chronicle/serialize/TileCodec.java:[324,20] setName(java.lang.String) in org.bukkit.block.CommandBlock has been deprecated
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ chronicle ---
+[INFO] skip non existing resourceDirectory /home/runner/work/CoreProtectFree/CoreProtectFree/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ chronicle ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 13 source files with javac [debug release 21] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[WARNING] /home/runner/work/CoreProtectFree/CoreProtectFree/src/test/java/dev/chronicle/model/PayloadFormatCompatTest.java:[246,38] redundant cast to long
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ chronicle ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ chronicle ---
+[INFO] Building jar: /home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.2.0.jar
+[INFO] 
+[INFO] --- shade:3.5.3:shade (default) @ chronicle ---
+[INFO] Artifact org.ow2.asm:asm:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.ow2.asm:asm-commons:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.ow2.asm:asm-tree:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots), ow2-snapshot (https://repository.ow2.org/nexus/content/repositories/snapshots, default, snapshots)]
+[INFO] Artifact org.ow2.asm:asm:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.ow2.asm:asm-commons:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.ow2.asm:asm-tree:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots), ow2-snapshot (https://repository.ow2.org/nexus/content/repositories/snapshots, default, snapshots)]
+[INFO] Including org.xerial:sqlite-jdbc:jar:3.41.2.2 in the shaded jar.
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] Replacing /home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.2.0.jar with /home/runner/work/CoreProtectFree/CoreProtectFree/target/chronicle-1.2.0-shaded.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  13.475 s
+[INFO] Finished at: 2026-12-06T22:03:59Z
+[INFO] ------------------------------------------------------------------------
+```
 
 ## Client chat during the run
 
@@ -89,12 +135,8 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] CHAT Teleported TestBot to 40008.500000, -59.000000, 1006.500000
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
-[bot] CHAT TestBot was slain by Slime
 [bot] CHAT Gave 4 [Oak Sign] to TestBot
 [bot] CHAT Teleported TestBot to 40010.500000, -59.000000, 1006.500000
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
 [bot] CHAT [Rcon: Stopping the server]
 [bot] KICKED {"type":"string","value":"Server closed"}
 [bot] END socketClosed
@@ -119,12 +161,8 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] CHAT [TestBot: Teleported TestBot to 40008.500000, -59.000000, 1006.500000]
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
-[bot] CHAT TestBot was slain by Slime
 [bot] CHAT [TestBot: Gave 4 [Oak Sign] to TestBot]
 [bot] CHAT [TestBot: Teleported TestBot to 40010.500000, -59.000000, 1006.500000]
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
 [bot] CHAT [Rcon: Stopping the server]
 [bot] CHAT TestBot left the game
 [bot] KICKED {"type":"string","value":"Server closed"}
