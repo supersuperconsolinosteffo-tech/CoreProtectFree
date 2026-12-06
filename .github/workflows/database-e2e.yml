@@ -202,15 +202,23 @@ jobs:
           cd .testbot
           node --version > ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt 2>&1
           npm init -y >> ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt 2>&1 || true
-          if ! npm install mineflayer --no-audit --no-fund >> ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt 2>&1; then
-            npm install mineflayer@4.20.1 --no-audit --no-fund \
+          if ! npm install mineflayer@4.39.0 --no-audit --no-fund >> ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt 2>&1; then
+            npm install mineflayer@4.39.0 --no-audit --no-fund \
               >> ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt 2>&1 || {
                 tail -60 ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt; exit 1; }
           fi
           node -e "require('mineflayer'); console.log('mineflayer loads OK')" \
             >> ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt 2>&1 || {
               tail -60 ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt; exit 1; }
-          tail -10 ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt
+          # The exact client build is part of the result. The install used to be
+          # unpinned and its version was never recorded, so the CI evidence could not say
+          # which client produced it -- and an upstream release could change a test
+          # outcome with no commit in this repository.
+          node -e "console.log('mineflayer=' + require('mineflayer/package.json').version); console.log('minecraft-protocol=' + require('minecraft-protocol/package.json').version)" \
+            | tee -a ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt
+          grep -q 'mineflayer=' ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt || {
+            echo "the installed client version was not recorded"; exit 1; }
+          tail -12 ../ci-reports/e2e-${{ matrix.slug }}-npm-install.txt
 
       - name: Start server
         run: |

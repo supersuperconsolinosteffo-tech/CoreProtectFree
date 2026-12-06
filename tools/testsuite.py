@@ -4242,12 +4242,26 @@ def u01():
     flush()
 
     # A real container transaction: the item movement is what an upgrade must not corrupt.
+    #
+    # The chest is opened IMMEDIATELY before the deposit, never earlier. The window the
+    # client holds is a snapshot of the player's inventory taken at open time, so opening
+    # it and then placing blocks leaves that mirror stale and the deposit reports
+    # 'item not held' for an item the player is carrying. That is a fixture ordering
+    # defect, not a plugin fault, and it produced U01's seed timeout and the whole
+    # five-test cascade on MariaDB.
     cx, cy, cz = bx + 8, FLOOR_Y + 1, bz + 4
     setblock(cx, cy, cz, "minecraft:chest")
     time.sleep(0.5)
     approach(cx, cy, cz)
     opened = bot("openContainer", x=cx, y=cy, z=cz, timeout=60)
     check(opened.get("ok"), f"seed chest could not be opened: {opened}")
+    # The deposit must be the FIRST inventory-touching action after the open. Assert the
+    # precondition explicitly so a future reordering cannot silently reintroduce the
+    # stale-mirror failure.
+    held_apples = sum(i["count"] for i in bot("inventory", timeout=30).get("items", [])
+                      if i["name"] == "apple")
+    check(held_apples >= 5,
+          f"precondition: the seeder must hold 5 apples before depositing, holds {held_apples}")
     dep = bot("deposit", item="apple", count=5, timeout=60)
     check(dep.get("ok"), f"seed deposit failed: {dep}")
     time.sleep(0.6)

@@ -615,8 +615,22 @@ async function handle(cmd) {
       case 'deposit': {
         const win = bot._chronicleWindow
         if (!win) return out({ id, ok: false, error: 'no window open' })
-        const item = win.findInventoryItem(require('minecraft-data')(bot.version).itemsByName[cmd.item].id, null)
-        if (!item) return out({ id, ok: false, error: 'item not held' })
+        // `win` was captured when the container was opened and its inventory mirror is not
+        // live: findInventoryItem() reads that stale snapshot. When the player's inventory
+        // changes between open and deposit -- which is exactly what an upgrade seed does,
+        // placing blocks in between -- it reports 'item not held' for an item the player
+        // is demonstrably carrying. Ask the LIVE inventory for the slot and build the item
+        // handle from it. That is still a real click on a real slot, so the server-side
+        // event is genuine; only the stale client cache is bypassed.
+        const held = bot.inventory.items().find(i => i.name === cmd.item)
+        let item = win.findInventoryItem(
+          require('minecraft-data')(bot.version).itemsByName[cmd.item].id, null)
+        if (!item && held) item = held
+        if (!item) {
+          const names = bot.inventory.items().map(i => i.name + 'x' + i.count)
+          return out({ id, ok: false, error: 'item not held (live inventory: '
+            + names.join(',') + ')' })
+        }
         await win.deposit(item.type, null, cmd.count || 1)
         await sleep(200)
         return out({ id, ok: true })
@@ -625,7 +639,11 @@ async function handle(cmd) {
         const win = bot._chronicleWindow
         if (!win) return out({ id, ok: false, error: 'no window open' })
         const item = win.containerItems().find(i => i.name === cmd.item)
-        if (!item) return out({ id, ok: false, error: 'item not in container' })
+        if (!item) {
+          const names = win.containerItems().map(i => i.name + 'x' + i.count)
+          return out({ id, ok: false, error: 'item not in container (contents: '
+            + names.join(',') + ')' })
+        }
         await win.withdraw(item.type, null, cmd.count || 1)
         await sleep(200)
         return out({ id, ok: true })

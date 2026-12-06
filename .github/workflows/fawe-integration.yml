@@ -133,8 +133,8 @@ jobs:
           cd .testbot
           node --version > ../ci-reports/fawe-npm-install.txt 2>&1
           npm init -y >> ../ci-reports/fawe-npm-install.txt 2>&1 || true
-          if ! npm install mineflayer --no-audit --no-fund >> ../ci-reports/fawe-npm-install.txt 2>&1; then
-            npm install mineflayer@4.20.1 --no-audit --no-fund \
+          if ! npm install mineflayer@4.39.0 --no-audit --no-fund >> ../ci-reports/fawe-npm-install.txt 2>&1; then
+            npm install mineflayer@4.39.0 --no-audit --no-fund \
               >> ../ci-reports/fawe-npm-install.txt 2>&1 || {
                 tail -60 ../ci-reports/fawe-npm-install.txt; exit 1; }
           fi
