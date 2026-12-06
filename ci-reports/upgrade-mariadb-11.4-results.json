@@ -11,48 +11,48 @@
   "results": [
     {
       "test": "U01-upgrade-seed-populated-history",
-      "status": "FAILED",
-      "detail": "precondition: the seeder must hold 5 apples before depositing, holds 0",
-      "ms": 59119.3,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 153975.9,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-06T20:01:34Z"
+      "recorded_at": "2026-12-06T20:35:46Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
-      "status": "FAILED",
-      "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 21.5,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 48.9,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-06T20:01:34Z"
+      "recorded_at": "2026-12-06T20:35:46Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
-      "status": "FAILED",
-      "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 19.8,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 18796.9,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-06T20:01:34Z"
+      "recorded_at": "2026-12-06T20:35:46Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
-      "status": "FAILED",
-      "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 20.3,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 42144.5,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-06T20:01:34Z"
+      "recorded_at": "2026-12-06T20:35:46Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
-      "status": "FAILED",
-      "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 22.6,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 44305.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-06T20:01:34Z"
+      "recorded_at": "2026-12-06T20:35:46Z"
     }
   ]
 }
