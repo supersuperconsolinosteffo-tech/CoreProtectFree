@@ -12,47 +12,47 @@
     {
       "test": "U01-upgrade-seed-populated-history",
       "status": "FAILED",
-      "detail": "seed chest could not be opened: {'id': 72, 'ok': False, 'error': 'Event windowOpen did not fire within timeout of 20000ms'}",
-      "ms": 90403.1,
+      "detail": "seed deposit failed: {'id': 35, 'ok': False, 'error': 'item not held'}",
+      "ms": 63532.7,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-06T17:00:46Z"
+      "recorded_at": "2026-12-06T18:19:13Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
       "status": "FAILED",
       "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 24.2,
+      "ms": 27.2,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-06T17:00:46Z"
+      "recorded_at": "2026-12-06T18:19:13Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
       "status": "FAILED",
       "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 23.5,
+      "ms": 26.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-06T17:00:46Z"
+      "recorded_at": "2026-12-06T18:19:13Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
       "status": "FAILED",
       "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 24.3,
+      "ms": 28.1,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-06T17:00:46Z"
+      "recorded_at": "2026-12-06T18:19:13Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
       "status": "FAILED",
       "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 27.5,
+      "ms": 29.9,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-06T17:00:46Z"
+      "recorded_at": "2026-12-06T18:19:13Z"
     }
   ]
 }
