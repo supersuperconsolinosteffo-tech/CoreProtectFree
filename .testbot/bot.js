@@ -576,6 +576,7 @@ async function handle(cmd) {
         const e = bot.entity
         return out({
           id, ok: true,
+          username: bot.username,
           onGround: e ? !!e.onGround : null,
           pos: e ? { x: e.position.x, y: e.position.y, z: e.position.z } : null,
           yaw: e ? e.yaw : null, pitch: e ? e.pitch : null,

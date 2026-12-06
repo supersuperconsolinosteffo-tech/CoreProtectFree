@@ -597,22 +597,37 @@ def approach(x, y, z):
         time.sleep(0.2)
 
 
+def bot_username():
+    """The name the client actually joined as, from the client itself."""
+    st = bot("settled", timeout=30)
+    return st.get("username") or os.environ.get("BOT_NAME", "TestBot")
+
+
 def give_and_wait(item, count=8, timeout=20):
     """Give an item and wait until the client actually holds it.
 
     A fixed sleep after /give is not a guarantee: on a slower engine the inventory packet
     had not arrived, and the next placement failed with 'item not in inventory'. That is a
     harness race, not a plugin defect, and it cascaded into every later upgrade check.
+
+    The failure used to be a bare "the client never received X", which cannot distinguish
+    a refused command from a missing packet. The server's reply to /give and the player's
+    live inventory are now part of the message, so the two are never confused again.
     """
+    full = item if ":" in item else "minecraft:" + item
     name = item.split(":")[-1]
-    bot("give", item=item if ":" in item else "minecraft:" + item, count=count)
+    reply = bot("cmd", text=f"/give {bot_username()} {full} {count}", wait=600)
+    msgs = [str(m) for m in (reply.get("messages") or [])]
     deadline = time.time() + timeout
     while time.time() < deadline:
         inv = bot("inventory", timeout=30)
         if any(i.get("name") == name for i in inv.get("items", [])):
             return True
         time.sleep(0.3)
-    raise Failure(f"the client never received {item} after /give")
+    inv = bot("inventory", timeout=30)
+    raise Failure(f"the client never received {count} x {full} after /give; "
+                  f"server reply={msgs!r}; inventory="
+                  f"{[(i.get('name'), i.get('count')) for i in inv.get('items', [])]}")
 
 
 def place(item, ref, face):

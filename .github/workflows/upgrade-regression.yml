@@ -294,6 +294,22 @@ jobs:
               .testserver/logs/latest.log 2>/dev/null | tail -40 || true
             echo '```'
             echo
+            echo
+            echo "## Client chat during the run"
+            echo
+            echo '```'
+            # A command the server refused is invisible in a test that only reports an
+            # assertion, and 'the client never received X' cannot distinguish a rejected
+            # /give from a lost packet. The client's own log of what the server said is
+            # exactly that difference.
+            for f in .testbot/bot.out .testbot/bot-b.out; do
+              if [ -f "$f" ]; then
+                echo "--- $f"
+                grep -aE 'CHAT|KICKED|ERROR|UNCAUGHT|END' "$f" | tail -80 || true
+              fi
+            done
+            echo '```'
+            echo
             echo "## Errors and warnings"
             echo
             echo '```'
@@ -548,6 +564,22 @@ jobs:
               .testserver/logs/*.log.gz 2>/dev/null | tail -40 || true
             grep -aE 'Chronicle|Storage engine|Migrating|schema created' \
               .testserver/logs/latest.log 2>/dev/null | tail -40 || true
+            echo '```'
+            echo
+            echo
+            echo "## Client chat during the run"
+            echo
+            echo '```'
+            # A command the server refused is invisible in a test that only reports an
+            # assertion, and 'the client never received X' cannot distinguish a rejected
+            # /give from a lost packet. The client's own log of what the server said is
+            # exactly that difference.
+            for f in .testbot/bot.out .testbot/bot-b.out; do
+              if [ -f "$f" ]; then
+                echo "--- $f"
+                grep -aE 'CHAT|KICKED|ERROR|UNCAUGHT|END' "$f" | tail -80 || true
+              fi
+            done
             echo '```'
             echo
             echo "## Errors and warnings"
