@@ -4275,13 +4275,36 @@ def u01():
     approach(cx, cy, cz)
     opened = bot("openContainer", x=cx, y=cy, z=cz, timeout=60)
     check(opened.get("ok"), f"seed chest could not be opened: {opened}")
-    # The deposit must be the FIRST inventory-touching action after the open. Assert the
-    # precondition explicitly so a future reordering cannot silently reintroduce the
-    # stale-mirror failure.
-    held_apples = sum(i["count"] for i in bot("inventory", timeout=30).get("items", [])
-                      if i["name"] == "apple")
-    check(held_apples >= 5,
-          f"precondition: the seeder must hold 5 apples before depositing, holds {held_apples}")
+    # Assert the precondition against the SERVER, not against the client's inventory
+    # mirror. `clear <player> <item> 0` is vanilla's count-only mode and reports what the
+    # server actually holds. Reading the client's copy here was wrong in the same way the
+    # rest of this cycle has been about: it reported 0 apples immediately after the server
+    # had confirmed 'Gave 16 [Apple]', which is a stale mirror, not a failed give. That is
+    # why the same code passed on MySQL and failed on SQLite -- the timing of the inventory
+    # packet to the client differed, and the assertion was reading the wrong side.
+    def apples(where):
+        if where == "server":
+            return server_item_count("TestBot", "apple")
+        return sum(i["count"] for i in bot("inventory", timeout=30).get("items", [])
+                   if i["name"] == "apple")
+
+    def held_enough(where):
+        return wait_for(lambda: (apples(where) or 0) >= 5, 30,
+                        f"the seeder to hold 5 apples according to the {where}")
+
+    server_ok = False
+    try:
+        server_ok = held_enough("server")
+    except Failure:
+        server_ok = False
+    client_ok = False
+    try:
+        client_ok = held_enough("client")
+    except Failure:
+        client_ok = False
+    print(f"       [seed] apples: server={apples('server')} client={apples('client')}")
+    check(server_ok, "precondition: the SERVER must hold 5 apples before depositing")
+    check(client_ok, "precondition: the client must also see the apples before depositing")
     dep = bot("deposit", item="apple", count=5, timeout=60)
     check(dep.get("ok"), f"seed deposit failed: {dep}")
     time.sleep(0.6)
