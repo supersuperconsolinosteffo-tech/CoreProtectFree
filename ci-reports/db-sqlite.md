@@ -1,6 +1,6 @@
 # Storage compatibility: SQLite
 
-Run: 47694727616  Commit: d44373d77c7f07acef0d4262a59c38a81b98d6fa
+Run: 47697885673  Commit: 836dd6db5f5e27ec94bfaba3161e8626f4a8dc07
 
 ```
 openjdk version "21.0.13.1" 2026-11-17 LTS
@@ -11,79 +11,79 @@ OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode,
 ```
 === Chronicle storage compatibility verification ===
 engine=sqlite host=127.0.0.1:3306 db=chronicle workdir=/tmp/chronicle-compat
-Dec 06, 2026 7:59:28 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-Dec 06, 2026 7:59:28 PM dev.chronicle.storage.Database migrate
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database migrate
 INFO: Chronicle schema created at version 5 (SQLITE)
       engine reports: SQLite 3.41.2
-PASS D01 engine identity and driver (221 ms)
+PASS D01 engine identity and driver (272 ms)
       11 tables, 9 event indexes present
-PASS D02 fresh schema: tables, indexes, version (10 ms)
-Dec 06, 2026 7:59:28 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D02 fresh schema: tables, indexes, version (13 ms)
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-Dec 06, 2026 7:59:28 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-PASS D03 initialize is idempotent (server restart) (5 ms)
-PASS D04 batch write: 500 rows, distinct monotonic seq (31 ms)
-PASS D05 payload fidelity: block data and tile bytes round-trip (4 ms)
-PASS D06 queries: actor, box, time window, ordering, paging (13 ms)
+PASS D03 initialize is idempotent (server restart) (9 ms)
+PASS D04 batch write: 500 rows, distinct monotonic seq (40 ms)
+PASS D05 payload fidelity: block data and tile bytes round-trip (6 ms)
+PASS D06 queries: actor, box, time window, ordering, paging (16 ms)
       submitted=5000 written=5000 persisted=5000
-PASS D07 pipeline: 5000 events, accounting invariant (77 ms)
+PASS D07 pipeline: 5000 events, accounting invariant (131 ms)
       4000 events, 9501 distinct seq
-PASS D08 concurrency: 8 writers + 4 readers, no loss or duplication (111 ms)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D08 concurrency: 8 writers + 4 readers, no loss or duplication (124 ms)
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-PASS D09 restart persistence: close, reopen, rows and version intact (7 ms)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D09 restart persistence: close, reopen, rows and version intact (9 ms)
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database migrate
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database migrate
 INFO: Migrating Chronicle schema 1 -> 5
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database migrateTo2
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database migrateTo2
 INFO: Added operation.outcome_hash and hash_version (schema v2); pre-existing operations remain verifiable under the v1 hash formula
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database migrateTo3
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database migrateTo3
 INFO: Added coordinate-leading and covering (x, time) event indexes (schema v3)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database migrateTo4
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database migrateTo4
 INFO: Schema v4: ix_event_op is now partial (op >= 0) and ix_event_actor_seq was added; no rows or columns were changed
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database migrateTo5
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database migrateTo5
 INFO: Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
       200 rows identical, legacy hash_version=1 preserved
-PASS D10 v1 -> v4 upgrade preserves every row byte-for-byte (38 ms)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D10 v1 -> v4 upgrade preserves every row byte-for-byte (49 ms)
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database migrate
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database migrate
 INFO: Chronicle schema created at version 5 (SQLITE)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database migrate
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database migrate
 INFO: Migrating Chronicle schema 3 -> 5
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database migrateTo4
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database migrateTo4
 INFO: Schema v4: ix_event_op is now partial (op >= 0) and ix_event_actor_seq was added; no rows or columns were changed
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database migrateTo5
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database migrateTo5
 INFO: Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 06, 2026 8:29:26 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-PASS D11 interrupted v3 -> v4 migration is repaired and idempotent (32 ms)
+PASS D11 interrupted v3 -> v4 migration is repaired and idempotent (22 ms)
       purged 501, kept 9000
-PASS D12 retention purge removes only rows older than the cutoff (107 ms)
-PASS D13 transaction atomicity: a failed write leaves nothing behind (2 ms)
+PASS D12 retention purge removes only rows older than the cutoff (111 ms)
+PASS D13 transaction atomicity: a failed write leaves nothing behind (3 ms)
       ceiling 3 enforced, 30 borrow/release cycles clean, close is final
-PASS D14 pool ceiling honoured and connections returned (306 ms)
+PASS D14 pool ceiling honoured and connections returned (307 ms)
 NOTRUN D15 connection loss: server-killed connections are recovered: server-side connection kill applies to MySQL/MariaDB only
 NOTRUN D16 authentication failure is reported, not silently ignored: server authentication applies to MySQL/MariaDB only
       5 operations verified; tamper detected: operation 3 hash mismatch (record was modified)
-PASS D17 operation hash chain verifies, and detects tampering (16 ms)
-PASS D18 interrupted operations are detected once and preserve history (4 ms)
+PASS D17 operation hash chain verifies, and detects tampering (21 ms)
+PASS D18 interrupted operations are detected once and preserve history (5 ms)
 PASS D19 corrupted payload is surfaced, not silently dropped (1 ms)
       submitted=3000 written=3000 spilled=0 dropped=0
-PASS D20 shutdown mid-flight keeps the accounting invariant (31 ms)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D20 shutdown mid-flight keeps the accounting invariant (36 ms)
+Dec 06, 2026 8:29:27 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.Database migrate
+Dec 06, 2026 8:29:27 PM dev.chronicle.storage.Database migrate
 INFO: Chronicle schema created at version 5 (SQLITE)
-Dec 06, 2026 7:59:29 PM dev.chronicle.storage.LoggingPipeline flushBatch
-SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 20 records to disk
+Dec 06, 2026 8:29:27 PM dev.chronicle.storage.LoggingPipeline flushBatch
+SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 28 records to disk
 dev.chronicle.storage.StorageException: write failed: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:201)
 	at dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229)
@@ -95,7 +95,7 @@ Caused by: java.sql.SQLException: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:194)
 	... 4 more
 
-Dec 06, 2026 7:59:30 PM dev.chronicle.storage.LoggingPipeline flushBatch
+Dec 06, 2026 8:29:27 PM dev.chronicle.storage.LoggingPipeline flushBatch
 SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 500 records to disk
 dev.chronicle.storage.StorageException: write failed: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:201)
@@ -108,7 +108,7 @@ Caused by: java.sql.SQLException: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:194)
 	... 4 more
 
-Dec 06, 2026 7:59:30 PM dev.chronicle.storage.LoggingPipeline flushBatch
+Dec 06, 2026 8:29:28 PM dev.chronicle.storage.LoggingPipeline flushBatch
 SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 500 records to disk
 dev.chronicle.storage.StorageException: write failed: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:201)
@@ -121,8 +121,8 @@ Caused by: java.sql.SQLException: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:194)
 	... 4 more
 
-Dec 06, 2026 7:59:30 PM dev.chronicle.storage.LoggingPipeline flushBatch
-SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 180 records to disk
+Dec 06, 2026 8:29:28 PM dev.chronicle.storage.LoggingPipeline flushBatch
+SEVERE: [Chronicle] batch write failed after 3 attempts; spilling 172 records to disk
 dev.chronicle.storage.StorageException: write failed: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:201)
 	at dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229)
@@ -134,32 +134,32 @@ Caused by: java.sql.SQLException: connection pool is closed
 	at dev.chronicle.storage.Database.write(Database.java:194)
 	... 4 more
 
-Dec 06, 2026 7:59:30 PM dev.chronicle.storage.Database recordEngineIdentity
+Dec 06, 2026 8:29:28 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-Dec 06, 2026 7:59:30 PM dev.chronicle.storage.LoggingPipeline replaySpill
-INFO: [Chronicle] replayed 1200 spilled records; archive kept at loss-spill.log.replayed-1796587170865
+Dec 06, 2026 8:29:28 PM dev.chronicle.storage.LoggingPipeline replaySpill
+INFO: [Chronicle] replayed 1200 spilled records; archive kept at loss-spill.log.replayed-1796588968491
       spilled=1200 replayed=1200 rows=1200 distinct=1200
-PASS D21 database loss spills, and replay restores without duplicates (1292 ms)
+PASS D21 database loss spills, and replay restores without duplicates (1310 ms)
       120 planned, 61 applied, 59 pending; order and images verified
-PASS D23 write-ahead plan journal yields a durable remainder (9 ms)
-PASS D24 an apply-only journal has no remainder (negative control) (0 ms)
+PASS D23 write-ahead plan journal yields a durable remainder (11 ms)
+PASS D24 an apply-only journal has no remainder (negative control) (2 ms)
       54 slots, 15850 payload bytes verified
-PASS D22 large inventory payload round-trips exactly (1 ms)
-Dec 06, 2026 7:59:30 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D22 large inventory payload round-trips exactly (2 ms)
+Dec 06, 2026 8:29:28 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-Dec 06, 2026 7:59:30 PM dev.chronicle.storage.Database migrate
+Dec 06, 2026 8:29:28 PM dev.chronicle.storage.Database migrate
 INFO: Chronicle schema created at version 5 (SQLITE)
-PASS D25 two operations cannot both own the same records (8 ms)
-PASS D26 partial overlap protects shared records without blocking the rest (3 ms)
+PASS D25 two operations cannot both own the same records (12 ms)
+PASS D26 partial overlap protects shared records without blocking the rest (5 ms)
 PASS D27 independent selections never interfere (3 ms)
-PASS D28 eight concurrent workers own each record exactly once (14 ms)
+PASS D28 eight concurrent workers own each record exactly once (10 ms)
 PASS D29 a failed operation releases its claims for the waiter (2 ms)
 PASS D30 completion releases claims and a repeat can claim again (2 ms)
-PASS D31 abandoned claims are purged, live ones are kept (4 ms)
-Dec 06, 2026 7:59:30 PM dev.chronicle.storage.Database recordEngineIdentity
+PASS D31 abandoned claims are purged, live ones are kept (7 ms)
+Dec 06, 2026 8:29:28 PM dev.chronicle.storage.Database recordEngineIdentity
 INFO: Storage engine: SQLite 3.41.2 (dialect SQLITE)
-PASS D32 no permanent lock survives a reopen (3 ms)
-PASS D33 an empty selection claims nothing (0 ms)
+PASS D32 no permanent lock survives a reopen (4 ms)
+PASS D33 an empty selection claims nothing (1 ms)
 
 === summary: 31 passed, 0 failed, 2 not run ===
 NOTE: world-state application and rollback are not covered here; they require a live Paper server and are verified by the integration suite.
