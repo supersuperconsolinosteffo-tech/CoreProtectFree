@@ -453,6 +453,15 @@ async function handle(cmd) {
         const tx = cmd.rx + cmd.fx
         const ty = cmd.ry + cmd.fy
         const tz = cmd.rz + cmd.fz
+        // Aim at the face being placed against, for the same reason the dig aims: the
+        // server takes the click direction from the player's rotation, so a stale yaw
+        // places against a different face or refuses the placement outright.
+        try {
+          await bot.lookAt(new Vec3(tx + 0.5, ty + 0.5, tz + 0.5), true)
+        } catch (e) {
+          return out({ id, ok: false, error: 'could not aim at the placement target: '
+            + ((e && e.message) || e) })
+        }
         // A placement is confirmed by the server either with a block change or, when the
         // client's own prediction was already correct, with a sequence acknowledgement
         // that carries no block state. The packet wait is therefore an OBSERVATION with a
@@ -476,6 +485,21 @@ async function handle(cmd) {
         const Vec3 = require('vec3').Vec3
         const target = bot.blockAt(new Vec3(cmd.x, cmd.y, cmd.z))
         if (!target) return out({ id, ok: false, error: 'no block' })
+        // Aim at the block first. Without this the dig hits whatever the client happens to
+        // be facing: after a teleport the realised yaw can lag the intended one by a whole
+        // second, because physics.js walks the yaw toward its target at yawSpeed degrees
+        // per tick rather than snapping to it. Every failed attempt in the traces began
+        // with STATUS 1 (cancel) a few seconds in -- bot.dig() aborting because its own
+        // look task was interrupted -- while the server saw no swap and sent no block
+        // change. Aiming is part of the interaction procedure, not a delay.
+        const aimT0 = Date.now()
+        try {
+          await bot.lookAt(target.position.offset(0.5, 0.5, 0.5), true)
+        } catch (e) {
+          return out({ id, ok: false, error: 'could not aim at the target: '
+            + ((e && e.message) || e) })
+        }
+        const aimMs = Date.now() - aimT0
         // A cached air block is not a dig target. The client may still hold the air
         // from before the fixture was placed, and bot.dig() on air resolves happily
         // without breaking anything, reporting success for a no-op. Surface it as the
@@ -486,6 +510,9 @@ async function handle(cmd) {
         const before = target.name
         const trace = {
           target: { x: cmd.x, y: cmd.y, z: cmd.z },
+          aimMs: aimMs,
+          yawAfterAim: fmtNum(bot.entity ? bot.entity.yaw : null),
+          pitchAfterAim: fmtNum(bot.entity ? bot.entity.pitch : null),
           clientOnGround: bot.entity ? !!bot.entity.onGround : null,
           clientPos: bot.entity
             ? { x: bot.entity.position.x, y: bot.entity.position.y, z: bot.entity.position.z }

@@ -789,6 +789,9 @@ def report_attempts(label, result):
             # described, never explained.
             print(f"            clientPos={a.get('client_pos_before')} "
                   f"now={a.get('client_now')}")
+            if a.get("aim_ms") is not None:
+                print(f"            aim={a.get('aim_ms')} ms "
+                      f"yaw={a.get('yaw_after_aim')} pitch={a.get('pitch_after_aim')}")
             nonfinite = a.get("non_finite_moves") or []
             if nonfinite:
                 print(f"            NON-FINITE MOVE PACKETS (the only value set Paper "
@@ -905,6 +908,9 @@ def dig(x, y, z, expect=None):
             "client_error": result.get("error") or result.get("digError"),
             "server_removed": gone,
             "client_pos_before": (result.get("trace") or {}).get("clientPos"),
+            "aim_ms": (result.get("trace") or {}).get("aimMs"),
+            "yaw_after_aim": (result.get("trace") or {}).get("yawAfterAim"),
+            "pitch_after_aim": (result.get("trace") or {}).get("pitchAfterAim"),
             "non_finite_moves": (result.get("trace") or {}).get("nonFiniteMoves"),
             "recent_moves": (result.get("trace") or {}).get("recentMoves")
                              or (move_hist or {}).get("moves"),
@@ -5221,14 +5227,31 @@ def t59():
     eq(ok_first, 3,
        "every dig must be acknowledged on its first attempt while the non-finite repair "
        "is active; a retry here is a failure")
+    # The repair path itself cannot be relied on to fire in a three-dig window: the NaN
+    # packets come from a client-side timing fault and are often produced while the client
+    # is settling after a teleport rather than during these interactions. What must hold is
+    # that EVERY repair was possible and none was needed-and-missing; the count is
+    # reported either way and is not asserted to be non-zero, because asserting that would
+    # be asserting a timing coincidence.
     st = bot("movedetail", sinceMs=1, limit=1)
-    repairs = st.get("nanRepairs") or 0
-    unrepairable = st.get("nanUnrepairable") or 0
+    # `settled` and `movedetail` report the same counters; read whichever is present so a
+    # missing field can never be silently read as zero.
+    st2 = bot("settled", timeout=30)
+    repairs = st.get("nanRepairs")
+    if repairs is None:
+        repairs = st2.get("nanDrops")
+    unrepairable = st.get("nanUnrepairable")
+    if unrepairable is None:
+        unrepairable = st2.get("nanUnrepairable")
     detail = st.get("nanWindows") or []
-    print(f"       [t59] non-finite values repaired this run: {repairs}")
+    print(f"       [t59] non-finite values repaired this run: {repairs} "
+          f"(reported, not asserted to be non-zero)")
     print(f"       [t59] non-finite packets that could not be repaired: {unrepairable}")
     if detail:
         print(f"       [t59] sample: {detail[:3]}")
+    check(repairs is not None,
+          "the client must always be able to report how many non-finite values it "
+          "repaired; a missing counter is not the same as zero")
     eq(unrepairable, 0,
        "no movement packet may be dropped for want of a finite fallback value; every "
        "repair must be possible from state that was already sent")

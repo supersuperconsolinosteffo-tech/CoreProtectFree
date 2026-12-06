@@ -82,7 +82,12 @@ jobs:
 
       - name: Build the current jar
         run: |
-          mvn -B -ntp -DskipTests package
+          # The build output is kept, not just its exit status. A build failure in this job
+          # reported only as "failure" is undiagnosable after the fact, since the job log is
+          # not part of the committed evidence -- that happened once in this cycle and cost
+          # a full run to establish nothing.
+          set -o pipefail
+          mvn -B -ntp -DskipTests package 2>&1 | tee ci-reports/upgrade-${{ matrix.slug }}-build.txt
           cp target/Chronicle-*.jar /tmp/chronicle-new.jar
           ls -la /tmp/chronicle-new.jar
 
@@ -295,6 +300,14 @@ jobs:
             echo '```'
             echo
             echo
+            echo
+            echo "## Build of the current jar"
+            echo
+            echo '```'
+            tail -40 ci-reports/upgrade-${{ matrix.slug }}-build.txt 2>/dev/null \
+              || echo "no build log captured"
+            echo '```'
+            echo
             echo "## Client chat during the run"
             echo
             echo '```'
@@ -377,7 +390,12 @@ jobs:
 
       - name: Build the current jar
         run: |
-          mvn -B -ntp -DskipTests package
+          # The build output is kept, not just its exit status. A build failure in this job
+          # reported only as "failure" is undiagnosable after the fact, since the job log is
+          # not part of the committed evidence -- that happened once in this cycle and cost
+          # a full run to establish nothing.
+          set -o pipefail
+          mvn -B -ntp -DskipTests package 2>&1 | tee ci-reports/upgrade-${{ matrix.slug }}-build.txt
           cp target/Chronicle-*.jar /tmp/chronicle-new.jar
           ls -la /tmp/chronicle-new.jar
 
@@ -566,6 +584,14 @@ jobs:
               .testserver/logs/latest.log 2>/dev/null | tail -40 || true
             echo '```'
             echo
+            echo
+            echo
+            echo "## Build of the current jar"
+            echo
+            echo '```'
+            tail -40 ci-reports/upgrade-${{ matrix.slug }}-build.txt 2>/dev/null \
+              || echo "no build log captured"
+            echo '```'
             echo
             echo "## Client chat during the run"
             echo
