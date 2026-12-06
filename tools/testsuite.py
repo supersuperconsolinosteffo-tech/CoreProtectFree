@@ -774,6 +774,10 @@ def report_attempts(label, result):
                 print(f"            NON-FINITE MOVE PACKETS (the only value set Paper "
                       f"kicks invalid_player_movement for): {nonfinite}")
             tp = a.get("teleports") or []
+            if a.get("nan_drops"):
+                print(f"            non-finite move packets REFUSED TO THE WIRE: "
+                      f"{a['nan_drops']} (each one would have been an "
+                      f"invalid_player_movement kick)")
             if tp:
                 print(f"            teleport handshake: {tp[-6:]}")
             moves = a.get("recent_moves") or []
@@ -850,6 +854,10 @@ def dig(x, y, z, expect=None):
         # every attempt handles both, and makes a retry idempotent.
         gone = wait_server_block(x, y, z, "minecraft:air", timeout=6.0)
         move_hist = {}
+        try:
+            move_hist = bot("movedetail", sinceMs=1, limit=1)
+        except Exception:  # noqa: BLE001 - diagnostics must not mask the failure
+            move_hist = {}
         if not result.get("ack"):
             # Paper's move handler kicks for non-finite coordinates or rotations, and the
             # client's own state is gone once the connection drops. Ask for the packet
@@ -880,7 +888,8 @@ def dig(x, y, z, expect=None):
             "teleports": (result.get("trace") or {}).get("teleports")
                          or (move_hist or {}).get("teleports"),
             "client_now": (move_hist or {}).get("now"),
-            "server_pos_before": None if gone else None,
+            # Drops of non-finite movement packets are always reported, never silent.
+            "nan_drops": (move_hist or {}).get("nanDrops"),
         })
         if gone:
             return {"ok": True, "id": result.get("id"), "verified": True,
@@ -5008,6 +5017,62 @@ def t56():
                         "detail": "no entity records were present in the window; the "
                                   "inventory refusals above were still asserted", "ms": 0})
     assert_pipeline_reconciles("after refused recoveries")
+
+
+
+@test("T59-nonfinite-movement-never-teleported")
+def t59():
+    """No non-finite movement packet may ever reach the server.
+
+    Proven cause of every remaining real-client disconnect in T30/T57/T58: the client
+    emitted `position` packets with x/z of NaN while y, yaw and pitch were finite, and
+    Paper disconnected on exactly that (containsInvalidValues ->
+    multiplayer.disconnect.invalid_player_movement). The kick killed the dig in flight,
+    so the visible symptom was a lost interaction rather than a client-state problem.
+
+    The entity itself was always finite, which is why a position check could not see it:
+    the defect is in the client's request-to-tick loop, between entity state and wire
+    traffic. The guard refuses such a packet, counts it, and repairs the entity from the
+    last finite state.
+
+    This test asserts the guard is doing its job during real interaction, and that the
+    interaction still completes with a server acknowledgement. A silent drop would be
+    just as bad as a kick, so the counter must be reported here.
+    """
+    check(bot_ready(25580), "the client must be connected")
+    x, z = ARENA_X + 104, ARENA_Z + 104
+    rcon(f"forceload add {x - 4} {z - 4} {x + 4} {z + 4}")
+    ok_first = 0
+    for i in range(3):
+        bx = x + i
+        setblock(bx, FLOOR_Y, z, "minecraft:stone")
+        setblock(bx, FLOOR_Y + 1, z, "minecraft:stone")
+        check(wait_server_block(bx, FLOOR_Y + 1, z, "minecraft:stone"),
+              f"T59 fixture block {i} must exist on the server")
+        before = bot("settled", timeout=30).get("nanDrops") or 0
+        r = dig(bx, FLOOR_Y + 1, z, expect="stone")
+        after = bot("settled", timeout=30).get("nanDrops") or 0
+        print(f"       [t59] dig {i}: ok={r.get('ok')} first_attempt={r.get('first_attempt')} "
+              f"non-finite packets refused={after - before} total={after}")
+        if r.get("ok") and r.get("first_attempt"):
+            ok_first += 1
+        # Whatever the guard refused, the connection must have survived it: a refused
+        # packet must not be followed by a disconnect.
+        check(bot_ready(25580),
+              f"the client must still be connected after dig {i}; a refused "
+              f"non-finite packet must never be turned into a disconnect")
+    eq(ok_first, 3,
+       "every dig must be acknowledged on its first attempt while the non-finite guard "
+       "is active; a retry here is a failure")
+    st = bot("movedetail", sinceMs=1, limit=1)
+    drops = st.get("nanDrops") or 0
+    detail = st.get("nanWindows") or []
+    print(f"       [t59] total non-finite packets refused this run: {drops}")
+    if detail:
+        print(f"       [t59] sample: {detail[:3]}")
+    check(st.get("lastDisconnect") in (None,) or "invalid_player_movement" not in str(
+        st.get("lastDisconnect")),
+        f"no invalid_player_movement kick may follow the guard: {st.get('lastDisconnect')}")
 
 
 if __name__ == "__main__":

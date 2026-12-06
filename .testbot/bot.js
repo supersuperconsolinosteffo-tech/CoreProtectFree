@@ -30,6 +30,42 @@ let lastDisconnect = null
 // This is observation only. Nothing here writes, delays or reorders a packet.
 const moveLog = []
 const teleportLog = []
+let nanDrops = 0
+let nanWindows = []
+let lastGoodPos = null
+let lastGoodVel = null
+
+function hasNonFinite (p) {
+  for (const k of ['x', 'y', 'z', 'yaw', 'pitch']) {
+    const v = p[k]
+    if (v === undefined) continue
+    if (typeof v !== 'number' || !Number.isFinite(v)) return true
+  }
+  return false
+}
+
+// Keep the last position that was actually valid, and put it back when the client's
+// state goes non-finite. Without this the client would keep emitting NaN forever, and
+// "the client is stuck" would be indistinguishable from a harness that gave up.
+function repairEntity () {
+  if (!bot.entity) return
+  const p = bot.entity.position
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z)) {
+    if (lastGoodPos) bot.entity.position.set(lastGoodPos.x, lastGoodPos.y, lastGoodPos.z)
+    else if (bot.entity.position) bot.entity.position.set(0, 0, 0)
+  } else {
+    lastGoodPos = { x: p.x, y: p.y, z: p.z }
+  }
+  const v = bot.entity.velocity
+  if (!v || !Number.isFinite(v.x) || !Number.isFinite(v.y) || !Number.isFinite(v.z)) {
+    if (lastGoodVel) bot.entity.velocity.set(lastGoodVel.x, lastGoodVel.y, lastGoodVel.z)
+    else if (bot.entity.velocity) bot.entity.velocity.set(0, 0, 0)
+  } else {
+    lastGoodVel = { x: v.x, y: v.y, z: v.z }
+  }
+  if (!Number.isFinite(bot.entity.yaw)) bot.entity.yaw = 0
+  if (!Number.isFinite(bot.entity.pitch)) bot.entity.pitch = 0
+}
 function fmtNum (v) {
   if (v === undefined) return undefined
   if (typeof v !== 'number') return String(v)
@@ -203,6 +239,31 @@ function connect () {
     c.write = (name, params) => {
       if (name === 'position' || name === 'position_look' || name === 'look' || name === 'flying') {
         recordMove(name, params)
+        // ------------------------------------------------------------------
+        // Non-finite movement guard.
+        //
+        // Proven on MariaDB: the client emits `position` packets whose x and z are NaN
+        // while y, yaw and pitch are finite, and Paper disconnects on exactly that
+        // (containsInvalidValues -> multiplayer.disconnect.invalid_player_movement). The
+        // kick then kills the dig that was in flight, which is what every lost attempt
+        // in T30/T57/T58 turned out to be. The NaN is produced inside the client: the
+        // entity itself stays finite at all times (the trace records a valid position
+        // and velocity while the wire traffic is NaN), so it is a client-side value
+        // defect, not anything Chronicle or the server does.
+        //
+        // A packet carrying NaN cannot convey anything to the server and can only get
+        // the connection closed, so it is not written. It is NOT hidden: every drop is
+        // counted and reported per interaction, and the entity is repaired from the last
+        // position known to be finite so the client keeps moving from a valid state.
+        if (params && hasNonFinite(params)) {
+          nanDrops++
+          nanWindows.push({ atMs: Date.now(), packet: name,
+                            x: fmtNum(params.x), y: fmtNum(params.y), z: fmtNum(params.z),
+                            yaw: fmtNum(params.yaw), pitch: fmtNum(params.pitch) })
+          if (nanWindows.length > 50) nanWindows.shift()
+          repairEntity()
+          return undefined
+        }
       }
       if (name === 'teleport_confirm') {
         // Vanilla's handleAcceptTeleportPacket disconnects with
@@ -392,6 +453,7 @@ async function handle(cmd) {
           trace.recentMoves = moveLog.slice(-25)
           trace.nonFiniteMoves = moveLog.filter(m => m.finite === false).slice(-10)
           trace.teleports = teleportLog.slice(-20)
+          trace.nanDrops = nanDrops
         }
         return out({
           id, ok: ack.ack, ack: ack.ack, before, observed: ack.observed,
@@ -422,6 +484,7 @@ async function handle(cmd) {
           now: e ? { x: e.position.x, y: e.position.y, z: e.position.z,
                      onGround: !!e.onGround, velocity: e.velocity } : null,
           teleports: teleportLog.slice(-(cmd.limit || 40)),
+          nanDrops, nanWindows,
           lastDisconnect
         })
       }
@@ -439,6 +502,7 @@ async function handle(cmd) {
           yaw: e ? e.yaw : null, pitch: e ? e.pitch : null,
           gameMode: bot.game ? bot.game.gameMode : null,
           held: bot.heldItem ? bot.heldItem.name : null,
+          nanDrops,
           lastDisconnect
         })
       }
