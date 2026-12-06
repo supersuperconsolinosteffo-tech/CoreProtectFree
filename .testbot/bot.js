@@ -17,6 +17,52 @@ const chatLog = []
 // a dig the server declined, and the trace must say which happened.
 let lastDisconnect = null
 
+// ---------------------------------------------------------------------------
+// Outgoing movement history.
+//
+// Paper kicks a client with `multiplayer.disconnect.invalid_player_movement` from
+// handleMovePlayer, and the only inputs to that decision are the move packets
+// themselves. When a dig dies with a kick, the packet that provoked it is the evidence,
+// and once the connection is gone the client's own state cannot be asked for it. So the
+// last second of movement traffic is kept in a ring buffer and reported with every
+// disconnect.
+//
+// This is observation only. Nothing here writes, delays or reorders a packet.
+const moveLog = []
+const teleportLog = []
+function fmtNum (v) {
+  if (v === undefined) return undefined
+  if (typeof v !== 'number') return String(v)
+  if (!Number.isFinite(v)) return String(v) // 'NaN', 'Infinity', '-Infinity'
+  return Math.round(v * 1000) / 1000
+}
+const MOVE_LOG_MAX = 400
+function recordMove (packet, params) {
+  try {
+    moveLog.push({
+      atMs: Date.now(),
+      packet,
+      // NaN and Infinity are the ONLY values Paper's move handler kicks for
+      // (containsInvalidValues -> multiplayer.disconnect.invalid_player_movement), and
+      // JSON.stringify turns them into null. So they are recorded as strings that
+      // survive serialisation -- losing them would lose the whole diagnosis.
+      x: fmtNum(params && params.x),
+      y: fmtNum(params && params.y),
+      z: fmtNum(params && params.z),
+      yaw: fmtNum(params && params.yaw),
+      pitch: fmtNum(params && params.pitch),
+      finite: params
+        ? (Number.isFinite(params.x) && Number.isFinite(params.y) && Number.isFinite(params.z)
+           && (params.yaw === undefined || Number.isFinite(params.yaw))
+           && (params.pitch === undefined || Number.isFinite(params.pitch)))
+        : null,
+      onGround: params && params.flags ? !!params.flags.onGround : null,
+      hasPos: params ? params.x !== undefined : null
+    })
+    if (moveLog.length > MOVE_LOG_MAX) moveLog.shift()
+  } catch (e) { /* logging must never disturb the client */ }
+}
+
 // A protocol parse error must not take the whole client down: the server is still
 // running and the next packet may be fine. Log it and keep the control API alive.
 process.on('uncaughtException', e => log('UNCAUGHT', e && e.message || e))
@@ -46,6 +92,10 @@ const AIR = new Set(['air', 'cave_air', 'void_air'])
 // So the acknowledgement is taken from the raw protocol packets the server sends,
 // `block_change` and `multi_block_change`, and the new block's name is resolved from
 // the state id the server supplied -- never from the local world cache.
+function delta (a, b) {
+  if (typeof a !== 'number' || typeof b !== 'number') return null
+  return Math.round((a - b) * 1000) / 1000
+}
 let ackRegistry = null
 let ackRegistryVersion = null
 
@@ -145,6 +195,37 @@ function connect () {
     auth: 'offline',
     hideErrors: false
   })
+  // Wrap the raw write once per connection: `bot` is reassigned on reconnect, so this
+  // binds to the client that is actually going to send the packets.
+  {
+    const c = bot._client
+    const orig = c.write.bind(c)
+    c.write = (name, params) => {
+      if (name === 'position' || name === 'position_look' || name === 'look' || name === 'flying') {
+        recordMove(name, params)
+      }
+      if (name === 'teleport_confirm') {
+        // Vanilla's handleAcceptTeleportPacket disconnects with
+        // invalid_player_movement when a confirm arrives for an id whose position the
+        // server is no longer awaiting -- i.e. a duplicate or stale confirm. Recording
+        // both sides of the handshake is the only way to see that happen.
+        teleportLog.push({ atMs: Date.now(), dir: 'out', confirmId: params && params.teleportId })
+        if (teleportLog.length > 60) teleportLog.shift()
+      }
+      return orig(name, params)
+    }
+    c.on('position', (packet) => {
+      teleportLog.push({
+        atMs: Date.now(), dir: 'in',
+        teleportId: packet && packet.teleportId,
+        x: fmtNum(packet && packet.x), y: fmtNum(packet && packet.y), z: fmtNum(packet && packet.z),
+        flags: packet && packet.flags ? true : false,
+        relative: packet && packet.flags
+          ? [!!packet.flags.x, !!packet.flags.y, !!packet.flags.z] : null
+      })
+      if (teleportLog.length > 60) teleportLog.shift()
+    })
+  }
   bot.on('login', () => { lastDisconnect = null; log('login as', bot.username) })
   bot.on('error', e => { lastDisconnect = 'error: ' + e.message; log('ERROR', e.message) })
   bot.on('kicked', r => {
@@ -306,10 +387,42 @@ async function handle(cmd) {
         trace.elapsedMs = Date.now() - t0
         trace.serverAck = ack.ack
         trace.serverObserved = ack.observed
+        if (!ack.ack) {
+          // A lost attempt is only diagnosable with the traffic that preceded it.
+          trace.recentMoves = moveLog.slice(-25)
+          trace.nonFiniteMoves = moveLog.filter(m => m.finite === false).slice(-10)
+          trace.teleports = teleportLog.slice(-20)
+        }
         return out({
           id, ok: ack.ack, ack: ack.ack, before, observed: ack.observed,
           signal: ack.why, digError, trace,
           error: ack.ack ? undefined : (digError || ack.why)
+        })
+      }
+      case 'movedetail': {
+        // What the client actually put on the wire, newest last, with the deltas that
+        // Paper's move handler and mineflayer's own onGround derivation both depend on.
+        const since = cmd.sinceMs ? Date.now() - cmd.sinceMs : 0
+        const rows = moveLog.filter(r => r.atMs >= since)
+        const out2 = []
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i]
+          const p = i > 0 ? rows[i - 1] : null
+          out2.push({
+            atMs: r.atMs, packet: r.packet, x: r.x, y: r.y, z: r.z,
+            onGround: r.onGround,
+            finite: r.finite,
+            dx: delta(r.x, p && p.x), dy: delta(r.y, p && p.y), dz: delta(r.z, p && p.z),
+            gapMs: p ? r.atMs - p.atMs : null
+          })
+        }
+        const e = bot.entity
+        return out({
+          id, ok: true, count: out2.length, moves: out2.slice(-(cmd.limit || 60)),
+          now: e ? { x: e.position.x, y: e.position.y, z: e.position.z,
+                     onGround: !!e.onGround, velocity: e.velocity } : null,
+          teleports: teleportLog.slice(-(cmd.limit || 40)),
+          lastDisconnect
         })
       }
       case 'settled': {

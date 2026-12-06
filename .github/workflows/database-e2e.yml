@@ -337,13 +337,27 @@ jobs:
             # that moment is the other half. Without this a journal or batch failure that
             # the suite did not name is invisible in the committed report.
             zgrep -ahE 'SEVERE|WARN|Exception|batch write failed|spilling|dropped' \
-              .testserver/logs/*.log.gz 2>/dev/null | grep -av 'moved wrongly\|moved too quickly' \
+              .testserver/logs/*.log.gz 2>/dev/null \
               | tail -60 || true
             grep -aE 'SEVERE|WARN|Exception|batch write failed|spilling|dropped' \
-              .testserver/logs/latest.log 2>/dev/null | grep -av 'moved wrongly\|moved too quickly' \
+              .testserver/logs/latest.log 2>/dev/null \
               | tail -60 || true
             echo '```'
             echo
+            echo
+            echo "## Server-side disconnects and movement diagnostics"
+            echo
+            echo '```'
+            # The server's own record of WHY a connection ended. A client kick for
+            # invalid_player_movement produces exactly one line here, and it is the only
+            # authoritative statement of which server-side check rejected the client.
+            # This used to be filtered out of the report; it is the primary evidence for
+            # the real-client instability and must never be hidden again.
+            zgrep -ahE 'lost connection|Invalid move|moved wrongly|moved too quickly|kicked|Timed out|Disconnecting' \
+              .testserver/logs/*.log.gz 2>/dev/null | tail -60 || true
+            grep -aE 'lost connection|Invalid move|moved wrongly|moved too quickly|kicked|Timed out|Disconnecting' \
+              .testserver/logs/latest.log 2>/dev/null | tail -60 || true
+            echo '```'
             echo "## Download provenance"
             echo
             echo '```'

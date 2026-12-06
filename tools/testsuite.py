@@ -687,6 +687,13 @@ def wait_grounded(player="TestBot", port=25580, timeout=30):
                     return False
                 if abs(float(nums[2]) - float(pos["z"])) > 0.6:
                     return False
+                # Y was NOT compared here, and that was a defect in this check: a bot
+                # that fell one block keeps the same x/z and stays on the ground, so the
+                # condition passed while the player stood below the intended position --
+                # exactly the state recorded in the failing traces (target y=-59,
+                # clientPos.y=-60). A vertical fall must count as "not settled".
+                if abs(float(nums[1]) - float(pos["y"])) > 0.5:
+                    return False
             except (TypeError, ValueError, KeyError):
                 return False
         return True
@@ -758,6 +765,20 @@ def report_attempts(label, result):
                   f"onGround(client)={a['client_on_ground']} "
                   f"computedDigMs={a['computed_dig_ms']} held={a['held']} "
                   f"mode={a['game_mode']} packets={a['dig_packets']}")
+            # Position and movement evidence. Without this a disconnect can only be
+            # described, never explained.
+            print(f"            clientPos={a.get('client_pos_before')} "
+                  f"now={a.get('client_now')}")
+            nonfinite = a.get("non_finite_moves") or []
+            if nonfinite:
+                print(f"            NON-FINITE MOVE PACKETS (the only value set Paper "
+                      f"kicks invalid_player_movement for): {nonfinite}")
+            tp = a.get("teleports") or []
+            if tp:
+                print(f"            teleport handshake: {tp[-6:]}")
+            moves = a.get("recent_moves") or []
+            if moves:
+                print(f"            last moves: {moves[-5:]}")
     return result
 
 
@@ -828,6 +849,15 @@ def dig(x, y, z, expect=None):
         # (the block is gone, so there is nothing left to dig). Checking the world after
         # every attempt handles both, and makes a retry idempotent.
         gone = wait_server_block(x, y, z, "minecraft:air", timeout=6.0)
+        move_hist = {}
+        if not result.get("ack"):
+            # Paper's move handler kicks for non-finite coordinates or rotations, and the
+            # client's own state is gone once the connection drops. Ask for the packet
+            # history while it is still available.
+            try:
+                move_hist = bot("movedetail", sinceMs=12000, limit=40)
+            except Exception as e:  # noqa: BLE001 - diagnostics must not mask the failure
+                move_hist = {"error": str(e)}
         trail.append({
             "attempt": attempt + 1,
             "server_grounded_before": grounded,
@@ -843,6 +873,14 @@ def dig(x, y, z, expect=None):
             "client_observed": result.get("observed"),
             "client_error": result.get("error") or result.get("digError"),
             "server_removed": gone,
+            "client_pos_before": (result.get("trace") or {}).get("clientPos"),
+            "non_finite_moves": (result.get("trace") or {}).get("nonFiniteMoves"),
+            "recent_moves": (result.get("trace") or {}).get("recentMoves")
+                             or (move_hist or {}).get("moves"),
+            "teleports": (result.get("trace") or {}).get("teleports")
+                         or (move_hist or {}).get("teleports"),
+            "client_now": (move_hist or {}).get("now"),
+            "server_pos_before": None if gone else None,
         })
         if gone:
             return {"ok": True, "id": result.get("id"), "verified": True,
