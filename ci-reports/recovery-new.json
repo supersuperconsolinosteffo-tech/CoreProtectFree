@@ -1,5 +1,5 @@
 {
-  "finished_at": "2026-12-06T20:06:49Z",
+  "finished_at": "2026-12-06T20:36:50Z",
   "geometry": [
     16,
     6,
@@ -9,43 +9,43 @@
     {
       "blocks": 1536,
       "repetition": 1,
-      "restore_ms": 1527.7,
-      "rollback_ms": 1530.7,
+      "restore_ms": 1525.3,
+      "rollback_ms": 1528.2,
       "x": 74000,
       "z": 70000
     },
     {
       "blocks": 1536,
       "repetition": 2,
-      "restore_ms": 1526.6,
-      "rollback_ms": 1528.0,
+      "restore_ms": 1527.4,
+      "rollback_ms": 1529.4,
       "x": 74048,
       "z": 70000
     },
     {
       "blocks": 1536,
       "repetition": 3,
-      "restore_ms": 1528.8,
-      "rollback_ms": 1530.3,
+      "restore_ms": 1525.0,
+      "rollback_ms": 1525.6,
       "x": 74096,
       "z": 70000
     }
   ],
   "restore_ms": {
-    "max": 1528.8,
-    "median": 1527.7,
-    "min": 1526.6,
-    "ms_per_block": 0.9946,
+    "max": 1527.4,
+    "median": 1525.3,
+    "min": 1525.0,
+    "ms_per_block": 0.993,
     "runs": 3
   },
   "rollback_ms": {
-    "max": 1530.7,
-    "median": 1530.3,
-    "min": 1528.0,
-    "ms_per_block": 0.9963,
+    "max": 1529.4,
+    "median": 1528.2,
+    "min": 1525.6,
+    "ms_per_block": 0.9949,
     "runs": 3
   },
-  "started_at": "2026-12-06T20:04:50Z",
+  "started_at": "2026-12-06T20:34:52Z",
   "tag": "new",
   "volume": 1536
 }
