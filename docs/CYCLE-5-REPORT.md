@@ -193,6 +193,59 @@ engine, engine version, test category, retry policy, where first attempts are re
 a tri-state `tested_rc_commit`. `unknown` is never silently reported as a match, and the
 tool refuses to emit a block with no commit SHA.
 
+## 8a. Concurrency and provenance: verified in production
+
+Both changes were verified against real runs, not just by inspection.
+
+**The cancellation fix works.** `e98d1b1` started all ten workflows. Two further pushes
+landed while its long suites were mid-run (`845ecf3`, then `11f6c47`), and **none of
+`e98d1b1`'s runs was cancelled**. The ten cancelled runs still in the run list all predate
+the change (earliest `2026-12-06T18:16:07Z`) and belong to `f2f59b4`, `d44373d`,
+`21b077e`, `836dd6d`, `841c10e` and `e2cfb4b`. Under the previous configuration every one
+of `e98d1b1`'s long suites would have died at the first of those pushes, exactly as
+happened repeatedly in earlier cycles.
+
+**Provenance is present in every report.** Example from `e2e-mysql-8.4.md`:
+
+```
+commit=e98d1b1b56b030d1ded7f0a15b7a952be1d9547c
+run_id=47790570456
+workflow=Database end-to-end
+engine=mysql
+category=both
+retries=separately reported (first attempts and retries are never merged)
+rc_commit=unknown (no release candidate declared)
+tested_rc_commit=unknown
+```
+
+The first real run exposed a defect in it: the upgrade matrix has `label`/`image`/`slug`,
+not `engine`, so `engine=` came out blank. Fixed by passing `matrix.slug` and by making the
+tool refuse to emit a block at all when the engine is empty — a blank field is precisely
+what the block exists to prevent.
+
+**MySQL 8.4's upgrade regression is fixed.** It was 0/5 at `c9fd462` on
+`no reference block` at the sign placement; the reconstructed `place()` reference-block
+wait took it to **5/5 at `e98d1b1`**. SQLite and MariaDB are also 5/5. MySQL 8.0 is 4/5,
+failing `U03` with `rollback of a pre-upgrade record failed at 40000,-59,1000`, which is
+not yet diagnosed.
+
+**Results at `e98d1b1`, first attempts, no retry masking:**
+
+| Engine | Main suite | deterministic | real-client |
+|---|---|---|---|
+| MySQL 8.0.46 | 51/53 | 14/14 | 34/36 |
+| MySQL 8.4.13 | 49/53 | 14/14 | 32/36 |
+| MariaDB 11.4.14 | 49/53 | 14/14 | 32/36 |
+| SQLite | 49/53 | 14/14 | 32/36 |
+
+Real-client failures remain and include `T32`, `T56`, `T58`, `T59`. They are **not**
+diagnosed in this cycle, and the aim follow-up (`9ca9a74`, commit `aimTook`) has not yet
+been observed by CI.
+
+**The Integration workflow ended `cancelled`, not `failed`.** Even with per-commit groups
+a run can be cancelled by something other than a push; that needs a separate look and is
+not claimed as fixed.
+
 ## 9. Release gate
 
 | Requirement | State |
