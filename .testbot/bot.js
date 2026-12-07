@@ -147,6 +147,49 @@ const AIR = new Set(['air', 'cave_air', 'void_air'])
 // So the acknowledgement is taken from the raw protocol packets the server sends,
 // `block_change` and `multi_block_change`, and the new block's name is resolved from
 // the state id the server supplied -- never from the local world cache.
+// Turn to face a point and PROVE the turn happened.
+//
+// bot.lookAt() is not reliable here: it resolves as soon as its look task finishes, and
+// physics.js moves the sent rotation toward the target gradually, so the call can return
+// while the client is still facing the old direction -- or be interrupted by the physics
+// loop and return having changed nothing. Both appeared in the evidence as a dig that was
+// aimed and still broke the wrong block.
+//
+// forceRotate sets the client's rotation outright; the physics loop then sends it. A
+// bounded wait confirms the client really is facing the target before the swing.
+async function aimAt (point, label) {
+  const dx = point.x - bot.entity.position.x
+  const dy = point.y - (bot.entity.position.y + (bot.entity.eyeHeight || 1.62))
+  const dz = point.z - bot.entity.position.z
+  const yaw = Math.atan2(-dx, -dz)
+  const ground = Math.sqrt(dx * dx + dz * dz)
+  const pitch = Math.atan2(dy, ground)
+  try {
+    await bot.look(yaw, pitch, true)
+    if (typeof bot.forceRotate === 'function') bot.forceRotate(yaw, pitch)
+  } catch (e) {
+    return { id: null, ok: false, error: 'could not aim at the ' + label + ': '
+      + ((e && e.message) || e) }
+  }
+  let moved = false
+  const deadline = Date.now() + 5000
+  while (Date.now() < deadline) {
+    const dyaw = Math.abs(deltaAngle(bot.entity.yaw, yaw))
+    const dpitch = Math.abs((bot.entity.pitch || 0) - pitch)
+    if (dyaw < 0.25 && dpitch < 0.25) { moved = true; break }
+    await sleep(50)
+  }
+  return { ok: true, moved, yaw, pitch }
+}
+
+function deltaAngle (a, b) {
+  let d = (a - b) % (Math.PI * 2)
+  if (d < -Math.PI) d += Math.PI * 2
+  else if (d > Math.PI) d -= Math.PI * 2
+  return d
+}
+
+
 function delta (a, b) {
   if (typeof a !== 'number' || typeof b !== 'number') return null
   return Math.round((a - b) * 1000) / 1000
@@ -456,12 +499,8 @@ async function handle(cmd) {
         // Aim at the face being placed against, for the same reason the dig aims: the
         // server takes the click direction from the player's rotation, so a stale yaw
         // places against a different face or refuses the placement outright.
-        try {
-          await bot.lookAt(new Vec3(tx + 0.5, ty + 0.5, tz + 0.5), true)
-        } catch (e) {
-          return out({ id, ok: false, error: 'could not aim at the placement target: '
-            + ((e && e.message) || e) })
-        }
+        const placeAim = await aimAt(new Vec3(tx + 0.5, ty + 0.5, tz + 0.5), 'placement target')
+        if (!placeAim.ok) return out(placeAim)
         // A placement is confirmed by the server either with a block change or, when the
         // client's own prediction was already correct, with a sequence acknowledgement
         // that carries no block state. The packet wait is therefore an OBSERVATION with a
@@ -493,13 +532,18 @@ async function handle(cmd) {
         // look task was interrupted -- while the server saw no swap and sent no block
         // change. Aiming is part of the interaction procedure, not a delay.
         const aimT0 = Date.now()
-        try {
-          await bot.lookAt(target.position.offset(0.5, 0.5, 0.5), true)
-        } catch (e) {
-          return out({ id, ok: false, error: 'could not aim at the target: '
-            + ((e && e.message) || e) })
-        }
+        const aim = await aimAt(target.position.offset(0.5, 0.5, 0.5), 'dig')
+        if (!aim.ok) return out(aim)
         const aimMs = Date.now() - aimT0
+        // The aim must have TAKEN. An earlier version called lookAt and then recorded the
+        // rotation, which showed aimMs=0 with the pitch it already had: lookAt returned
+        // instantly without moving because its look task was interrupted, so the trace
+        // looked like a successful aim that changed nothing.
+        if (!aim.moved) {
+          return out({ id, ok: false, retryable: true,
+            error: 'the client did not turn toward the target (yaw=' + fmtNum(bot.entity.yaw)
+              + ' pitch=' + fmtNum(bot.entity.pitch) + ')' })
+        }
         // A cached air block is not a dig target. The client may still hold the air
         // from before the fixture was placed, and bot.dig() on air resolves happily
         // without breaking anything, reporting success for a no-op. Surface it as the
@@ -511,6 +555,7 @@ async function handle(cmd) {
         const trace = {
           target: { x: cmd.x, y: cmd.y, z: cmd.z },
           aimMs: aimMs,
+          aimTook: aim.moved,
           yawAfterAim: fmtNum(bot.entity ? bot.entity.yaw : null),
           pitchAfterAim: fmtNum(bot.entity ? bot.entity.pitch : null),
           clientOnGround: bot.entity ? !!bot.entity.onGround : null,

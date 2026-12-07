@@ -911,6 +911,7 @@ def dig(x, y, z, expect=None):
             "aim_ms": (result.get("trace") or {}).get("aimMs"),
             "yaw_after_aim": (result.get("trace") or {}).get("yawAfterAim"),
             "pitch_after_aim": (result.get("trace") or {}).get("pitchAfterAim"),
+            "aim_took": (result.get("trace") or {}).get("aimTook"),
             "non_finite_moves": (result.get("trace") or {}).get("nonFiniteMoves"),
             "recent_moves": (result.get("trace") or {}).get("recentMoves")
                              or (move_hist or {}).get("moves"),
