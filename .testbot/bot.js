@@ -486,8 +486,27 @@ async function handle(cmd) {
         return out({ id, ok: true })
       case 'place': {
         // Genuine player block placement against a reference face.
-        const ref = bot.blockAt(new (require('vec3').Vec3)(cmd.rx, cmd.ry, cmd.rz))
-        if (!ref) return out({ id, ok: false, error: 'no reference block' })
+        //
+        // The reference block can be absent from the CLIENT's view while the server still
+        // holds it: the chunk may not have arrived yet after a teleport, or it may not have
+        // been sent at all. That is an observation failure, not a refused placement, so it
+        // is reported as retryable and the driver re-establishes the client's view instead
+        // of the test failing on a stale cache. It is what broke MySQL 8.4's upgrade seed
+        // at the sign placement.
+        const refPos = new (require('vec3').Vec3)(cmd.rx, cmd.ry, cmd.rz)
+        let ref = bot.blockAt(refPos)
+        if (!ref) {
+          const refWait = Date.now() + 10000
+          while (!ref && Date.now() < refWait) {
+            await sleep(250)
+            ref = bot.blockAt(refPos)
+          }
+        }
+        if (!ref) {
+          return out({ id, ok: false, retryable: true,
+            error: 'no reference block (the client has not received the chunk at '
+              + cmd.rx + ',' + cmd.ry + ',' + cmd.rz + ')' })
+        }
         const Vec3 = require('vec3').Vec3
         const face = new Vec3(cmd.fx, cmd.fy, cmd.fz)
         const item = bot.inventory.items().find(i => i.name === cmd.item)

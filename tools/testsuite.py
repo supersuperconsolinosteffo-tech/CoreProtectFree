@@ -645,6 +645,20 @@ def place(item, ref, face):
     """
     target = (ref[0] + face[0], ref[1] + face[1], ref[2] + face[2])
     approach(target[0], target[1], target[2])
+    # The client must SEE the reference block before it can click on it. After a teleport
+    # the chunk may not have arrived, and then the placement cannot even be attempted.
+    # That is a client-view condition, and it is established rather than assumed: MySQL
+    # 8.4's upgrade seed failed at exactly this point with 'no reference block'.
+    if not wait_bot_block(ref[0], ref[1], ref[2], timeout=20):
+        print(f"       [place] the client never received the reference block at {ref}; "
+              f"re-sending the chunk")
+        bot("tp", x=target[0] + 0.5, y=target[1] + 40, z=target[2] + 200.5)
+        time.sleep(0.4)
+        approach(target[0], target[1], target[2])
+        if not wait_bot_block(ref[0], ref[1], ref[2], timeout=20):
+            return {"ok": False,
+                    "error": f"the client never received the reference block at {ref} "
+                             f"after re-sending the chunk"}
     r = bot("place", item=item, rx=ref[0], ry=ref[1], rz=ref[2],
             fx=face[0], fy=face[1], fz=face[2], timeout=90)
     name = item if ":" in item else "minecraft:" + item
