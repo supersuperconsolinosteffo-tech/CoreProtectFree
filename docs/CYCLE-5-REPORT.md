@@ -165,17 +165,54 @@ Throughput, allocation, GC and MSPT at `7de0add`: throughput +1.9%, MSPT during 
   (`521857b`, `place()` reference-block precondition) is committed locally but **not
   pushed**, and no CI result exists for it or for the T56 fixture change.
 
-## 8. Release gate
+## 8. Evidence integrity and CI concurrency (added after the fact)
+
+Two infrastructure defects were making every measurement harder to trust.
+
+**Cancel-in-progress destroyed evidence.** Every long suite used a branch-scoped
+concurrency group with `cancel-in-progress: true`, so any push killed a validation already
+running for a *different* commit. That is why 20–40 minute runs kept ending as
+`cancelled` and why several `ci-reports/` files stayed pinned to older commits: the run
+that would have replaced them was killed first. The six long-running validation workflows
+(`integration`, `database-e2e`, `upgrade-regression`, `resume-integration`,
+`fawe-integration`, `performance`) now use
+
+```
+chronicle-validation-${{ github.workflow }}-${{ github.sha }}
+cancel-in-progress: false
+```
+
+so a new commit starts its own run and leaves the running one alone, while two pushes of
+the *same* commit still collapse into one. The short workflows (build, quality,
+compatibility, database-compat) keep branch-scoped cancellation, which is correct for
+them. `release.yml` already had `cancel-in-progress: false` and is unchanged.
+
+**Reports did not say what they measured.** `tools/report_provenance.py` now writes a
+machine-readable block at the top of every validation report: commit, run id, workflow,
+engine, engine version, test category, retry policy, where first attempts are recorded, and
+a tri-state `tested_rc_commit`. `unknown` is never silently reported as a match, and the
+tool refuses to emit a block with no commit SHA.
+
+## 9. Release gate
 
 | Requirement | State |
 |---|---|
 | Deterministic integration tests pass | **met** — 14/14 on all four engines |
-| Database upgrade and recovery pass | **met** — 5/5 × 4 engines at `c9fd462` |
+| Database upgrade and recovery pass | **most engines** — 5/5 on SQLite, MySQL 8.0, MariaDB at `c9fd462`; MySQL 8.4 sign placement failed |
 | Concurrency intact | **met** |
-| No unexplained real-client failures | **not met** — 2–4 failures per engine remain |
-| SQLite final-commit verification complete | **not met** — last SQLite suite is at `841c10e`, 50/53 |
+| No unexplained real-client failures | **not met** — 2–4 per engine |
+| SQLite final-commit verification complete | **not met** — 50/53 at `c9fd462` |
 | p99 regression resolved or quantified | **met** — quantified as below measurement resolution |
+| Evidence integrity | **met from this cycle's last commit** |
 | Final tested commit == release commit | **not met** |
+
+**Aim: the fix was incomplete at `c9fd462`.** Its own evidence shows the aim not working —
+`aimMs=0` with `yaw=0` and the pitch the client already had, on digs that still failed.
+`bot.lookAt()` can return while `physics.js` is still walking the rotation toward its
+target. The aim now sets the rotation and waits until the client's actual yaw and pitch are
+within a quarter radian of it, and a dig whose aim did not take is reported as retryable
+instead of being attempted blindly. `aimTook` is recorded next to the rotation. **This has
+not been observed by CI yet.**
 
 No production code was changed at any point in this cycle. No tag, no artifact, no
 SHA-256. `v1.2.0` is unmodified and remains the current release.
