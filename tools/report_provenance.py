@@ -48,6 +48,12 @@ def main():
     if not args.commit:
         print("provenance: refusing to write a report with no commit SHA", file=sys.stderr)
         return 2
+    # An empty engine is what an unset or misspelled matrix field produces, and a report
+    # that says "engine=" is exactly as useless as one with no commit. It is an error here
+    # rather than a blank line, because the failure is silent at the point it happens.
+    if not args.engine or not args.engine.strip():
+        print("provenance: refusing to write a report with an empty engine", file=sys.stderr)
+        return 3
 
     rc = args.rc_commit.strip()
     if not rc:

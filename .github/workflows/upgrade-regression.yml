@@ -284,7 +284,7 @@ jobs:
           {
             # Provenance first: a report that does not say which commit it measured
             # cannot be used as evidence for that commit. Written mechanically.
-            python3 tools/report_provenance.py --engine "${{ matrix.engine }}" --category "both"
+            python3 tools/report_provenance.py --engine "${{ matrix.slug }}" --category "both"
             echo "# Upgrade regression evidence (1.2.0 -> current)"
             echo
             echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
@@ -572,7 +572,7 @@ jobs:
           {
             # Provenance first: a report that does not say which commit it measured
             # cannot be used as evidence for that commit. Written mechanically.
-            python3 tools/report_provenance.py --engine "${{ matrix.engine }}" --category "both"
+            python3 tools/report_provenance.py --engine "${{ matrix.slug }}" --category "both"
             echo "# Upgrade regression evidence (1.2.0 -> current)"
             echo
             echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
