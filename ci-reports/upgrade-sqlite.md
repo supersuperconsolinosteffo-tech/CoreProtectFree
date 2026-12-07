@@ -1,6 +1,21 @@
+## Provenance
+
+```
+commit=e98d1b1b56b030d1ded7f0a15b7a952be1d9547c
+run_id=47790570672
+workflow=Upgrade regression
+engine=
+engine_version=not recorded by this workflow
+category=both
+retries=separately reported (first attempts and retries are never merged)
+first_attempts=see the attempt list and per-test retry markers in this file
+rc_commit=unknown (no release candidate declared)
+tested_rc_commit=unknown
+generated_at=2026-12-07T09:36:10Z
+```
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 47707646471  Commit: c9fd462b6e5bc7a025244f227ac291477fde380f
+Run: 47790570672  Commit: e98d1b1b56b030d1ded7f0a15b7a952be1d9547c
 Paper: 1.21 build 130
 Engine: SQLite (bundled driver)
 
@@ -11,17 +26,17 @@ bot=http://127.0.0.1:25580
 database=sqlite:/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle/chronicle.db
 ------------------------------------------------------------------------
        [seed] apples: server=16 client=16
-       [upgrade] seeded 239 rows, schema=4, checksum=2500aae142a59b91
-[PASS] U01-upgrade-seed-populated-history (153578ms)
+       [upgrade] seeded 243 rows, schema=4, checksum=da9032b6631c9e52
+[PASS] U01-upgrade-seed-populated-history (153085ms)
        [upgrade] replaced ['chronicle-old.jar'] with chronicle-new.jar
        [upgrade] 57fc365714c804b1 -> 14e25a3905ae5166 over the same database (plugin reports 1.2.0)
-[PASS] U10-upgrade-swap-to-new-build (35302ms)
-       [upgrade] 239 rows unchanged, schema=5
-[PASS] U02-upgrade-preserves-history-exactly (33ms)
-[PASS] U03-upgrade-rollback-and-restore-old-records (18632ms)
-[PASS] U04-upgrade-restart-rechecks-cleanly (31263ms)
+[PASS] U10-upgrade-swap-to-new-build (44342ms)
+       [upgrade] 243 rows unchanged, schema=5
+[PASS] U02-upgrade-preserves-history-exactly (53ms)
+[PASS] U03-upgrade-rollback-and-restore-old-records (18785ms)
+[PASS] U04-upgrade-restart-rechecks-cleanly (41953ms)
 ------------------------------------------------------------------------
-5/5 passed, 0 failed, 0 not run in 238.8s (engine=sqlite)
+5/5 passed, 0 failed, 0 not run in 258.2s (engine=sqlite)
   [deterministic] 2/2 passed, 0 failed, 0 not run
   [real-client] 3/3 passed, 0 failed, 0 not run
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (5 total recorded)
@@ -32,38 +47,38 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ```
 57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399  /tmp/chronicle-old.jar
 14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7  /tmp/chronicle-new.jar
--rw-r--r-- 1 runner runner 13247500 Dec  6 22:07 .testserver/plugins/chronicle-new.jar
--rw-r--r-- 1 runner runner  6108176 Dec  6 22:03 .testserver/plugins/worldedit-bukkit-7.3.9.jar
+-rw-r--r-- 1 runner runner 13247500 Dec  7 09:34 .testserver/plugins/chronicle-new.jar
+-rw-r--r-- 1 runner runner  6108176 Dec  7 09:30 .testserver/plugins/worldedit-bukkit-7.3.9.jar
 ```
 
 ## Plugin startup, both builds
 
 ```
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[22:04:02] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[22:04:08] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[22:04:08] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[22:04:08] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (SQLITE)
-[22:04:08] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[22:04:08] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 388ms (backend=sqlite, server-id=server-1, locale=en_US)
-[22:07:14] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[22:07:14] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[09:31:10] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[09:31:18] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[09:31:18] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[09:31:18] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (SQLITE)
+[09:31:19] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[09:31:19] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 384ms (backend=sqlite, server-id=server-1, locale=en_US)
+[09:34:25] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[09:34:25] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[22:07:32] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[22:07:36] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[22:07:36] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[22:07:36] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
-[22:07:36] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
-[22:07:36] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[22:07:36] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 362ms (backend=sqlite, server-id=server-1, locale=en_US)
-[22:08:08] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[22:08:08] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[09:34:47] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[09:34:56] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[09:34:56] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[09:34:56] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
+[09:34:56] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
+[09:34:57] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[09:34:57] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 433ms (backend=sqlite, server-id=server-1, locale=en_US)
+[09:35:28] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[09:35:28] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[22:08:25] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[22:08:28] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[22:08:28] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[22:08:28] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[22:08:28] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 323ms (backend=sqlite, server-id=server-1, locale=en_US)
+[09:35:48] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[09:35:56] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[09:35:56] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[09:35:57] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[09:35:57] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 433ms (backend=sqlite, server-id=server-1, locale=en_US)
 ```
 
 
@@ -108,8 +123,8 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  15.695 s
-[INFO] Finished at: 2026-12-06T22:03:37Z
+[INFO] Total time:  16.373 s
+[INFO] Finished at: 2026-12-07T09:30:35Z
 [INFO] ------------------------------------------------------------------------
 ```
 
@@ -135,14 +150,9 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] CHAT Teleported TestBot to 40008.500000, -59.000000, 1006.500000
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
-[bot] CHAT TestBotB was slain by Slime
 [bot] CHAT Gave 4 [Oak Sign] to TestBot
 [bot] CHAT Teleported TestBot to 40010.500000, -59.000000, 1006.500000
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBot was slain by Slime
 [bot] CHAT [Rcon: Stopping the server]
-[bot] CHAT TestBotB left the game
 [bot] KICKED {"type":"string","value":"Server closed"}
 [bot] END socketClosed
 [bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
@@ -166,13 +176,10 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] CHAT [TestBot: Teleported TestBot to 40008.500000, -59.000000, 1006.500000]
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
-[bot] CHAT TestBotB was slain by Slime
 [bot] CHAT [TestBot: Gave 4 [Oak Sign] to TestBot]
 [bot] CHAT [TestBot: Teleported TestBot to 40010.500000, -59.000000, 1006.500000]
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBot was slain by Slime
 [bot] CHAT [Rcon: Stopping the server]
+[bot] CHAT TestBot left the game
 [bot] KICKED {"type":"string","value":"Server closed"}
 [bot] END socketClosed
 [bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
@@ -184,5 +191,6 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ## Errors and warnings
 
 ```
+java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 ```
