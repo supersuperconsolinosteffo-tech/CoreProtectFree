@@ -12,9 +12,18 @@ on:
 permissions:
   contents: write
 
+# Long-running release validation.
+#
+# The group includes the commit SHA on purpose. A branch-scoped group with
+# cancel-in-progress would let a push to the branch kill a validation already running for a
+# DIFFERENT commit -- which happened repeatedly in earlier cycles: 20-40 minute suites were
+# cancelled mid-run and their evidence either never appeared or stayed pinned to an older
+# commit. A group unique to each commit means a new push starts its own run and leaves the
+# previous one alone. Two pushes of the SAME commit still collapse into one run, so
+# duplicate work is still avoided.
 concurrency:
-  group: integration-${{ github.ref }}
-  cancel-in-progress: true
+  group: chronicle-validation-${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   real-server:
@@ -254,6 +263,9 @@ jobs:
           mkdir -p ci-reports
           cp stability.out ci-reports/stability-integration.txt 2>/dev/null || true
           {
+            # Provenance first: a report that does not say which commit it measured
+            # cannot be used as evidence for that commit. Written mechanically.
+            python3 tools/report_provenance.py --engine "sqlite" --category "both"
             echo "# Real-server integration evidence"
             echo
             echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"

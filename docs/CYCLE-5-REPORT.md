@@ -1,0 +1,183 @@
+# Cycle 5 — Release validation after the movement fix
+
+Branch: `arena/173607db-coreprotectfree` (session branch; no separate branch was created)
+Base of this cycle: **`1b367aa`**
+Released baseline, untouched: **`v1.2.0` → `14efde8f98dc02d4e2b74e435532aaaa4d4cc7ce`** (annotated tag)
+
+**No 1.3.0 tag, artifact, or SHA-256 exists.**
+
+---
+
+## 1. The real-client failures were three separate harness defects
+
+Three distinct causes were found and each was proven from packet-level evidence, not
+inferred. Two of my earlier conclusions in this cycle were wrong and are retracted below.
+
+### 1.1 Non-finite movement packets (the main cause)
+
+Recording every outgoing packet showed what the server was actually objecting to:
+
+```
+{'packet': 'position', 'x': 'NaN', 'y': -59, 'z': 'NaN', 'yaw': 180, 'pitch': 29.25,
+ 'finite': False, 'onGround': False}
+→ kicked: multiplayer.disconnect.invalid_player_movement
+```
+
+Paper 1.21 disconnects from `handleMovePlayer` **only** via `containsInvalidValues` — a
+NaN or infinite x/y/z/yaw/pitch. Distance, `onGround` and timing never kick. That
+explains why every earlier theory failed: the kick was never about any of those.
+
+The shape matters: `y`, `yaw` and `pitch` were finite, and the entity's own position was
+valid whenever it was inspected. The NaN existed only in the values being sent, so no
+amount of position checking on the bot object could see it. It arises inside the client's
+request-to-tick loop, between entity state and wire traffic. It also explains the old
+`clientPos.y = -60` observation: that was the *previous* position being corrected.
+
+Fix: non-finite fields are repaired from the last values that were genuinely finite and
+the packet is still sent. Every repair is counted and printed.
+
+**Rejected interim fix:** dropping the NaN packet kept the connection alive but let client
+and server drift apart, which broke T56's chest interaction on all three engines. The
+repaired packet preserves synchronisation instead.
+
+### 1.2 The bot never aimed at the target
+
+With kicks gone the failure changed to `Digging aborted` with `STATUS 1` (cancel) a few
+seconds in and no server `block_change`. The bot teleported next to the block but nothing
+ever pointed it at the block, so it dug into empty space. The realised rotation also lags:
+`physics.js` walks yaw toward its target at `yawSpeed` per tick rather than snapping, so
+after a teleport to the far side the client can face the previous direction for about a
+second.
+
+Fix: `dig` and `place` aim at the target and wait for the client to report the realised
+yaw/pitch, which is part of the interaction procedure — a real client looks at what it
+breaks — not a delay.
+
+### 1.3 `wait_grounded()` never compared Y
+
+It required agreement on x and z but not y, so a bot that had fallen one block still
+passed. That is exactly the state in the traces (target `y=-59`, `clientPos.y=-60`). A
+vertical fall now counts as "not settled".
+
+## 2. What I got wrong earlier in this cycle
+
+- **"Batch p99 is a recurring regression."** Retracted, with a mechanism. See §6.
+- **"The disconnect is the client falling."** Superseded. In the traces that drove this
+  cycle's work the bot was standing on a verified floor. The fall was real in the earlier
+  traces and that fix stands, but it was not the whole story.
+- **A previous commit asserted `ok_first == 3` in T59 while the repair counter read 0.**
+  The repair does fire — 51 and 68 times in an earlier run — but it happens while the
+  client settles after a teleport, not necessarily inside a three-dig window. Asserting a
+  non-zero count there asserted a timing coincidence. T59 now asserts three clean first
+  attempts, zero unrepairable values, and that the counter is always *reportable*.
+
+## 3. Deterministic vs real-client categories
+
+Categories are derived from what a test drives. **Deterministic: 14/14 on every engine,
+every run reported in this cycle.** Deterministic results are never presented as evidence
+of client reliability, and real-client failures are never presented as Chronicle defects.
+
+## 4. Verified results
+
+| Area | Result | Commit |
+|---|---|---|
+| Deterministic suite | **14/14 on SQLite, MySQL 8.0.46, MySQL 8.4.13, MariaDB 11.4.14** | `841c10e` |
+| MySQL 8.0 real-client | 33/36 → improved, not clean | `841c10e` |
+| MySQL 8.4 real-client | 34/36 | `841c10e` |
+| MariaDB real-client | 34/36 | `841c10e` |
+| SQLite real-client | 33/36 | `841c10e` |
+| Upgrade regression | 5/5 on MySQL 8.0, 8.4, MariaDB | `c9fd462` |
+| Upgrade regression, SQLite | 5/5 (`c9fd462`) after 0/5 at `841c10e` | `c9fd462` |
+| Concurrency (T54) | COMPLETED 4608 / ABORTED 0, every engine | `841c10e` |
+| T55, T57 assertions | unweakened | — |
+| Unit tests, storage, D25–D33, claims | unchanged from the released baseline | — |
+
+Fixed in this cycle and independently visible in evidence:
+
+- **MariaDB upgrade 5/5** (was 0/5): the cause was `item not held` at the seed deposit.
+  The window captured at `openContainer` is a snapshot of the player's inventory, and
+  `place()` ran between the open and the deposit, so the mirror was stale.
+- **SQLite upgrade 5/5** (was 0/5): my own new precondition read the *client's* inventory
+  mirror and reported `holds 0` immediately after the server confirmed `Gave 16 [Apple]`.
+  It now reads the server through `clear <player> <item> 0` and prints both sides.
+- **The client is now pinned to mineflayer 4.39.0.** It was installed unpinned and its
+  version was recorded nowhere, so committed evidence could not say which client produced
+  it and an upstream release could change an outcome with no commit here. The installed
+  version is now written into the evidence and the step fails if it is absent.
+
+## 5. T56 — the assertion was asking the wrong question
+
+Instrumentation showed the sequence plainly:
+
+```
+[t56] after first recovery: server=4 client=4
+[t56] first op journal: plan=1 applied_rows=1 events=[... reverted=1]
+[t56] second op journal: plan=0 applied_rows=0 events=[]
+[t56] after repeat: server=0 client=0 second_op=None
+```
+
+Nothing wrote the player's inventory between those lines, so this was never the
+duplication bug the test is named for. The fixture used a chest deposit, which produces a
+*container* event; reverting that would return items to a chest, so "the player must still
+hold exactly what one recovery produced" could only be satisfied by something other than
+the recovery. The fixture is now a **real dropped item**, whose reversal recreates the
+entity and is directly observable. The drop also now happens last, so no five-minute item
+despawn timer runs between the fixture and the assertion. Assertions are made on entity
+count in the world, and the duplication and administrator-isolation invariants are
+unchanged in strength.
+
+Dropped-item counting was added after the first attempt failed at `_ensure_dropped_item`;
+that is the state at the last commit and **has not yet been observed by CI**.
+
+## 6. Batch p99 — the number was below the resolution of the measurement
+
+Four measurements of functionally unchanged batch-write code read **+12.9%, 0.0%, +12.1%,
++8.1%**. Reviewing how the value is produced explains all four: `LoggingPipeline.flushBatch`
+records wall-clock milliseconds with `System.currentTimeMillis()`, so both the persist and
+batch histograms are **integer-millisecond samples on a 1 ms grid**. The report already
+printed `Batch persist p50 = 0.000 ms` because of it. On a p99 of ~20 ms the smallest
+representable step is 5%, and a 2–3 ms shift in true cost moves the reported p99 by whole
+milliseconds. Modelling a millisecond-quantised distribution reproduces it: mean shifts of
++2.5 and −2.5 ms move a 65 ms p99 to 68 and 63 ms.
+
+**The earlier "recurring regression" characterisation is retracted as unsupportable by
+this metric.** The four values are still reported as measured; none is called a regression.
+The report now labels the 1 ms grid on every affected row and states which metrics do have
+the resolution — producer enqueue per event, end-to-end drain, peak queue depth, write-phase
+duration — and records that none of them regressed. Recording nanoseconds would require
+changing production instrumentation, which is out of scope for a release-validation cycle
+and is documented as a known measurement limitation of 1.3.0.
+
+Throughput, allocation, GC and MSPT at `7de0add`: throughput +1.9%, MSPT during writes
+−43.9% average, allocation per event −0.6% — all within noise or better.
+
+## 7. Infrastructure
+
+- **Every long run is cancelled by the next push.** `integration.yml` and
+  `database-e2e.yml` use `cancel-in-progress: true` per branch, so an unrelated push kills
+  a running 30-minute suite. This is why several evidence files stayed at older commits.
+- **A "build failure" was a flake.** The SQLite upgrade job failed at
+  `Build the current jar` with no logs; the identical source built moments earlier in the
+  quality job. Build output is now committed in the upgrade evidence, and the same job
+  built and passed at `c9fd462`.
+- **Job logs are not retrievable** through the API in this environment.
+- **The GitHub token for this session expired during this cycle.** The last commit
+  (`521857b`, `place()` reference-block precondition) is committed locally but **not
+  pushed**, and no CI result exists for it or for the T56 fixture change.
+
+## 8. Release gate
+
+| Requirement | State |
+|---|---|
+| Deterministic integration tests pass | **met** — 14/14 on all four engines |
+| Database upgrade and recovery pass | **met** — 5/5 × 4 engines at `c9fd462` |
+| Concurrency intact | **met** |
+| No unexplained real-client failures | **not met** — 2–4 failures per engine remain |
+| SQLite final-commit verification complete | **not met** — last SQLite suite is at `841c10e`, 50/53 |
+| p99 regression resolved or quantified | **met** — quantified as below measurement resolution |
+| Final tested commit == release commit | **not met** |
+
+No production code was changed at any point in this cycle. No tag, no artifact, no
+SHA-256. `v1.2.0` is unmodified and remains the current release.
+
+NOT RELEASE READY — REAL-CLIENT TEST FAILURE
