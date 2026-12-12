@@ -804,7 +804,9 @@ def report_attempts(label, result):
             print(f"            clientPos={a.get('client_pos_before')} "
                   f"now={a.get('client_now')}")
             if a.get("aim_ms") is not None:
-                print(f"            aim={a.get('aim_ms')} ms "
+                # aim_took is the part that matters: an aim that returned without turning
+                # the client looks like a successful aim in every other field.
+                print(f"            aim={a.get('aim_ms')} ms took={a.get('aim_took')} "
                       f"yaw={a.get('yaw_after_aim')} pitch={a.get('pitch_after_aim')}")
             nonfinite = a.get("non_finite_moves") or []
             if nonfinite:
@@ -4608,17 +4610,26 @@ def _op_journal_counts(op_id):
     return total, done
 
 
-def _dropped_entities_near(x, y, z, item, radius=2):
-    """The item entities physically present around a point, with their age.
+def _dropped_entities_near(x, y, z, item, radius=4):
+    """The item entities physically present around a point.
 
     A dropped item is a real world entity with a finite lifetime: vanilla destroys it
-    after 6000 entity ticks (five minutes) in a loaded chunk. inferring "the fixture item
+    after 6000 entity ticks (five minutes) in a loaded chunk. Inferring "the fixture item
     exists" from a later inventory count is therefore not sound -- the entity can be gone
     while the fixture still believes it is there, and the resulting failure has nothing to
     do with the code under test. Counting the entities is the direct check.
+
+    The box is written as explicit min/max corners rather than an offset plus extent,
+    because `dx`/`dy`/`dz` are extents FROM the given corner. Mixing the two up is what
+    made this helper return nothing: the caller searched around cx+1 while the player
+    stood at cz+2.5, so the box ended at z=cz+2 and missed the item by half a block. A
+    selector that silently matches nothing looks exactly like "the item is gone".
     """
-    out = rcon(f"execute as @e[type=item,x={int(x) - radius},y={int(y) - 1},"
-               f"z={int(z) - radius},dx={radius * 2},dy=4,dz={radius * 2}] "
+    x0, x1 = int(x) - radius, int(x) + radius
+    y0, y1 = int(y) - 2, int(y) + 3
+    z0, z1 = int(z) - radius, int(z) + radius
+    out = rcon(f"execute as @e[type=item,x={x0},y={y0},z={z0},"
+               f"dx={x1 - x0},dy={y1 - y0},dz={z1 - z0}] "
                f"run data get entity @s Item.id")
     ids = re.findall(r'"minecraft:([a-z0-9_]+)"', out)
     return ids
@@ -4632,9 +4643,10 @@ def _ensure_dropped_item(port, x, y, z, item, count):
     """
     ask = botb if port == 25581 else bot
     short = item.split(":")[-1]
-    rcon(f"kill @e[type=item,x={int(x) - 2},y={int(y) - 2},z={int(z) - 2},"
-         f"dx=4,dy=6,dz=4]")
-    for _ in range(3):
+    # Start from a clean area so the count refers to this fixture only.
+    rcon(f"kill @e[type=item,x={int(x) - 4},y={int(y) - 3},z={int(z) - 4},"
+         f"dx=8,dy=7,dz=8]")
+    for attempt in range(3):
         give = ask("cmd", text=f"/give {bot_username_for(port)} {item} {count}", wait=800)
         held = sum(i["count"] for i in ask("inventory", timeout=30).get("items", [])
                    if i["name"] == short)
@@ -4644,11 +4656,18 @@ def _ensure_dropped_item(port, x, y, z, item, count):
         r = ask("drop", item=short, count=count, timeout=60)
         print(f"       [fixture] drop {count} x {item}: {r}")
         deadline = time.time() + 15
+        ids = []
         while time.time() < deadline:
             ids = _dropped_entities_near(x, y, z, item)
             if ids.count(short) >= 1:
                 return True
             time.sleep(0.5)
+        # Say WHERE the player is and WHAT the search returned. "No entities" alone
+        # cannot distinguish a failed drop from a search box pointing at the wrong place.
+        st = ask("pos", timeout=30).get("pos") or {}
+        print(f"       [fixture] attempt {attempt + 1}: searched around "
+              f"({x},{y},{z}) and found {ids!r}; player at "
+              f"({st.get('x')},{st.get('y')},{st.get('z')})")
     return False
 
 
@@ -4988,7 +5007,7 @@ def t56():
     approach_b(cx, cy, cz)
     wait_for(lambda: botb("block", x=cx, y=cy, z=cz, timeout=30).get("name") == "chest",
              30, "the owner to see the chest before dropping beside it")
-    dropped = _ensure_dropped_item(25581, cx + 1, cy, cz, "minecraft:amethyst_shard", 4)
+    dropped = _ensure_dropped_item(25581, cx, cy, cz + 2, "minecraft:amethyst_shard", 4)
     check(dropped,
           "the fixture must produce real dropped-item entities beside the chest; a deposit "
           "is a container event and cannot be the item record this test restores")
@@ -5010,7 +5029,7 @@ def t56():
                    if i["name"] == "amethyst_shard")
 
     def dropped_now():
-        return len(_dropped_entities_near(cx + 1, cy, cz, "minecraft:amethyst_shard"))
+        return len(_dropped_entities_near(cx, cy, cz + 2, "minecraft:amethyst_shard"))
 
     def admin_inv():
         return sorted((i["name"], i["count"]) for i in bot("inventory")["items"])
@@ -5116,7 +5135,7 @@ def t56():
     approach_b(cx, cy, cz)
     wait_for(lambda: botb("block", x=cx, y=cy, z=cz, timeout=30).get("name") == "chest",
              40, "the second client to see the chest before the offline fixture")
-    check(_ensure_dropped_item(25581, cx + 1, cy, cz, "minecraft:amethyst_shard", 4),
+    check(_ensure_dropped_item(25581, cx, cy, cz + 2, "minecraft:amethyst_shard", 4),
           "the offline-refusal fixture must produce real dropped-item entities")
     flush()
     eq(carried(), 0, "the drop must have emptied the owner's stack again")
