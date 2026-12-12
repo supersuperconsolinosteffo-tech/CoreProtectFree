@@ -159,6 +159,14 @@ jobs:
           rcon.password=chronicletest
           level-name=world
           motd=Chronicle CI
+          # Peaceful from the very first tick, not just after the suite starts. The suite
+          # sets it too, but that happens once, well after the server has begun creating
+          # the world, and nothing set it in between. On easy, hostile mobs spawn in every
+          # unlit chunk and kill an idle client: the run at 7485c80 recorded a client
+          # killed by a zombie mid-dig and two more killed by slimes, and the deaths are
+          # what moved a client to the respawn point during an interaction.
+          difficulty=peaceful
+          spawn-monsters=false
           EOF
           mkdir -p config
           cat > config/paper-global.yml <<'EOF'

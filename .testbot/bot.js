@@ -30,6 +30,10 @@ let lastDisconnect = null
 // This is observation only. Nothing here writes, delays or reorders a packet.
 const moveLog = []
 const teleportLog = []
+// Death is not part of mineflayer's entity state, and a death is exactly the event that
+// moves a client away from an interaction in progress. Count it.
+let deaths = 0
+let lastDeath = null
 let nanRepairs = 0
 let nanUnrepairable = 0
 let nanWindows = []
@@ -434,6 +438,13 @@ function connect () {
       if (nanWindows.length > 50) nanWindows.shift()
     }
   })
+  // Recorded before the one-shot spawn handler so a death during startup is not missed.
+  bot.on('death', () => {
+    deaths += 1
+    lastDeath = { atMs: Date.now(), pos: bot.entity ? { x: bot.entity.position.x, y: bot.entity.position.y, z: bot.entity.position.z } : null }
+    log('DIED at', JSON.stringify(lastDeath))
+  })
+
   bot.once('spawn', async () => {
     ready = true
     attempts = 0
@@ -674,6 +685,10 @@ async function handle(cmd) {
           gameMode: bot.game ? bot.game.gameMode : null,
           held: bot.heldItem ? bot.heldItem.name : null,
           nanDrops: nanRepairs, nanUnrepairable,
+          // A client that has just died is at the respawn point, not where the driver put
+          // it, and any interaction it was part way through is lost. Without this the
+          // symptom is "the dig was aborted" and the cause is invisible.
+          deaths, lastDeath,
           lastDisconnect
         })
       }

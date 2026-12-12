@@ -416,8 +416,26 @@ def arena_setup():
     # persist across a restart, so a test running after the T28 crash would otherwise
     # place into a chunk the client had not received yet.
     rcon(f"forceload add {x0 - 16} {z0 - 16} {x0 + 72} {z0 + 72}")
+    # Hostile mobs kill idle clients, and a death moves the client to the respawn point
+    # while an interaction is in flight. That was not hypothetical: a run recorded a
+    # client killed by a zombie in the middle of a dig, and two more killed by slimes,
+    # and the kills are what made an unrelated interaction fail. Peaceful must be the
+    # world's own setting, not one command applied once at the start of the suite --
+    # a /gamerule or /difficulty can be reverted, and a world created before the first
+    # command ran was on the default difficulty the whole time.
+    # One compact command rather than several, and asserted, so this is a precondition
+    # and not a hope.
     rcon("gamerule doMobSpawning false")
+    rcon("gamerule doTraderSpawning false")
+    rcon("gamerule doPatrolSpawning false")
     rcon("difficulty peaceful")
+    # Assert it took. A world that is still on easy keeps spawning mobs at the edge of the
+    # loaded area, and the damage they do is invisible in every other reading: it shows up
+    # later as an aborted dig, a client at the respawn point, or a recovery that matched
+    # nothing.
+    diff = rcon("difficulty").strip().lower()
+    check("peaceful" in diff,
+          f"the suite requires a peaceful world; the server reported {diff!r}")
     rcon(f"fill {x0 - 8} {FLOOR_Y - 1} {z0 - 8} {x0 + 24} {FLOOR_Y - 1} {z0 + 24} minecraft:dirt")
     rcon(f"fill {x0 - 8} {FLOOR_Y} {z0 - 8} {x0 + 24} {FLOOR_Y} {z0 + 24} minecraft:stone")
     rcon(f"fill {x0 - 8} {FLOOR_Y + 1} {z0 - 8} {x0 + 24} {FLOOR_Y + 12} {z0 + 24} minecraft:air")
@@ -5060,13 +5078,39 @@ def t56():
         print(f"       [refusal] {label} reply: {reply}")
         # What the planner thought of each selected record, if it got that far. A record
         # that is present but not applicable explains a non-created operation exactly.
+        ids = tuple(r["id"] for r in inv)
         disp = rows("SELECT id, category, action, reverted, op FROM chr_event"
-                    " WHERE id IN (" + ",".join("?" * len(inv)) + ")",
-                    tuple(r["id"] for r in inv))
+                    " WHERE id IN (" + ",".join("?" * len(ids)) + ")", ids)
         print(f"       [refusal] {label} selected records: {disp}")
+        # The plan said "0 to apply, 1 other skips", so something at the same position is
+        # newer than the record being reverted and supersedes it. Print it: the identity of
+        # that later event is the whole cause, and it is one query away rather than a
+        # guess. Same world and block column, newer sequence, not itself selected.
+        for r in inv:
+            loc = scalar("SELECT world FROM chr_event WHERE id = ?", (r["id"],))
+            x, y, z = (scalar(f"SELECT {c} FROM chr_event WHERE id = ?", (r["id"],))
+                       for c in "xyz")
+            later = rows(
+                "SELECT e.id, e.seq, e.category, e.action, e.reverted, e.cause,"
+                " a.name AS actor, e.y, e.z"
+                " FROM chr_event e LEFT JOIN chr_actor a ON a.id = e.actor"
+                " WHERE e.seq > (SELECT seq FROM chr_event WHERE id = ?)"
+                "   AND e.world = ? AND e.x = ? AND e.z = ?"
+                " ORDER BY e.seq", (r["id"], loc, x, z))
+            print(f"       [refusal] {label} later events at same x/z as {r['id']} "
+                  f"(x={x} z={z}): {later}")
         flush()
         created = _wait_for_new_ops(before, timeout=60, settle=2.0)
         if not created:
+            # Where was the client when the command was issued? A radius selector is
+            # measured from the PLAYER's position, so a client that was moved -- by a death
+            # and respawn, for example -- matches nothing and the plugin is right to say
+            # so. Print it rather than describe the outcome as a missing operation.
+            print(f"       [refusal] {label} no operation; client position: "
+                  f"{botb('settled', timeout=30).get('pos')} "
+                  f"deaths={botb('settled', timeout=30).get('deaths')} "
+                  f"lastDeath={botb('settled', timeout=30).get('lastDeath')}")
+            flush()
             return None
         op = _wait_op_finished(created[-1]["id"])
         print(f"       [refusal] {label} op={op['id']} state={op['state']} "
