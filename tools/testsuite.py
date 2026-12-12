@@ -5064,7 +5064,10 @@ def t56():
     _t56_dump("before recovery")
 
     # --- repeating a recovery must not invent contents -------------------------------
-    sel = "/chronicle rollback u:TestBotB a:item t:5m r:20 #confirm"
+    # #verbose is not decoration here: without it the plugin reports only "0 to apply,
+    # 1 other skips" and the disposition that caused the skip is never named. The plan row
+    # carries it, and it is the plugin's own explanation of its own decision.
+    sel = "/chronicle rollback u:TestBotB a:item t:5m r:20 #confirm #verbose"
 
     def recover_once(label):
         """Issue the recovery and wait for the durable terminal state, never a sleep."""
