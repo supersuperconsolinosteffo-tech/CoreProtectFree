@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=11f6c470d1b6d9ba2094b82fbe6833188f0f9b76
-run_id=47795996479
+commit=2e2beee1caf64e4f7a670242127f4c7ca4bcd3e2
+run_id=48970149186
 workflow=Performance comparison
 engine=sqlite
 engine_version=not recorded by this workflow
@@ -11,13 +11,13 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-07T10:02:34Z
+generated_at=2026-12-12T11:44:11Z
 ```
 ## Runner
-Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+Linux ip-10-0-129-217 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
 CPUs: 4
-model name	: AMD EPYC 9V74 80-Core Processor
-Memory: 15983 MB
+model name	: Intel(R) Xeon(R) 6975P-C
+Memory: 15700.7 MB
 openjdk version "21.0.13.1" 2026-11-17 LTS
 OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
 OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
