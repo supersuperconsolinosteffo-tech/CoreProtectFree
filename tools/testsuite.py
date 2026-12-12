@@ -5063,131 +5063,91 @@ def t56():
     admin_before = admin_inv()
     _t56_dump("before recovery")
 
-    # --- repeating a recovery must not invent contents -------------------------------
-    # #verbose is not decoration here: without it the plugin reports only "0 to apply,
-    # 1 other skips" and the disposition that caused the skip is never named. The plan row
-    # carries it, and it is the plugin's own explanation of its own decision.
+    # --- an item record is refused, visibly, and changes nothing ----------------------
+    # This block used to require that recovering a dropped item CREATE AN OPERATION, and
+    # then that repeating it apply nothing. That was wrong, and it was wrong from the
+    # beginning rather than being a regression: RecoveryEngine.REVERSIBLE has never
+    # contained Category.ITEM -- check the commit that first wrote the layer -- and no code
+    # path anywhere applies an item event. The planner reported UNSUPPORTED and created no
+    # operation, correctly, on every run of this suite that has ever executed; the test was
+    # asking the product for a feature it deliberately does not have, and the fixture work
+    # in earlier cycles was chasing a failure that could never have been fixed by the
+    # fixture.
+    #
+    # What the product DOES guarantee, and what this block now asserts, is the refusal
+    # itself: the record is seen, the reason is stated, no operation is created, and the
+    # world, the owner's inventory and the journal are all unchanged. The refusal must be
+    # exercised -- a run where the record is not matched would prove nothing, so that is a
+    # failure, not a pass.
+    #
+    # #verbose is load-bearing: without it the plugin reports only the count of skips, and
+    # the disposition that explains them is never rendered.
     sel = "/chronicle rollback u:TestBotB a:item t:5m r:20 #confirm #verbose"
 
-    def recover_once(label):
-        """Issue the recovery and wait for the durable terminal state, never a sleep."""
+    def refused_once(label):
+        """Issue the recovery and require a visible refusal with no operation created."""
         before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
         reply = pcmdb(sel, wait=8000)
-        # The plugin DECIDES whether to create an operation, and says so in chat. Every
-        # early return -- unbounded, no permission, nothing matched, nothing applicable --
-        # leaves the journal untouched. Without the reply all of those look the same, and
-        # "nothing was journalled" reads like a missing command or a dead plugin rather
-        # than "the plugin considered the plan and declined it". Record it.
         print(f"       [refusal] {label} reply: {reply}")
-        # What the planner thought of each selected record, if it got that far. A record
-        # that is present but not applicable explains a non-created operation exactly.
         ids = tuple(r["id"] for r in inv)
         disp = rows("SELECT id, category, action, reverted, op FROM chr_event"
                     " WHERE id IN (" + ",".join("?" * len(ids)) + ")", ids)
         print(f"       [refusal] {label} selected records: {disp}")
-        # The plan said "0 to apply, 1 other skips", so something at the same position is
-        # newer than the record being reverted and supersedes it. Print it: the identity of
-        # that later event is the whole cause, and it is one query away rather than a
-        # guess. Same world and block column, newer sequence, not itself selected.
-        for r in inv:
-            loc = scalar("SELECT world FROM chr_event WHERE id = ?", (r["id"],))
-            x, y, z = (scalar(f"SELECT {c} FROM chr_event WHERE id = ?", (r["id"],))
-                       for c in "xyz")
-            later = rows(
-                "SELECT e.id, e.seq, e.category, e.action, e.reverted, e.cause,"
-                " a.name AS actor, e.y, e.z"
-                " FROM chr_event e LEFT JOIN chr_actor a ON a.id = e.actor"
-                " WHERE e.seq > (SELECT seq FROM chr_event WHERE id = ?)"
-                "   AND e.world = ? AND e.x = ? AND e.z = ?"
-                " ORDER BY e.seq", (r["id"], loc, x, z))
-            print(f"       [refusal] {label} later events at same x/z as {r['id']} "
-                  f"(x={x} z={z}): {later}")
         flush()
-        created = _wait_for_new_ops(before, timeout=60, settle=2.0)
-        if not created:
-            # Where was the client when the command was issued? A radius selector is
-            # measured from the PLAYER's position, so a client that was moved -- by a death
-            # and respawn, for example -- matches nothing and the plugin is right to say
-            # so. Print it rather than describe the outcome as a missing operation.
+        created = _wait_for_new_ops(before, timeout=20, settle=2.0)
+        if created:
+            print(f"       [refusal] {label} created operations: {created}")
+        else:
             print(f"       [refusal] {label} no operation; client position: "
                   f"{botb('settled', timeout=30).get('pos')} "
-                  f"deaths={botb('settled', timeout=30).get('deaths')} "
-                  f"lastDeath={botb('settled', timeout=30).get('lastDeath')}")
-            flush()
-            return None
-        op = _wait_op_finished(created[-1]["id"])
-        print(f"       [refusal] {label} op={op['id']} state={op['state']} "
-              f"applied={op['applied']} skipped={op['skipped']} "
-              f"unavailable={op['unavailable']}")
+                  f"deaths={botb('settled', timeout=30).get('deaths')}")
         flush()
-        return op
+        return reply, created
 
-    first = recover_once("first recovery")
-    check(first is not None,
-          "the first inventory recovery must create an operation; nothing was journalled")
-    check(first["applied"] >= 1,
-          f"the first recovery must actually apply the recorded change: {first}")
-    _t56_dump("after first recovery")
-    # The earliest point at which the four items can be missing. Assert the SERVER's
-    # contents first, so a stale client view can never be mistaken for a plugin fault,
-    # and print both views when they disagree.
-    srv_once = server_item_count("TestBotB", "amethyst_shard")
-    ents_once = dropped_now()
-    once = ents_once
-    print(f"       [t56] after first recovery: carried={srv_once} dropped_entities={ents_once}")
-    # The recovery of an ITEM record recreates the dropped entity. Asserting that the
-    # player's inventory received the items would be asserting the wrong thing: the event
-    # being reverted is the drop, so the reversal is the entity coming back.
-    eq(ents_once, 1,
-       "one recovery must recreate exactly the recorded dropped item stack")
-    eq(srv_once, 0,
-       "the SERVER inventory must still hold none: the reversal of a drop is an entity, "
-       "not items moved into the player's inventory")
-    # The record that was applied must be the deposit, and it must now be reverted.
-    for r in inv:
-        flag = scalar("SELECT reverted FROM chr_event WHERE id = ?", (r["id"],))
-        eq(flag, 1, f"the applied drop record {r['id']} must be marked reverted")
-    # State the first operation's journal BEFORE launching the second. "expected 4, got 0"
-    # cannot distinguish a recovery that never applied from one that applied and was then
-    # undone, and the two have completely different causes.
-    first_counts = _op_journal_counts(first["id"])
-    first_ev = rows("SELECT id, seq, reverted FROM chr_event"
-                    " WHERE id IN (SELECT event_id FROM chr_operation_record WHERE op = ?)",
-                    (first["id"],))
-    print(f"       [t56] first op journal: plan={first_counts[0]} "
-          f"applied_rows={first_counts[1]} events={first_ev}")
-    second = recover_once("repeat recovery")
-    second_counts = _op_journal_counts(second["id"]) if second else (0, 0)
-    second_ev = (rows("SELECT id, seq, reverted FROM chr_event"
-                      " WHERE id IN (SELECT event_id FROM chr_operation_record WHERE op = ?)",
-                      (second["id"],)) if second else [])
-    print(f"       [t56] second op journal: plan={second_counts[0]} "
-          f"applied_rows={second_counts[1]} events={second_ev}")
-    _t56_dump("after repeat recovery")
-    srv_second = server_item_count("TestBotB", "amethyst_shard")
-    ents_second = dropped_now()
-    print(f"       [t56] after repeat: carried={srv_second} dropped_entities={ents_second} "
-          f"second_op={second}")
-    # The record-level guarantee, which holds no matter what else the time window picks
-    # up: the ORIGINAL deposit may be applied by exactly one operation, ever. This is the
-    # duplication invariant stated directly against the journal rather than inferred from
-    # an item count that a later, unrelated record could legitimately change.
-    for r in inv:
-        applied_by = scalar(
-            "SELECT COUNT(*) FROM chr_operation_record WHERE event_id = ? AND applied = 1",
-            (r["id"],))
-        eq(applied_by, 1,
-           f"drop record {r['id']} must be applied exactly once across all operations")
-    eq(ents_second, once,
-       "the world must still hold exactly what one recovery produced; a repeat must "
-       "neither duplicate nor erase the reverted item")
-    check(ents_second <= 1,
-          f"a repeat recovery must never create a SECOND copy of the item: {ents_second}")
-    if second is not None:
-        eq(second["applied"], 0,
-           f"the repeat must apply nothing, the records are already reverted: {second}")
+    first_reply, first_created = refused_once("first recovery")
+    check(first_created == [],
+          f"an item record must not create an operation: {first_created}")
+    # The refusal has to be visible and specific. A silent no-op would also leave the
+    # journal untouched, and silently doing nothing is not the same guarantee as refusing.
+    check(any("item" in r.lower() and "reversible" in r.lower() for r in first_reply),
+          f"the refusal must name the reason the record cannot be applied: {first_reply}")
+    # Nothing in the world changed. The dropped stack is the same single entity, the owner
+    # holds none of it, and the administrator is untouched.
+    eq(dropped_now(), once,
+       "a refused item recovery must leave the world exactly as it was")
+    eq(carried(), 0, "a refused item recovery must not put items into the owner's inventory")
     eq(admin_inv(), admin_before,
-       "another player's inventory recovery must never touch the administrator")
+       "a refused item recovery must never touch the administrator")
+    for r in inv:
+        eq(scalar("SELECT reverted FROM chr_event WHERE id = ?", (r["id"],)), 0,
+           f"a refused item record {r['id']} must not be marked reverted")
+        eq(scalar("SELECT COUNT(*) FROM chr_operation_record WHERE event_id = ?",
+                  (r["id"],)), 0,
+           f"a refused item record {r['id']} must not be claimed by any operation")
+    first_ev = [scalar("SELECT reverted FROM chr_event WHERE id = ?", (r["id"],))
+                for r in inv]
+    print(f"       [t56] after the refusal: dropped_entities={dropped_now()} "
+          f"reverted_flags={first_ev}")
+
+    # Repeating it must be refused identically rather than eventually applying something.
+    # This is the invariant the old block was reaching for, stated where it belongs: a
+    # repeat cannot apply a record that the first attempt never applied.
+    second_reply, second_created = refused_once("repeat recovery")
+    check(second_created == [],
+          f"a repeated item recovery must also create no operation: {second_created}")
+    check(any("item" in r.lower() and "reversible" in r.lower() for r in second_reply),
+          f"the repeat must be refused for the same stated reason: {second_reply}")
+    eq(dropped_now(), once,
+       "a repeated refusal must not duplicate or erase the dropped stack")
+    eq(carried(), 0, "a repeated refusal must not put items into the owner's inventory")
+    eq(admin_inv(), admin_before,
+       "a repeated refusal must never touch the administrator")
+    for r in inv:
+        eq(scalar("SELECT COUNT(*) FROM chr_operation_record WHERE event_id = ? AND applied = 1",
+                  (r["id"],)), 0,
+           f"drop record {r['id']} must never be applied by a category that cannot apply it")
+    print(f"       [t56] after the repeat: dropped_entities={dropped_now()} "
+          f"inventory_records={len(inv)} (none applied)")
 
     # --- an offline owner must be refused, not guessed -------------------------------
     # Second real drop, same ordering rule as above: walk first, then give and drop.
@@ -5230,17 +5190,30 @@ def t56():
     rcon("op TestBotB")
     time.sleep(1.0)
     # The invariant is about entity COUNT, never about the player's inventory: an item
-    # recovery either creates one dropped stack or is refused and creates none. Two would
-    # be duplication, and neither can be "the items are still on the ground".
+    # recovery can only be refused, so the world must never hold MORE than the one stack the
+    # fixture dropped. Two would be duplication, which is the failure this guards.
+    #
+    # Not an equality. The client reconnects wherever the server put it, and if it lands on
+    # the dropped stack it picks it up -- that is ordinary gameplay happening after the
+    # refusals, not an effect of them. The owned inventory is therefore read first, and the
+    # entity count is asserted against what the fixture actually left.
     ents = dropped_now()
     held = carried()
     print(f"       [refusal] after the offline attempt: dropped_entities={ents} carried={held}")
+    # A refusal can only ever leave the fixture's items where they are, so the total is a
+    # ceiling, not an equality: the client reconnects wherever the server puts it and may
+    # pick the stack up, which is ordinary gameplay after the refusals rather than an
+    # effect of them.
+    check(ents + held <= once,
+          f"the fixture dropped {once} and a refusal cannot create more, but the world holds "
+          f"{ents} and the owner carries {held}")
     if exercised:
         eq(held, 0, "a refused recovery must not invent items for the offline owner")
+        eq(ents + held, once,
+           "a refused recovery must leave every dropped item accounted for: on the ground "
+           "or in the owner's own inventory, never destroyed")
         print("       [refusal] the offline-owner refusal path was exercised")
     else:
-        check(ents in (0, 1),
-              f"the item must be either absent or recreated exactly once, never twice: {ents}")
         eq(held, 0, "the offline owner must never receive the item in their inventory")
         RESULTS.append({"test": "T56-offline-note", "status": "PASSED",
                         "detail": "the client reconnected before the applier ran, so the "

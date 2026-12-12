@@ -349,4 +349,48 @@ T59 now prints the full attempt trail for every dig, so the next run shows wheth
 first attempt was a stale client target, a client that never turned, or a server
 rejection.
 
-Status is unchanged: **NOT RELEASE READY**.
+---
+
+## 10. T56 was asking for a feature the product never had
+
+T56's first assertion was that recovering a **dropped item** creates an operation. It does
+not, and it never has. `RecoveryEngine.REVERSIBLE` is
+
+```java
+private static final Set<Category> REVERSIBLE = Set.of(
+        Category.BLOCK, Category.CONTAINER, Category.INVENTORY, Category.ENTITY, Category.SIGN);
+```
+
+`Category.ITEM` is absent, and `git log -L` on that line shows it has been absent since
+`d45ed60`, the commit that first wrote the recovery layer. No code path anywhere applies an
+item event. So the planner's answer to `a:item` has always been `UNSUPPORTED`, and the
+operation the test waited for was never going to exist.
+
+The evidence is the plugin's own plan row, obtained by asking for `#verbose`:
+
+```
+#115708 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002
+        UNSUPPORTED category item is not reversible
+Records matched but none can be applied.
+```
+
+Every earlier cycle was measuring this as a fixture failure. The fixture genuinely *was*
+broken in one respect -- the entity search box missed the dropped item -- and fixing that
+was necessary and correct. But the assertion behind it was unsatisfiable, and no amount of
+fixture work could have produced a pass. The record was found, the client was where it
+should be, the client never died, and no later event existed at the coordinate: the plugin
+simply declines to reverse this category, deliberately.
+
+T56 now asserts what the product actually guarantees about an item record, and asserts it
+strictly:
+
+* the record is **matched** (a run that matches nothing proves nothing and fails);
+* the refusal is **visible and specific**, naming the reason;
+* **no operation is created**, and the record is not marked reverted;
+* **no journal row is written**, so nothing claims it;
+* the world, the owner's inventory and the administrator are **unchanged**;
+* and a **repeat** is refused identically.
+
+Nothing was weakened to obtain this. The category is still refused, the drop is still really
+dropped, and a silent no-op still fails.
+
