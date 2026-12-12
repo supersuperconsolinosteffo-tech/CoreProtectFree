@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=1c03c792ba9d845276892d9b4961036ad3098215
-run_id=48991791555
+commit=047d37e3b0ca6c964a67efbf4f9c382fc06cdb76
+run_id=48994475495
 workflow=Upgrade regression
 engine=mariadb-11.4
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-12T15:36:21Z
+generated_at=2026-12-12T16:04:12Z
 ```
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 48991791555  Commit: 1c03c792ba9d845276892d9b4961036ad3098215
+Run: 48994475495  Commit: 047d37e3b0ca6c964a67efbf4f9c382fc06cdb76
 Paper: 1.21 build 130
 Engine: MariaDB 11.4.14
 
@@ -26,19 +26,24 @@ bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
        [seed] apples: server=16 client=16
-       [upgrade] seeded 221 rows, schema=4, checksum=195f0f3e2c043a12
-[PASS] U01-upgrade-seed-populated-history (153198ms)
+       [upgrade] seeded 217 rows, schema=4, checksum=fe6bb197de3f1413
+[PASS] U01-upgrade-seed-populated-history (151864ms)
        [upgrade] replaced ['chronicle-old.jar'] with chronicle-new.jar
        [upgrade] 57fc365714c804b1 -> 14e25a3905ae5166 over the same database (plugin reports 1.2.0)
-[PASS] U10-upgrade-swap-to-new-build (42365ms)
-       [upgrade] 221 rows unchanged, schema=5
-[PASS] U02-upgrade-preserves-history-exactly (47ms)
-[PASS] U03-upgrade-rollback-and-restore-old-records (18708ms)
-[PASS] U04-upgrade-restart-rechecks-cleanly (37654ms)
+[PASS] U10-upgrade-swap-to-new-build (33048ms)
+       [upgrade] 217 rows unchanged, schema=5
+[PASS] U02-upgrade-preserves-history-exactly (36ms)
+       [upgrade] rollback replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 1 started (6 changes queued).', '[Chronicle] Operation 1 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 1']
+       [upgrade] rollback op=1 state=COMPLETED applied=6 skipped=0
+       [upgrade] restore replies: ['[Chronicle] Planning restore...', '[Chronicle] No records matched; nothing to do.']
+[FAIL] U03-upgrade-rollback-and-restore-old-records (65641ms)
+       restore of a pre-upgrade record: the restore must create an operation
+[PASS] U04-upgrade-restart-rechecks-cleanly (31158ms)
 ------------------------------------------------------------------------
-5/5 passed, 0 failed, 0 not run in 252.0s (engine=mysql)
+4/5 passed, 1 failed, 0 not run in 281.7s (engine=mysql)
   [deterministic] 2/2 passed, 0 failed, 0 not run
-  [real-client] 3/3 passed, 0 failed, 0 not run
+  [real-client] 2/3 passed, 1 failed, 0 not run
+    failed: U03-upgrade-rollback-and-restore-old-records
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (5 total recorded)
 ```
 
@@ -47,38 +52,38 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ```
 57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399  /tmp/chronicle-old.jar
 14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7  /tmp/chronicle-new.jar
--rw-r--r-- 1 runner runner 13247500 Dec 12 15:34 .testserver/plugins/chronicle-new.jar
--rw-r--r-- 1 runner runner  6108176 Dec 12 15:31 .testserver/plugins/worldedit-bukkit-7.3.9.jar
+-rw-r--r-- 1 runner runner 13247500 Dec 12 16:02 .testserver/plugins/chronicle-new.jar
+-rw-r--r-- 1 runner runner  6108176 Dec 12 15:58 .testserver/plugins/worldedit-bukkit-7.3.9.jar
 ```
 
 ## Plugin startup, both builds
 
 ```
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[15:31:28] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[15:31:37] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[15:31:37] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
-[15:31:37] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
-[15:31:37] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[15:31:37] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 661ms (backend=mysql, server-id=server-1, locale=en_US)
-[15:34:43] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[15:34:43] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[15:58:55] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[15:59:00] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[15:59:00] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
+[15:59:00] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
+[15:59:00] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[15:59:00] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 485ms (backend=mysql, server-id=server-1, locale=en_US)
+[16:02:02] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[16:02:02] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[15:35:04] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[15:35:11] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[15:35:12] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
-[15:35:12] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
-[15:35:12] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
-[15:35:12] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[15:35:12] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 482ms (backend=mysql, server-id=server-1, locale=en_US)
-[15:35:44] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[15:35:44] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[16:02:19] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[16:02:22] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[16:02:23] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
+[16:02:23] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
+[16:02:23] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
+[16:02:23] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[16:02:23] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 363ms (backend=mysql, server-id=server-1, locale=en_US)
+[16:03:41] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[16:03:41] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[15:36:03] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[15:36:08] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[15:36:08] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
-[15:36:08] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[15:36:08] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 439ms (backend=mysql, server-id=server-1, locale=en_US)
+[16:03:56] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[16:03:59] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[16:03:59] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
+[16:04:00] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[16:04:00] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 434ms (backend=mysql, server-id=server-1, locale=en_US)
 ```
 
 
@@ -123,8 +128,8 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  14.258 s
-[INFO] Finished at: 2026-12-12T15:30:56Z
+[INFO] Total time:  9.751 s
+[INFO] Finished at: 2026-12-12T15:58:34Z
 [INFO] ------------------------------------------------------------------------
 ```
 
@@ -146,17 +151,18 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] CHAT Teleported TestBot to 40003.500000, -59.000000, 1002.500000
 [bot] CHAT Teleported TestBot to 40004.500000, -59.000000, 1002.500000
 [bot] CHAT Teleported TestBot to 40005.500000, -59.000000, 1002.500000
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
 [bot] CHAT [Rcon: Changed the block at 40008, -59, 1004]
 [bot] CHAT Teleported TestBot to 40008.500000, -59.000000, 1006.500000
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
 [bot] CHAT TestBot was slain by Slime
-[bot] CHAT TestBot was slain by Slime
+[bot] CHAT TestBotB was slain by Slime
 [bot] CHAT TestBot was slain by Slime
 [bot] CHAT Gave 4 [Oak Sign] to TestBot
 [bot] CHAT Teleported TestBot to 40010.500000, -59.000000, 1006.500000
+[bot] CHAT TestBotB was slain by Slime
+[bot] CHAT TestBotB was slain by Slime
+[bot] CHAT TestBotB was slain by Slime
 [bot] CHAT TestBotB was slain by Slime
 [bot] CHAT TestBotB was slain by Slime
 [bot] CHAT TestBotB was slain by Slime
@@ -180,17 +186,18 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] CHAT [TestBot: Teleported TestBot to 40003.500000, -59.000000, 1002.500000]
 [bot] CHAT [TestBot: Teleported TestBot to 40004.500000, -59.000000, 1002.500000]
 [bot] CHAT [TestBot: Teleported TestBot to 40005.500000, -59.000000, 1002.500000]
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
 [bot] CHAT [Rcon: Changed the block at 40008, -59, 1004]
 [bot] CHAT [TestBot: Teleported TestBot to 40008.500000, -59.000000, 1006.500000]
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
 [bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
 [bot] CHAT TestBot was slain by Slime
-[bot] CHAT TestBot was slain by Slime
+[bot] CHAT TestBotB was slain by Slime
 [bot] CHAT TestBot was slain by Slime
 [bot] CHAT [TestBot: Gave 4 [Oak Sign] to TestBot]
 [bot] CHAT [TestBot: Teleported TestBot to 40010.500000, -59.000000, 1006.500000]
+[bot] CHAT TestBotB was slain by Slime
+[bot] CHAT TestBotB was slain by Slime
+[bot] CHAT TestBotB was slain by Slime
 [bot] CHAT TestBotB was slain by Slime
 [bot] CHAT TestBotB was slain by Slime
 [bot] CHAT TestBotB was slain by Slime
@@ -207,6 +214,5 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ## Errors and warnings
 
 ```
-java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 ```
