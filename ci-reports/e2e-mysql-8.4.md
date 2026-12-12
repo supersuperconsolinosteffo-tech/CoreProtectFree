@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=2e2beee1caf64e4f7a670242127f4c7ca4bcd3e2
-run_id=48970149172
+commit=7485c80df00d9fd990e0c1c69f5b1038a5560f3c
+run_id=48976128995
 workflow=Database end-to-end
 engine=mysql
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-12T12:44:59Z
+generated_at=2026-12-12T13:54:38Z
 ```
 # Database end-to-end world evidence
 
-Run: 48970149172  Commit: 2e2beee1caf64e4f7a670242127f4c7ca4bcd3e2
+Run: 48976128995  Commit: 7485c80df00d9fd990e0c1c69f5b1038a5560f3c
 Paper: 1.21 build 130
 WorldEdit: 7.3.9 (vendored)\nEngine: MySQL 8.4.13 (mysql:8.4.13)
 
@@ -25,222 +25,199 @@ server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
 bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
-[PASS] T01-block-place-capture (11741ms)
-[PASS] T02-block-break-capture (3105ms)
-[PASS] T03-blockstate-fidelity (3383ms)
-[PASS] T04-rollback-basic (9459ms)
-[PASS] T05-restore-basic (6526ms)
-[PASS] T07-conflict-skip-policy (10177ms)
+[PASS] T01-block-place-capture (5529ms)
+[PASS] T02-block-break-capture (2928ms)
+[PASS] T03-blockstate-fidelity (3393ms)
+[PASS] T04-rollback-basic (9484ms)
+[PASS] T05-restore-basic (6531ms)
+[PASS] T07-conflict-skip-policy (10258ms)
        [conflict-report] replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 1 to apply, 1 conflicts (SKIP)', '[Chronicle]   block: 2', '[Chronicle] Operation 3 started (1 changes queued).', '[Chronicle] Operation 3 finished: completed. 1 applied, 1 skipped, 1 conflicts. Reverse it with /chronicle undo 3']
-[PASS] T52-conflict-skip-is-reported (16929ms)
-[PASS] T08-container-transactions (6265ms)
+[PASS] T52-conflict-skip-is-reported (17010ms)
+[PASS] T08-container-transactions (6315ms)
 [PASS] T09-lookup-filters (34ms)
-[PASS] T10-undo-journal (16459ms)
-[PASS] T11-sign-text (3531ms)
-[PASS] T12-multiblock-door (3527ms)
-[PASS] T13-integrity-verify (3061ms)
-[PASS] T14-checkpoint-roundtrip (15928ms)
-[PASS] T15-permission-separation (3274ms)
-[PASS] T16-dashboard-security (23ms)
-[PASS] T17-i18n-completeness (29ms)
-[PASS] T18-italian-locale-live (3601ms)
-[PASS] T19-inventory-restore (2156ms)
-[PASS] T21-multi-click-no-double-count (4178ms)
-[PASS] T22-worldedit-integration (16673ms)
-[PASS] T24-hash-chain-tamper-detection (9517ms)
-[PASS] T25-overwrite-permission-gate (3778ms)
-[PASS] T26-purge-safety (6058ms)
-[PASS] T27-unbounded-query-refusal (2029ms)
-[PASS] T28-crash-recovery (56524ms)
-[PASS] T29-recovery-after-crash (16139ms)
-[PASS] T32-undo-inventory-owner-not-requester (21492ms)
-[PASS] T31-version-subcommand (67ms)
-[PASS] T30-multiblock-partner-capture (14810ms)
-       [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=None
+[PASS] T10-undo-journal (16004ms)
+[PASS] T11-sign-text (3535ms)
+[PASS] T12-multiblock-door (3577ms)
+[PASS] T13-integrity-verify (3065ms)
+[PASS] T14-checkpoint-roundtrip (15947ms)
+[PASS] T15-permission-separation (3290ms)
+[PASS] T16-dashboard-security (27ms)
+[PASS] T17-i18n-completeness (34ms)
+[PASS] T18-italian-locale-live (3606ms)
+[PASS] T19-inventory-restore (2167ms)
+[PASS] T21-multi-click-no-double-count (4202ms)
+[PASS] T22-worldedit-integration (17963ms)
+[PASS] T24-hash-chain-tamper-detection (9619ms)
+[PASS] T25-overwrite-permission-gate (3786ms)
+[PASS] T26-purge-safety (6069ms)
+[PASS] T27-unbounded-query-refusal (2028ms)
+[PASS] T28-crash-recovery (61258ms)
+[PASS] T29-recovery-after-crash (16226ms)
+[PASS] T32-undo-inventory-owner-not-requester (21539ms)
+[PASS] T31-version-subcommand (87ms)
+[PASS] T30-multiblock-partner-capture (15200ms)
+       [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=air
        [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
-[PASS] T57-interaction-ack-is-authoritative (24983ms)
+[PASS] T57-interaction-ack-is-authoritative (25054ms)
        [t58] dig 0: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
-       [t58] dig 1: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
+       [t58] dig 1: ok=True first_attempt=False attempts=4
+         grounded(server)=True onGround(client)=None computedDigMs=None ack=False packets=None
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=False packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 6047}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=False packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 5544}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 2: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 3: ok=True first_attempt=True attempts=1
          grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
-       [t58] dig 4: ok=True first_attempt=False attempts=2
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=False packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 7439}]
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
-[FAIL] T58-dig-after-teleport-is-acknowledged (94951ms)
-       every dig after a teleport must be acknowledged on the FIRST attempt: [(4, {'ok': True, 'id': 136, 'verified': True, 'first_attempt': False, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 7439}], 'held': None, 'game_mode': 'survival', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': None, 'client_error': 'Digging aborted', 'server_removed': False, 'client_pos_before': {'x': 404.653221611821, 'y': -60, 'z': 392.3122063626847}, 'aim_ms': 0, 'yaw_after_aim': 2.361, 'pitch_after_aim': -0.021, 'aim_took': True, 'non_finite_moves': [{'atMs': 1797076219493, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076220244, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076228917, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076229669, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076238390, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076239092, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076247808, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076248560, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076257267, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076276062, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'recent_moves': [{'atMs': 1797076272603, 'packet': 'position', 'x': 406.022, 'y': -59.364, 'z': 390.099, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076272654, 'packet': 'position', 'x': 406.141, 'y': -59.173, 'z': 389.94, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076272705, 'packet': 'position', 'x': 406.249, 'y': -59.064, 'z': 389.795, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076272755, 'packet': 'position', 'x': 406.348, 'y': -59.035, 'z': 389.663, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076272806, 'packet': 'position', 'x': 406.437, 'y': -59.086, 'z': 389.543, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076272856, 'packet': 'position', 'x': 406.519, 'y': -59.214, 'z': 389.434, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076272906, 'packet': 'position', 'x': 406.593, 'y': -59.418, 'z': 389.335, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076272956, 'packet': 'position', 'x': 406.661, 'y': -59.696, 'z': 389.245, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076273007, 'packet': 'position', 'x': 406.722, 'y': -60, 'z': 389.162, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076273057, 'packet': 'position', 'x': 406.778, 'y': -60, 'z': 389.087, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076273107, 'packet': 'position', 'x': 406.809, 'y': -60, 'z': 389.047, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076273157, 'packet': 'position', 'x': 406.825, 'y': -60, 'z': 389.024, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076273207, 'packet': 'position', 'x': 406.834, 'y': -60, 'z': 389.012, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076273258, 'packet': 'position', 'x': 406.839, 'y': -60, 'z': 389.005, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076273308, 'packet': 'position', 'x': 406.839, 'y': -60, 'z': 389.002, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076274309, 'packet': 'position', 'x': 406.839, 'y': -60, 'z': 389.002, 'yaw': 44.7, 'pitch': 1.2, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076275973, 'packet': 'position_look', 'x': -8.5, 'y': -60, 'z': 2.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076276012, 'packet': 'position', 'x': -8.5, 'y': -60, 'z': 2.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076276062, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076277012, 'packet': 'position', 'x': -8.5, 'y': -60, 'z': 2.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076278014, 'packet': 'position', 'x': -8.5, 'y': -60, 'z': 2.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076279015, 'packet': 'position', 'x': -8.5, 'y': -60, 'z': 2.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076280016, 'packet': 'position', 'x': -8.5, 'y': -60, 'z': 2.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076281017, 'packet': 'position', 'x': -8.5, 'y': -60, 'z': 2.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076282020, 'packet': 'position', 'x': -8.5, 'y': -60, 'z': 2.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}], 'teleports': [{'atMs': 1797076220146, 'dir': 'in', 'teleportId': 94, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076220146, 'dir': 'out', 'confirmId': 94}, {'atMs': 1797076228848, 'dir': 'in', 'teleportId': 95, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076228848, 'dir': 'out', 'confirmId': 95}, {'atMs': 1797076229574, 'dir': 'in', 'teleportId': 96, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076229574, 'dir': 'out', 'confirmId': 96}, {'atMs': 1797076238300, 'dir': 'in', 'teleportId': 97, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076238300, 'dir': 'out', 'confirmId': 97}, {'atMs': 1797076239026, 'dir': 'in', 'teleportId': 98, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076239026, 'dir': 'out', 'confirmId': 98}, {'atMs': 1797076247755, 'dir': 'in', 'teleportId': 99, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076247755, 'dir': 'out', 'confirmId': 99}, {'atMs': 1797076248480, 'dir': 'in', 'teleportId': 100, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076248480, 'dir': 'out', 'confirmId': 100}, {'atMs': 1797076257197, 'dir': 'in', 'teleportId': 101, 'x': 400.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076257197, 'dir': 'out', 'confirmId': 101}, {'atMs': 1797076257933, 'dir': 'in', 'teleportId': 102, 'x': 400.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076257933, 'dir': 'out', 'confirmId': 102}, {'atMs': 1797076274473, 'dir': 'in', 'teleportId': 103, 'x': -8.5, 'y': -60, 'z': 2.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076274473, 'dir': 'out', 'confirmId': 103}], 'client_now': {'x': -8.5, 'y': -60, 'z': 2.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'survival', 'client_ok': True, 'server_ack': True, 'signal': 'server block_change', 'client_before': 'stone', 'client_observed': 'air', 'client_error': None, 'server_removed': True, 'client_pos_before': {'x': 400.5, 'y': -59, 'z': 398.5}, 'aim_ms': 0, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': None, 'recent_moves': [], 'teleports': [{'atMs': 1797076305566, 'dir': 'out', 'confirmId': 106}], 'client_now': {'x': 400.5, 'y': -59, 'z': 398.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}]})]: expected 0, got 1
-       [interaction] T33 minecraft:oak_slab@342,-59,320: 3 attempt(s)
-         #1 client_ok=False server_ack=False signal=None before=None observed=None server_removed=False err=no block
-            grounded(server)=True onGround(client)=None computedDigMs=None held=None mode=None packets=None
-            clientPos=None now={'x': 1.5, 'y': -60, 'z': -1.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}
-            teleport handshake: [{'atMs': 1797076317588, 'dir': 'in', 'teleportId': 117, 'x': 340.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076317588, 'dir': 'out', 'confirmId': 117}, {'atMs': 1797076322066, 'dir': 'in', 'teleportId': 118, 'x': 342.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076322066, 'dir': 'out', 'confirmId': 118}, {'atMs': 1797076325474, 'dir': 'in', 'teleportId': 119, 'x': 1.5, 'y': -60, 'z': -1.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076325474, 'dir': 'out', 'confirmId': 119}]
-            last moves: [{'atMs': 1797076333019, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797076334019, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}, {'atMs': 1797076335020, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797076336020, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}, {'atMs': 1797076337020, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}]
-         #2 client_ok=False server_ack=False signal=None before=None observed=None server_removed=False err=no block
-            grounded(server)=True onGround(client)=None computedDigMs=None held=None mode=None packets=None
-            clientPos=None now={'x': 7.5, 'y': -60, 'z': 6.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}
-            teleport handshake: [{'atMs': 1797076354713, 'dir': 'in', 'teleportId': 171, 'x': 342.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076354713, 'dir': 'out', 'confirmId': 171}, {'atMs': 1797076354714, 'dir': 'in', 'teleportId': 172, 'x': 342.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076354714, 'dir': 'out', 'confirmId': 172}, {'atMs': 1797076359779, 'dir': 'in', 'teleportId': 173, 'x': 7.5, 'y': -60, 'z': 6.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076359779, 'dir': 'out', 'confirmId': 173}]
-            last moves: [{'atMs': 1797076365313, 'packet': 'position', 'x': 7.5, 'y': -60, 'z': 6.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1005}, {'atMs': 1797076366315, 'packet': 'position', 'x': 7.5, 'y': -60, 'z': 6.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797076367317, 'packet': 'position', 'x': 7.5, 'y': -60, 'z': 6.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797076368319, 'packet': 'position', 'x': 7.5, 'y': -60, 'z': 6.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797076369320, 'packet': 'position', 'x': 7.5, 'y': -60, 'z': 6.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}]
-         #3 client_ok=True server_ack=True signal=server block_change before=oak_slab observed=air server_removed=True err=None
-            grounded(server)=True onGround(client)=True computedDigMs=3000 held=None mode=survival packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 3001}]
-            clientPos={'x': 342.5, 'y': -59, 'z': 322.5} now={'x': 340.43646272268273, 'y': -60, 'z': 326.11991108034647, 'onGround': True, 'velocity': {'x': -0.004114101707455965, 'y': -0.0784000015258789, 'z': 0.007213305138813962}}
-            aim=0 ms took=True yaw=0 pitch=-0.511
-            teleport handshake: [{'atMs': 1797076387364, 'dir': 'out', 'confirmId': 252}]
-       [interaction] T33 minecraft:oak_log@346,-59,320: 2 attempt(s)
-         #1 client_ok=False server_ack=False signal=no server block_change packet before=oak_log observed=None server_removed=False err=Digging aborted
-            grounded(server)=True onGround(client)=True computedDigMs=3000 held=None mode=survival packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 1239}]
-            clientPos={'x': 346.5, 'y': -59, 'z': 322.5} now={'x': -4.5, 'y': -60, 'z': -8.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}
-            aim=0 ms took=True yaw=0 pitch=-0.511
-            NON-FINITE MOVE PACKETS (the only value set Paper kicks invalid_player_movement for): [{'atMs': 1797076327060, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076355000, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076361355, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076387645, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076391953, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076393455, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076397259, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}]
-            teleport handshake: [{'atMs': 1797076391873, 'dir': 'in', 'teleportId': 253, 'x': 344.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076391873, 'dir': 'out', 'confirmId': 253}, {'atMs': 1797076393377, 'dir': 'in', 'teleportId': 254, 'x': 346.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076393377, 'dir': 'out', 'confirmId': 254}, {'atMs': 1797076395671, 'dir': 'in', 'teleportId': 255, 'x': -4.5, 'y': -60, 'z': -8.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076395671, 'dir': 'out', 'confirmId': 255}]
-            last moves: [{'atMs': 1797076405220, 'packet': 'position', 'x': -4.5, 'y': -60, 'z': -8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076406222, 'packet': 'position', 'x': -4.5, 'y': -60, 'z': -8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076407223, 'packet': 'position', 'x': -4.5, 'y': -60, 'z': -8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076408223, 'packet': 'position', 'x': -4.5, 'y': -60, 'z': -8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076409225, 'packet': 'position', 'x': -4.5, 'y': -60, 'z': -8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}]
-         #2 client_ok=True server_ack=True signal=server block_change before=oak_log observed=air server_removed=True err=None
-            grounded(server)=True onGround(client)=True computedDigMs=3000 held=None mode=survival packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 3000}]
-            clientPos={'x': 346.5, 'y': -59, 'z': 322.5} now={'x': 344.520693395302, 'y': -59, 'z': 322.68239975554013, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}
-            aim=0 ms took=True yaw=0 pitch=-0.511
-            teleport handshake: [{'atMs': 1797076433014, 'dir': 'out', 'confirmId': 556}]
-       [interaction] T33 minecraft:dispenser@348,-59,320: 4 attempt(s)
-         #1 client_ok=False server_ack=False signal=no server block_change packet before=dispenser observed=None server_removed=False err=Digging aborted
-            grounded(server)=True onGround(client)=True computedDigMs=17500 held=None mode=survival packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 4759}]
-            clientPos={'x': 348.5, 'y': -59, 'z': 322.5} now={'x': 10.5, 'y': -60, 'z': -7.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}
-            aim=0 ms took=True yaw=0 pitch=-0.511
-            NON-FINITE MOVE PACKETS (the only value set Paper kicks invalid_player_movement for): [{'atMs': 1797076433277, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076438086, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076445393, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}]
-            teleport handshake: [{'atMs': 1797076433014, 'dir': 'in', 'teleportId': 556, 'x': 346.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076433014, 'dir': 'out', 'confirmId': 556}, {'atMs': 1797076438012, 'dir': 'in', 'teleportId': 557, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076438012, 'dir': 'out', 'confirmId': 557}, {'atMs': 1797076443831, 'dir': 'in', 'teleportId': 558, 'x': 10.5, 'y': -60, 'z': -7.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076443831, 'dir': 'out', 'confirmId': 558}]
-            last moves: [{'atMs': 1797076449349, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076450351, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076451351, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076452352, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076453356, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}]
-         #2 client_ok=False server_ack=False signal=no server block_change packet before=dispenser observed=None server_removed=False err=Digging aborted
-            grounded(server)=True onGround(client)=True computedDigMs=17500 held=None mode=survival packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 13261}]
-            clientPos={'x': 348.5, 'y': -59, 'z': 322.5} now={'x': -0.5, 'y': -60, 'z': 8.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}
-            aim=1 ms took=True yaw=0 pitch=-0.511
-            NON-FINITE MOVE PACKETS (the only value set Paper kicks invalid_player_movement for): [{'atMs': 1797076433277, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076438086, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076445393, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076477856, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076493475, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}]
-            teleport handshake: [{'atMs': 1797076477563, 'dir': 'in', 'teleportId': 745, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076477563, 'dir': 'out', 'confirmId': 745}, {'atMs': 1797076477566, 'dir': 'in', 'teleportId': 746, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076477566, 'dir': 'out', 'confirmId': 746}, {'atMs': 1797076491924, 'dir': 'in', 'teleportId': 747, 'x': -0.5, 'y': -60, 'z': 8.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076491924, 'dir': 'out', 'confirmId': 747}]
-            last moves: [{'atMs': 1797076491220, 'packet': 'position', 'x': 340.563, 'y': -59, 'z': 322.887, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076491269, 'packet': 'position', 'x': 340.559, 'y': -59, 'z': 322.887, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076493425, 'packet': 'position_look', 'x': -0.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076493425, 'packet': 'position', 'x': -0.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076493475, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}]
-         #3 client_ok=False server_ack=False signal=no server block_change packet before=dispenser observed=None server_removed=False err=Digging aborted
-            grounded(server)=True onGround(client)=True computedDigMs=17500 held=None mode=survival packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 13420}]
-            clientPos={'x': 348.5, 'y': -59, 'z': 322.5} now={'x': 2.5, 'y': -60, 'z': -7.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}
-            aim=0 ms took=True yaw=0 pitch=-0.511
-            NON-FINITE MOVE PACKETS (the only value set Paper kicks invalid_player_movement for): [{'atMs': 1797076477856, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076493475, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076517424, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076533235, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}]
-            teleport handshake: [{'atMs': 1797076517164, 'dir': 'in', 'teleportId': 786, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517164, 'dir': 'out', 'confirmId': 786}, {'atMs': 1797076517164, 'dir': 'in', 'teleportId': 787, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517164, 'dir': 'out', 'confirmId': 787}, {'atMs': 1797076531671, 'dir': 'in', 'teleportId': 788, 'x': 2.5, 'y': -60, 'z': -7.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076531671, 'dir': 'out', 'confirmId': 788}]
-            last moves: [{'atMs': 1797076530032, 'packet': 'position', 'x': 349.3, 'y': -60, 'z': 322.43, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076531033, 'packet': 'position', 'x': 349.3, 'y': -60, 'z': 322.43, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076533171, 'packet': 'position_look', 'x': 2.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076533184, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076533235, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}]
-         #4 client_ok=False server_ack=False signal=no server block_change packet before=dispenser observed=None server_removed=False err=Digging aborted
-            grounded(server)=True onGround(client)=True computedDigMs=17500 held=None mode=survival packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 6782}]
-            clientPos={'x': 348.5, 'y': -59, 'z': 322.5} now={'x': 2.5, 'y': -60, 'z': -9.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}
-            aim=0 ms took=True yaw=0 pitch=-0.511
-            NON-FINITE MOVE PACKETS (the only value set Paper kicks invalid_player_movement for): [{'atMs': 1797076517424, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076533235, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076557036, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076566195, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}]
-            teleport handshake: [{'atMs': 1797076556763, 'dir': 'in', 'teleportId': 952, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 952}, {'atMs': 1797076556764, 'dir': 'in', 'teleportId': 953, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556764, 'dir': 'out', 'confirmId': 953}, {'atMs': 1797076564621, 'dir': 'in', 'teleportId': 954, 'x': 2.5, 'y': -60, 'z': -9.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076564621, 'dir': 'out', 'confirmId': 954}]
-            last moves: [{'atMs': 1797076568148, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076569150, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076570151, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076571152, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076572152, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}]
-[FAIL] T33-nondefault-blockstate-fidelity-and-rollback (265790ms)
-       dig failed at 348,-59,320: {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 303, 'ok': False, 'ack': False, 'before': 'dispenser', 'observed': None, 'signal': 'no server block_change packet', 'digError': 'Digging aborted', 'trace': {'target': {'x': 348, 'y': -59, 'z': 320}, 'aimMs': 0, 'aimTook': True, 'yawAfterAim': 0, 'pitchAfterAim': -0.511, 'clientOnGround': True, 'clientPos': {'x': 348.5, 'y': -59, 'z': 322.5}, 'gameMode': 'survival', 'held': None, 'eyeInWater': False, 'computedDigMs': 17500, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 6782}], 'elapsedMs': 15001, 'serverAck': False, 'serverObserved': None, 'recentMoves': [{'atMs': 1797076562839, 'packet': 'position', 'x': 351.972, 'y': -59.364, 'z': 321.005, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076562889, 'packet': 'position', 'x': 352.161, 'y': -59.173, 'z': 320.91, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076562940, 'packet': 'position', 'x': 352.333, 'y': -59.064, 'z': 320.824, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076562990, 'packet': 'position', 'x': 352.49, 'y': -59.035, 'z': 320.745, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076563040, 'packet': 'position', 'x': 352.633, 'y': -59.086, 'z': 320.674, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076563090, 'packet': 'position', 'x': 352.763, 'y': -59.214, 'z': 320.609, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076563140, 'packet': 'position', 'x': 352.881, 'y': -59.418, 'z': 320.55, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076563190, 'packet': 'position', 'x': 352.989, 'y': -59.696, 'z': 320.496, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076563240, 'packet': 'position', 'x': 353.086, 'y': -60, 'z': 320.447, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563290, 'packet': 'position', 'x': 353.175, 'y': -60, 'z': 320.402, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563340, 'packet': 'position', 'x': 353.224, 'y': -60, 'z': 320.378, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563389, 'packet': 'position', 'x': 353.251, 'y': -60, 'z': 320.364, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563440, 'packet': 'position', 'x': 353.265, 'y': -60, 'z': 320.357, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563490, 'packet': 'position', 'x': 353.273, 'y': -60, 'z': 320.353, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563540, 'packet': 'position', 'x': 353.277, 'y': -60, 'z': 320.353, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076564540, 'packet': 'position', 'x': 353.277, 'y': -60, 'z': 320.353, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076566121, 'packet': 'position_look', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076566144, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076566195, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076567146, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076568148, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076569150, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076570151, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076571152, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076572152, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}], 'nonFiniteMoves': [{'atMs': 1797076517424, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076533235, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076557036, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076566195, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'teleports': [{'atMs': 1797076556762, 'dir': 'in', 'teleportId': 945, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556762, 'dir': 'out', 'confirmId': 945}, {'atMs': 1797076556762, 'dir': 'in', 'teleportId': 946, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556762, 'dir': 'out', 'confirmId': 946}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 947, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 947}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 948, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 948}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 949, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 949}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 950, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 950}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 951, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 951}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 952, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 952}, {'atMs': 1797076556764, 'dir': 'in', 'teleportId': 953, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556764, 'dir': 'out', 'confirmId': 953}, {'atMs': 1797076564621, 'dir': 'in', 'teleportId': 954, 'x': 2.5, 'y': -60, 'z': -9.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076564621, 'dir': 'out', 'confirmId': 954}], 'nanDrops': 0, 'nanUnrepairable': 0}, 'error': 'Digging aborted'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 17500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 4759}], 'held': None, 'game_mode': 'survival', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'dispenser', 'client_observed': None, 'client_error': 'Digging aborted', 'server_removed': False, 'client_pos_before': {'x': 348.5, 'y': -59, 'z': 322.5}, 'aim_ms': 0, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': [{'atMs': 1797076433277, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076438086, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076445393, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'recent_moves': [{'atMs': 1797076441689, 'packet': 'position', 'x': 351.002, 'y': -59.064, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076441739, 'packet': 'position', 'x': 351.133, 'y': -59.035, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076441789, 'packet': 'position', 'x': 351.253, 'y': -59.086, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076441839, 'packet': 'position', 'x': 351.362, 'y': -59.214, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076441889, 'packet': 'position', 'x': 351.461, 'y': -59.418, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076441939, 'packet': 'position', 'x': 351.551, 'y': -59.696, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076441989, 'packet': 'position', 'x': 351.634, 'y': -60, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076442039, 'packet': 'position', 'x': 351.708, 'y': -60, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076442089, 'packet': 'position', 'x': 351.749, 'y': -60, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076442139, 'packet': 'position', 'x': 351.771, 'y': -60, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076442189, 'packet': 'position', 'x': 351.783, 'y': -60, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076442239, 'packet': 'position', 'x': 351.79, 'y': -60, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076442289, 'packet': 'position', 'x': 351.794, 'y': -60, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076443290, 'packet': 'position', 'x': 351.794, 'y': -60, 'z': 321.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076445332, 'packet': 'position_look', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076445342, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076445393, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076446346, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076447348, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076448349, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076449349, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076450351, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076451351, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076452352, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076453356, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}], 'teleports': [{'atMs': 1797076433012, 'dir': 'in', 'teleportId': 549, 'x': 346.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076433012, 'dir': 'out', 'confirmId': 549}, {'atMs': 1797076433012, 'dir': 'in', 'teleportId': 550, 'x': 346.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076433012, 'dir': 'out', 'confirmId': 550}, {'atMs': 1797076433013, 'dir': 'in', 'teleportId': 551, 'x': 346.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076433013, 'dir': 'out', 'confirmId': 551}, {'atMs': 1797076433013, 'dir': 'in', 'teleportId': 552, 'x': 346.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076433013, 'dir': 'out', 'confirmId': 552}, {'atMs': 1797076433013, 'dir': 'in', 'teleportId': 553, 'x': 346.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076433013, 'dir': 'out', 'confirmId': 553}, {'atMs': 1797076433013, 'dir': 'in', 'teleportId': 554, 'x': 346.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076433013, 'dir': 'out', 'confirmId': 554}, {'atMs': 1797076433013, 'dir': 'in', 'teleportId': 555, 'x': 346.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076433013, 'dir': 'out', 'confirmId': 555}, {'atMs': 1797076433014, 'dir': 'in', 'teleportId': 556, 'x': 346.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076433014, 'dir': 'out', 'confirmId': 556}, {'atMs': 1797076438012, 'dir': 'in', 'teleportId': 557, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076438012, 'dir': 'out', 'confirmId': 557}, {'atMs': 1797076443831, 'dir': 'in', 'teleportId': 558, 'x': 10.5, 'y': -60, 'z': -7.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076443831, 'dir': 'out', 'confirmId': 558}], 'client_now': {'x': 10.5, 'y': -60, 'z': -7.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 17500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 13261}], 'held': None, 'game_mode': 'survival', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'dispenser', 'client_observed': None, 'client_error': 'Digging aborted', 'server_removed': False, 'client_pos_before': {'x': 348.5, 'y': -59, 'z': 322.5}, 'aim_ms': 1, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': [{'atMs': 1797076433277, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076438086, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076445393, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076477856, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076493475, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'recent_moves': [{'atMs': 1797076490068, 'packet': 'position', 'x': 342.652, 'y': -59, 'z': 322.812, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076490118, 'packet': 'position', 'x': 342.601, 'y': -59, 'z': 322.812, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076490169, 'packet': 'position', 'x': 342.573, 'y': -59, 'z': 322.812, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076490218, 'packet': 'position', 'x': 342.558, 'y': -59, 'z': 322.812, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076490269, 'packet': 'position', 'x': 342.55, 'y': -59, 'z': 322.812, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076490318, 'packet': 'position', 'x': 342.545, 'y': -59, 'z': 322.812, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076490519, 'packet': 'position', 'x': 342.146, 'y': -58.639, 'z': 322.828, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076490569, 'packet': 'position', 'x': 341.927, 'y': -58.364, 'z': 322.836, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076490619, 'packet': 'position', 'x': 341.729, 'y': -58.173, 'z': 322.844, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076490669, 'packet': 'position', 'x': 341.548, 'y': -58.064, 'z': 322.851, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076490719, 'packet': 'position', 'x': 341.384, 'y': -58.035, 'z': 322.858, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076490770, 'packet': 'position', 'x': 341.234, 'y': -58.086, 'z': 322.864, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076490820, 'packet': 'position', 'x': 341.098, 'y': -58.214, 'z': 322.869, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076490869, 'packet': 'position', 'x': 340.974, 'y': -58.418, 'z': 322.874, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076490919, 'packet': 'position', 'x': 340.861, 'y': -58.696, 'z': 322.879, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076490970, 'packet': 'position', 'x': 340.759, 'y': -59, 'z': 322.883, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076491020, 'packet': 'position', 'x': 340.665, 'y': -59, 'z': 322.887, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076491070, 'packet': 'position', 'x': 340.614, 'y': -59, 'z': 322.887, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076491119, 'packet': 'position', 'x': 340.587, 'y': -59, 'z': 322.887, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076491169, 'packet': 'position', 'x': 340.571, 'y': -59, 'z': 322.887, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076491220, 'packet': 'position', 'x': 340.563, 'y': -59, 'z': 322.887, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076491269, 'packet': 'position', 'x': 340.559, 'y': -59, 'z': 322.887, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076493425, 'packet': 'position_look', 'x': -0.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076493425, 'packet': 'position', 'x': -0.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076493475, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'teleports': [{'atMs': 1797076476462, 'dir': 'in', 'teleportId': 738, 'x': 348.5, 'y': -19, 'z': 520.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076476462, 'dir': 'out', 'confirmId': 738}, {'atMs': 1797076476462, 'dir': 'in', 'teleportId': 739, 'x': 348.5, 'y': -19, 'z': 520.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076476462, 'dir': 'out', 'confirmId': 739}, {'atMs': 1797076476462, 'dir': 'in', 'teleportId': 740, 'x': 348.5, 'y': -19, 'z': 520.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076476462, 'dir': 'out', 'confirmId': 740}, {'atMs': 1797076476462, 'dir': 'in', 'teleportId': 741, 'x': 348.5, 'y': -19, 'z': 520.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076476462, 'dir': 'out', 'confirmId': 741}, {'atMs': 1797076476463, 'dir': 'in', 'teleportId': 742, 'x': 348.5, 'y': -19, 'z': 520.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076476463, 'dir': 'out', 'confirmId': 742}, {'atMs': 1797076476463, 'dir': 'in', 'teleportId': 743, 'x': 348.5, 'y': -19, 'z': 520.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076476463, 'dir': 'out', 'confirmId': 743}, {'atMs': 1797076476464, 'dir': 'in', 'teleportId': 744, 'x': 348.5, 'y': -19, 'z': 520.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076476464, 'dir': 'out', 'confirmId': 744}, {'atMs': 1797076477563, 'dir': 'in', 'teleportId': 745, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076477563, 'dir': 'out', 'confirmId': 745}, {'atMs': 1797076477566, 'dir': 'in', 'teleportId': 746, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076477566, 'dir': 'out', 'confirmId': 746}, {'atMs': 1797076491924, 'dir': 'in', 'teleportId': 747, 'x': -0.5, 'y': -60, 'z': 8.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076491924, 'dir': 'out', 'confirmId': 747}], 'client_now': {'x': -0.5, 'y': -60, 'z': 8.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 17500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 13420}], 'held': None, 'game_mode': 'survival', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'dispenser', 'client_observed': None, 'client_error': 'Digging aborted', 'server_removed': False, 'client_pos_before': {'x': 348.5, 'y': -59, 'z': 322.5}, 'aim_ms': 0, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': [{'atMs': 1797076477856, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076493475, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076517424, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076533235, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'recent_moves': [{'atMs': 1797076528533, 'packet': 'position', 'x': 350.711, 'y': -60, 'z': 321.715, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076528583, 'packet': 'position', 'x': 350.621, 'y': -60, 'z': 321.748, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076528633, 'packet': 'position', 'x': 350.572, 'y': -60, 'z': 321.766, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076528683, 'packet': 'position', 'x': 350.545, 'y': -60, 'z': 321.775, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076528733, 'packet': 'position', 'x': 350.53, 'y': -60, 'z': 321.781, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076528783, 'packet': 'position', 'x': 350.522, 'y': -60, 'z': 321.781, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076528833, 'packet': 'position', 'x': 350.518, 'y': -60, 'z': 321.781, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076529383, 'packet': 'position', 'x': 350.14, 'y': -59.639, 'z': 321.912, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076529433, 'packet': 'position', 'x': 349.934, 'y': -59.364, 'z': 321.984, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076529483, 'packet': 'position', 'x': 349.746, 'y': -59.173, 'z': 322.049, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076529532, 'packet': 'position', 'x': 349.575, 'y': -59.064, 'z': 322.108, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076529583, 'packet': 'position', 'x': 349.42, 'y': -59.035, 'z': 322.163, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076529633, 'packet': 'position', 'x': 349.3, 'y': -59.086, 'z': 322.212, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076529683, 'packet': 'position', 'x': 349.3, 'y': -59.214, 'z': 322.256, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076529733, 'packet': 'position', 'x': 349.3, 'y': -59.418, 'z': 322.297, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076529783, 'packet': 'position', 'x': 349.3, 'y': -59.696, 'z': 322.334, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076529832, 'packet': 'position', 'x': 349.3, 'y': -60, 'z': 322.368, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076529883, 'packet': 'position', 'x': 349.3, 'y': -60, 'z': 322.399, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076529933, 'packet': 'position', 'x': 349.3, 'y': -60, 'z': 322.415, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076529983, 'packet': 'position', 'x': 349.3, 'y': -60, 'z': 322.425, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076530032, 'packet': 'position', 'x': 349.3, 'y': -60, 'z': 322.43, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076531033, 'packet': 'position', 'x': 349.3, 'y': -60, 'z': 322.43, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076533171, 'packet': 'position_look', 'x': 2.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076533184, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076533235, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'teleports': [{'atMs': 1797076517162, 'dir': 'in', 'teleportId': 779, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517162, 'dir': 'out', 'confirmId': 779}, {'atMs': 1797076517163, 'dir': 'in', 'teleportId': 780, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517163, 'dir': 'out', 'confirmId': 780}, {'atMs': 1797076517163, 'dir': 'in', 'teleportId': 781, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517163, 'dir': 'out', 'confirmId': 781}, {'atMs': 1797076517163, 'dir': 'in', 'teleportId': 782, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517163, 'dir': 'out', 'confirmId': 782}, {'atMs': 1797076517163, 'dir': 'in', 'teleportId': 783, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517163, 'dir': 'out', 'confirmId': 783}, {'atMs': 1797076517163, 'dir': 'in', 'teleportId': 784, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517163, 'dir': 'out', 'confirmId': 784}, {'atMs': 1797076517163, 'dir': 'in', 'teleportId': 785, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517163, 'dir': 'out', 'confirmId': 785}, {'atMs': 1797076517164, 'dir': 'in', 'teleportId': 786, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517164, 'dir': 'out', 'confirmId': 786}, {'atMs': 1797076517164, 'dir': 'in', 'teleportId': 787, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076517164, 'dir': 'out', 'confirmId': 787}, {'atMs': 1797076531671, 'dir': 'in', 'teleportId': 788, 'x': 2.5, 'y': -60, 'z': -7.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076531671, 'dir': 'out', 'confirmId': 788}], 'client_now': {'x': 2.5, 'y': -60, 'z': -7.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 17500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 6782}], 'held': None, 'game_mode': 'survival', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'dispenser', 'client_observed': None, 'client_error': 'Digging aborted', 'server_removed': False, 'client_pos_before': {'x': 348.5, 'y': -59, 'z': 322.5}, 'aim_ms': 0, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': [{'atMs': 1797076517424, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076533235, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076557036, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076566195, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'recent_moves': [{'atMs': 1797076562839, 'packet': 'position', 'x': 351.972, 'y': -59.364, 'z': 321.005, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076562889, 'packet': 'position', 'x': 352.161, 'y': -59.173, 'z': 320.91, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076562940, 'packet': 'position', 'x': 352.333, 'y': -59.064, 'z': 320.824, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076562990, 'packet': 'position', 'x': 352.49, 'y': -59.035, 'z': 320.745, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076563040, 'packet': 'position', 'x': 352.633, 'y': -59.086, 'z': 320.674, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076563090, 'packet': 'position', 'x': 352.763, 'y': -59.214, 'z': 320.609, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076563140, 'packet': 'position', 'x': 352.881, 'y': -59.418, 'z': 320.55, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076563190, 'packet': 'position', 'x': 352.989, 'y': -59.696, 'z': 320.496, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076563240, 'packet': 'position', 'x': 353.086, 'y': -60, 'z': 320.447, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563290, 'packet': 'position', 'x': 353.175, 'y': -60, 'z': 320.402, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563340, 'packet': 'position', 'x': 353.224, 'y': -60, 'z': 320.378, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563389, 'packet': 'position', 'x': 353.251, 'y': -60, 'z': 320.364, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563440, 'packet': 'position', 'x': 353.265, 'y': -60, 'z': 320.357, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563490, 'packet': 'position', 'x': 353.273, 'y': -60, 'z': 320.353, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076563540, 'packet': 'position', 'x': 353.277, 'y': -60, 'z': 320.353, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076564540, 'packet': 'position', 'x': 353.277, 'y': -60, 'z': 320.353, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076566121, 'packet': 'position_look', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076566144, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797076566195, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797076567146, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076568148, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076569150, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076570151, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076571152, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797076572152, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -9.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}], 'teleports': [{'atMs': 1797076556762, 'dir': 'in', 'teleportId': 945, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556762, 'dir': 'out', 'confirmId': 945}, {'atMs': 1797076556762, 'dir': 'in', 'teleportId': 946, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556762, 'dir': 'out', 'confirmId': 946}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 947, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 947}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 948, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 948}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 949, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 949}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 950, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 950}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 951, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 951}, {'atMs': 1797076556763, 'dir': 'in', 'teleportId': 952, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556763, 'dir': 'out', 'confirmId': 952}, {'atMs': 1797076556764, 'dir': 'in', 'teleportId': 953, 'x': 348.5, 'y': -59, 'z': 322.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076556764, 'dir': 'out', 'confirmId': 953}, {'atMs': 1797076564621, 'dir': 'in', 'teleportId': 954, 'x': 2.5, 'y': -60, 'z': -9.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797076564621, 'dir': 'out', 'confirmId': 954}], 'client_now': {'x': 2.5, 'y': -60, 'z': -9.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}], 'first_attempt': False}
-[PASS] T34-payload-format-coexistence (33ms)
-[PASS] T35-burst-no-loss-and-ordering (35964ms)
-[PASS] T36-concurrent-actors-attribution (32418ms)
-[PASS] T37-perf-counters-reconcile (521ms)
-       queue depth at stop=0 peak=2956 spill_bytes=0
-[PASS] T38-shutdown-under-load-durability (57734ms)
-[PASS] T39-db-unavailable-spill-and-replay (155446ms)
-[PASS] T40-worker-exception-spill-and-replay (79524ms)
-[PASS] T41-disk-full-fails-visibly (82729ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (84511ms)
+       [t58] dig 4: ok=True first_attempt=True attempts=1
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+[FAIL] T58-dig-after-teleport-is-acknowledged (161702ms)
+       every dig after a teleport must be acknowledged on the FIRST attempt: [(1, {'ok': True, 'id': 130, 'verified': True, 'first_attempt': False, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False, 'client_pos_before': None, 'aim_ms': None, 'yaw_after_aim': None, 'pitch_after_aim': None, 'aim_took': None, 'non_finite_moves': None, 'recent_moves': [{'atMs': 1797080146741, 'packet': 'position', 'x': 400.787, 'y': -59.364, 'z': 396.983, 'onGround': False, 'finite': True, 'dx': None, 'dy': None, 'dz': None, 'gapMs': None}, {'atMs': 1797080146790, 'packet': 'position', 'x': 400.978, 'y': -59.173, 'z': 397.087, 'onGround': False, 'finite': True, 'dx': 0.191, 'dy': 0.191, 'dz': 0.104, 'gapMs': 49}, {'atMs': 1797080146841, 'packet': 'position', 'x': 401.151, 'y': -59.064, 'z': 397.182, 'onGround': False, 'finite': True, 'dx': 0.173, 'dy': 0.109, 'dz': 0.095, 'gapMs': 51}, {'atMs': 1797080146891, 'packet': 'position', 'x': 401.309, 'y': -59.035, 'z': 397.269, 'onGround': False, 'finite': True, 'dx': 0.158, 'dy': 0.029, 'dz': 0.087, 'gapMs': 50}, {'atMs': 1797080146941, 'packet': 'position', 'x': 401.453, 'y': -59.086, 'z': 397.347, 'onGround': False, 'finite': True, 'dx': 0.144, 'dy': -0.051, 'dz': 0.078, 'gapMs': 50}, {'atMs': 1797080146991, 'packet': 'position', 'x': 401.583, 'y': -59.214, 'z': 397.419, 'onGround': False, 'finite': True, 'dx': 0.13, 'dy': -0.128, 'dz': 0.072, 'gapMs': 50}, {'atMs': 1797080147041, 'packet': 'position', 'x': 401.702, 'y': -59.418, 'z': 397.484, 'onGround': False, 'finite': True, 'dx': 0.119, 'dy': -0.204, 'dz': 0.065, 'gapMs': 50}, {'atMs': 1797080147091, 'packet': 'position', 'x': 401.81, 'y': -59.696, 'z': 397.543, 'onGround': False, 'finite': True, 'dx': 0.108, 'dy': -0.278, 'dz': 0.059, 'gapMs': 50}, {'atMs': 1797080147141, 'packet': 'position', 'x': 401.909, 'y': -60, 'z': 397.597, 'onGround': True, 'finite': True, 'dx': 0.099, 'dy': -0.304, 'dz': 0.054, 'gapMs': 50}, {'atMs': 1797080147191, 'packet': 'position', 'x': 401.998, 'y': -60, 'z': 397.646, 'onGround': True, 'finite': True, 'dx': 0.089, 'dy': 0, 'dz': 0.049, 'gapMs': 50}, {'atMs': 1797080147241, 'packet': 'position', 'x': 402.047, 'y': -60, 'z': 397.673, 'onGround': True, 'finite': True, 'dx': 0.049, 'dy': 0, 'dz': 0.027, 'gapMs': 50}, {'atMs': 1797080147291, 'packet': 'position', 'x': 402.074, 'y': -60, 'z': 397.688, 'onGround': True, 'finite': True, 'dx': 0.027, 'dy': 0, 'dz': 0.015, 'gapMs': 50}, {'atMs': 1797080147342, 'packet': 'position', 'x': 402.088, 'y': -60, 'z': 397.696, 'onGround': True, 'finite': True, 'dx': 0.014, 'dy': 0, 'dz': 0.008, 'gapMs': 51}, {'atMs': 1797080147392, 'packet': 'position', 'x': 402.096, 'y': -60, 'z': 397.7, 'onGround': True, 'finite': True, 'dx': 0.008, 'dy': 0, 'dz': 0.004, 'gapMs': 50}, {'atMs': 1797080147442, 'packet': 'position', 'x': 402.101, 'y': -60, 'z': 397.7, 'onGround': True, 'finite': True, 'dx': 0.005, 'dy': 0, 'dz': 0, 'gapMs': 50}, {'atMs': 1797080148442, 'packet': 'position', 'x': 402.101, 'y': -60, 'z': 397.7, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}, {'atMs': 1797080150815, 'packet': 'position_look', 'x': 6.5, 'y': -60, 'z': 3.5, 'onGround': False, 'finite': True, 'dx': -395.601, 'dy': 0, 'dz': -394.2, 'gapMs': 2373}, {'atMs': 1797080150851, 'packet': 'position', 'x': 6.5, 'y': -60, 'z': 3.5, 'onGround': False, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 36}, {'atMs': 1797080150901, 'packet': 'flying', 'onGround': True, 'finite': False, 'dx': None, 'dy': None, 'dz': None, 'gapMs': 50}, {'atMs': 1797080151852, 'packet': 'position', 'x': 6.5, 'y': -60, 'z': 3.5, 'onGround': True, 'finite': True, 'dx': None, 'dy': None, 'dz': None, 'gapMs': 951}, {'atMs': 1797080152854, 'packet': 'position', 'x': 6.5, 'y': -60, 'z': 3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797080153855, 'packet': 'position', 'x': 6.5, 'y': -60, 'z': 3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797080154857, 'packet': 'position', 'x': 6.5, 'y': -60, 'z': 3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797080155862, 'packet': 'position', 'x': 6.5, 'y': -60, 'z': 3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1005}, {'atMs': 1797080156862, 'packet': 'position', 'x': 6.5, 'y': -60, 'z': 3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}, {'atMs': 1797080157863, 'packet': 'position', 'x': 6.5, 'y': -60, 'z': 3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}], 'teleports': [{'atMs': 1797080131919, 'dir': 'in', 'teleportId': 104, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131919, 'dir': 'out', 'confirmId': 104}, {'atMs': 1797080131920, 'dir': 'in', 'teleportId': 105, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131920, 'dir': 'out', 'confirmId': 105}, {'atMs': 1797080131920, 'dir': 'in', 'teleportId': 106, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131920, 'dir': 'out', 'confirmId': 106}, {'atMs': 1797080131920, 'dir': 'in', 'teleportId': 107, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131920, 'dir': 'out', 'confirmId': 107}, {'atMs': 1797080131920, 'dir': 'in', 'teleportId': 108, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131920, 'dir': 'out', 'confirmId': 108}, {'atMs': 1797080131921, 'dir': 'in', 'teleportId': 109, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131921, 'dir': 'out', 'confirmId': 109}, {'atMs': 1797080131921, 'dir': 'in', 'teleportId': 110, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131921, 'dir': 'out', 'confirmId': 110}, {'atMs': 1797080131921, 'dir': 'in', 'teleportId': 111, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131921, 'dir': 'out', 'confirmId': 111}, {'atMs': 1797080131922, 'dir': 'in', 'teleportId': 112, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131922, 'dir': 'out', 'confirmId': 112}, {'atMs': 1797080131922, 'dir': 'in', 'teleportId': 113, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131922, 'dir': 'out', 'confirmId': 113}, {'atMs': 1797080131923, 'dir': 'in', 'teleportId': 114, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131923, 'dir': 'out', 'confirmId': 114}, {'atMs': 1797080131923, 'dir': 'in', 'teleportId': 115, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131923, 'dir': 'out', 'confirmId': 115}, {'atMs': 1797080131923, 'dir': 'in', 'teleportId': 116, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131923, 'dir': 'out', 'confirmId': 116}, {'atMs': 1797080131924, 'dir': 'in', 'teleportId': 117, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131924, 'dir': 'out', 'confirmId': 117}, {'atMs': 1797080131924, 'dir': 'in', 'teleportId': 118, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131924, 'dir': 'out', 'confirmId': 118}, {'atMs': 1797080131925, 'dir': 'in', 'teleportId': 119, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080131925, 'dir': 'out', 'confirmId': 119}, {'atMs': 1797080132646, 'dir': 'in', 'teleportId': 120, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080132646, 'dir': 'out', 'confirmId': 120}, {'atMs': 1797080141397, 'dir': 'in', 'teleportId': 121, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080141397, 'dir': 'out', 'confirmId': 121}, {'atMs': 1797080143209, 'dir': 'in', 'teleportId': 122, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080143209, 'dir': 'out', 'confirmId': 122}, {'atMs': 1797080149315, 'dir': 'in', 'teleportId': 123, 'x': 6.5, 'y': -60, 'z': 3.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080149315, 'dir': 'out', 'confirmId': 123}], 'client_now': {'x': 6.5, 'y': -60, 'z': 3.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 6047}], 'held': None, 'game_mode': 'survival', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': None, 'client_error': 'Digging aborted', 'server_removed': False, 'client_pos_before': {'x': 397.5, 'y': -59, 'z': 398.5}, 'aim_ms': 0, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': [{'atMs': 1797080132019, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080132722, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080141483, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080150901, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080176395, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080184816, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'recent_moves': [{'atMs': 1797080182410, 'packet': 'position', 'x': 399.386, 'y': -59.364, 'z': 395.458, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080182460, 'packet': 'position', 'x': 399.23, 'y': -59.173, 'z': 395.261, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080182511, 'packet': 'position', 'x': 399.087, 'y': -59.064, 'z': 395.082, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080182561, 'packet': 'position', 'x': 398.957, 'y': -59.035, 'z': 394.919, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080182610, 'packet': 'position', 'x': 398.839, 'y': -59.086, 'z': 394.771, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080182660, 'packet': 'position', 'x': 398.732, 'y': -59.214, 'z': 394.636, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080182710, 'packet': 'position', 'x': 398.634, 'y': -59.418, 'z': 394.513, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080182760, 'packet': 'position', 'x': 398.545, 'y': -59.696, 'z': 394.401, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080182811, 'packet': 'position', 'x': 398.464, 'y': -60, 'z': 394.3, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080182860, 'packet': 'position', 'x': 398.391, 'y': -60, 'z': 394.207, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080182910, 'packet': 'position', 'x': 398.351, 'y': -60, 'z': 394.157, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080182960, 'packet': 'position', 'x': 398.329, 'y': -60, 'z': 394.129, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080183010, 'packet': 'position', 'x': 398.317, 'y': -60, 'z': 394.114, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080183061, 'packet': 'position', 'x': 398.31, 'y': -60, 'z': 394.106, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080183110, 'packet': 'position', 'x': 398.307, 'y': -60, 'z': 394.101, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080184736, 'packet': 'position_look', 'x': -6.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080184766, 'packet': 'position', 'x': -6.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080184816, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080185767, 'packet': 'position', 'x': -6.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080186767, 'packet': 'position', 'x': -6.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080187769, 'packet': 'position', 'x': -6.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080188770, 'packet': 'position', 'x': -6.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080189770, 'packet': 'position', 'x': -6.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080190771, 'packet': 'position', 'x': -6.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080191772, 'packet': 'position', 'x': -6.5, 'y': -60, 'z': -7.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}], 'teleports': [{'atMs': 1797080176122, 'dir': 'in', 'teleportId': 258, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080176122, 'dir': 'out', 'confirmId': 258}, {'atMs': 1797080176123, 'dir': 'in', 'teleportId': 259, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080176123, 'dir': 'out', 'confirmId': 259}, {'atMs': 1797080176123, 'dir': 'in', 'teleportId': 260, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080176123, 'dir': 'out', 'confirmId': 260}, {'atMs': 1797080176123, 'dir': 'in', 'teleportId': 261, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080176123, 'dir': 'out', 'confirmId': 261}, {'atMs': 1797080176124, 'dir': 'in', 'teleportId': 262, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080176124, 'dir': 'out', 'confirmId': 262}, {'atMs': 1797080176124, 'dir': 'in', 'teleportId': 263, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080176124, 'dir': 'out', 'confirmId': 263}, {'atMs': 1797080176124, 'dir': 'in', 'teleportId': 264, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080176124, 'dir': 'out', 'confirmId': 264}, {'atMs': 1797080176125, 'dir': 'in', 'teleportId': 265, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080176125, 'dir': 'out', 'confirmId': 265}, {'atMs': 1797080176125, 'dir': 'in', 'teleportId': 266, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080176125, 'dir': 'out', 'confirmId': 266}, {'atMs': 1797080183236, 'dir': 'in', 'teleportId': 267, 'x': -6.5, 'y': -60, 'z': -7.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080183236, 'dir': 'out', 'confirmId': 267}], 'client_now': {'x': -6.5, 'y': -60, 'z': -7.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 5544}], 'held': None, 'game_mode': 'survival', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': None, 'client_error': 'Digging aborted', 'server_removed': False, 'client_pos_before': {'x': 397.5, 'y': -59, 'z': 398.5}, 'aim_ms': 1, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': [{'atMs': 1797080150901, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080176395, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080184816, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080216234, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080224144, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'recent_moves': [{'atMs': 1797080221492, 'packet': 'position', 'x': 396.947, 'y': -59.364, 'z': 403.54, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080221542, 'packet': 'position', 'x': 397, 'y': -59.173, 'z': 403.732, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080221593, 'packet': 'position', 'x': 397.048, 'y': -59.064, 'z': 403.906, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080221642, 'packet': 'position', 'x': 397.092, 'y': -59.035, 'z': 404.065, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080221693, 'packet': 'position', 'x': 397.131, 'y': -59.086, 'z': 404.209, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080221742, 'packet': 'position', 'x': 397.168, 'y': -59.214, 'z': 404.341, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080221793, 'packet': 'position', 'x': 397.201, 'y': -59.418, 'z': 404.46, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080221842, 'packet': 'position', 'x': 397.23, 'y': -59.696, 'z': 404.569, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080221892, 'packet': 'position', 'x': 397.258, 'y': -60, 'z': 404.668, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080221943, 'packet': 'position', 'x': 397.283, 'y': -60, 'z': 404.758, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080221992, 'packet': 'position', 'x': 397.296, 'y': -60, 'z': 404.807, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080222043, 'packet': 'position', 'x': 397.303, 'y': -60, 'z': 404.834, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080222093, 'packet': 'position', 'x': 397.308, 'y': -60, 'z': 404.849, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080222142, 'packet': 'position', 'x': 397.308, 'y': -60, 'z': 404.857, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080222193, 'packet': 'position', 'x': 397.308, 'y': -60, 'z': 404.861, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080224089, 'packet': 'position_look', 'x': 9.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080224094, 'packet': 'position', 'x': 9.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797080224144, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797080225094, 'packet': 'position', 'x': 9.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080226097, 'packet': 'position', 'x': 9.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080227097, 'packet': 'position', 'x': 9.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080228097, 'packet': 'position', 'x': 9.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080229098, 'packet': 'position', 'x': 9.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080230099, 'packet': 'position', 'x': 9.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797080231103, 'packet': 'position', 'x': 9.5, 'y': -60, 'z': 8.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}], 'teleports': [{'atMs': 1797080215943, 'dir': 'in', 'teleportId': 291, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080215943, 'dir': 'out', 'confirmId': 291}, {'atMs': 1797080215944, 'dir': 'in', 'teleportId': 292, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080215944, 'dir': 'out', 'confirmId': 292}, {'atMs': 1797080215945, 'dir': 'in', 'teleportId': 293, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080215945, 'dir': 'out', 'confirmId': 293}, {'atMs': 1797080215945, 'dir': 'in', 'teleportId': 294, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080215945, 'dir': 'out', 'confirmId': 294}, {'atMs': 1797080215952, 'dir': 'in', 'teleportId': 295, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080215952, 'dir': 'out', 'confirmId': 295}, {'atMs': 1797080215953, 'dir': 'in', 'teleportId': 296, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080215953, 'dir': 'out', 'confirmId': 296}, {'atMs': 1797080215960, 'dir': 'in', 'teleportId': 297, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080215960, 'dir': 'out', 'confirmId': 297}, {'atMs': 1797080215965, 'dir': 'in', 'teleportId': 298, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080215965, 'dir': 'out', 'confirmId': 298}, {'atMs': 1797080215973, 'dir': 'in', 'teleportId': 299, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080215973, 'dir': 'out', 'confirmId': 299}, {'atMs': 1797080222588, 'dir': 'in', 'teleportId': 300, 'x': 9.5, 'y': -60, 'z': 8.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797080222588, 'dir': 'out', 'confirmId': 300}], 'client_now': {'x': 9.5, 'y': -60, 'z': 8.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'survival', 'client_ok': True, 'server_ack': True, 'signal': 'server block_change', 'client_before': 'stone', 'client_observed': 'air', 'client_error': None, 'server_removed': True, 'client_pos_before': {'x': 397.5, 'y': -59, 'z': 398.5}, 'aim_ms': 0, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': None, 'recent_moves': [], 'teleports': [{'atMs': 1797080255825, 'dir': 'out', 'confirmId': 529}], 'client_now': {'x': 397.5, 'y': -59, 'z': 398.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}]})]: expected 0, got 1
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57687ms)
+[PASS] T34-payload-format-coexistence (37ms)
+[PASS] T35-burst-no-loss-and-ordering (35806ms)
+[PASS] T36-concurrent-actors-attribution (32474ms)
+[PASS] T37-perf-counters-reconcile (532ms)
+       queue depth at stop=0 peak=3454 spill_bytes=0
+[PASS] T38-shutdown-under-load-durability (60427ms)
+[PASS] T39-db-unavailable-spill-and-replay (158445ms)
+[PASS] T40-worker-exception-spill-and-replay (82487ms)
+[PASS] T41-disk-full-fails-visibly (85304ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (87033ms)
        [crash] region 700,700 span=96 logged=27648 bricks confirmed
        [crash] rollback replies: ['[Chronicle] Planning rollback...']
-       [crash] newest op #12 ROLLBACK COMPLETED plan=2 applied=2 centre=True
-       [crash] newest op #13 ROLLBACK RUNNING plan=27648 applied=0 centre=True
-       [resume] op=13 plan=27648 applied=512 pending=27136
+       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
+       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
+       [resume] op=14 plan=27648 applied=512 pending=27136
        [coverage] region events=27648 plan rows=27648 uncovered=0 distinct positions=27648 expected volume=27648
        [resume] region fully air=False centre still bricks=True
-       [resume] genuinely pending example: {'id': 32509, 'x': 784, 'y': -59, 'z': 787, 'target': 'minecraft:air', 'was': 'minecraft:bricks'}
-       [resume] resume replies: ['Operation 13 (INTERRUPTED): 27648 pending, 0 already applied, 0 conflicts, 0 not verifiable', 'Resume started as operation 14, applying 27648 verified change(s) from operation 13.', '[Chronicle] Progress: 12544/27648 processed, 12544 applied, 0 skipped.', '[Chronicle] Operation 14 finished: completed. 27648 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 14', 'TestBot was slain by Zombie']
+       [resume] genuinely pending example: {'id': 32515, 'x': 784, 'y': -59, 'z': 787, 'target': 'minecraft:air', 'was': 'minecraft:bricks'}
+       [resume] resume replies: ['Operation 14 (INTERRUPTED): 27648 pending, 0 already applied, 0 conflicts, 0 not verifiable', 'Resume started as operation 15, applying 27648 verified change(s) from operation 14.', '[Chronicle] Progress: 12288/27648 processed, 12288 applied, 0 skipped.', '[Chronicle] Operation 15 finished: completed. 27648 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 15']
        [resume] resume applied=27648 of plan=27648 (flags at crash: 512)
-[PASS] T49-resume-after-crash (90643ms)
-       [idempotent] resume replies: ['Operation 13 (COMPLETED): 0 pending, 27648 already applied, 0 conflicts, 0 not verifiable', 'Only an INTERRUPTED operation can be resumed. This one is COMPLETED; use /chronicle history 13 to inspect it.', 'TestBotB was shot by Skeleton']
-[PASS] T50-resume-idempotent (17104ms)
+[PASS] T49-resume-after-crash (99122ms)
+       [idempotent] resume replies: ['Operation 14 (COMPLETED): 0 pending, 27648 already applied, 0 conflicts, 0 not verifiable', 'Only an INTERRUPTED operation can be resumed. This one is COMPLETED; use /chronicle history 14 to inspect it.']
+[PASS] T50-resume-idempotent (17098ms)
        [crash] region 1200,1200 span=96 logged=27648 bricks confirmed
-       [crash] rollback replies: ['[Chronicle] Planning rollback...', 'TestBotB was slain by Zombie']
-       [crash] newest op #14 RESUME COMPLETED plan=27648 applied=27648 centre=True
+       [crash] rollback replies: ['[Chronicle] Planning rollback...']
+       [crash] newest op #15 RESUME COMPLETED plan=27648 applied=27648 centre=True
+       [crash] newest op #15 RESUME COMPLETED plan=27648 applied=27648 centre=True
        [coverage] region events=27648 plan rows=27648 uncovered=0 distinct positions=27648 expected volume=27648
-       [conflict] resume replies: ['Operation 15 (INTERRUPTED): 27647 pending, 0 already applied, 1 conflicts, 0 not verifiable', '  - record 87805 at world 1212,-57,1200: world holds minecraft:gold_block, expected either minecraft:bricks or minecraft:air', 'Refusing to resume: the world no longer matches the journal at the positions above. Resolve them, or roll the operation back with /chronicle undo 15.', 'TestBotB was slain by Zombie', 'TestBot was slain by Zombie']
-[PASS] T51-resume-refuses-conflict (87281ms)
+       [conflict] resume replies: ['Operation 16 (INTERRUPTED): 27647 pending, 0 already applied, 1 conflicts, 0 not verifiable', '  - record 87811 at world 1212,-57,1200: world holds minecraft:gold_block, expected either minecraft:bricks or minecraft:air', 'Refusing to resume: the world no longer matches the journal at the positions above. Resolve them, or roll the operation back with /chronicle undo 16.', 'TestBot was slain by Zombie', 'TestBot was slain by Zombie']
+[PASS] T51-resume-refuses-conflict (92066ms)
        [unload] rollback reply: [Chronicle] Planning rollback...
-       [unload] op=16 {'id': 16, 'state': 'COMPLETED', 'applied': 2048, 'skipped': 0, 'conflicts': 0, 'unavailable': 0, 'summary': 'rollback applied=2048 skipped=0 conflicts=0 unavailable=0'}
-[PASS] T53-unloaded-chunks-during-operation (75917ms)
+       [unload] op=17 {'id': 17, 'state': 'COMPLETED', 'applied': 2048, 'skipped': 0, 'conflicts': 0, 'unavailable': 0, 'summary': 'rollback applied=2048 skipped=0 conflicts=0 unavailable=0'}
+[PASS] T53-unloaded-chunks-during-operation (77113ms)
        [concurrent] first: ['[Chronicle] Planning rollback...']
        [concurrent] second: ['[Chronicle] Planning rollback...']
-       [concurrent] op=18 state=COMPLETED applied=4608 skipped=0 conflicts=0
-       [concurrent] op=19 state=ABORTED applied=0 skipped=0 conflicts=0
-[PASS] T54-concurrent-rollback-requests (51142ms)
+       [concurrent] op=19 state=COMPLETED applied=4608 skipped=0 conflicts=0
+       [concurrent] op=20 state=ABORTED applied=0 skipped=0 conflicts=0
+[PASS] T54-concurrent-rollback-requests (51797ms)
        [flood] round 1: WorldEdit affected 4608 blocks
-       [flood] round 1: queue=0 peak=4216 overflow=0 in_flight=0
+       [flood] round 1: queue=0 peak=4214 overflow=0 in_flight=0
        [flood] round 2: WorldEdit affected 4608 blocks
-       [flood] round 2: queue=0 peak=4216 overflow=0 in_flight=0
+       [flood] round 2: queue=0 peak=4214 overflow=0 in_flight=0
+       [we] region holds 4607 of 4608 after attempt 1; completing the fixture before asserting: ['Counted: 4607', 'TestBotB was slain by Spider', 'TestBot was slain by Zombie', 'TestBotB was slain by Zombie']
        [flood] round 3: WorldEdit affected 4608 blocks
-       [flood] round 3: queue=0 peak=4216 overflow=0 in_flight=0
-       [flood] 13824 blocks in 137.9s; peak=4216 dropped=0 spilled=0 replay_failed=0
-       [flood] producer enqueue 1.064 us/event over 21769 samples
-[PASS] T55-api-flood-backpressure (139278ms)
+       [flood] round 3: queue=0 peak=4335 overflow=0 in_flight=0
+       [flood] 13824 blocks in 182.2s; peak=4335 dropped=0 spilled=0 replay_failed=0
+[FAIL] T55-api-flood-backpressure (183547ms)
+       T55 flood round 3: every acknowledged block must be durable: expected 4608, got 4609
        [fixture] drop 4 x minecraft:amethyst_shard: {'id': 29, 'ok': True, 'ms': 302}
-       [t56] dropped-item records present: [(106678, 3, 1), (111647, 3, 4), (111648, 3, 1), (111673, 4, -4)]
+       [t56] dropped-item records present: [(111560, 3, 1), (111716, 4, -4)]
        [t56] dropped entities before the recovery: 1
        [t56:before recovery] owner inventory: []
        [t56:before recovery] INVENTORY records for TestBotB: 2
-         id=6030 seq=6030 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
-         id=111672 seq=107169 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
-         op=19 ROLLBACK ABORTED applied=0 skipped=0 conflicts=0 unavailable=4608
-         op=18 ROLLBACK COMPLETED applied=4608 skipped=0 conflicts=0 unavailable=0
-         op=17 RESTORE COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
-         op=16 ROLLBACK COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
-         op=15 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 unavailable=0
-         op=14 RESUME COMPLETED applied=27648 skipped=0 conflicts=0 unavailable=0
-[FAIL] T56-unsupported-recovery-is-refused (72110ms)
+         id=5673 seq=5673 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=111715 seq=107212 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         op=20 ROLLBACK ABORTED applied=0 skipped=0 conflicts=0 unavailable=4608
+         op=19 ROLLBACK COMPLETED applied=4608 skipped=0 conflicts=0 unavailable=0
+         op=18 RESTORE COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
+         op=17 ROLLBACK COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
+         op=16 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 unavailable=0
+         op=15 RESUME COMPLETED applied=27648 skipped=0 conflicts=0 unavailable=0
+       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.', 'TestBot was slain by Zombie']
+       [refusal] first recovery selected records: [{'id': 111560, 'category': 3, 'action': 3, 'reverted': 0, 'op': -1}, {'id': 111716, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+[FAIL] T56-unsupported-recovery-is-refused (73326ms)
+       the first inventory recovery must create an operation; nothing was journalled
+       [t59] dig 0: ok=True first_attempt=True non-finite values repaired=0 total=0
+       [t59] dig 1: ok=True first_attempt=True non-finite values repaired=0 total=0
+       [t59] dig 2: ok=True first_attempt=False non-finite values repaired=0 total=0
+       [interaction] T59 dig 2: 2 attempt(s)
+         #1 client_ok=False server_ack=False signal=no server block_change packet before=stone observed=None server_removed=False err=Digging aborted
+            grounded(server)=True onGround(client)=False computedDigMs=37500 held=rotten_flesh mode=survival packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 238}]
+            clientPos={'x': 405.97074757347497, 'y': -58.39623634530321, 'z': 406.37119549077505} now={'x': -0.5, 'y': -60, 'z': -4.5, 'onGround': False, 'velocity': {'x': 0, 'y': 0, 'z': 0}}
+            aim=0 ms took=True yaw=-0.275 pitch=-0.725
+            NON-FINITE MOVE PACKETS (the only value set Paper kicks invalid_player_movement for): [{'atMs': 1797081509759, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797081518572, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797081527732, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797081530542, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797081540502, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}]
+            teleport handshake: [{'atMs': 1797081527658, 'dir': 'in', 'teleportId': 445, 'x': 406.5, 'y': -59, 'z': 406.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797081527658, 'dir': 'out', 'confirmId': 445}, {'atMs': 1797081528952, 'dir': 'in', 'teleportId': 446, 'x': 1.5, 'y': -60, 'z': -7.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797081528952, 'dir': 'out', 'confirmId': 446}, {'atMs': 1797081538944, 'dir': 'in', 'teleportId': 447, 'x': 0.5, 'y': -60, 'z': -3.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797081538944, 'dir': 'out', 'confirmId': 447}]
+            last moves: [{'atMs': 1797081543505, 'packet': 'position', 'x': 0.175, 'y': -59.396, 'z': -1.997, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797081543556, 'packet': 'position', 'x': 0.156, 'y': -59.447, 'z': -1.906, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797081543606, 'packet': 'position', 'x': 0.139, 'y': -59.575, 'z': -1.823, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797081543656, 'packet': 'position', 'x': 0.123, 'y': -59.779, 'z': -1.747, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797081543706, 'packet': 'position', 'x': 0.109, 'y': -60, 'z': -1.678, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}]
+         #2 client_ok=True server_ack=True signal=server block_change before=stone observed=air server_removed=True err=None
+            grounded(server)=True onGround(client)=True computedDigMs=7500 held=bone mode=survival packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
+            clientPos={'x': 406.5, 'y': -59, 'z': 406.5} now={'x': 406.5, 'y': -59, 'z': 406.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}
+            aim=0 ms took=True yaw=0 pitch=-0.511
+            teleport handshake: [{'atMs': 1797081567485, 'dir': 'out', 'confirmId': 644}]
+[FAIL] T59-nonfinite-movement-never-teleported (88396ms)
+       every dig must be acknowledged on its first attempt while the non-finite repair is active; a retry here is a failure: expected 3, got 2
+------------------------------------------------------------------------
+49/53 passed, 4 failed, 0 not run in 1740.2s (engine=mysql)
+  [deterministic] 13/14 passed, 1 failed, 0 not run
+    failed: T55-api-flood-backpressure
+  [real-client] 33/36 passed, 3 failed, 0 not run
+    failed: T58-dig-after-teleport-is-acknowledged T56-unsupported-recovery-is-refused T59-nonfinite-movement-never-teleported
+results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (53 total recorded)
+retrying failed tests: T55 T56 T58 T59
+Chronicle real-server suite: 4 tests
+server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
+bot=http://127.0.0.1:25580
+database=mysql://root@127.0.0.1:3306/chronicle
+------------------------------------------------------------------------
+       [t58] dig 0: ok=True first_attempt=True attempts=1
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
+       [t58] dig 1: ok=True first_attempt=True attempts=1
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
+       [t58] dig 2: ok=True first_attempt=True attempts=1
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
+       [t58] dig 3: ok=True first_attempt=True attempts=1
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+       [t58] dig 4: ok=True first_attempt=True attempts=1
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+[PASS] T58-dig-after-teleport-is-acknowledged (47527ms)
+       [flood] round 1: WorldEdit affected 4608 blocks
+       [flood] round 1: queue=0 peak=4335 overflow=0 in_flight=0
+       [flood] round 2: WorldEdit affected 4608 blocks
+       [flood] round 2: queue=0 peak=4459 overflow=0 in_flight=0
+       [flood] round 3: WorldEdit affected 4608 blocks
+       [flood] round 3: queue=0 peak=4459 overflow=0 in_flight=0
+       [flood] 13824 blocks in 138.1s; peak=4459 dropped=0 spilled=0 replay_failed=0
+       [flood] producer enqueue 1.212 us/event over 36850 samples
+[PASS] T55-api-flood-backpressure (139537ms)
+       [fixture] drop 4 x minecraft:amethyst_shard: {'id': 45, 'ok': True, 'ms': 302}
+       [t56] dropped-item records present: [(126481, 4, -4)]
+       [t56] dropped entities before the recovery: 1
+       [t56:before recovery] owner inventory: []
+       [t56:before recovery] INVENTORY records for TestBotB: 3
+         id=5673 seq=5673 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=111715 seq=107212 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         id=126480 seq=121977 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         op=20 ROLLBACK ABORTED applied=0 skipped=0 conflicts=0 unavailable=4608
+         op=19 ROLLBACK COMPLETED applied=4608 skipped=0 conflicts=0 unavailable=0
+         op=18 RESTORE COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
+         op=17 ROLLBACK COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
+         op=16 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 unavailable=0
+         op=15 RESUME COMPLETED applied=27648 skipped=0 conflicts=0 unavailable=0
+       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] first recovery selected records: [{'id': 126481, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+[FAIL] T56-unsupported-recovery-is-refused (73257ms)
        the first inventory recovery must create an operation; nothing was journalled
        [t59] dig 0: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 1: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 2: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] non-finite values repaired this run: 0 (reported, not asserted to be non-zero)
        [t59] non-finite packets that could not be repaired: 0
-[PASS] T59-nonfinite-movement-never-teleported (48088ms)
+[PASS] T59-nonfinite-movement-never-teleported (48256ms)
 ------------------------------------------------------------------------
-50/53 passed, 3 failed, 0 not run in 1766.7s (engine=mysql)
-  [deterministic] 14/14 passed, 0 failed, 0 not run
-  [real-client] 33/36 passed, 3 failed, 0 not run
-    failed: T58-dig-after-teleport-is-acknowledged T33-nondefault-blockstate-fidelity-and-rollback T56-unsupported-recovery-is-refused
-results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (53 total recorded)
-retrying failed tests: T33 T56 T58
-Chronicle real-server suite: 3 tests
-server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
-bot=http://127.0.0.1:25580
-database=mysql://root@127.0.0.1:3306/chronicle
-------------------------------------------------------------------------
-       [t58] dig 0: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7499}]
-       [t58] dig 1: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
-       [t58] dig 2: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
-       [t58] dig 3: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
-       [t58] dig 4: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
-[PASS] T58-dig-after-teleport-is-acknowledged (47299ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57670ms)
-       [fixture] drop 4 x minecraft:amethyst_shard: {'id': 45, 'ok': True, 'ms': 301}
-       [t56] dropped-item records present: [(111647, 3, 4), (111648, 3, 1), (111673, 4, -4), (111753, 3, 19), (111754, 3, 1), (111822, 4, -4)]
-       [t56] dropped entities before the recovery: 1
-       [t56:before recovery] owner inventory: []
-       [t56:before recovery] INVENTORY records for TestBotB: 3
-         id=6030 seq=6030 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
-         id=111672 seq=107169 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
-         id=111821 seq=107318 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
-         op=20 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
-         op=19 ROLLBACK ABORTED applied=0 skipped=0 conflicts=0 unavailable=4608
-         op=18 ROLLBACK COMPLETED applied=4608 skipped=0 conflicts=0 unavailable=0
-         op=17 RESTORE COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
-         op=16 ROLLBACK COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
-         op=15 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 unavailable=0
-[FAIL] T56-unsupported-recovery-is-refused (72087ms)
-       the first inventory recovery must create an operation; nothing was journalled
-------------------------------------------------------------------------
-2/3 passed, 1 failed, 0 not run in 177.1s (engine=mysql)
+3/4 passed, 1 failed, 0 not run in 308.6s (engine=mysql)
+  [deterministic] 1/1 passed, 0 failed, 0 not run
   [real-client] 2/3 passed, 1 failed, 0 not run
     failed: T56-unsupported-recovery-is-refused
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (53 total recorded)
@@ -249,32 +226,32 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ## Plugin attachment
 
 ```
-[11:44:40 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.2.0.jar'...
-[11:44:42 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.2.0.jar' in 1918ms.
+[12:49:48 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.2.0.jar'...
+[12:49:50 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.2.0.jar' in 2316ms.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[11:44:48 INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.9+6959-7adf70b
-[11:44:50 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@4a155d7b]
-[11:44:50 INFO]: [WorldEdit] Default configuration file written: config.yml
-[11:44:50 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[11:44:50 INFO]: [WorldEdit] Enabling WorldEdit v7.3.9+6959-7adf70b
-[11:44:56 INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[11:44:57 INFO]: [Chronicle] Storage engine: MySQL 8.4.13 (dialect MYSQL)
-[11:44:57 INFO]: [Chronicle] Chronicle schema created at version 5 (MYSQL)
-[11:44:57 INFO]: [Chronicle] WorldEdit integration attached.
-[11:44:57 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 664ms (backend=mysql, server-id=server-1, locale=en_US)
-[11:47:17 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
-[11:47:19 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[12:49:57 INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.9+6959-7adf70b
+[12:49:59 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@6e40a660]
+[12:49:59 INFO]: [WorldEdit] Default configuration file written: config.yml
+[12:49:59 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[12:49:59 INFO]: [WorldEdit] Enabling WorldEdit v7.3.9+6959-7adf70b
+[12:50:06 INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[12:50:09 INFO]: [Chronicle] Storage engine: MySQL 8.4.13 (dialect MYSQL)
+[12:50:09 INFO]: [Chronicle] Chronicle schema created at version 5 (MYSQL)
+[12:50:09 INFO]: [Chronicle] WorldEdit integration attached.
+[12:50:09 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 2650ms (backend=mysql, server-id=server-1, locale=en_US)
+[12:52:22 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[12:52:25 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
 ```
 
 ## Recovery / resume diagnostics
 
 ```
-[11:48:49] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[12:06:02] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[12:06:19] [Server thread/INFO]: TestBot issued server command: /chronicle resume 13 #confirm
-[12:06:39] [Server thread/INFO]: TestBot issued server command: /chronicle resume 13 #confirm
-[12:07:51] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[12:08:06] [Server thread/INFO]: TestBot issued server command: /chronicle resume 15 #confirm
+[12:54:00] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[13:09:14] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[13:09:32] [Server thread/INFO]: TestBot issued server command: /chronicle resume 14 #confirm
+[13:09:52] [Server thread/INFO]: TestBot issued server command: /chronicle resume 14 #confirm
+[13:11:10] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[13:11:24] [Server thread/INFO]: TestBot issued server command: /chronicle resume 16 #confirm
 ```
 
 ## Errors and warnings (SEVERE / WARN / exception)
@@ -288,7 +265,7 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[12:21:29] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[13:28:19] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
@@ -298,7 +275,7 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[12:21:31] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[13:28:22] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
@@ -308,7 +285,7 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[12:21:32] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[13:28:29] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
@@ -318,7 +295,7 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[12:21:33] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 2 records to disk
+[13:28:29] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
@@ -328,7 +305,7 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[12:21:36] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[13:28:29] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
@@ -338,194 +315,194 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[12:21:38] [RCON Client /127.0.0.1 #614/WARN]: Unexpected exception while parsing console command "list"
+[13:28:37] [RCON Client /127.0.0.1 #672/WARN]: Unexpected exception while parsing console command "list"
 java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
 ```
 
 
 ## Server-side disconnects and movement diagnostics
 
 ```
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:20:52] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[12:21:37] [Server thread/INFO]: TestBot lost connection: Server closed
-[12:21:38] [Server thread/INFO]: TestBotB lost connection: Server closed
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:32] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
-[12:44:33] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:27:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[13:28:36] [Server thread/INFO]: TestBotB lost connection: Server closed
+[13:28:36] [Server thread/INFO]: TestBot lost connection: Server closed
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
+[13:54:12] [Server thread/WARN]: TestBot moved too quickly! 0.0,-26.748835837131104,-198.0
 ```
 ## Download provenance
 
@@ -533,66 +510,67 @@ java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 pinned build 99 unavailable; falling back to latest stable
 build=130 url=https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5/paper-1.21-130.jar
 .testserver/paper.jar: OK
--rw-r--r-- 1 runner runner 49049109 Dec 12 11:44 .testserver/paper.jar
+-rw-r--r-- 1 runner runner 49049109 Dec 12 12:49 .testserver/paper.jar
 ```
 
 ## Attempts per test (retries disclosed)
 
 ```
-[PASS] T01-block-place-capture (11741ms)
-[PASS] T02-block-break-capture (3105ms)
-[PASS] T03-blockstate-fidelity (3383ms)
-[PASS] T04-rollback-basic (9459ms)
-[PASS] T05-restore-basic (6526ms)
-[PASS] T07-conflict-skip-policy (10177ms)
-[PASS] T52-conflict-skip-is-reported (16929ms)
-[PASS] T08-container-transactions (6265ms)
+[PASS] T01-block-place-capture (5529ms)
+[PASS] T02-block-break-capture (2928ms)
+[PASS] T03-blockstate-fidelity (3393ms)
+[PASS] T04-rollback-basic (9484ms)
+[PASS] T05-restore-basic (6531ms)
+[PASS] T07-conflict-skip-policy (10258ms)
+[PASS] T52-conflict-skip-is-reported (17010ms)
+[PASS] T08-container-transactions (6315ms)
 [PASS] T09-lookup-filters (34ms)
-[PASS] T10-undo-journal (16459ms)
-[PASS] T11-sign-text (3531ms)
-[PASS] T12-multiblock-door (3527ms)
-[PASS] T13-integrity-verify (3061ms)
-[PASS] T14-checkpoint-roundtrip (15928ms)
-[PASS] T15-permission-separation (3274ms)
-[PASS] T16-dashboard-security (23ms)
-[PASS] T17-i18n-completeness (29ms)
-[PASS] T18-italian-locale-live (3601ms)
-[PASS] T19-inventory-restore (2156ms)
-[PASS] T21-multi-click-no-double-count (4178ms)
-[PASS] T22-worldedit-integration (16673ms)
-[PASS] T24-hash-chain-tamper-detection (9517ms)
-[PASS] T25-overwrite-permission-gate (3778ms)
-[PASS] T26-purge-safety (6058ms)
-[PASS] T27-unbounded-query-refusal (2029ms)
-[PASS] T28-crash-recovery (56524ms)
-[PASS] T29-recovery-after-crash (16139ms)
-[PASS] T32-undo-inventory-owner-not-requester (21492ms)
-[PASS] T31-version-subcommand (67ms)
-[PASS] T30-multiblock-partner-capture (14810ms)
-[PASS] T57-interaction-ack-is-authoritative (24983ms)
-[FAIL] T58-dig-after-teleport-is-acknowledged (94951ms)
-[FAIL] T33-nondefault-blockstate-fidelity-and-rollback (265790ms)
-[PASS] T34-payload-format-coexistence (33ms)
-[PASS] T35-burst-no-loss-and-ordering (35964ms)
-[PASS] T36-concurrent-actors-attribution (32418ms)
-[PASS] T37-perf-counters-reconcile (521ms)
-[PASS] T38-shutdown-under-load-durability (57734ms)
-[PASS] T39-db-unavailable-spill-and-replay (155446ms)
-[PASS] T40-worker-exception-spill-and-replay (79524ms)
-[PASS] T41-disk-full-fails-visibly (82729ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (84511ms)
-[PASS] T49-resume-after-crash (90643ms)
-[PASS] T50-resume-idempotent (17104ms)
-[PASS] T51-resume-refuses-conflict (87281ms)
-[PASS] T53-unloaded-chunks-during-operation (75917ms)
-[PASS] T54-concurrent-rollback-requests (51142ms)
-[PASS] T55-api-flood-backpressure (139278ms)
-[FAIL] T56-unsupported-recovery-is-refused (72110ms)
-[PASS] T59-nonfinite-movement-never-teleported (48088ms)
-retrying failed tests: T33 T56 T58
-[PASS] T58-dig-after-teleport-is-acknowledged (47299ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57670ms)
-[FAIL] T56-unsupported-recovery-is-refused (72087ms)
+[PASS] T10-undo-journal (16004ms)
+[PASS] T11-sign-text (3535ms)
+[PASS] T12-multiblock-door (3577ms)
+[PASS] T13-integrity-verify (3065ms)
+[PASS] T14-checkpoint-roundtrip (15947ms)
+[PASS] T15-permission-separation (3290ms)
+[PASS] T16-dashboard-security (27ms)
+[PASS] T17-i18n-completeness (34ms)
+[PASS] T18-italian-locale-live (3606ms)
+[PASS] T19-inventory-restore (2167ms)
+[PASS] T21-multi-click-no-double-count (4202ms)
+[PASS] T22-worldedit-integration (17963ms)
+[PASS] T24-hash-chain-tamper-detection (9619ms)
+[PASS] T25-overwrite-permission-gate (3786ms)
+[PASS] T26-purge-safety (6069ms)
+[PASS] T27-unbounded-query-refusal (2028ms)
+[PASS] T28-crash-recovery (61258ms)
+[PASS] T29-recovery-after-crash (16226ms)
+[PASS] T32-undo-inventory-owner-not-requester (21539ms)
+[PASS] T31-version-subcommand (87ms)
+[PASS] T30-multiblock-partner-capture (15200ms)
+[PASS] T57-interaction-ack-is-authoritative (25054ms)
+[FAIL] T58-dig-after-teleport-is-acknowledged (161702ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57687ms)
+[PASS] T34-payload-format-coexistence (37ms)
+[PASS] T35-burst-no-loss-and-ordering (35806ms)
+[PASS] T36-concurrent-actors-attribution (32474ms)
+[PASS] T37-perf-counters-reconcile (532ms)
+[PASS] T38-shutdown-under-load-durability (60427ms)
+[PASS] T39-db-unavailable-spill-and-replay (158445ms)
+[PASS] T40-worker-exception-spill-and-replay (82487ms)
+[PASS] T41-disk-full-fails-visibly (85304ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (87033ms)
+[PASS] T49-resume-after-crash (99122ms)
+[PASS] T50-resume-idempotent (17098ms)
+[PASS] T51-resume-refuses-conflict (92066ms)
+[PASS] T53-unloaded-chunks-during-operation (77113ms)
+[PASS] T54-concurrent-rollback-requests (51797ms)
+[FAIL] T55-api-flood-backpressure (183547ms)
+[FAIL] T56-unsupported-recovery-is-refused (73326ms)
+[FAIL] T59-nonfinite-movement-never-teleported (88396ms)
+retrying failed tests: T55 T56 T58 T59
+[PASS] T58-dig-after-teleport-is-acknowledged (47527ms)
+[PASS] T55-api-flood-backpressure (139537ms)
+[FAIL] T56-unsupported-recovery-is-refused (73257ms)
+[PASS] T59-nonfinite-movement-never-teleported (48256ms)
 ```
 
 ## Machine-readable results
@@ -600,15 +578,18 @@ retrying failed tests: T33 T56 T58
 ```json
 {
   "total": 74,
-  "passed": 67,
+  "passed": 64,
   "failed": [
+    "T33-nondefault-blockstate-fidelity-and-rollback#run2",
     "T56-unsupported-recovery-is-refused",
     "T56-unsupported-recovery-is-refused#run1",
     "T56-unsupported-recovery-is-refused#run2",
     "T56-unsupported-recovery-is-refused#run3",
-    "T57-interaction-ack-is-authoritative#run3",
+    "T58-dig-after-teleport-is-acknowledged#run1",
+    "T58-dig-after-teleport-is-acknowledged#run2",
     "T59-nonfinite-movement-never-teleported#run1",
-    "T59-nonfinite-movement-never-teleported#run2"
+    "T59-nonfinite-movement-never-teleported#run2",
+    "T59-nonfinite-movement-never-teleported#run3"
   ],
   "jar_sha256": [
     "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7"
