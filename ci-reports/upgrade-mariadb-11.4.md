@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=2e2beee1caf64e4f7a670242127f4c7ca4bcd3e2
-run_id=48970149247
+commit=7485c80df00d9fd990e0c1c69f5b1038a5560f3c
+run_id=48976128989
 workflow=Upgrade regression
 engine=mariadb-11.4
 engine_version=not recorded by this workflow
@@ -11,74 +11,27 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-12T11:49:20Z
+generated_at=2026-12-12T12:49:34Z
 ```
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 48970149247  Commit: 2e2beee1caf64e4f7a670242127f4c7ca4bcd3e2
-Paper: 1.21 build 130
+Run: 48976128989  Commit: 7485c80df00d9fd990e0c1c69f5b1038a5560f3c
+Paper: 1.21 build 
 Engine: MariaDB 11.4.14
 
 ```
-Chronicle real-server suite: 5 tests
-server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
-bot=http://127.0.0.1:25580
-database=mysql://root@127.0.0.1:3306/chronicle
-------------------------------------------------------------------------
-       [seed] apples: server=16 client=16
-       [upgrade] seeded 244 rows, schema=4, checksum=980992eaccb54d1b
-[PASS] U01-upgrade-seed-populated-history (153012ms)
-       [upgrade] replaced ['chronicle-old.jar'] with chronicle-new.jar
-       [upgrade] 57fc365714c804b1 -> 14e25a3905ae5166 over the same database (plugin reports 1.2.0)
-[PASS] U10-upgrade-swap-to-new-build (33157ms)
-       [upgrade] 244 rows unchanged, schema=5
-[PASS] U02-upgrade-preserves-history-exactly (35ms)
-[PASS] U03-upgrade-rollback-and-restore-old-records (18613ms)
-[PASS] U04-upgrade-restart-rechecks-cleanly (31421ms)
-------------------------------------------------------------------------
-5/5 passed, 0 failed, 0 not run in 236.2s (engine=mysql)
-  [deterministic] 2/2 passed, 0 failed, 0 not run
-  [real-client] 3/3 passed, 0 failed, 0 not run
-results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (5 total recorded)
+suite produced no output
 ```
 
 ## Build provenance
 
 ```
-57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399  /tmp/chronicle-old.jar
 14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7  /tmp/chronicle-new.jar
--rw-r--r-- 1 runner runner 13247500 Dec 12 11:48 .testserver/plugins/chronicle-new.jar
--rw-r--r-- 1 runner runner  6108176 Dec 12 11:44 .testserver/plugins/worldedit-bukkit-7.3.9.jar
 ```
 
 ## Plugin startup, both builds
 
 ```
- - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[11:44:47] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[11:44:52] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[11:44:53] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
-[11:44:53] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
-[11:44:53] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[11:44:53] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 697ms (backend=mysql, server-id=server-1, locale=en_US)
-[11:47:56] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[11:47:56] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
- - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[11:48:13] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[11:48:17] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[11:48:18] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
-[11:48:18] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
-[11:48:18] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
-[11:48:18] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[11:48:18] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 395ms (backend=mysql, server-id=server-1, locale=en_US)
-[11:48:48] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[11:48:48] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
- - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[11:49:04] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[11:49:06] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[11:49:07] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
-[11:49:07] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[11:49:07] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 322ms (backend=mysql, server-id=server-1, locale=en_US)
 ```
 
 
@@ -123,89 +76,17 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  11.316 s
-[INFO] Finished at: 2026-12-12T11:44:23Z
+[INFO] Total time:  17.326 s
+[INFO] Finished at: 2026-12-12T12:49:34Z
 [INFO] ------------------------------------------------------------------------
 ```
 
 ## Client chat during the run
 
 ```
---- .testbot/bot.out
-[bot] CHAT TestBot joined the game
-[bot] CHAT TestBotB joined the game
-[bot] CHAT [Rcon: Made TestBot a server operator]
-[bot] CHAT [Rcon: Made TestBotB a server operator]
-[bot] CHAT [Rcon: Marked 16 chunks in minecraft:overworld from [2499, 61] to [2502, 64] to be force loaded]
-[bot] CHAT [Rcon: Successfully filled 256 block(s)]
-[bot] CHAT Gave 16 [Purpur Block] to TestBot
-[bot] CHAT Gave 16 [Apple] to TestBot
-[bot] CHAT Teleported TestBot to 40000.500000, -59.000000, 1002.500000
-[bot] CHAT Teleported TestBot to 40001.500000, -59.000000, 1002.500000
-[bot] CHAT Teleported TestBot to 40002.500000, -59.000000, 1002.500000
-[bot] CHAT Teleported TestBot to 40003.500000, -59.000000, 1002.500000
-[bot] CHAT Teleported TestBot to 40004.500000, -59.000000, 1002.500000
-[bot] CHAT Teleported TestBot to 40005.500000, -59.000000, 1002.500000
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT [Rcon: Changed the block at 40008, -59, 1004]
-[bot] CHAT Teleported TestBot to 40008.500000, -59.000000, 1006.500000
-[bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
-[bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBot was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT Gave 4 [Oak Sign] to TestBot
-[bot] CHAT Teleported TestBot to 40010.500000, -59.000000, 1006.500000
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT [Rcon: Stopping the server]
-[bot] KICKED {"type":"string","value":"Server closed"}
-[bot] END socketClosed
-[bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
-[bot] END socketClosed
-[bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
-[bot] END socketClosed
---- .testbot/bot-b.out
-[bot] CHAT TestBotB joined the game
-[bot] CHAT [Rcon: Made TestBotB a server operator]
-[bot] CHAT [Rcon: Marked 16 chunks in minecraft:overworld from [2499, 61] to [2502, 64] to be force loaded]
-[bot] CHAT [Rcon: Successfully filled 256 block(s)]
-[bot] CHAT [TestBot: Gave 16 [Purpur Block] to TestBot]
-[bot] CHAT [TestBot: Gave 16 [Apple] to TestBot]
-[bot] CHAT [TestBot: Teleported TestBot to 40000.500000, -59.000000, 1002.500000]
-[bot] CHAT [TestBot: Teleported TestBot to 40001.500000, -59.000000, 1002.500000]
-[bot] CHAT [TestBot: Teleported TestBot to 40002.500000, -59.000000, 1002.500000]
-[bot] CHAT [TestBot: Teleported TestBot to 40003.500000, -59.000000, 1002.500000]
-[bot] CHAT [TestBot: Teleported TestBot to 40004.500000, -59.000000, 1002.500000]
-[bot] CHAT [TestBot: Teleported TestBot to 40005.500000, -59.000000, 1002.500000]
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT [Rcon: Changed the block at 40008, -59, 1004]
-[bot] CHAT [TestBot: Teleported TestBot to 40008.500000, -59.000000, 1006.500000]
-[bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
-[bot] CHAT [Rcon: Found 16 matching item(s) on player TestBot]
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBot was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT [TestBot: Gave 4 [Oak Sign] to TestBot]
-[bot] CHAT [TestBot: Teleported TestBot to 40010.500000, -59.000000, 1006.500000]
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT TestBotB was slain by Slime
-[bot] CHAT [Rcon: Stopping the server]
-[bot] CHAT TestBot left the game
-[bot] KICKED {"type":"string","value":"Server closed"}
-[bot] END socketClosed
-[bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
-[bot] END socketClosed
-[bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
-[bot] END socketClosed
 ```
 
 ## Errors and warnings
 
 ```
-java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 ```
