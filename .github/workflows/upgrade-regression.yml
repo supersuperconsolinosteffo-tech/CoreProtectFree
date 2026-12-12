@@ -108,7 +108,8 @@ jobs:
           mkdir -p /tmp/old-src
           git archive v1.2.0 | tar -x -C /tmp/old-src
           cd /tmp/old-src
-          tools/mvn.sh -B -ntp -DskipTests package
+          # Absolute: the helper lives in the checkout, and this step has cd'd out of it.
+          "$GITHUB_WORKSPACE/tools/mvn.sh" -B -ntp -DskipTests package
           cp target/Chronicle-*.jar /tmp/chronicle-old.jar
           ls -la /tmp/chronicle-old.jar
 
@@ -419,7 +420,8 @@ jobs:
           mkdir -p /tmp/old-src
           git archive v1.2.0 | tar -x -C /tmp/old-src
           cd /tmp/old-src
-          tools/mvn.sh -B -ntp -DskipTests package
+          # Absolute: the helper lives in the checkout, and this step has cd'd out of it.
+          "$GITHUB_WORKSPACE/tools/mvn.sh" -B -ntp -DskipTests package
           cp target/Chronicle-*.jar /tmp/chronicle-old.jar
           ls -la /tmp/chronicle-old.jar
 

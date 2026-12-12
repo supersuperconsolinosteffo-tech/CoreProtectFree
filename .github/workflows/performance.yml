@@ -83,7 +83,8 @@ jobs:
           mkdir -p /tmp/old-src ci-reports
           git archive v1.2.0 | tar -x -C /tmp/old-src
           cd /tmp/old-src
-          if ! tools/mvn.sh -B -ntp -DskipTests package > "$GITHUB_WORKSPACE/ci-reports/perf-build-old.log" 2>&1; then
+          if ! "$GITHUB_WORKSPACE/tools/mvn.sh" -B -ntp -DskipTests package \
+                  > "$GITHUB_WORKSPACE/ci-reports/perf-build-old.log" 2>&1; then
             echo "maven failed for v1.2.0; last 80 lines:"
             tail -80 "$GITHUB_WORKSPACE/ci-reports/perf-build-old.log"; exit 1
           fi
