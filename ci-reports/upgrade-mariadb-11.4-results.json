@@ -13,46 +13,46 @@
       "test": "U01-upgrade-seed-populated-history",
       "status": "PASSED",
       "detail": "",
-      "ms": 153506.6,
+      "ms": 155306.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T13:55:55Z"
+      "recorded_at": "2026-12-12T14:45:31Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
       "status": "PASSED",
       "detail": "",
-      "ms": 42.2,
+      "ms": 68.4,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T13:55:55Z"
+      "recorded_at": "2026-12-12T14:45:31Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
-      "status": "FAILED",
-      "detail": "restore of a pre-upgrade record failed at 40000,-59,1000",
-      "ms": 63730.7,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 18699.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T13:55:55Z"
+      "recorded_at": "2026-12-12T14:45:31Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
       "status": "PASSED",
       "detail": "",
-      "ms": 37417.6,
+      "ms": 35859.6,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T13:55:55Z"
+      "recorded_at": "2026-12-12T14:45:31Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
       "status": "PASSED",
       "detail": "",
-      "ms": 39700.8,
+      "ms": 39774.1,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T13:55:55Z"
+      "recorded_at": "2026-12-12T14:45:31Z"
     }
   ]
 }
