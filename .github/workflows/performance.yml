@@ -70,7 +70,12 @@ jobs:
           mkdir -p ci-reports
           # The job log endpoint redirects to a host this environment cannot reach, so a
           # failed build here was undiagnosable. Keep the output in a committed file.
-          if ! tools/mvn.sh -B -ntp -DskipTests package > ci-reports/perf-build-new.log 2>&1; then
+          # MVN_LOG, not a shell redirect: the helper writes Maven's own output to this
+          # path itself. Redirecting the helper's stdout as well pointed at the same file
+          # and truncated it, so a failed build left an empty log -- the exact
+          # undiagnosability the comment above is about.
+          if ! MVN_LOG=ci-reports/perf-build-new.log \
+                  tools/mvn.sh -B -ntp -DskipTests package; then
             echo "maven failed; last 80 lines:"; tail -80 ci-reports/perf-build-new.log; exit 1
           fi
           tail -5 ci-reports/perf-build-new.log
@@ -83,8 +88,8 @@ jobs:
           mkdir -p /tmp/old-src ci-reports
           git archive v1.2.0 | tar -x -C /tmp/old-src
           cd /tmp/old-src
-          if ! "$GITHUB_WORKSPACE/tools/mvn.sh" -B -ntp -DskipTests package \
-                  > "$GITHUB_WORKSPACE/ci-reports/perf-build-old.log" 2>&1; then
+          if ! MVN_LOG="$GITHUB_WORKSPACE/ci-reports/perf-build-old.log" \
+                  "$GITHUB_WORKSPACE/tools/mvn.sh" -B -ntp -DskipTests package; then
             echo "maven failed for v1.2.0; last 80 lines:"
             tail -80 "$GITHUB_WORKSPACE/ci-reports/perf-build-old.log"; exit 1
           fi

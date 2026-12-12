@@ -4494,15 +4494,38 @@ def u03():
     time.sleep(0.8)
     # r:6 covers exactly the six seeded placements and excludes the seeded chest and sign,
     # so this test does not destroy history it is not asserting about.
-    replies = pcmd_answer("/chronicle rollback u:TestBot t:24h r:6 a:block #confirm",
-                          wait=8000)
-    check(any("Chronicle" in r for r in replies), f"rollback was not accepted: {replies}")
+    #
+    # The operation must reach its terminal state before the restore is issued. Planning a
+    # restore reads the same records the rollback is still applying: until the rollback
+    # finishes, the records are not yet marked reverted, so a restore planned then is
+    # skipped as ALREADY_REVERTED-by-nothing / not yet free and applies nothing. Those
+    # skipped records are never retried, so the restore is lost and the blocks stay air.
+    #
+    # This is what made U03 fail on a different engine each run with the same message at the
+    # same coordinate: it is a race in the test, not a property of any engine. Waiting for
+    # the blocks to be air does not close it either -- the blocks change before the
+    # operation's journal is committed, which is exactly the window.
+    def run_recovery(kind, settle_msg):
+        before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
+        replies = pcmd_answer(f"/chronicle {kind} u:TestBot t:24h r:6 a:block #confirm",
+                              wait=8000)
+        print(f"       [upgrade] {kind} replies: {replies}")
+        check(any("Chronicle" in r or "Operation" in r for r in replies),
+              f"{kind} was not accepted: {replies}")
+        created = _wait_for_new_ops(before, timeout=45, settle=2.0)
+        check(created, f"{settle_msg}: the {kind} must create an operation")
+        op = _wait_op_finished(created[-1]["id"])
+        print(f"       [upgrade] {kind} op={op['id']} state={op['state']} "
+              f"applied={op['applied']} skipped={op['skipped']}")
+        check(str(op["state"]).upper() == "COMPLETED",
+              f"the {kind} must complete before the next step: {op}")
+        return op
+
+    run_recovery("rollback", "rollback of a pre-upgrade record")
     for px, py, pz in targets:
         check(wait_server_block(px, py, pz, "minecraft:air", timeout=45),
               f"rollback of a pre-upgrade record failed at {px},{py},{pz}")
-    replies = pcmd_answer("/chronicle restore u:TestBot t:24h r:6 a:block #confirm",
-                          wait=8000)
-    check(any("Chronicle" in r for r in replies), f"restore was not accepted: {replies}")
+    run_recovery("restore", "restore of a pre-upgrade record")
     for px, py, pz in targets:
         check(wait_server_block(px, py, pz, "minecraft:purpur_block", timeout=45),
               f"restore of a pre-upgrade record failed at {px},{py},{pz}")
