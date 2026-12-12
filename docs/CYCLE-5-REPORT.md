@@ -394,3 +394,47 @@ strictly:
 Nothing was weakened to obtain this. The category is still refused, the drop is still really
 dropped, and a silent no-op still fails.
 
+
+## 11. U03 was a race in the test, not an engine defect
+
+U03 failed on a different engine every run -- MySQL 8.0 at `e98d1b1`, MariaDB at `76d1273`,
+MySQL 8.4 at `1c03c79` -- always with the same message at the same coordinate,
+`restore of a pre-upgrade record failed at 40000,-59,1000`. MariaDB passed 5/5 at `e9356fa`
+while 8.4 failed there. A defect that follows the engine would not move; this one moved,
+which is what a race looks like.
+
+The test issued the rollback, waited for the reply, then issued the restore. A reply means
+"Planning rollback..." was accepted, not that the operation finished. Planning a restore
+reads the same records the rollback is still applying, and the planner skips records that
+are not free. Skipped records are never retried, so the restore is lost and the blocks stay
+air.
+
+Waiting for the blocks to become air does not close the window either: the blocks change
+before the operation's journal is committed, which is precisely the interval in question.
+Both steps now wait for the operation row to reach a terminal state before the next is
+planned, and fail with its id, state and counters if it does not.
+
+The engine-specific note in section 8a is superseded: the MySQL 8.0 failure was a Maven
+Central 429 (section 9.2), and the remaining U03 failures were this race.
+
+## 12. The performance job's build log was empty by construction
+
+The Maven helper keeps Maven's output in `MVN_LOG`, and the performance step also redirected
+the helper's own stdout to the same path. The redirect truncates the file after the helper
+has written it, so a failed build left an empty log -- the exact undiagnosability that
+step's own comment is about. Those two build steps now pass `MVN_LOG` alone. No other call
+site redirects the helper's output.
+
+## 13. Where this leaves the release gate
+
+| Requirement | State |
+| --- | --- |
+| Commit history audited, no src change, aim code unique | **met** |
+| Reconstruction uncertainty recorded, no rewrite | **met** |
+| CI cancellation explained with evidence | **met** -- job timeout at 62-63 min, raised to 90 |
+| MySQL 8.0 U03 | **met** -- 5/5 at `e9356fa` and `e9356fa`-era; cause was a Maven 429, then this race |
+| Evidence per commit, no merging across commits | **met** |
+| No tag, no artifact | **met** |
+| Every real-client failure closed | **in progress** -- T58 and T59 closed at `76d1273`; T56's assertion corrected at `1c03c79`, awaiting a run |
+
+A run on the exact final commit is still required before any verdict.
