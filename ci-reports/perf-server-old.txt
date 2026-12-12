@@ -4,97 +4,97 @@ Starting org.bukkit.craftbukkit.Main
 *** Warning, you've not updated in a while! ***
 *** Please download a new build as per instructions from https://papermc.io/downloads/paper ***
 WARN StatusConsoleListener Advanced terminal features are not available in this environment
-[13:05:12 INFO]: [bootstrap] Running Java 21 (OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS; Eclipse Adoptium Temurin-21.0.13.1+2) on Linux 7.0.0-1020-azure (amd64)
-[13:05:12 INFO]: [bootstrap] Loading Paper 1.21-130-master@b1b5d4c (2024-08-10T10:02:42Z) for Minecraft 1.21
-[13:05:13 INFO]: [PluginInitializerManager] Initializing plugins...
-[13:05:13 INFO]: [ReobfServer] Remapping server...
-[13:05:19 INFO]: [ReobfServer] Done remapping server in 5353ms.
-[13:05:19 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle.jar'...
-[13:05:19 INFO]: [PluginRemapper] Remapping plugin 'plugins/worldedit-bukkit-7.3.9.jar'...
-[13:05:21 INFO]: [PluginRemapper] Done remapping plugin 'plugins/worldedit-bukkit-7.3.9.jar' in 1731ms.
-[13:05:21 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle.jar' in 2489ms.
-[13:05:21 INFO]: [PluginInitializerManager] Initialized 2 plugins
-[13:05:21 INFO]: [PluginInitializerManager] Bukkit plugins (2):
+[13:49:33 INFO]: [bootstrap] Running Java 21 (OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS; Eclipse Adoptium Temurin-21.0.13.1+2) on Linux 7.0.0-1018-aws (amd64)
+[13:49:33 INFO]: [bootstrap] Loading Paper 1.21-130-master@b1b5d4c (2024-08-10T10:02:42Z) for Minecraft 1.21
+[13:49:33 INFO]: [PluginInitializerManager] Initializing plugins...
+[13:49:34 INFO]: [ReobfServer] Remapping server...
+[13:49:37 INFO]: [ReobfServer] Done remapping server in 3658ms.
+[13:49:37 INFO]: [PluginRemapper] Remapping plugin 'plugins/worldedit-bukkit-7.3.9.jar'...
+[13:49:37 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle.jar'...
+[13:49:38 INFO]: [PluginRemapper] Done remapping plugin 'plugins/worldedit-bukkit-7.3.9.jar' in 1069ms.
+[13:49:39 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle.jar' in 1778ms.
+[13:49:39 INFO]: [PluginInitializerManager] Initialized 2 plugins
+[13:49:39 INFO]: [PluginInitializerManager] Bukkit plugins (2):
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[13:05:25 INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[13:05:25 INFO]: Found new data pack file/bukkit, loading it automatically
-[13:05:25 INFO]: Found new data pack paper, loading it automatically
-[13:05:26 INFO]: No existing world data, creating new world
-[13:05:26 ERROR]: No key layers in MapLike[{}]
-[13:05:27 INFO]: Loaded 1290 recipes
-[13:05:27 INFO]: Loaded 1399 advancements
-[13:05:27 INFO]: Starting minecraft server version 1.21
-[13:05:27 INFO]: Loading properties
-[13:05:27 INFO]: This server is running Paper version 1.21-130-master@b1b5d4c (2024-08-10T10:02:42Z) (Implementing API version 1.21-R0.1-SNAPSHOT)
-[13:05:28 INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
-[13:05:28 INFO]: Server Ping Player Sample Count: 12
-[13:05:28 INFO]: Using 4 threads for Netty based IO
-[13:05:28 INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 1 worker threads, and population gen parallelism of 1 threads
-[13:05:28 INFO]: Default game type: SURVIVAL
-[13:05:28 INFO]: Generating keypair
-[13:05:29 INFO]: Starting Minecraft server on *:25565
-[13:05:29 INFO]: Using epoll channel type
-[13:05:29 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
-[13:05:29 INFO]: Paper: Using OpenSSL 3.0.x (Linux x86_64) cipher from Velocity.
-[13:05:29 INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.9+6959-7adf70b
-[13:05:31 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@5e307d02]
-[13:05:31 INFO]: [WorldEdit] Default configuration file written: config.yml
-[13:05:31 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[13:05:31 INFO]: [WorldEdit] Enabling WorldEdit v7.3.9+6959-7adf70b
-[13:05:31 INFO]: Registering commands with com.sk89q.worldedit.bukkit.BukkitServerInterface
-[13:05:31 INFO]: WEPIF: Updated config file
-[13:05:31 INFO]: WEPIF: Using the Bukkit Permissions API.
-[13:05:32 INFO]: Using com.sk89q.worldedit.bukkit.adapter.impl.v1_21.PaperweightAdapter as the Bukkit adapter
-[13:05:33 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[13:05:33 WARN]: The server will make no attempt to authenticate usernames. Beware.
-[13:05:33 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[13:05:33 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
-[13:05:33 INFO]: Preparing level "world"
-[13:05:33 ERROR]: No key layers in MapLike[{}]
-[13:05:35 ERROR]: No key layers in MapLike[{}]
-[13:05:36 ERROR]: No key layers in MapLike[{}]
-[13:05:36 INFO]: Preparing start region for dimension minecraft:overworld
-[13:05:36 INFO]: Time elapsed: 193 ms
-[13:05:36 INFO]: Preparing start region for dimension minecraft:the_nether
-[13:05:39 INFO]: Time elapsed: 2396 ms
-[13:05:39 INFO]: Preparing start region for dimension minecraft:the_end
-[13:05:39 INFO]: Time elapsed: 411 ms
-[13:05:39 INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[13:05:39 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[13:05:39 INFO]: [Chronicle] Chronicle schema created at version 4 (SQLITE)
-[13:05:40 INFO]: [Chronicle] WorldEdit integration attached.
-[13:05:40 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 474ms (backend=sqlite, server-id=server-1, locale=en_US)
-[13:05:40 INFO]: [spark] Starting background profiler...
-[13:05:40 INFO]: Done preparing level "world" (6.827s)
-[13:05:40 INFO]: Starting remote control listener
-[13:05:40 INFO]: Thread RCON Listener started
-[13:05:40 INFO]: RCON running on 0.0.0.0:25575
-[13:05:40 INFO]: Running delayed init tasks
-[13:05:40 INFO]: Done (29.688s)! For help, type "help"
-[13:05:40 INFO]: *************************************************************************************
-[13:05:40 INFO]: This is the first time you're starting this server.
-[13:05:40 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
-[13:05:40 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
-[13:05:40 INFO]: *************************************************************************************
-[13:05:40 INFO]: Timings Reset
-[13:05:41 INFO]: UUID of player TestBot is 30fecbe1-2271-3418-8553-d3ded0e95f56
-[13:05:42 INFO]: TestBot joined the game
-[13:05:42 INFO]: TestBot[/127.0.0.1:36842] logged in with entity id 29 at ([world]-5.5, -60.0, 5.5)
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:06 INFO]: [Rcon: Made TestBot a server operator]
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:06 INFO]: [Rcon: Gamerule doMobSpawning is now set to: false]
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:06 INFO]: [Rcon: The difficulty has been set to Peaceful]
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:06 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 ERROR]: [PaperVersionFetcher] Error while parsing version
+[13:49:42 INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[13:49:42 INFO]: Found new data pack file/bukkit, loading it automatically
+[13:49:42 INFO]: Found new data pack paper, loading it automatically
+[13:49:43 INFO]: No existing world data, creating new world
+[13:49:43 ERROR]: No key layers in MapLike[{}]
+[13:49:43 INFO]: Loaded 1290 recipes
+[13:49:43 INFO]: Loaded 1399 advancements
+[13:49:43 INFO]: Starting minecraft server version 1.21
+[13:49:43 INFO]: Loading properties
+[13:49:43 INFO]: This server is running Paper version 1.21-130-master@b1b5d4c (2024-08-10T10:02:42Z) (Implementing API version 1.21-R0.1-SNAPSHOT)
+[13:49:44 INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[13:49:44 INFO]: Server Ping Player Sample Count: 12
+[13:49:44 INFO]: Using 4 threads for Netty based IO
+[13:49:44 INFO]: [ChunkTaskScheduler] Chunk system is using 1 I/O threads, 1 worker threads, and population gen parallelism of 1 threads
+[13:49:44 INFO]: Default game type: SURVIVAL
+[13:49:44 INFO]: Generating keypair
+[13:49:45 INFO]: Starting Minecraft server on *:25565
+[13:49:45 INFO]: Using epoll channel type
+[13:49:45 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[13:49:45 INFO]: Paper: Using OpenSSL 3.0.x (Linux x86_64) cipher from Velocity.
+[13:49:45 INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.9+6959-7adf70b
+[13:49:46 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@1a4a27]
+[13:49:46 INFO]: [WorldEdit] Default configuration file written: config.yml
+[13:49:46 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[13:49:46 INFO]: [WorldEdit] Enabling WorldEdit v7.3.9+6959-7adf70b
+[13:49:46 INFO]: Registering commands with com.sk89q.worldedit.bukkit.BukkitServerInterface
+[13:49:47 INFO]: WEPIF: Updated config file
+[13:49:47 INFO]: WEPIF: Using the Bukkit Permissions API.
+[13:49:47 INFO]: Using com.sk89q.worldedit.bukkit.adapter.impl.v1_21.PaperweightAdapter as the Bukkit adapter
+[13:49:48 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[13:49:48 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[13:49:48 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[13:49:48 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[13:49:48 INFO]: Preparing level "world"
+[13:49:48 ERROR]: No key layers in MapLike[{}]
+[13:49:49 ERROR]: No key layers in MapLike[{}]
+[13:49:49 ERROR]: No key layers in MapLike[{}]
+[13:49:49 INFO]: Preparing start region for dimension minecraft:overworld
+[13:49:50 INFO]: Time elapsed: 148 ms
+[13:49:50 INFO]: Preparing start region for dimension minecraft:the_nether
+[13:49:51 INFO]: Time elapsed: 1318 ms
+[13:49:51 INFO]: Preparing start region for dimension minecraft:the_end
+[13:49:51 INFO]: Time elapsed: 320 ms
+[13:49:51 INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[13:49:51 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[13:49:51 INFO]: [Chronicle] Chronicle schema created at version 4 (SQLITE)
+[13:49:52 INFO]: [Chronicle] WorldEdit integration attached.
+[13:49:52 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 270ms (backend=sqlite, server-id=server-1, locale=en_US)
+[13:49:52 INFO]: [spark] Starting background profiler...
+[13:49:52 INFO]: Done preparing level "world" (4.311s)
+[13:49:52 INFO]: Starting remote control listener
+[13:49:52 INFO]: Thread RCON Listener started
+[13:49:52 INFO]: RCON running on 0.0.0.0:25575
+[13:49:52 INFO]: Running delayed init tasks
+[13:49:52 INFO]: Done (20.347s)! For help, type "help"
+[13:49:52 INFO]: *************************************************************************************
+[13:49:52 INFO]: This is the first time you're starting this server.
+[13:49:52 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
+[13:49:52 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
+[13:49:52 INFO]: *************************************************************************************
+[13:49:52 INFO]: Timings Reset
+[13:49:53 INFO]: UUID of player TestBot is 30fecbe1-2271-3418-8553-d3ded0e95f56
+[13:49:53 INFO]: TestBot joined the game
+[13:49:53 INFO]: TestBot[/127.0.0.1:51108] logged in with entity id 29 at ([world]-4.5, -60.0, 6.5)
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:18 INFO]: [Rcon: Made TestBot a server operator]
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:18 INFO]: [Rcon: Gamerule doMobSpawning is now set to: false]
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:18 INFO]: [Rcon: The difficulty has been set to Peaceful]
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:18 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:18 ERROR]: [PaperVersionFetcher] Error while parsing version
 java.io.FileNotFoundException: https://api.papermc.io/v2/projects/paper/versions/1.21
 	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:2030) ~[?:?]
 	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1632) ~[?:?]
@@ -109,311 +109,319 @@ java.io.FileNotFoundException: https://api.papermc.io/v2/projects/paper/versions
 	at org.bukkit.command.defaults.VersionCommand.obtainVersion(VersionCommand.java:221) ~[paper-api-1.21-R0.1-SNAPSHOT.jar:?]
 	at org.bukkit.command.defaults.VersionCommand$1.run(VersionCommand.java:205) ~[paper-api-1.21-R0.1-SNAPSHOT.jar:?]
 	at java.base/java.lang.Thread.run(Thread.java:1583) ~[?:?]
-[13:06:07 INFO]: [Rcon: Marked 168 chunks in minecraft:overworld from [4436, 61] to [4463, 66] to be force loaded]
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 INFO]: [Rcon: Successfully filled 1600 block(s)]
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 INFO]: [Rcon: Successfully filled 1600 block(s)]
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 INFO]: [Rcon: Successfully filled 1600 block(s)]
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 INFO]: [Rcon: Successfully filled 1600 block(s)]
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 INFO]: [Rcon: Successfully filled 1600 block(s)]
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:07 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:08 INFO]: [Rcon: Successfully filled 1600 block(s)]
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:08 INFO]: [Rcon: Successfully filled 1600 block(s)]
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:08 INFO]: [Rcon: Successfully filled 1600 block(s)]
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:08 INFO]: TestBot issued server command: /tp TestBot 71000.5 -59 1000.5
-[13:06:08 INFO]: [TestBot: Teleported TestBot to 71000.500000, -59.000000, 1000.500000]
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:08 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:10 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:10 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:14 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:14 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:14 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:14 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:14 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:14 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:14 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:14 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:15 INFO]: TestBot issued server command: /tp TestBot 71000.5 -59 1000.5
-[13:06:15 INFO]: [TestBot: Teleported TestBot to 71000.500000, -59.000000, 1000.500000]
-[13:06:15 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:15 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:15 INFO]: TestBot issued server command: //pos1 71000,-59,1000
-[13:06:16 INFO]: TestBot issued server command: //pos2 71039,-57,1039
-[13:06:16 INFO]: TestBot issued server command: //set minecraft:bricks
-[13:06:17 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:17 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:17 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:17 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:17 INFO]: TestBot issued server command: /tp TestBot 71050.5 -59 1000.5
-[13:06:17 INFO]: [TestBot: Teleported TestBot to 71050.500000, -59.000000, 1000.500000]
-[13:06:17 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:17 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:17 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:17 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:17 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:18 INFO]: TestBot issued server command: //pos1 71050,-59,1000
-[13:06:18 INFO]: TestBot issued server command: //pos2 71089,-57,1039
-[13:06:18 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
-[13:06:19 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:19 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:19 INFO]: TestBot issued server command: /tp TestBot 71100.5 -59 1000.5
-[13:06:19 INFO]: [TestBot: Teleported TestBot to 71100.500000, -59.000000, 1000.500000]
-[13:06:19 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:19 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:19 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:19 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:19 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:20 INFO]: TestBot issued server command: //pos1 71100,-59,1000
-[13:06:20 INFO]: TestBot issued server command: //pos2 71139,-57,1039
-[13:06:20 INFO]: TestBot issued server command: //set minecraft:bricks
-[13:06:21 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:21 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:21 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:21 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:21 INFO]: TestBot issued server command: /tp TestBot 71150.5 -59 1000.5
-[13:06:21 INFO]: [TestBot: Teleported TestBot to 71150.500000, -59.000000, 1000.500000]
-[13:06:21 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:21 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:21 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:21 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:21 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:21 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:22 INFO]: TestBot issued server command: //pos1 71150,-59,1000
-[13:06:22 INFO]: TestBot issued server command: //pos2 71189,-57,1039
-[13:06:22 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
-[13:06:23 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:23 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:23 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:23 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:23 INFO]: TestBot issued server command: /tp TestBot 71200.5 -59 1000.5
-[13:06:23 INFO]: [TestBot: Teleported TestBot to 71200.500000, -59.000000, 1000.500000]
-[13:06:23 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:23 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:23 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:23 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:23 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:23 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:24 INFO]: TestBot issued server command: //pos1 71200,-59,1000
-[13:06:24 INFO]: TestBot issued server command: //pos2 71239,-57,1039
-[13:06:24 INFO]: TestBot issued server command: //set minecraft:bricks
-[13:06:25 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:25 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:25 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:25 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:25 INFO]: TestBot issued server command: /tp TestBot 71250.5 -59 1000.5
-[13:06:25 INFO]: [TestBot: Teleported TestBot to 71250.500000, -59.000000, 1000.500000]
-[13:06:25 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:25 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:25 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:25 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:25 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:25 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:25 INFO]: TestBot issued server command: //pos1 71250,-59,1000
-[13:06:26 INFO]: TestBot issued server command: //pos2 71289,-57,1039
-[13:06:26 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
-[13:06:26 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:27 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:27 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:27 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:27 INFO]: TestBot issued server command: /tp TestBot 71300.5 -59 1000.5
-[13:06:27 INFO]: [TestBot: Teleported TestBot to 71300.500000, -59.000000, 1000.500000]
-[13:06:27 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:27 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:27 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:27 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:27 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:27 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:27 INFO]: TestBot issued server command: //pos1 71300,-59,1000
-[13:06:28 INFO]: TestBot issued server command: //pos2 71339,-57,1039
-[13:06:28 INFO]: TestBot issued server command: //set minecraft:bricks
-[13:06:28 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:28 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:28 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:28 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:28 INFO]: TestBot issued server command: /tp TestBot 71350.5 -59 1000.5
-[13:06:28 INFO]: [TestBot: Teleported TestBot to 71350.500000, -59.000000, 1000.500000]
-[13:06:28 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:28 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:28 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:28 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
-[13:06:29 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:29 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:29 INFO]: TestBot issued server command: //pos1 71350,-59,1000
-[13:06:30 INFO]: TestBot issued server command: //pos2 71389,-57,1039
-[13:06:30 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
-[13:06:30 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:30 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:30 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:30 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:34 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:34 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:34 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:34 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:38 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:38 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:39 INFO]: [Rcon: Gamerule doMobSpawning is now set to: false]
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:39 INFO]: [Rcon: Marked 16 chunks in minecraft:overworld from [4874, 4374] to [4877, 4377] to be force loaded]
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:39 INFO]: [Rcon: Marked 16 chunks in minecraft:overworld from [4624, 4374] to [4627, 4377] to be force loaded]
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:39 INFO]: [Rcon: Successfully filled 256 block(s)]
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:39 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:40 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:40 INFO]: [Rcon: Changed the block at 74000, -60, 70018]
-[13:06:40 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:40 INFO]: TestBot issued server command: /tp TestBot 74000.5 -59 70018.5
-[13:06:40 INFO]: [TestBot: Teleported TestBot to 74000.500000, -59.000000, 70018.500000]
-[13:06:40 INFO]: Thread RCON Client /127.0.0.1 started
-[13:06:40 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:06:40 INFO]: TestBot issued server command: //pos1 74000,-59,70000
-[13:06:42 INFO]: TestBot issued server command: //pos2 74015,-54,70015
-[13:06:44 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
-[13:07:14 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:14 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:15 INFO]: TestBot issued server command: /chronicle rollback u:TestBot a:block t:3m r:40 #confirm
-[13:07:17 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:17 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:17 INFO]: TestBot issued server command: /chronicle restore u:TestBot a:block t:5m r:40 #confirm
-[13:07:18 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:18 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:18 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:18 INFO]: [Rcon: Marked 12 chunks in minecraft:overworld from [4627, 4374] to [4630, 4377] to be force loaded]
-[13:07:18 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:19 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:19 INFO]: [Rcon: Successfully filled 256 block(s)]
-[13:07:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:19 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:19 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:19 INFO]: [Rcon: Changed the block at 74048, -60, 70018]
-[13:07:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:19 INFO]: TestBot issued server command: /tp TestBot 74048.5 -59 70018.5
-[13:07:19 INFO]: [TestBot: Teleported TestBot to 74048.500000, -59.000000, 70018.500000]
-[13:07:19 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
-[13:07:19 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
-[13:07:19 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
-[13:07:19 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
-[13:07:20 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:20 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:20 INFO]: TestBot issued server command: //pos1 74048,-59,70000
-[13:07:22 INFO]: TestBot issued server command: //pos2 74063,-54,70015
-[13:07:24 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
-[13:07:54 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:54 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:55 INFO]: TestBot issued server command: /chronicle rollback u:TestBot a:block t:3m r:40 #confirm
-[13:07:56 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:56 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:56 INFO]: TestBot issued server command: /chronicle restore u:TestBot a:block t:5m r:40 #confirm
-[13:07:58 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:58 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:58 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:58 INFO]: [Rcon: Marked 12 chunks in minecraft:overworld from [4630, 4374] to [4633, 4377] to be force loaded]
-[13:07:58 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:58 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:58 INFO]: [Rcon: Successfully filled 256 block(s)]
-[13:07:58 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:58 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:58 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:59 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:59 INFO]: [Rcon: Changed the block at 74096, -60, 70018]
-[13:07:59 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:59 INFO]: TestBot issued server command: /tp TestBot 74096.5 -59 70018.5
-[13:07:59 INFO]: [TestBot: Teleported TestBot to 74096.500000, -59.000000, 70018.500000]
-[13:07:59 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
-[13:07:59 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
-[13:07:59 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
-[13:07:59 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
-[13:07:59 INFO]: Thread RCON Client /127.0.0.1 started
-[13:07:59 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:07:59 INFO]: TestBot issued server command: //pos1 74096,-59,70000
-[13:08:01 INFO]: TestBot issued server command: //pos2 74111,-54,70015
-[13:08:03 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
-[13:08:33 INFO]: Thread RCON Client /127.0.0.1 started
-[13:08:33 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:08:34 INFO]: TestBot issued server command: /chronicle rollback u:TestBot a:block t:3m r:40 #confirm
-[13:08:36 INFO]: Thread RCON Client /127.0.0.1 started
-[13:08:36 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:08:36 INFO]: TestBot issued server command: /chronicle restore u:TestBot a:block t:5m r:40 #confirm
-[13:08:37 INFO]: Thread RCON Client /127.0.0.1 started
-[13:08:37 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:08:37 INFO]: Thread RCON Client /127.0.0.1 started
-[13:08:37 INFO]: [Rcon: Stopping the server]
-[13:08:37 INFO]: Thread RCON Client /127.0.0.1 shutting down
-[13:08:37 INFO]: Stopping server
-[13:08:37 INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[13:08:37 INFO]: [Chronicle] Chronicle disabled; pending records flushed.
-[13:08:37 INFO]: [WorldEdit] Disabling WorldEdit v7.3.9+6959-7adf70b
-[13:08:37 INFO]: Unregistering com.sk89q.worldedit.bukkit.BukkitServerInterface from WorldEdit
-[13:08:37 INFO]: Saving players
-[13:08:37 INFO]: TestBot lost connection: Server closed
-[13:08:37 INFO]: TestBot left the game
-[13:08:38 INFO]: Saving worlds
-[13:08:38 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[13:08:38 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world'
-[13:08:38 INFO]: [ChunkHolderManager] Halted chunk system for world 'world'
-[13:08:38 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world'
-[13:08:39 INFO]: [ChunkHolderManager] Saved 4784 block chunks, 935 entity chunks, 0 poi chunks in world 'world' in 1.64s
-[13:08:39 INFO]: Saving chunks for level 'ServerLevel[world_nether]'/minecraft:the_nether
-[13:08:39 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_nether'
-[13:08:39 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_nether'
-[13:08:39 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_nether'
-[13:08:40 INFO]: [ChunkHolderManager] Saved 841 block chunks, 49 entity chunks, 0 poi chunks in world 'world_nether' in 0.29s
-[13:08:40 INFO]: Saving chunks for level 'ServerLevel[world_the_end]'/minecraft:the_end
-[13:08:40 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_the_end'
-[13:08:40 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_the_end'
-[13:08:40 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_the_end'
-[13:08:40 INFO]: [ChunkHolderManager] Saved 841 block chunks, 49 entity chunks, 0 poi chunks in world 'world_the_end' in 0.19s
-[13:08:40 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[13:08:40 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[13:08:40 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[13:08:40 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[13:50:19 INFO]: [Rcon: Marked 168 chunks in minecraft:overworld from [4436, 61] to [4463, 66] to be force loaded]
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: [Rcon: Successfully filled 1600 block(s)]
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: [Rcon: Successfully filled 1600 block(s)]
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: [Rcon: Successfully filled 1600 block(s)]
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: [Rcon: Successfully filled 1600 block(s)]
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: [Rcon: Successfully filled 1600 block(s)]
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: [Rcon: Successfully filled 1600 block(s)]
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: [Rcon: Successfully filled 1600 block(s)]
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: [Rcon: Successfully filled 1600 block(s)]
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:19 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:19 INFO]: TestBot issued server command: /tp TestBot 71000.5 -59 1000.5
+[13:50:19 INFO]: [TestBot: Teleported TestBot to 71000.500000, -59.000000, 1000.500000]
+[13:50:19 WARN]: TestBot moved too quickly! 71005.0,1.0,994.0
+[13:50:19 WARN]: TestBot moved too quickly! 71005.0,1.0,994.0
+[13:50:19 WARN]: TestBot moved too quickly! 71005.0,1.0,994.0
+[13:50:19 WARN]: TestBot moved too quickly! 71005.0,1.0,994.0
+[13:50:20 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:20 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:22 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:22 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:26 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:26 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:26 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:26 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:26 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:26 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:26 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:26 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:26 INFO]: TestBot issued server command: /tp TestBot 71000.5 -59 1000.5
+[13:50:26 INFO]: [TestBot: Teleported TestBot to 71000.500000, -59.000000, 1000.500000]
+[13:50:27 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:27 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:27 INFO]: TestBot issued server command: //pos1 71000,-59,1000
+[13:50:27 INFO]: TestBot issued server command: //pos2 71039,-57,1039
+[13:50:28 INFO]: TestBot issued server command: //set minecraft:bricks
+[13:50:28 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:28 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:28 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:28 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:28 INFO]: TestBot issued server command: /tp TestBot 71050.5 -59 1000.5
+[13:50:28 INFO]: [TestBot: Teleported TestBot to 71050.500000, -59.000000, 1000.500000]
+[13:50:28 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:28 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:28 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:28 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:29 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:29 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:29 INFO]: TestBot issued server command: //pos1 71050,-59,1000
+[13:50:29 INFO]: TestBot issued server command: //pos2 71089,-57,1039
+[13:50:30 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
+[13:50:30 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:30 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:30 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:30 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:30 INFO]: TestBot issued server command: /tp TestBot 71100.5 -59 1000.5
+[13:50:30 INFO]: [TestBot: Teleported TestBot to 71100.500000, -59.000000, 1000.500000]
+[13:50:30 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:30 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:30 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:30 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:31 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:31 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:31 INFO]: TestBot issued server command: //pos1 71100,-59,1000
+[13:50:31 INFO]: TestBot issued server command: //pos2 71139,-57,1039
+[13:50:32 INFO]: TestBot issued server command: //set minecraft:bricks
+[13:50:32 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:32 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:32 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:32 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:32 INFO]: TestBot issued server command: /tp TestBot 71150.5 -59 1000.5
+[13:50:32 INFO]: [TestBot: Teleported TestBot to 71150.500000, -59.000000, 1000.500000]
+[13:50:32 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:32 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:32 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:33 INFO]: TestBot issued server command: //pos1 71150,-59,1000
+[13:50:33 INFO]: TestBot issued server command: //pos2 71189,-57,1039
+[13:50:34 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
+[13:50:34 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:34 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:34 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:34 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:34 INFO]: TestBot issued server command: /tp TestBot 71200.5 -59 1000.5
+[13:50:34 INFO]: [TestBot: Teleported TestBot to 71200.500000, -59.000000, 1000.500000]
+[13:50:34 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:34 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:34 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:34 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:34 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:34 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:35 INFO]: TestBot issued server command: //pos1 71200,-59,1000
+[13:50:35 INFO]: TestBot issued server command: //pos2 71239,-57,1039
+[13:50:35 INFO]: TestBot issued server command: //set minecraft:bricks
+[13:50:36 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:36 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:36 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:36 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:36 INFO]: TestBot issued server command: /tp TestBot 71250.5 -59 1000.5
+[13:50:36 INFO]: [TestBot: Teleported TestBot to 71250.500000, -59.000000, 1000.500000]
+[13:50:36 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:36 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:36 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:36 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:36 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:36 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:37 INFO]: TestBot issued server command: //pos1 71250,-59,1000
+[13:50:37 INFO]: TestBot issued server command: //pos2 71289,-57,1039
+[13:50:37 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
+[13:50:38 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:38 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:38 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:38 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:38 INFO]: TestBot issued server command: /tp TestBot 71300.5 -59 1000.5
+[13:50:38 INFO]: [TestBot: Teleported TestBot to 71300.500000, -59.000000, 1000.500000]
+[13:50:38 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:38 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:38 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:39 INFO]: TestBot issued server command: //pos1 71300,-59,1000
+[13:50:39 INFO]: TestBot issued server command: //pos2 71339,-57,1039
+[13:50:39 INFO]: TestBot issued server command: //set minecraft:bricks
+[13:50:40 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:40 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:40 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:40 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:40 INFO]: TestBot issued server command: /tp TestBot 71350.5 -59 1000.5
+[13:50:40 INFO]: [TestBot: Teleported TestBot to 71350.500000, -59.000000, 1000.500000]
+[13:50:40 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:40 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:40 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:40 WARN]: TestBot moved too quickly! 50.0,0.0,0.0
+[13:50:40 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:40 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:40 INFO]: TestBot issued server command: //pos1 71350,-59,1000
+[13:50:41 INFO]: TestBot issued server command: //pos2 71389,-57,1039
+[13:50:41 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
+[13:50:41 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:41 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:41 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:41 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:45 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:45 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:46 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:46 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:50 INFO]: [Rcon: Gamerule doMobSpawning is now set to: false]
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:50 INFO]: [Rcon: Marked 16 chunks in minecraft:overworld from [4874, 4374] to [4877, 4377] to be force loaded]
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:50 INFO]: [Rcon: Marked 16 chunks in minecraft:overworld from [4624, 4374] to [4627, 4377] to be force loaded]
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:50 INFO]: [Rcon: Successfully filled 256 block(s)]
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:50 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:51 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:51 INFO]: [Rcon: Changed the block at 74000, -60, 70018]
+[13:50:51 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:51 INFO]: TestBot issued server command: /tp TestBot 74000.5 -59 70018.5
+[13:50:51 INFO]: [TestBot: Teleported TestBot to 74000.500000, -59.000000, 70018.500000]
+[13:50:51 WARN]: TestBot moved too quickly! 2650.0,0.0,69018.0
+[13:50:51 WARN]: TestBot moved too quickly! 2650.0,0.0,69018.0
+[13:50:51 WARN]: TestBot moved too quickly! 2650.0,0.0,69018.0
+[13:50:51 WARN]: TestBot moved too quickly! 2650.0,0.0,69018.0
+[13:50:51 WARN]: TestBot moved too quickly! 2650.0,0.0,69018.0
+[13:50:51 WARN]: TestBot moved too quickly! 2650.0,0.0,69018.0
+[13:50:51 WARN]: TestBot moved too quickly! 2650.0,0.0,69018.0
+[13:50:51 WARN]: TestBot moved too quickly! 2650.0,0.0,69018.0
+[13:50:51 WARN]: TestBot moved too quickly! 2650.0,0.0,69018.0
+[13:50:51 INFO]: Thread RCON Client /127.0.0.1 started
+[13:50:51 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:50:51 INFO]: TestBot issued server command: //pos1 74000,-59,70000
+[13:50:53 INFO]: TestBot issued server command: //pos2 74015,-54,70015
+[13:50:55 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
+[13:51:25 INFO]: Thread RCON Client /127.0.0.1 started
+[13:51:25 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:51:26 INFO]: TestBot issued server command: /chronicle rollback u:TestBot a:block t:3m r:40 #confirm
+[13:51:28 INFO]: Thread RCON Client /127.0.0.1 started
+[13:51:28 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:51:28 INFO]: TestBot issued server command: /chronicle restore u:TestBot a:block t:5m r:40 #confirm
+[13:51:29 INFO]: Thread RCON Client /127.0.0.1 started
+[13:51:29 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:51:29 INFO]: Thread RCON Client /127.0.0.1 started
+[13:51:29 INFO]: [Rcon: Marked 12 chunks in minecraft:overworld from [4627, 4374] to [4630, 4377] to be force loaded]
+[13:51:29 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:51:29 INFO]: Thread RCON Client /127.0.0.1 started
+[13:51:29 INFO]: [Rcon: Successfully filled 256 block(s)]
+[13:51:29 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:51:29 INFO]: Thread RCON Client /127.0.0.1 started
+[13:51:29 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:51:30 INFO]: Thread RCON Client /127.0.0.1 started
+[13:51:30 INFO]: [Rcon: Changed the block at 74048, -60, 70018]
+[13:51:30 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:51:30 INFO]: TestBot issued server command: /tp TestBot 74048.5 -59 70018.5
+[13:51:30 INFO]: [TestBot: Teleported TestBot to 74048.500000, -59.000000, 70018.500000]
+[13:51:30 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
+[13:51:30 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
+[13:51:30 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
+[13:51:30 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
+[13:51:31 INFO]: Thread RCON Client /127.0.0.1 started
+[13:51:31 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:51:31 INFO]: TestBot issued server command: //pos1 74048,-59,70000
+[13:51:33 INFO]: TestBot issued server command: //pos2 74063,-54,70015
+[13:51:35 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
+[13:52:05 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:05 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:06 INFO]: TestBot issued server command: /chronicle rollback u:TestBot a:block t:3m r:40 #confirm
+[13:52:07 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:07 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:07 INFO]: TestBot issued server command: /chronicle restore u:TestBot a:block t:5m r:40 #confirm
+[13:52:09 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:09 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:09 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:09 INFO]: [Rcon: Marked 12 chunks in minecraft:overworld from [4630, 4374] to [4633, 4377] to be force loaded]
+[13:52:09 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:09 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:09 INFO]: [Rcon: Successfully filled 256 block(s)]
+[13:52:09 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:09 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:09 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:09 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:09 INFO]: [Rcon: Changed the block at 74096, -60, 70018]
+[13:52:09 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:09 INFO]: TestBot issued server command: /tp TestBot 74096.5 -59 70018.5
+[13:52:09 INFO]: [TestBot: Teleported TestBot to 74096.500000, -59.000000, 70018.500000]
+[13:52:09 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
+[13:52:09 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
+[13:52:09 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
+[13:52:09 WARN]: TestBot moved too quickly! 48.0,0.0,0.0
+[13:52:10 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:10 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:10 INFO]: TestBot issued server command: //pos1 74096,-59,70000
+[13:52:12 INFO]: TestBot issued server command: //pos2 74111,-54,70015
+[13:52:14 INFO]: TestBot issued server command: //set minecraft:smooth_quartz
+[13:52:44 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:44 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:45 INFO]: TestBot issued server command: /chronicle rollback u:TestBot a:block t:3m r:40 #confirm
+[13:52:46 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:46 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:46 INFO]: TestBot issued server command: /chronicle restore u:TestBot a:block t:5m r:40 #confirm
+[13:52:48 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:48 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:48 INFO]: Thread RCON Client /127.0.0.1 started
+[13:52:48 INFO]: [Rcon: Stopping the server]
+[13:52:48 INFO]: Thread RCON Client /127.0.0.1 shutting down
+[13:52:48 INFO]: Stopping server
+[13:52:48 INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[13:52:48 INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[13:52:48 INFO]: [WorldEdit] Disabling WorldEdit v7.3.9+6959-7adf70b
+[13:52:48 INFO]: Unregistering com.sk89q.worldedit.bukkit.BukkitServerInterface from WorldEdit
+[13:52:48 INFO]: Saving players
+[13:52:48 INFO]: TestBot lost connection: Server closed
+[13:52:48 INFO]: TestBot left the game
+[13:52:48 INFO]: Saving worlds
+[13:52:48 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[13:52:48 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world'
+[13:52:48 INFO]: [ChunkHolderManager] Halted chunk system for world 'world'
+[13:52:48 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world'
+[13:52:49 INFO]: [ChunkHolderManager] Saved 4784 block chunks, 935 entity chunks, 0 poi chunks in world 'world' in 1.01s
+[13:52:49 INFO]: Saving chunks for level 'ServerLevel[world_nether]'/minecraft:the_nether
+[13:52:49 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_nether'
+[13:52:49 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_nether'
+[13:52:49 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_nether'
+[13:52:50 INFO]: [ChunkHolderManager] Saved 841 block chunks, 49 entity chunks, 0 poi chunks in world 'world_nether' in 0.30s
+[13:52:50 INFO]: Saving chunks for level 'ServerLevel[world_the_end]'/minecraft:the_end
+[13:52:50 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'world_the_end'
+[13:52:50 INFO]: [ChunkHolderManager] Halted chunk system for world 'world_the_end'
+[13:52:50 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'world_the_end'
+[13:52:50 INFO]: [ChunkHolderManager] Saved 841 block chunks, 49 entity chunks, 0 poi chunks in world 'world_the_end' in 0.11s
+[13:52:50 INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[13:52:50 INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[13:52:50 INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[13:52:50 INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
