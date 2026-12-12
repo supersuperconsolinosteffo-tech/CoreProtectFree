@@ -90,7 +90,7 @@ jobs:
           node-version: '20'
 
       - name: Build plugin
-        run: mvn -B -ntp -DskipTests package
+        run: tools/mvn.sh -B -ntp -DskipTests package
 
       - name: Install Python MySQL driver
         run: python3 -m pip install --break-system-packages 'pymysql==1.1.1'

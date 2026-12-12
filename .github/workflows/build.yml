@@ -44,7 +44,7 @@ jobs:
           mvn -version
 
       - name: Build and run unit tests
-        run: mvn -B -ntp verify
+        run: tools/mvn.sh -B -ntp verify
 
       - name: Exhaustive offline verifiers
         run: |

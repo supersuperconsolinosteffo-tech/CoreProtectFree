@@ -37,7 +37,7 @@ jobs:
         id: compile
         run: |
           set +e
-          mvn -B -ntp -DskipTests -Dpaper.version=${{ matrix.paper }} compile \
+          tools/mvn.sh -B -ntp -DskipTests -Dpaper.version=${{ matrix.paper }} compile \
             > compile-${{ matrix.paper }}.log 2>&1
           CODE=$?
           echo "exit=$CODE" >> "$GITHUB_OUTPUT"

@@ -65,7 +65,7 @@ jobs:
           # number of times and keep every attempt's output as evidence.
           mkdir -p ci-reports
           for attempt in 1 2 3; do
-            if mvn -B -ntp -DskipTests package \
+            if tools/mvn.sh -B -ntp -DskipTests package \
                 > "ci-reports/integration-build-$attempt.txt" 2>&1; then
               echo "build succeeded on attempt $attempt"
               exit 0

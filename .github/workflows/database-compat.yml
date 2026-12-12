@@ -45,8 +45,8 @@ jobs:
 
       - name: Build classes and resolve classpath
         run: |
-          mvn -B -ntp -DskipTests package
-          mvn -B -ntp dependency:build-classpath -Dmdep.outputFile=target/cp.txt -q
+          tools/mvn.sh -B -ntp -DskipTests package
+          tools/mvn.sh -B -ntp dependency:build-classpath -Dmdep.outputFile=target/cp.txt -q
           echo "classpath entries: $(tr ':' '\n' < target/cp.txt | wc -l)"
 
       - name: Run storage verification on SQLite
@@ -130,8 +130,8 @@ jobs:
 
       - name: Build classes and resolve classpath
         run: |
-          mvn -B -ntp -DskipTests package
-          mvn -B -ntp dependency:build-classpath -Dmdep.outputFile=target/cp.txt -q
+          tools/mvn.sh -B -ntp -DskipTests package
+          tools/mvn.sh -B -ntp dependency:build-classpath -Dmdep.outputFile=target/cp.txt -q
 
       - name: Run storage verification on ${{ matrix.name }}
         run: |

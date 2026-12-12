@@ -96,7 +96,7 @@ jobs:
           # not part of the committed evidence -- that happened once in this cycle and cost
           # a full run to establish nothing.
           set -o pipefail
-          mvn -B -ntp -DskipTests package 2>&1 | tee ci-reports/upgrade-${{ matrix.slug }}-build.txt
+          MVN_LOG=ci-reports/upgrade-${{ matrix.slug }}-build.txt tools/mvn.sh -B -ntp -DskipTests package
           cp target/Chronicle-*.jar /tmp/chronicle-new.jar
           ls -la /tmp/chronicle-new.jar
 
@@ -108,7 +108,7 @@ jobs:
           mkdir -p /tmp/old-src
           git archive v1.2.0 | tar -x -C /tmp/old-src
           cd /tmp/old-src
-          mvn -B -ntp -DskipTests package
+          tools/mvn.sh -B -ntp -DskipTests package
           cp target/Chronicle-*.jar /tmp/chronicle-old.jar
           ls -la /tmp/chronicle-old.jar
 
@@ -407,7 +407,7 @@ jobs:
           # not part of the committed evidence -- that happened once in this cycle and cost
           # a full run to establish nothing.
           set -o pipefail
-          mvn -B -ntp -DskipTests package 2>&1 | tee ci-reports/upgrade-${{ matrix.slug }}-build.txt
+          MVN_LOG=ci-reports/upgrade-${{ matrix.slug }}-build.txt tools/mvn.sh -B -ntp -DskipTests package
           cp target/Chronicle-*.jar /tmp/chronicle-new.jar
           ls -la /tmp/chronicle-new.jar
 
@@ -419,7 +419,7 @@ jobs:
           mkdir -p /tmp/old-src
           git archive v1.2.0 | tar -x -C /tmp/old-src
           cd /tmp/old-src
-          mvn -B -ntp -DskipTests package
+          tools/mvn.sh -B -ntp -DskipTests package
           cp target/Chronicle-*.jar /tmp/chronicle-old.jar
           ls -la /tmp/chronicle-old.jar
 

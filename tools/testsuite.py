@@ -5051,7 +5051,20 @@ def t56():
     def recover_once(label):
         """Issue the recovery and wait for the durable terminal state, never a sleep."""
         before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
-        pcmdb(sel, wait=8000)
+        reply = pcmdb(sel, wait=8000)
+        # The plugin DECIDES whether to create an operation, and says so in chat. Every
+        # early return -- unbounded, no permission, nothing matched, nothing applicable --
+        # leaves the journal untouched. Without the reply all of those look the same, and
+        # "nothing was journalled" reads like a missing command or a dead plugin rather
+        # than "the plugin considered the plan and declined it". Record it.
+        print(f"       [refusal] {label} reply: {reply}")
+        # What the planner thought of each selected record, if it got that far. A record
+        # that is present but not applicable explains a non-created operation exactly.
+        disp = rows("SELECT id, category, action, reverted, op FROM chr_event"
+                    " WHERE id IN (" + ",".join("?" * len(inv)) + ")",
+                    tuple(r["id"] for r in inv))
+        print(f"       [refusal] {label} selected records: {disp}")
+        flush()
         created = _wait_for_new_ops(before, timeout=60, settle=2.0)
         if not created:
             return None
@@ -5253,6 +5266,10 @@ def t59():
         after = bot("settled", timeout=30).get("nanDrops") or 0
         print(f"       [t59] dig {i}: ok={r.get('ok')} first_attempt={r.get('first_attempt')} "
               f"non-finite values repaired={after - before} total={after}")
+        # Print the whole attempt trail whenever this dig needed more than one attempt.
+        # "expected 3, got 2" alone cannot distinguish a lost interaction from a client
+        # that never turned, and the second is invisible in every other field.
+        report_attempts(f"T59 dig {i}", r)
         if r.get("ok") and r.get("first_attempt"):
             ok_first += 1
         check(bot_ready(25580),

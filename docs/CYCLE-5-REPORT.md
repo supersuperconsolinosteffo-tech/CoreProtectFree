@@ -271,3 +271,82 @@ No production code was changed at any point in this cycle. No tag, no artifact, 
 SHA-256. `v1.2.0` is unmodified and remains the current release.
 
 NOT RELEASE READY — REAL-CLIENT TEST FAILURE
+
+---
+
+## 9. What changed after section 8a, and why
+
+### 9.1 The cancelled runs were a timeout, not concurrency
+
+Both cancelled Integration runs ended **62 and 63 minutes** after they started, within a
+minute of each other and of `integration.yml`'s `timeout-minutes: 60`. GitHub records a
+timeout as `cancelled`, which is why this read as concurrency for several cycles.
+
+The concurrency groups are correct and were never the cause: two pushes to this branch
+cancelled nothing, and no workflow run was created in the window in which one of the
+cancelled runs died. `workflow_run`, reusable workflows, job-level groups and external
+cancellation were each checked and are not present.
+
+The reason those runs exceeded 60 minutes is the T56 defect itself. A **failing**
+interaction test is far more expensive than a passing one: a dig retries up to four times,
+stepping out of view distance and back between attempts, and a failing T58 has been measured
+at 266 s alone. The normally-28-minute repeated-interaction step therefore grew past the
+limit on exactly the runs that had failures to report, and their partial evidence was lost.
+
+The budget is now 90 minutes, with that reasoning recorded in the workflow. This is not a
+timeout raised to hide a failure: the failing tests still fail, and the per-commit
+concurrency groups still isolate the six long workflows. The first run under the new budget
+reached its own verdict at 61 minutes instead of being cancelled.
+
+### 9.2 The MySQL 8.0 upgrade job failed on Maven Central, not on MySQL
+
+`U03` did **not** regress. Both MySQL upgrade jobs at `2e2beee` failed inside *Build the
+current jar*, before any test ran, with:
+
+```
+[ERROR] ... maven-surefire-plugin:pom:3.2.5 ... from/to central: status code: 429,
+        reason phrase: Too Many Requests
+```
+
+A push to this branch starts ten workflows at once; with matrices that is around twenty
+cold Maven builds reaching Central in the same seconds. Central rate-limited them. A Maven
+build cannot fail because of the database engine, which is what ruled out a U03 defect
+before the log was even readable. Earlier evidence stands: **all four engines were 5/5 at
+`11f6c47`**, including MySQL 8.0.46.
+
+The fix is a small wrapper, `tools/mvn.sh`, which retries **only** on transient repository
+failures (429/5xx, connection reset, read timeout) and exits immediately with the build's
+own code on anything else, so a real compilation error still fails on its first attempt.
+It also keeps the build log where the evidence step can capture it: the only copy used to
+live in the job log, which is not part of the committed evidence and in one run could not
+be downloaded at all afterwards.
+
+### 9.3 T56: the selector was fixed; the failure moved to the plugin's decision
+
+The entity-search box was centred on `cx+1` while the player stands at `cz+2.5` and drops
+the item at its own feet, so the box ended half a block short. That is now fixed and
+proven: the same run reports `dropped-item records present: [(104898, 4, -4)]` and
+`dropped entities before the recovery: 1`, where every previous run found nothing.
+
+T56 now fails **later**, with `the first inventory recovery must create an operation;
+nothing was journalled`. That is a different failure, not a persisting one. The recovery
+command's chat reply was being discarded, so the plugin's own reason -- `nothing matched`,
+`nothing applicable`, or an unbounded refusal -- was invisible. Both are now printed, along
+with the disposition fields of every selected record.
+
+### 9.4 T59 is order-dependent and is now instrumented
+
+T59 passes **3 of 3** in the isolated repeated-interaction step at 48 s, and fails in the
+full suite at 88 s and 152 s. A test that passes in isolation and fails in sequence is
+carrying state from the tests before it, so its time is not a property of the test. It
+never exceeds `repaired=0 total=0`: the non-finite repair path is not involved.
+
+The third repetition also failed T57, T58 and T33 together -- four unrelated tests in one
+run -- which is a contaminated server, not four simultaneous defects. T58's 234 s failure
+in that run is the contaminated-server timeout, not a clean measurement.
+
+T59 now prints the full attempt trail for every dig, so the next run shows whether the lost
+first attempt was a stale client target, a client that never turned, or a server
+rejection.
+
+Status is unchanged: **NOT RELEASE READY**.

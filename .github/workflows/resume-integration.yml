@@ -57,7 +57,7 @@ jobs:
           node-version: '20'
 
       - name: Build plugin
-        run: mvn -B -ntp -DskipTests package
+        run: tools/mvn.sh -B -ntp -DskipTests package
 
       - name: Download Paper 1.21 (pinned build)
         run: |

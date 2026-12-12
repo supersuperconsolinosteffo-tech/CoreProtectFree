@@ -43,7 +43,7 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          POM=$(mvn -B -ntp help:evaluate -Dexpression=project.version -q -DforceStdout)
+          POM=$(tools/mvn.sh -B -ntp help:evaluate -Dexpression=project.version -q -DforceStdout)
           echo "pom=$POM" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG pom=$POM"
           # A release tag must not silently ship a different version than it names.
@@ -53,7 +53,7 @@ jobs:
           fi
 
       - name: Build and run unit tests
-        run: mvn -B -ntp verify
+        run: tools/mvn.sh -B -ntp verify
 
       - name: Collect artifacts and checksums
         run: |

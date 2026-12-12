@@ -30,11 +30,11 @@ jobs:
           cache: maven
 
       - name: Compile
-        run: mvn -B -ntp -DskipTests compile
+        run: tools/mvn.sh -B -ntp -DskipTests compile
 
       - name: Run SpotBugs
         run: |
-          mvn -B -ntp com.github.spotbugs:spotbugs-maven-plugin:4.8.6.4:spotbugs \
+          tools/mvn.sh -B -ntp com.github.spotbugs:spotbugs-maven-plugin:4.8.6.4:spotbugs \
             -Dspotbugs.effort=Max -Dspotbugs.threshold=Low -Dspotbugs.failOnError=false
         continue-on-error: true
 
@@ -150,8 +150,8 @@ jobs:
       - name: Resolve and report the dependency tree
         run: |
           mkdir -p ci-reports
-          mvn -B -ntp dependency:tree -DoutputFile=ci-reports/dependency-tree.txt
-          mvn -B -ntp dependency:analyze -DignoreNonCompile=true \
+          tools/mvn.sh -B -ntp dependency:tree -DoutputFile=ci-reports/dependency-tree.txt
+          tools/mvn.sh -B -ntp dependency:analyze -DignoreNonCompile=true \
             > ci-reports/dependency-analyze.txt 2>&1 || true
           {
             echo "# Dependency evidence"
