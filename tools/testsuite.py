@@ -5082,7 +5082,13 @@ def t56():
     eq(carried(), 0, "precondition: the owner must not be carrying the shards")
     eq(server_item_count("TestBotB", "amethyst_shard"), 0,
        "precondition: the SERVER must also hold none of the dropped item")
-    print(f"       [t56] dropped entities before the recovery: {dropped_now()}")
+    # The fixture's own output, captured before anything is issued: the number of stacked
+    # item entities the drop really produced. Every later assertion about the world is
+    # measured against this rather than against an assumption about how drops merge.
+    once = dropped_now()
+    print(f"       [t56] dropped entities before the recovery: {once}")
+    check(once >= 1,
+          "the fixture must leave at least one dropped-item entity before the recovery")
     admin_before = admin_inv()
     _t56_dump("before recovery")
 
