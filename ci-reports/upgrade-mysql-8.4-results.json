@@ -11,48 +11,48 @@
   "results": [
     {
       "test": "U01-upgrade-seed-populated-history",
-      "status": "FAILED",
-      "detail": "the client never received 4 x minecraft:oak_sign after /give; server reply=['Gave 4 [Oak Sign] to TestBot', 'TestBot was slain by Slime']; inventory=[]",
-      "ms": 124691.1,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 152766.3,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T13:08:13Z"
+      "recorded_at": "2026-12-12T13:55:02Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
-      "status": "FAILED",
-      "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 19.9,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 47.5,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T13:08:13Z"
+      "recorded_at": "2026-12-12T13:55:02Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
-      "status": "FAILED",
-      "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 20.3,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 18633.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T13:08:13Z"
+      "recorded_at": "2026-12-12T13:55:02Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
-      "status": "FAILED",
-      "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 18.0,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 33460.4,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T13:08:13Z"
+      "recorded_at": "2026-12-12T13:55:02Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
-      "status": "FAILED",
-      "detail": "no upgrade marker: the seed phase must run under the old build first",
-      "ms": 23.1,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 37332.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T13:08:13Z"
+      "recorded_at": "2026-12-12T13:55:02Z"
     }
   ]
 }
