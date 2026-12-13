@@ -96,9 +96,18 @@ jobs:
           # not part of the committed evidence -- that happened once in this cycle and cost
           # a full run to establish nothing.
           set -o pipefail
+          # Every command's own output is captured, not just Maven's. This step was
+          # reported as failed while the Maven log said BUILD SUCCESS and every later step
+          # succeeded, and the only record of what actually returned non-zero was this
+          # step's stdout, which is not committed. The trace closes that gap.
+          {
+          set -x
           MVN_LOG=ci-reports/upgrade-${{ matrix.slug }}-build.txt tools/mvn.sh -B -ntp -DskipTests package
           cp target/Chronicle-*.jar /tmp/chronicle-new.jar
           ls -la /tmp/chronicle-new.jar
+          set +x
+          } 2>&1 | tee ci-reports/upgrade-${{ matrix.slug }}-buildstep.txt
+          exit ${PIPESTATUS[0]}
 
       - name: Build the released 1.2.0 jar from its tag
         run: |
@@ -371,7 +380,8 @@ jobs:
             "CI: ${{ matrix.label }} upgrade evidence for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/upgrade-${{ matrix.slug }}.md \
             ci-reports/upgrade-${{ matrix.slug }}-results.json \
-            ci-reports/upgrade-${{ matrix.slug }}-build.txt
+            ci-reports/upgrade-${{ matrix.slug }}-build.txt \
+            ci-reports/upgrade-${{ matrix.slug }}-buildstep.txt
 
       - name: Fail if the suite failed
         if: always() && steps.suite.outputs.exit != '0'
@@ -417,9 +427,18 @@ jobs:
           # not part of the committed evidence -- that happened once in this cycle and cost
           # a full run to establish nothing.
           set -o pipefail
+          # Every command's own output is captured, not just Maven's. This step was
+          # reported as failed while the Maven log said BUILD SUCCESS and every later step
+          # succeeded, and the only record of what actually returned non-zero was this
+          # step's stdout, which is not committed. The trace closes that gap.
+          {
+          set -x
           MVN_LOG=ci-reports/upgrade-${{ matrix.slug }}-build.txt tools/mvn.sh -B -ntp -DskipTests package
           cp target/Chronicle-*.jar /tmp/chronicle-new.jar
           ls -la /tmp/chronicle-new.jar
+          set +x
+          } 2>&1 | tee ci-reports/upgrade-${{ matrix.slug }}-buildstep.txt
+          exit ${PIPESTATUS[0]}
 
       - name: Build the released 1.2.0 jar from its tag
         run: |
@@ -669,7 +688,8 @@ jobs:
             "CI: ${{ matrix.label }} upgrade evidence for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/upgrade-${{ matrix.slug }}.md \
             ci-reports/upgrade-${{ matrix.slug }}-results.json \
-            ci-reports/upgrade-${{ matrix.slug }}-build.txt
+            ci-reports/upgrade-${{ matrix.slug }}-build.txt \
+            ci-reports/upgrade-${{ matrix.slug }}-buildstep.txt
 
       - name: Fail if the suite failed
         if: always() && steps.suite.outputs.exit != '0'
