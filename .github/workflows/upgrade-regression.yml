@@ -370,7 +370,8 @@ jobs:
           bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
             "CI: ${{ matrix.label }} upgrade evidence for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/upgrade-${{ matrix.slug }}.md \
-            ci-reports/upgrade-${{ matrix.slug }}-results.json
+            ci-reports/upgrade-${{ matrix.slug }}-results.json \
+            ci-reports/upgrade-${{ matrix.slug }}-build.txt
 
       - name: Fail if the suite failed
         if: always() && steps.suite.outputs.exit != '0'
@@ -667,7 +668,8 @@ jobs:
           bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
             "CI: ${{ matrix.label }} upgrade evidence for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/upgrade-${{ matrix.slug }}.md \
-            ci-reports/upgrade-${{ matrix.slug }}-results.json
+            ci-reports/upgrade-${{ matrix.slug }}-results.json \
+            ci-reports/upgrade-${{ matrix.slug }}-build.txt
 
       - name: Fail if the suite failed
         if: always() && steps.suite.outputs.exit != '0'
