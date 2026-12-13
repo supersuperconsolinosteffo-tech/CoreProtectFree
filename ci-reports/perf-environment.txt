@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=fe4fac7d490a562408dded9b1710345c163184f9
-run_id=48996621176
+commit=39cf55bbdf71d0586e17eb410c73b8922470d829
+run_id=49095611506
 workflow=Performance comparison
 engine=sqlite
 engine_version=not recorded by this workflow
@@ -11,13 +11,13 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-12T16:19:15Z
+generated_at=2026-12-13T09:59:24Z
 ```
 ## Runner
 Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
 CPUs: 4
-model name	: INTEL(R) XEON(R) PLATINUM 8573C
-Memory: 15982 MB
+model name	: Intel(R) Xeon(R) 6973P-C
+Memory: 15982.1 MB
 openjdk version "21.0.13.1" 2026-11-17 LTS
 OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
 OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
