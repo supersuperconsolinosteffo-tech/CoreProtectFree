@@ -13,10 +13,10 @@
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 5445.7,
+      "ms": 5454.9,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T02-block-break-capture",
@@ -25,214 +25,214 @@
       "ms": 2608.8,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T03-blockstate-fidelity",
       "status": "PASSED",
       "detail": "",
-      "ms": 3356.5,
+      "ms": 3348.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T04-rollback-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 9452.3,
+      "ms": 9447.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T05-restore-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 6526.7,
+      "ms": 6526.1,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T07-conflict-skip-policy",
       "status": "PASSED",
       "detail": "",
-      "ms": 10164.4,
+      "ms": 10149.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T08-container-transactions",
       "status": "PASSED",
       "detail": "",
-      "ms": 6253.7,
+      "ms": 6265.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T09-lookup-filters",
       "status": "PASSED",
       "detail": "",
-      "ms": 26.2,
+      "ms": 25.3,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T10-undo-journal",
       "status": "PASSED",
       "detail": "",
-      "ms": 15926.4,
+      "ms": 15975.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T11-sign-text",
       "status": "PASSED",
       "detail": "",
-      "ms": 3509.3,
+      "ms": 4249.1,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T12-multiblock-door",
       "status": "PASSED",
       "detail": "",
-      "ms": 3440.4,
+      "ms": 3447.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T13-integrity-verify",
       "status": "PASSED",
       "detail": "",
-      "ms": 3052.0,
+      "ms": 3050.4,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T14-checkpoint-roundtrip",
       "status": "PASSED",
       "detail": "",
-      "ms": 15915.6,
+      "ms": 15910.3,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T15-permission-separation",
       "status": "PASSED",
       "detail": "",
-      "ms": 3275.1,
+      "ms": 3270.3,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T16-dashboard-security",
       "status": "PASSED",
       "detail": "",
-      "ms": 21.7,
+      "ms": 21.9,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T17-i18n-completeness",
       "status": "PASSED",
       "detail": "",
-      "ms": 25.7,
+      "ms": 25.4,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T18-italian-locale-live",
       "status": "PASSED",
       "detail": "",
-      "ms": 3583.2,
+      "ms": 3580.6,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T19-inventory-restore",
       "status": "PASSED",
       "detail": "",
-      "ms": 2156.0,
+      "ms": 2153.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T21-multi-click-no-double-count",
       "status": "PASSED",
       "detail": "",
-      "ms": 4176.1,
+      "ms": 4171.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T22-worldedit-integration",
       "status": "PASSED",
       "detail": "",
-      "ms": 18684.4,
+      "ms": 16166.6,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T24-hash-chain-tamper-detection",
       "status": "PASSED",
       "detail": "",
-      "ms": 9523.4,
+      "ms": 9523.2,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T25-overwrite-permission-gate",
       "status": "PASSED",
       "detail": "",
-      "ms": 3771.3,
+      "ms": 3766.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T26-purge-safety",
       "status": "PASSED",
       "detail": "",
-      "ms": 6306.5,
+      "ms": 6054.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T27-unbounded-query-refusal",
       "status": "PASSED",
       "detail": "",
-      "ms": 2022.1,
+      "ms": 2021.1,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T28-crash-recovery",
       "status": "PASSED",
       "detail": "",
-      "ms": 56406.4,
+      "ms": 56173.7,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T28-note",
@@ -240,7 +240,7 @@
       "detail": "operation 8 interrupted in state RUNNING with 256 applied and 4547 pending journal record(s); integrity_check=ok",
       "ms": 0,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T29-note",
@@ -248,312 +248,312 @@
       "detail": "operation 8 kept 4803 journal record(s) across the crash",
       "ms": 0,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T29-recovery-after-crash",
       "status": "PASSED",
       "detail": "",
-      "ms": 9731.5,
+      "ms": 16047.9,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T30-multiblock-partner-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 15065.0,
+      "ms": 14737.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T30-multiblock-partner-capture#run1",
       "status": "PASSED",
       "detail": "",
-      "ms": 15899.3,
+      "ms": 15329.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T30-multiblock-partner-capture#run2",
       "status": "PASSED",
       "detail": "",
-      "ms": 15100.9,
+      "ms": 15031.7,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T30-multiblock-partner-capture#run3",
       "status": "PASSED",
       "detail": "",
-      "ms": 15352.8,
+      "ms": 15035.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T31-version-subcommand",
       "status": "PASSED",
       "detail": "",
-      "ms": 69.3,
+      "ms": 62.2,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T32-undo-inventory-owner-not-requester",
       "status": "PASSED",
       "detail": "",
-      "ms": 21506.3,
+      "ms": 21508.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T33-nondefault-blockstate-fidelity-and-rollback",
       "status": "PASSED",
       "detail": "",
-      "ms": 89858.7,
+      "ms": 57119.2,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T33-nondefault-blockstate-fidelity-and-rollback#run1",
       "status": "PASSED",
       "detail": "",
-      "ms": 90356.1,
+      "ms": 57111.8,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T33-nondefault-blockstate-fidelity-and-rollback#run2",
-      "status": "FAILED",
-      "detail": "rollback must restore the exact minecraft:oak_stairs state at 340,-59,320",
-      "ms": 201191.1,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 57622.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T33-nondefault-blockstate-fidelity-and-rollback#run3",
       "status": "PASSED",
       "detail": "",
-      "ms": 90185.9,
+      "ms": 57177.6,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T34-payload-format-coexistence",
       "status": "PASSED",
       "detail": "",
-      "ms": 32.7,
+      "ms": 29.8,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T35-burst-no-loss-and-ordering",
       "status": "PASSED",
       "detail": "",
-      "ms": 35736.3,
+      "ms": 35741.3,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T36-concurrent-actors-attribution",
       "status": "PASSED",
       "detail": "",
-      "ms": 32404.4,
+      "ms": 32443.6,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T37-perf-counters-reconcile",
       "status": "PASSED",
       "detail": "",
-      "ms": 501.4,
+      "ms": 505.8,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T38-shutdown-under-load-durability",
       "status": "PASSED",
       "detail": "",
-      "ms": 55549.9,
+      "ms": 55512.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T39-db-unavailable-spill-and-replay",
       "status": "PASSED",
       "detail": "",
-      "ms": 154906.3,
+      "ms": 155200.4,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T40-worker-exception-spill-and-replay",
       "status": "PASSED",
       "detail": "",
-      "ms": 79730.7,
+      "ms": 79438.2,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T41-disk-full-fails-visibly",
       "status": "PASSED",
       "detail": "",
-      "ms": 80589.6,
+      "ms": 82697.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T41-disk-full-fails-visibly#run1",
       "status": "PASSED",
       "detail": "",
-      "ms": 82551.1,
+      "ms": 82500.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T41-disk-full-fails-visibly#run2",
       "status": "PASSED",
       "detail": "",
-      "ms": 82521.9,
+      "ms": 82523.9,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T41-disk-full-fails-visibly#run3",
       "status": "PASSED",
       "detail": "",
-      "ms": 82581.5,
+      "ms": 80491.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T42-sequence-monotonic-across-spill-replay",
       "status": "PASSED",
       "detail": "",
-      "ms": 84259.2,
+      "ms": 84644.2,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T42-sequence-monotonic-across-spill-replay#run1",
       "status": "PASSED",
       "detail": "",
-      "ms": 84636.2,
+      "ms": 85483.3,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T42-sequence-monotonic-across-spill-replay#run2",
       "status": "PASSED",
       "detail": "",
-      "ms": 85347.1,
+      "ms": 82410.1,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T42-sequence-monotonic-across-spill-replay#run3",
       "status": "PASSED",
       "detail": "",
-      "ms": 84949.9,
+      "ms": 84628.9,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T49-note",
       "status": "PASSED",
-      "detail": "operation 14: 27648 planned rows, 768 applied, 26880 pending at the moment of resume",
+      "detail": "operation 14: 27648 planned rows, 1024 applied, 26624 pending at the moment of resume",
       "ms": 0,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T49-resume-after-crash",
       "status": "PASSED",
       "detail": "",
-      "ms": 87768.8,
+      "ms": 93669.0,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T50-resume-idempotent",
       "status": "PASSED",
       "detail": "",
-      "ms": 17077.0,
+      "ms": 17085.1,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T51-resume-refuses-conflict",
       "status": "PASSED",
       "detail": "",
-      "ms": 86122.4,
+      "ms": 87766.4,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T52-conflict-skip-is-reported",
       "status": "PASSED",
       "detail": "",
-      "ms": 16926.3,
+      "ms": 16896.6,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T53-unloaded-chunks-during-operation",
       "status": "PASSED",
       "detail": "",
-      "ms": 75828.4,
+      "ms": 82090.3,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T54-concurrent-rollback-requests",
       "status": "PASSED",
       "detail": "",
-      "ms": 50171.7,
+      "ms": 57327.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T55-api-flood-backpressure",
       "status": "PASSED",
       "detail": "",
-      "ms": 139319.4,
+      "ms": 145308.2,
       "category": "deterministic",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:52:44Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T56-offline-note",
@@ -561,151 +561,151 @@
       "detail": "the client reconnected before the applier ran, so the offline branch was not reached on this attempt; the no-invention and administrator-isolation invariants were still asserted",
       "ms": 0,
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T56-unsupported-recovery-is-refused",
       "status": "PASSED",
       "detail": "",
-      "ms": 85105.7,
+      "ms": 89741.1,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:52:44Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T56-unsupported-recovery-is-refused#run1",
-      "status": "FAILED",
-      "detail": "a refused item recovery must never touch the administrator: expected [('purpur_block', 8)], got []",
-      "ms": 34190.5,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 75559.3,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T56-unsupported-recovery-is-refused#run2",
       "status": "PASSED",
       "detail": "",
-      "ms": 78516.7,
+      "ms": 75117.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T56-unsupported-recovery-is-refused#run3",
-      "status": "FAILED",
-      "detail": "a repeated refusal must never touch the administrator: expected [('purpur_block', 8)], got []",
-      "ms": 64784.8,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 75283.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T57-interaction-ack-is-authoritative",
       "status": "PASSED",
       "detail": "",
-      "ms": 24940.8,
+      "ms": 24947.9,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T57-interaction-ack-is-authoritative#run1",
       "status": "PASSED",
       "detail": "",
-      "ms": 24926.7,
+      "ms": 24898.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T57-interaction-ack-is-authoritative#run2",
-      "status": "FAILED",
-      "detail": "an applied dig must carry the server's block-change acknowledgement: {'id': 124, 'ok': False, 'ack': False, 'before': 'stone', 'observed': None, 'signal': 'no server block_change packet', 'digError': 'Digging aborted', 'trace': {'target': {'x': 312, 'y': -59, 'z': 312}, 'aimMs': 0, 'aimTook': True, 'yawAfterAim': 0, 'pitchAfterAim': -0.511, 'clientOnGround': True, 'clientPos': {'x': 312.5, 'y': -59, 'z': 314.5}, 'gameMode': 'survival', 'held': None, 'eyeInWater': False, 'computedDigMs': 7500, 'packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 3235}], 'elapsedMs': 15001, 'serverAck': False, 'serverObserved': None, 'recentMoves': [{'atMs': 1797094826965, 'packet': 'position', 'x': 312.26, 'y': -60, 'z': 313.491, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094827016, 'packet': 'position', 'x': 312.255, 'y': -60, 'z': 313.468, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094827065, 'packet': 'position', 'x': 312.255, 'y': -60, 'z': 313.456, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094827116, 'packet': 'position', 'x': 312.238, 'y': -59.725, 'z': 313.456, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094827166, 'packet': 'position', 'x': 312.229, 'y': -59.534, 'z': 313.456, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094827217, 'packet': 'position', 'x': 312.22, 'y': -59.425, 'z': 313.456, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094827266, 'packet': 'position', 'x': 312.213, 'y': -59.396, 'z': 313.456, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094827317, 'packet': 'position', 'x': 312.206, 'y': -59.447, 'z': 313.456, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094827366, 'packet': 'position', 'x': 312.2, 'y': -59.575, 'z': 313.456, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094827416, 'packet': 'position', 'x': 312.194, 'y': -59.779, 'z': 313.456, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094827466, 'packet': 'position', 'x': 312.189, 'y': -60, 'z': 313.456, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094827517, 'packet': 'position', 'x': 312.184, 'y': -60, 'z': 313.456, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094829176, 'packet': 'position_look', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094829181, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094829231, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094830183, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094831187, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094832190, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094833192, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094834198, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094835200, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094836204, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094837203, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094838204, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094839204, 'packet': 'position', 'x': -7.5, 'y': -62, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}], 'nonFiniteMoves': [{'atMs': 1797094765350, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094765851, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094774570, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094783388, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094792261, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094793464, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094800528, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094807233, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094823460, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094829231, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'teleports': [{'atMs': 1797094807165, 'dir': 'in', 'teleportId': 21, 'x': 316.5, 'y': -59, 'z': 318.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094807165, 'dir': 'out', 'confirmId': 21}, {'atMs': 1797094807167, 'dir': 'in', 'teleportId': 22, 'x': 316.5, 'y': -59, 'z': 318.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094807167, 'dir': 'out', 'confirmId': 22}, {'atMs': 1797094807168, 'dir': 'in', 'teleportId': 23, 'x': 316.5, 'y': -59, 'z': 318.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094807168, 'dir': 'out', 'confirmId': 23}, {'atMs': 1797094807168, 'dir': 'in', 'teleportId': 24, 'x': 316.5, 'y': -59, 'z': 318.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094807168, 'dir': 'out', 'confirmId': 24}, {'atMs': 1797094807168, 'dir': 'in', 'teleportId': 25, 'x': 316.5, 'y': -59, 'z': 318.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094807168, 'dir': 'out', 'confirmId': 25}, {'atMs': 1797094807169, 'dir': 'in', 'teleportId': 26, 'x': 316.5, 'y': -59, 'z': 318.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094807169, 'dir': 'out', 'confirmId': 26}, {'atMs': 1797094807169, 'dir': 'in', 'teleportId': 27, 'x': 316.5, 'y': -59, 'z': 318.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094807169, 'dir': 'out', 'confirmId': 27}, {'atMs': 1797094807170, 'dir': 'in', 'teleportId': 28, 'x': 316.5, 'y': -59, 'z': 318.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094807170, 'dir': 'out', 'confirmId': 28}, {'atMs': 1797094823380, 'dir': 'in', 'teleportId': 29, 'x': 312.5, 'y': -59, 'z': 314.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094823380, 'dir': 'out', 'confirmId': 29}, {'atMs': 1797094827676, 'dir': 'in', 'teleportId': 30, 'x': -7.5, 'y': -62, 'z': 4.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094827676, 'dir': 'out', 'confirmId': 30}], 'nanDrops': 0, 'nanUnrepairable': 0}, 'error': 'Digging aborted'}",
-      "ms": 32396.3,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 24915.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T57-interaction-ack-is-authoritative#run3",
       "status": "PASSED",
       "detail": "",
-      "ms": 24943.2,
+      "ms": 24911.4,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T58-dig-after-teleport-is-acknowledged",
       "status": "PASSED",
       "detail": "",
-      "ms": 47201.3,
+      "ms": 47049.7,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:48:11Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T58-dig-after-teleport-is-acknowledged#run1",
       "status": "PASSED",
       "detail": "",
-      "ms": 47101.9,
+      "ms": 47050.7,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T58-dig-after-teleport-is-acknowledged#run2",
-      "status": "FAILED",
-      "detail": "every dig after a teleport must be acknowledged on the FIRST attempt: [(1, {'ok': True, 'id': 196, 'verified': True, 'first_attempt': False, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'survival', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': None, 'client_error': 'no server block_change packet', 'server_removed': False, 'client_pos_before': {'x': 397.5, 'y': -59, 'z': 398.5}, 'aim_ms': 0, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': [{'atMs': 1797094793464, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094800528, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094807233, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094823460, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094829231, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094839806, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094840406, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094849124, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094849825, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094862594, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'recent_moves': [{'atMs': 1797094860090, 'packet': 'position', 'x': 403.356, 'y': -59.575, 'z': 402.966, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094860140, 'packet': 'position', 'x': 403.431, 'y': -59.779, 'z': 402.963, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094860191, 'packet': 'position', 'x': 403.498, 'y': -60, 'z': 402.96, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094860241, 'packet': 'position', 'x': 403.56, 'y': -60, 'z': 402.96, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094860291, 'packet': 'position', 'x': 403.593, 'y': -60, 'z': 402.96, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094860341, 'packet': 'position', 'x': 403.612, 'y': -60, 'z': 402.96, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094860391, 'packet': 'position', 'x': 403.622, 'y': -60, 'z': 402.96, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094860442, 'packet': 'position', 'x': 403.627, 'y': -60, 'z': 402.96, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094860492, 'packet': 'position', 'x': 403.832, 'y': -59.725, 'z': 403.052, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094860541, 'packet': 'position', 'x': 403.943, 'y': -59.534, 'z': 403.102, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094860591, 'packet': 'position', 'x': 404.045, 'y': -59.425, 'z': 403.148, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094860642, 'packet': 'position', 'x': 404.137, 'y': -59.396, 'z': 403.19, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094860692, 'packet': 'position', 'x': 404.222, 'y': -59.447, 'z': 403.228, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094860741, 'packet': 'position', 'x': 404.298, 'y': -59.575, 'z': 403.262, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094860792, 'packet': 'position', 'x': 404.368, 'y': -59.779, 'z': 403.294, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094860841, 'packet': 'position', 'x': 404.431, 'y': -60, 'z': 403.322, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094860892, 'packet': 'position', 'x': 404.489, 'y': -60, 'z': 403.348, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094860942, 'packet': 'position', 'x': 404.52, 'y': -60, 'z': 403.363, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094860992, 'packet': 'position', 'x': 404.538, 'y': -60, 'z': 403.37, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094862521, 'packet': 'position_look', 'x': 10.5, 'y': -60, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094862543, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797094862594, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797094863546, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094864553, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797094865559, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': 4.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}], 'teleports': [{'atMs': 1797094839606, 'dir': 'in', 'teleportId': 94, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094839606, 'dir': 'out', 'confirmId': 94}, {'atMs': 1797094839607, 'dir': 'in', 'teleportId': 95, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094839607, 'dir': 'out', 'confirmId': 95}, {'atMs': 1797094839609, 'dir': 'in', 'teleportId': 96, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094839609, 'dir': 'out', 'confirmId': 96}, {'atMs': 1797094839609, 'dir': 'in', 'teleportId': 97, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094839609, 'dir': 'out', 'confirmId': 97}, {'atMs': 1797094839609, 'dir': 'in', 'teleportId': 98, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094839609, 'dir': 'out', 'confirmId': 98}, {'atMs': 1797094839609, 'dir': 'in', 'teleportId': 99, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094839609, 'dir': 'out', 'confirmId': 99}, {'atMs': 1797094840316, 'dir': 'in', 'teleportId': 100, 'x': 396.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094840316, 'dir': 'out', 'confirmId': 100}, {'atMs': 1797094849042, 'dir': 'in', 'teleportId': 101, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094849042, 'dir': 'out', 'confirmId': 101}, {'atMs': 1797094849764, 'dir': 'in', 'teleportId': 102, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094849764, 'dir': 'out', 'confirmId': 102}, {'atMs': 1797094861020, 'dir': 'in', 'teleportId': 103, 'x': 10.5, 'y': -60, 'z': 4.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094861020, 'dir': 'out', 'confirmId': 103}], 'client_now': {'x': 8.977105738675206, 'y': -60, 'z': 3.5068494738780838, 'onGround': True, 'velocity': {'x': -0.04461520855748757, 'y': -0.0784000015258789, 'z': -0.042463803243648256}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False, 'client_pos_before': None, 'aim_ms': None, 'yaw_after_aim': None, 'pitch_after_aim': None, 'aim_took': None, 'non_finite_moves': None, 'recent_moves': [{'atMs': 1797094902467, 'packet': 'position', 'x': -0.39, 'y': -60, 'z': 6.229, 'onGround': True, 'finite': True, 'dx': -0.017, 'dy': 0, 'dz': 0.005, 'gapMs': 49}, {'atMs': 1797094902517, 'packet': 'position', 'x': -0.581, 'y': -59.725, 'z': 6.352, 'onGround': False, 'finite': True, 'dx': -0.191, 'dy': 0.275, 'dz': 0.123, 'gapMs': 50}, {'atMs': 1797094902568, 'packet': 'position', 'x': -0.685, 'y': -59.534, 'z': 6.419, 'onGround': False, 'finite': True, 'dx': -0.104, 'dy': 0.191, 'dz': 0.067, 'gapMs': 51}, {'atMs': 1797094902618, 'packet': 'position', 'x': -0.779, 'y': -59.425, 'z': 6.48, 'onGround': False, 'finite': True, 'dx': -0.094, 'dy': 0.109, 'dz': 0.061, 'gapMs': 50}, {'atMs': 1797094902668, 'packet': 'position', 'x': -0.865, 'y': -59.396, 'z': 6.535, 'onGround': False, 'finite': True, 'dx': -0.086, 'dy': 0.029, 'dz': 0.055, 'gapMs': 50}, {'atMs': 1797094902718, 'packet': 'position', 'x': -0.944, 'y': -59.447, 'z': 6.586, 'onGround': False, 'finite': True, 'dx': -0.079, 'dy': -0.051, 'dz': 0.051, 'gapMs': 50}, {'atMs': 1797094902767, 'packet': 'position', 'x': -1.015, 'y': -59.575, 'z': 6.632, 'onGround': False, 'finite': True, 'dx': -0.071, 'dy': -0.128, 'dz': 0.046, 'gapMs': 49}, {'atMs': 1797094902817, 'packet': 'position', 'x': -1.08, 'y': -59.779, 'z': 6.674, 'onGround': False, 'finite': True, 'dx': -0.065, 'dy': -0.204, 'dz': 0.042, 'gapMs': 50}, {'atMs': 1797094902867, 'packet': 'position', 'x': -1.139, 'y': -60, 'z': 6.712, 'onGround': True, 'finite': True, 'dx': -0.059, 'dy': -0.221, 'dz': 0.038, 'gapMs': 50}, {'atMs': 1797094902917, 'packet': 'position', 'x': -1.192, 'y': -60, 'z': 6.746, 'onGround': True, 'finite': True, 'dx': -0.053, 'dy': 0, 'dz': 0.034, 'gapMs': 50}, {'atMs': 1797094902968, 'packet': 'position', 'x': -1.222, 'y': -60, 'z': 6.765, 'onGround': True, 'finite': True, 'dx': -0.03, 'dy': 0, 'dz': 0.019, 'gapMs': 51}, {'atMs': 1797094903017, 'packet': 'position', 'x': -1.238, 'y': -60, 'z': 6.775, 'onGround': True, 'finite': True, 'dx': -0.016, 'dy': 0, 'dz': 0.01, 'gapMs': 49}, {'atMs': 1797094903067, 'packet': 'position', 'x': -1.247, 'y': -60, 'z': 6.781, 'onGround': True, 'finite': True, 'dx': -0.009, 'dy': 0, 'dz': 0.006, 'gapMs': 50}, {'atMs': 1797094903118, 'packet': 'position', 'x': -1.251, 'y': -60, 'z': 6.784, 'onGround': True, 'finite': True, 'dx': -0.004, 'dy': 0, 'dz': 0.003, 'gapMs': 51}, {'atMs': 1797094903518, 'packet': 'position', 'x': -1.445, 'y': -59.725, 'z': 6.885, 'onGround': False, 'finite': True, 'dx': -0.194, 'dy': 0.275, 'dz': 0.101, 'gapMs': 400}, {'atMs': 1797094903569, 'packet': 'position', 'x': -1.55, 'y': -59.534, 'z': 6.941, 'onGround': False, 'finite': True, 'dx': -0.105, 'dy': 0.191, 'dz': 0.056, 'gapMs': 51}, {'atMs': 1797094903619, 'packet': 'position', 'x': -1.646, 'y': -59.425, 'z': 6.991, 'onGround': False, 'finite': True, 'dx': -0.096, 'dy': 0.109, 'dz': 0.05, 'gapMs': 50}, {'atMs': 1797094903668, 'packet': 'position', 'x': -1.734, 'y': -59.396, 'z': 7.037, 'onGround': False, 'finite': True, 'dx': -0.088, 'dy': 0.029, 'dz': 0.046, 'gapMs': 49}, {'atMs': 1797094903719, 'packet': 'position', 'x': -1.813, 'y': -59.447, 'z': 7.078, 'onGround': False, 'finite': True, 'dx': -0.079, 'dy': -0.051, 'dz': 0.041, 'gapMs': 51}, {'atMs': 1797094903768, 'packet': 'position', 'x': -1.886, 'y': -59.575, 'z': 7.116, 'onGround': False, 'finite': True, 'dx': -0.073, 'dy': -0.128, 'dz': 0.038, 'gapMs': 49}, {'atMs': 1797094903818, 'packet': 'position', 'x': -1.952, 'y': -59.779, 'z': 7.151, 'onGround': False, 'finite': True, 'dx': -0.066, 'dy': -0.204, 'dz': 0.035, 'gapMs': 50}, {'atMs': 1797094903869, 'packet': 'position', 'x': -2.012, 'y': -60, 'z': 7.182, 'onGround': True, 'finite': True, 'dx': -0.06, 'dy': -0.221, 'dz': 0.031, 'gapMs': 51}, {'atMs': 1797094903919, 'packet': 'position', 'x': -2.066, 'y': -60, 'z': 7.211, 'onGround': True, 'finite': True, 'dx': -0.054, 'dy': 0, 'dz': 0.029, 'gapMs': 50}, {'atMs': 1797094903969, 'packet': 'position', 'x': -2.096, 'y': -60, 'z': 7.226, 'onGround': True, 'finite': True, 'dx': -0.03, 'dy': 0, 'dz': 0.015, 'gapMs': 50}, {'atMs': 1797094904020, 'packet': 'position', 'x': -2.112, 'y': -60, 'z': 7.235, 'onGround': True, 'finite': True, 'dx': -0.016, 'dy': 0, 'dz': 0.009, 'gapMs': 51}, {'atMs': 1797094904069, 'packet': 'position', 'x': -2.121, 'y': -60, 'z': 7.239, 'onGround': True, 'finite': True, 'dx': -0.009, 'dy': 0, 'dz': 0.004, 'gapMs': 49}, {'atMs': 1797094904120, 'packet': 'position', 'x': -2.126, 'y': -60, 'z': 7.239, 'onGround': True, 'finite': True, 'dx': -0.005, 'dy': 0, 'dz': 0, 'gapMs': 51}, {'atMs': 1797094904520, 'packet': 'position', 'x': -2.286, 'y': -59.725, 'z': 7.388, 'onGround': False, 'finite': True, 'dx': -0.16, 'dy': 0.275, 'dz': 0.149, 'gapMs': 400}, {'atMs': 1797094904571, 'packet': 'position', 'x': -2.373, 'y': -59.534, 'z': 7.469, 'onGround': False, 'finite': True, 'dx': -0.087, 'dy': 0.191, 'dz': 0.081, 'gapMs': 51}, {'atMs': 1797094904571, 'packet': 'position', 'x': -2.453, 'y': -59.425, 'z': 7.543, 'onGround': False, 'finite': True, 'dx': -0.08, 'dy': 0.109, 'dz': 0.074, 'gapMs': 0}, {'atMs': 1797094904621, 'packet': 'position', 'x': -2.525, 'y': -59.396, 'z': 7.61, 'onGround': False, 'finite': True, 'dx': -0.072, 'dy': 0.029, 'dz': 0.067, 'gapMs': 50}, {'atMs': 1797094904671, 'packet': 'position', 'x': -2.591, 'y': -59.447, 'z': 7.671, 'onGround': False, 'finite': True, 'dx': -0.066, 'dy': -0.051, 'dz': 0.061, 'gapMs': 50}, {'atMs': 1797094904721, 'packet': 'position', 'x': -2.651, 'y': -59.575, 'z': 7.726, 'onGround': False, 'finite': True, 'dx': -0.06, 'dy': -0.128, 'dz': 0.055, 'gapMs': 50}, {'atMs': 1797094904771, 'packet': 'position', 'x': -2.706, 'y': -59.779, 'z': 7.777, 'onGround': False, 'finite': True, 'dx': -0.055, 'dy': -0.204, 'dz': 0.051, 'gapMs': 50}, {'atMs': 1797094904821, 'packet': 'position', 'x': -2.755, 'y': -60, 'z': 7.823, 'onGround': True, 'finite': True, 'dx': -0.049, 'dy': -0.221, 'dz': 0.046, 'gapMs': 50}, {'atMs': 1797094904921, 'packet': 'position', 'x': -2.801, 'y': -60, 'z': 7.865, 'onGround': True, 'finite': True, 'dx': -0.046, 'dy': 0, 'dz': 0.042, 'gapMs': 100}, {'atMs': 1797094904921, 'packet': 'position', 'x': -2.825, 'y': -60, 'z': 7.888, 'onGround': True, 'finite': True, 'dx': -0.024, 'dy': 0, 'dz': 0.023, 'gapMs': 0}, {'atMs': 1797094905020, 'packet': 'position', 'x': -2.839, 'y': -60, 'z': 7.9, 'onGround': True, 'finite': True, 'dx': -0.014, 'dy': 0, 'dz': 0.012, 'gapMs': 99}, {'atMs': 1797094905070, 'packet': 'position', 'x': -2.846, 'y': -60, 'z': 7.907, 'onGround': True, 'finite': True, 'dx': -0.007, 'dy': 0, 'dz': 0.007, 'gapMs': 50}, {'atMs': 1797094905120, 'packet': 'position', 'x': -2.85, 'y': -60, 'z': 7.911, 'onGround': True, 'finite': True, 'dx': -0.004, 'dy': 0, 'dz': 0.004, 'gapMs': 50}], 'teleports': [{'atMs': 1797094888207, 'dir': 'in', 'teleportId': 329, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888207, 'dir': 'out', 'confirmId': 329}, {'atMs': 1797094888207, 'dir': 'in', 'teleportId': 330, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888207, 'dir': 'out', 'confirmId': 330}, {'atMs': 1797094888207, 'dir': 'in', 'teleportId': 331, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888207, 'dir': 'out', 'confirmId': 331}, {'atMs': 1797094888207, 'dir': 'in', 'teleportId': 332, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888207, 'dir': 'out', 'confirmId': 332}, {'atMs': 1797094888207, 'dir': 'in', 'teleportId': 333, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888207, 'dir': 'out', 'confirmId': 333}, {'atMs': 1797094888208, 'dir': 'in', 'teleportId': 334, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888208, 'dir': 'out', 'confirmId': 334}, {'atMs': 1797094888208, 'dir': 'in', 'teleportId': 335, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888208, 'dir': 'out', 'confirmId': 335}, {'atMs': 1797094888208, 'dir': 'in', 'teleportId': 336, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888208, 'dir': 'out', 'confirmId': 336}, {'atMs': 1797094888208, 'dir': 'in', 'teleportId': 337, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888208, 'dir': 'out', 'confirmId': 337}, {'atMs': 1797094888208, 'dir': 'in', 'teleportId': 338, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888208, 'dir': 'out', 'confirmId': 338}, {'atMs': 1797094888208, 'dir': 'in', 'teleportId': 339, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888208, 'dir': 'out', 'confirmId': 339}, {'atMs': 1797094888208, 'dir': 'in', 'teleportId': 340, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888208, 'dir': 'out', 'confirmId': 340}, {'atMs': 1797094888209, 'dir': 'in', 'teleportId': 341, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888209, 'dir': 'out', 'confirmId': 341}, {'atMs': 1797094888209, 'dir': 'in', 'teleportId': 342, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888209, 'dir': 'out', 'confirmId': 342}, {'atMs': 1797094888209, 'dir': 'in', 'teleportId': 343, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888209, 'dir': 'out', 'confirmId': 343}, {'atMs': 1797094888209, 'dir': 'in', 'teleportId': 344, 'x': 397.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094888209, 'dir': 'out', 'confirmId': 344}, {'atMs': 1797094889309, 'dir': 'in', 'teleportId': 345, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094889309, 'dir': 'out', 'confirmId': 345}, {'atMs': 1797094889310, 'dir': 'in', 'teleportId': 346, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094889311, 'dir': 'out', 'confirmId': 346}, {'atMs': 1797094889616, 'dir': 'in', 'teleportId': 347, 'x': 10.5, 'y': -60, 'z': 6.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094889616, 'dir': 'out', 'confirmId': 347}, {'atMs': 1797094896868, 'dir': 'in', 'teleportId': 348, 'x': 2.5, 'y': -60, 'z': 5.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094896868, 'dir': 'out', 'confirmId': 348}], 'client_now': {'x': -2.850160605357996, 'y': -60, 'z': 7.91055141161541, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}], 'held': None, 'game_mode': 'survival', 'client_ok': True, 'server_ack': True, 'signal': 'server block_change', 'client_before': 'stone', 'client_observed': 'air', 'client_error': None, 'server_removed': True, 'client_pos_before': {'x': 397.5, 'y': -59, 'z': 398.5}, 'aim_ms': 0, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': None, 'recent_moves': [], 'teleports': [{'atMs': 1797094922459, 'dir': 'out', 'confirmId': 650}], 'client_now': {'x': 398.65237956173524, 'y': -60, 'z': 397.5375289550635, 'onGround': True, 'velocity': {'x': 0.018263226523621133, 'y': -0.0784000015258789, 'z': 0.0019451335099999478}}, 'nan_drops': 0, 'nan_unrepairable': 0}]}), (2, {'ok': True, 'id': 345, 'verified': True, 'first_attempt': False, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False, 'client_pos_before': None, 'aim_ms': None, 'yaw_after_aim': None, 'pitch_after_aim': None, 'aim_took': None, 'non_finite_moves': None, 'recent_moves': [{'atMs': 1797094937134, 'packet': 'position', 'x': -7.784, 'y': -63, 'z': -0.5, 'onGround': True, 'finite': True, 'dx': 0.056, 'dy': -0.221, 'dz': 0, 'gapMs': 49}, {'atMs': 1797094937185, 'packet': 'position', 'x': -7.733, 'y': -63, 'z': -0.5, 'onGround': True, 'finite': True, 'dx': 0.051, 'dy': 0, 'dz': 0, 'gapMs': 51}, {'atMs': 1797094937234, 'packet': 'position', 'x': -7.705, 'y': -63, 'z': -0.5, 'onGround': True, 'finite': True, 'dx': 0.028, 'dy': 0, 'dz': 0, 'gapMs': 49}, {'atMs': 1797094937285, 'packet': 'position', 'x': -7.689, 'y': -63, 'z': -0.5, 'onGround': True, 'finite': True, 'dx': 0.016, 'dy': 0, 'dz': 0, 'gapMs': 51}, {'atMs': 1797094937335, 'packet': 'position', 'x': -7.681, 'y': -63, 'z': -0.5, 'onGround': True, 'finite': True, 'dx': 0.008, 'dy': 0, 'dz': 0, 'gapMs': 50}, {'atMs': 1797094937385, 'packet': 'position', 'x': -7.676, 'y': -63, 'z': -0.5, 'onGround': True, 'finite': True, 'dx': 0.005, 'dy': 0, 'dz': 0, 'gapMs': 50}, {'atMs': 1797094938386, 'packet': 'position', 'x': -7.676, 'y': -63, 'z': -0.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797094939389, 'packet': 'position', 'x': -7.676, 'y': -63, 'z': -0.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797094939689, 'packet': 'position', 'x': -7.492, 'y': -62.725, 'z': -0.382, 'onGround': False, 'finite': True, 'dx': 0.184, 'dy': 0.275, 'dz': 0.118, 'gapMs': 300}, {'atMs': 1797094939739, 'packet': 'position', 'x': -7.392, 'y': -62.534, 'z': -0.318, 'onGround': False, 'finite': True, 'dx': 0.1, 'dy': 0.191, 'dz': 0.064, 'gapMs': 50}, {'atMs': 1797094939790, 'packet': 'position', 'x': -7.3, 'y': -62.425, 'z': -0.26, 'onGround': False, 'finite': True, 'dx': 0.092, 'dy': 0.109, 'dz': 0.058, 'gapMs': 51}, {'atMs': 1797094939839, 'packet': 'position', 'x': -7.217, 'y': -62.396, 'z': -0.207, 'onGround': False, 'finite': True, 'dx': 0.083, 'dy': 0.029, 'dz': 0.053, 'gapMs': 49}, {'atMs': 1797094939889, 'packet': 'position', 'x': -7.141, 'y': -62.447, 'z': -0.158, 'onGround': False, 'finite': True, 'dx': 0.076, 'dy': -0.051, 'dz': 0.049, 'gapMs': 50}, {'atMs': 1797094939939, 'packet': 'position', 'x': -7.073, 'y': -62.575, 'z': -0.114, 'onGround': False, 'finite': True, 'dx': 0.068, 'dy': -0.128, 'dz': 0.044, 'gapMs': 50}, {'atMs': 1797094939989, 'packet': 'position', 'x': -7.01, 'y': -62.779, 'z': -0.074, 'onGround': False, 'finite': True, 'dx': 0.063, 'dy': -0.204, 'dz': 0.04, 'gapMs': 50}, {'atMs': 1797094940039, 'packet': 'position', 'x': -6.953, 'y': -63, 'z': -0.038, 'onGround': True, 'finite': True, 'dx': 0.057, 'dy': -0.221, 'dz': 0.036, 'gapMs': 50}, {'atMs': 1797094940090, 'packet': 'position', 'x': -6.901, 'y': -63, 'z': -0.005, 'onGround': True, 'finite': True, 'dx': 0.052, 'dy': 0, 'dz': 0.033, 'gapMs': 51}, {'atMs': 1797094940139, 'packet': 'position', 'x': -6.873, 'y': -63, 'z': 0.013, 'onGround': True, 'finite': True, 'dx': 0.028, 'dy': 0, 'dz': 0.018, 'gapMs': 49}, {'atMs': 1797094940189, 'packet': 'position', 'x': -6.857, 'y': -63, 'z': 0.023, 'onGround': True, 'finite': True, 'dx': 0.016, 'dy': 0, 'dz': 0.01, 'gapMs': 50}, {'atMs': 1797094940239, 'packet': 'position', 'x': -6.849, 'y': -63, 'z': 0.029, 'onGround': True, 'finite': True, 'dx': 0.008, 'dy': 0, 'dz': 0.006, 'gapMs': 50}, {'atMs': 1797094940290, 'packet': 'position', 'x': -6.844, 'y': -63, 'z': 0.029, 'onGround': True, 'finite': True, 'dx': 0.005, 'dy': 0, 'dz': 0, 'gapMs': 51}, {'atMs': 1797094941291, 'packet': 'position', 'x': -6.844, 'y': -63, 'z': 0.029, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797094942295, 'packet': 'position', 'x': -6.844, 'y': -63, 'z': 0.029, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1004}, {'atMs': 1797094943296, 'packet': 'position', 'x': -6.844, 'y': -63, 'z': 0.029, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797094944298, 'packet': 'position', 'x': -6.844, 'y': -63, 'z': 0.029, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797094945298, 'packet': 'position', 'x': -6.844, 'y': -63, 'z': 0.029, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}, {'atMs': 1797094945801, 'packet': 'position', 'x': -6.626, 'y': -62.725, 'z': 0.035, 'onGround': False, 'finite': True, 'dx': 0.218, 'dy': 0.275, 'dz': 0.006, 'gapMs': 503}, {'atMs': 1797094945850, 'packet': 'position', 'x': -6.507, 'y': -62.534, 'z': 0.038, 'onGround': False, 'finite': True, 'dx': 0.119, 'dy': 0.191, 'dz': 0.003, 'gapMs': 49}, {'atMs': 1797094945900, 'packet': 'position', 'x': -6.398, 'y': -62.425, 'z': 0.041, 'onGround': False, 'finite': True, 'dx': 0.109, 'dy': 0.109, 'dz': 0.003, 'gapMs': 50}, {'atMs': 1797094945950, 'packet': 'position', 'x': -6.299, 'y': -62.396, 'z': 0.041, 'onGround': False, 'finite': True, 'dx': 0.099, 'dy': 0.029, 'dz': 0, 'gapMs': 50}, {'atMs': 1797094946000, 'packet': 'position', 'x': -6.21, 'y': -62.447, 'z': 0.041, 'onGround': False, 'finite': True, 'dx': 0.089, 'dy': -0.051, 'dz': 0, 'gapMs': 50}, {'atMs': 1797094946050, 'packet': 'position', 'x': -6.128, 'y': -62.575, 'z': 0.041, 'onGround': False, 'finite': True, 'dx': 0.082, 'dy': -0.128, 'dz': 0, 'gapMs': 50}, {'atMs': 1797094946100, 'packet': 'position', 'x': -6.054, 'y': -62.779, 'z': 0.041, 'onGround': False, 'finite': True, 'dx': 0.074, 'dy': -0.204, 'dz': 0, 'gapMs': 50}, {'atMs': 1797094946150, 'packet': 'position', 'x': -5.986, 'y': -63, 'z': 0.041, 'onGround': True, 'finite': True, 'dx': 0.068, 'dy': -0.221, 'dz': 0, 'gapMs': 50}, {'atMs': 1797094946201, 'packet': 'position', 'x': -5.924, 'y': -63, 'z': 0.041, 'onGround': True, 'finite': True, 'dx': 0.062, 'dy': 0, 'dz': 0, 'gapMs': 51}, {'atMs': 1797094946252, 'packet': 'position', 'x': -5.891, 'y': -63, 'z': 0.041, 'onGround': True, 'finite': True, 'dx': 0.033, 'dy': 0, 'dz': 0, 'gapMs': 51}, {'atMs': 1797094946302, 'packet': 'position', 'x': -5.872, 'y': -63, 'z': 0.041, 'onGround': True, 'finite': True, 'dx': 0.019, 'dy': 0, 'dz': 0, 'gapMs': 50}, {'atMs': 1797094946351, 'packet': 'position', 'x': -5.862, 'y': -63, 'z': 0.041, 'onGround': True, 'finite': True, 'dx': 0.01, 'dy': 0, 'dz': 0, 'gapMs': 49}, {'atMs': 1797094946401, 'packet': 'position', 'x': -5.857, 'y': -63, 'z': 0.041, 'onGround': True, 'finite': True, 'dx': 0.005, 'dy': 0, 'dz': 0, 'gapMs': 50}, {'atMs': 1797094947404, 'packet': 'position', 'x': -5.857, 'y': -63, 'z': 0.041, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}], 'teleports': [{'atMs': 1797094922458, 'dir': 'in', 'teleportId': 634, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922458, 'dir': 'out', 'confirmId': 634}, {'atMs': 1797094922458, 'dir': 'in', 'teleportId': 635, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922458, 'dir': 'out', 'confirmId': 635}, {'atMs': 1797094922458, 'dir': 'in', 'teleportId': 636, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922458, 'dir': 'out', 'confirmId': 636}, {'atMs': 1797094922458, 'dir': 'in', 'teleportId': 637, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922458, 'dir': 'out', 'confirmId': 637}, {'atMs': 1797094922458, 'dir': 'in', 'teleportId': 638, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922458, 'dir': 'out', 'confirmId': 638}, {'atMs': 1797094922458, 'dir': 'in', 'teleportId': 639, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922458, 'dir': 'out', 'confirmId': 639}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 640, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 640}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 641, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 641}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 642, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 642}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 643, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 643}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 644, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 644}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 645, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 645}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 646, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 646}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 647, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 647}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 648, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 648}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 649, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 649}, {'atMs': 1797094922459, 'dir': 'in', 'teleportId': 650, 'x': 397.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094922459, 'dir': 'out', 'confirmId': 650}, {'atMs': 1797094931181, 'dir': 'in', 'teleportId': 651, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094931181, 'dir': 'out', 'confirmId': 651}, {'atMs': 1797094932418, 'dir': 'in', 'teleportId': 652, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094932418, 'dir': 'out', 'confirmId': 652}, {'atMs': 1797094932569, 'dir': 'in', 'teleportId': 653, 'x': -8.5, 'y': -63, 'z': -0.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094932569, 'dir': 'out', 'confirmId': 653}], 'client_now': {'x': -5.85688834547148, 'y': -63, 'z': 0.041270669256826154, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False, 'client_pos_before': None, 'aim_ms': None, 'yaw_after_aim': None, 'pitch_after_aim': None, 'aim_took': None, 'non_finite_moves': None, 'recent_moves': [{'atMs': 1797094973558, 'packet': 'position', 'x': -7.781, 'y': -59.575, 'z': -9.034, 'onGround': False, 'finite': True, 'dx': -0.023, 'dy': -0.128, 'dz': -0.079, 'gapMs': 51}, {'atMs': 1797094973608, 'packet': 'position', 'x': -7.802, 'y': -59.779, 'z': -9.105, 'onGround': False, 'finite': True, 'dx': -0.021, 'dy': -0.204, 'dz': -0.071, 'gapMs': 50}, {'atMs': 1797094973659, 'packet': 'position', 'x': -7.822, 'y': -60, 'z': -9.17, 'onGround': True, 'finite': True, 'dx': -0.02, 'dy': -0.221, 'dz': -0.065, 'gapMs': 51}, {'atMs': 1797094973708, 'packet': 'position', 'x': -7.839, 'y': -60, 'z': -9.229, 'onGround': True, 'finite': True, 'dx': -0.017, 'dy': 0, 'dz': -0.059, 'gapMs': 49}, {'atMs': 1797094973758, 'packet': 'position', 'x': -7.849, 'y': -60, 'z': -9.261, 'onGround': True, 'finite': True, 'dx': -0.01, 'dy': 0, 'dz': -0.032, 'gapMs': 50}, {'atMs': 1797094973808, 'packet': 'position', 'x': -7.854, 'y': -60, 'z': -9.279, 'onGround': True, 'finite': True, 'dx': -0.005, 'dy': 0, 'dz': -0.018, 'gapMs': 50}, {'atMs': 1797094973859, 'packet': 'position', 'x': -7.854, 'y': -60, 'z': -9.288, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': -0.009, 'gapMs': 51}, {'atMs': 1797094973908, 'packet': 'position', 'x': -7.854, 'y': -60, 'z': -9.294, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': -0.006, 'gapMs': 49}, {'atMs': 1797094974911, 'packet': 'position', 'x': -7.854, 'y': -60, 'z': -9.294, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797094975914, 'packet': 'position', 'x': -7.854, 'y': -60, 'z': -9.294, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797094976314, 'packet': 'position', 'x': -7.914, 'y': -59.725, 'z': -9.503, 'onGround': False, 'finite': True, 'dx': -0.06, 'dy': 0.275, 'dz': -0.209, 'gapMs': 400}, {'atMs': 1797094976365, 'packet': 'position', 'x': -7.947, 'y': -59.534, 'z': -9.618, 'onGround': False, 'finite': True, 'dx': -0.033, 'dy': 0.191, 'dz': -0.115, 'gapMs': 51}, {'atMs': 1797094976414, 'packet': 'position', 'x': -7.977, 'y': -59.425, 'z': -9.722, 'onGround': False, 'finite': True, 'dx': -0.03, 'dy': 0.109, 'dz': -0.104, 'gapMs': 49}, {'atMs': 1797094976465, 'packet': 'position', 'x': -8.004, 'y': -59.396, 'z': -9.817, 'onGround': False, 'finite': True, 'dx': -0.027, 'dy': 0.029, 'dz': -0.095, 'gapMs': 51}, {'atMs': 1797094976515, 'packet': 'position', 'x': -8.029, 'y': -59.447, 'z': -9.904, 'onGround': False, 'finite': True, 'dx': -0.025, 'dy': -0.051, 'dz': -0.087, 'gapMs': 50}, {'atMs': 1797094976565, 'packet': 'position', 'x': -8.051, 'y': -59.575, 'z': -9.982, 'onGround': False, 'finite': True, 'dx': -0.022, 'dy': -0.128, 'dz': -0.078, 'gapMs': 50}, {'atMs': 1797094976615, 'packet': 'position', 'x': -8.072, 'y': -59.779, 'z': -10.054, 'onGround': False, 'finite': True, 'dx': -0.021, 'dy': -0.204, 'dz': -0.072, 'gapMs': 50}, {'atMs': 1797094976665, 'packet': 'position', 'x': -8.09, 'y': -60, 'z': -10.119, 'onGround': True, 'finite': True, 'dx': -0.018, 'dy': -0.221, 'dz': -0.065, 'gapMs': 50}, {'atMs': 1797094976715, 'packet': 'position', 'x': -8.107, 'y': -60, 'z': -10.178, 'onGround': True, 'finite': True, 'dx': -0.017, 'dy': 0, 'dz': -0.059, 'gapMs': 50}, {'atMs': 1797094976764, 'packet': 'position', 'x': -8.116, 'y': -60, 'z': -10.21, 'onGround': True, 'finite': True, 'dx': -0.009, 'dy': 0, 'dz': -0.032, 'gapMs': 49}, {'atMs': 1797094976814, 'packet': 'position', 'x': -8.121, 'y': -60, 'z': -10.228, 'onGround': True, 'finite': True, 'dx': -0.005, 'dy': 0, 'dz': -0.018, 'gapMs': 50}, {'atMs': 1797094976865, 'packet': 'position', 'x': -8.121, 'y': -60, 'z': -10.238, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': -0.01, 'gapMs': 51}, {'atMs': 1797094976914, 'packet': 'position', 'x': -8.121, 'y': -60, 'z': -10.243, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': -0.005, 'gapMs': 49}, {'atMs': 1797094977917, 'packet': 'position', 'x': -8.121, 'y': -60, 'z': -10.243, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797094978919, 'packet': 'position', 'x': -8.121, 'y': -60, 'z': -10.243, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797094979320, 'packet': 'position', 'x': -8.155, 'y': -59.725, 'z': -10.459, 'onGround': False, 'finite': True, 'dx': -0.034, 'dy': 0.275, 'dz': -0.216, 'gapMs': 401}, {'atMs': 1797094979369, 'packet': 'position', 'x': -8.173, 'y': -59.534, 'z': -10.576, 'onGround': False, 'finite': True, 'dx': -0.018, 'dy': 0.191, 'dz': -0.117, 'gapMs': 49}, {'atMs': 1797094979419, 'packet': 'position', 'x': -8.189, 'y': -59.425, 'z': -10.684, 'onGround': False, 'finite': True, 'dx': -0.016, 'dy': 0.109, 'dz': -0.108, 'gapMs': 50}, {'atMs': 1797094979469, 'packet': 'position', 'x': -8.204, 'y': -59.396, 'z': -10.781, 'onGround': False, 'finite': True, 'dx': -0.015, 'dy': 0.029, 'dz': -0.097, 'gapMs': 50}, {'atMs': 1797094979519, 'packet': 'position', 'x': -8.218, 'y': -59.447, 'z': -10.87, 'onGround': False, 'finite': True, 'dx': -0.014, 'dy': -0.051, 'dz': -0.089, 'gapMs': 50}, {'atMs': 1797094979570, 'packet': 'position', 'x': -8.23, 'y': -59.575, 'z': -10.951, 'onGround': False, 'finite': True, 'dx': -0.012, 'dy': -0.128, 'dz': -0.081, 'gapMs': 51}, {'atMs': 1797094979619, 'packet': 'position', 'x': -8.241, 'y': -59.779, 'z': -11.024, 'onGround': False, 'finite': True, 'dx': -0.011, 'dy': -0.204, 'dz': -0.073, 'gapMs': 49}, {'atMs': 1797094979670, 'packet': 'position', 'x': -8.252, 'y': -60, 'z': -11.091, 'onGround': True, 'finite': True, 'dx': -0.011, 'dy': -0.221, 'dz': -0.067, 'gapMs': 51}, {'atMs': 1797094979720, 'packet': 'position', 'x': -8.261, 'y': -60, 'z': -11.152, 'onGround': True, 'finite': True, 'dx': -0.009, 'dy': 0, 'dz': -0.061, 'gapMs': 50}, {'atMs': 1797094979771, 'packet': 'position', 'x': -8.266, 'y': -60, 'z': -11.185, 'onGround': True, 'finite': True, 'dx': -0.005, 'dy': 0, 'dz': -0.033, 'gapMs': 51}, {'atMs': 1797094979771, 'packet': 'position', 'x': -8.266, 'y': -60, 'z': -11.203, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': -0.018, 'gapMs': 0}, {'atMs': 1797094979821, 'packet': 'position', 'x': -8.266, 'y': -60, 'z': -11.213, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': -0.01, 'gapMs': 50}, {'atMs': 1797094979872, 'packet': 'position', 'x': -8.266, 'y': -60, 'z': -11.219, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': -0.006, 'gapMs': 51}, {'atMs': 1797094980322, 'packet': 'position', 'x': -8.129, 'y': -59.725, 'z': -11.389, 'onGround': False, 'finite': True, 'dx': 0.137, 'dy': 0.275, 'dz': -0.17, 'gapMs': 450}, {'atMs': 1797094980373, 'packet': 'position', 'x': -8.055, 'y': -59.534, 'z': -11.482, 'onGround': False, 'finite': True, 'dx': 0.074, 'dy': 0.191, 'dz': -0.093, 'gapMs': 51}], 'teleports': [{'atMs': 1797094964957, 'dir': 'in', 'teleportId': 684, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964957, 'dir': 'out', 'confirmId': 684}, {'atMs': 1797094964957, 'dir': 'in', 'teleportId': 685, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964957, 'dir': 'out', 'confirmId': 685}, {'atMs': 1797094964957, 'dir': 'in', 'teleportId': 686, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964957, 'dir': 'out', 'confirmId': 686}, {'atMs': 1797094964957, 'dir': 'in', 'teleportId': 687, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964957, 'dir': 'out', 'confirmId': 687}, {'atMs': 1797094964957, 'dir': 'in', 'teleportId': 688, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964957, 'dir': 'out', 'confirmId': 688}, {'atMs': 1797094964957, 'dir': 'in', 'teleportId': 689, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964957, 'dir': 'out', 'confirmId': 689}, {'atMs': 1797094964957, 'dir': 'in', 'teleportId': 690, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964957, 'dir': 'out', 'confirmId': 690}, {'atMs': 1797094964958, 'dir': 'in', 'teleportId': 691, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964958, 'dir': 'out', 'confirmId': 691}, {'atMs': 1797094964958, 'dir': 'in', 'teleportId': 692, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964958, 'dir': 'out', 'confirmId': 692}, {'atMs': 1797094964958, 'dir': 'in', 'teleportId': 693, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964958, 'dir': 'out', 'confirmId': 693}, {'atMs': 1797094964958, 'dir': 'in', 'teleportId': 694, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964958, 'dir': 'out', 'confirmId': 694}, {'atMs': 1797094964958, 'dir': 'in', 'teleportId': 695, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964958, 'dir': 'out', 'confirmId': 695}, {'atMs': 1797094964958, 'dir': 'in', 'teleportId': 696, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964958, 'dir': 'out', 'confirmId': 696}, {'atMs': 1797094964959, 'dir': 'in', 'teleportId': 697, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964959, 'dir': 'out', 'confirmId': 697}, {'atMs': 1797094964959, 'dir': 'in', 'teleportId': 698, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964959, 'dir': 'out', 'confirmId': 698}, {'atMs': 1797094964959, 'dir': 'in', 'teleportId': 699, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964959, 'dir': 'out', 'confirmId': 699}, {'atMs': 1797094964959, 'dir': 'in', 'teleportId': 700, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964959, 'dir': 'out', 'confirmId': 700}, {'atMs': 1797094964959, 'dir': 'in', 'teleportId': 701, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964959, 'dir': 'out', 'confirmId': 701}, {'atMs': 1797094964959, 'dir': 'in', 'teleportId': 702, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094964959, 'dir': 'out', 'confirmId': 702}, {'atMs': 1797094965265, 'dir': 'in', 'teleportId': 703, 'x': -9.5, 'y': -60, 'z': -8.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094965265, 'dir': 'out', 'confirmId': 703}], 'client_now': {'x': -8.05451916493362, 'y': -59.533652496278286, 'z': -11.481724397502473, 'onGround': False, 'velocity': {'x': 0.0680077125, 'y': 0.10899805576868063, 'z': -0.08452830750000001}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False, 'client_pos_before': None, 'aim_ms': None, 'yaw_after_aim': None, 'pitch_after_aim': None, 'aim_took': None, 'non_finite_moves': None, 'recent_moves': [{'atMs': 1797095001387, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': None, 'dy': None, 'dz': None, 'gapMs': None}, {'atMs': 1797095002390, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797095003394, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1004}, {'atMs': 1797095004395, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797095005394, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 999}, {'atMs': 1797095006394, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}, {'atMs': 1797095007395, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797095008399, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1004}, {'atMs': 1797095009400, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797095010404, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1004}, {'atMs': 1797095011407, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797095012412, 'packet': 'position', 'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1005}], 'teleports': [{'atMs': 1797094997558, 'dir': 'in', 'teleportId': 1074, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997558, 'dir': 'out', 'confirmId': 1074}, {'atMs': 1797094997558, 'dir': 'in', 'teleportId': 1075, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997558, 'dir': 'out', 'confirmId': 1075}, {'atMs': 1797094997558, 'dir': 'in', 'teleportId': 1076, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997558, 'dir': 'out', 'confirmId': 1076}, {'atMs': 1797094997558, 'dir': 'in', 'teleportId': 1077, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997558, 'dir': 'out', 'confirmId': 1077}, {'atMs': 1797094997558, 'dir': 'in', 'teleportId': 1078, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997558, 'dir': 'out', 'confirmId': 1078}, {'atMs': 1797094997558, 'dir': 'in', 'teleportId': 1079, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997558, 'dir': 'out', 'confirmId': 1079}, {'atMs': 1797094997558, 'dir': 'in', 'teleportId': 1080, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997558, 'dir': 'out', 'confirmId': 1080}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1081, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1081}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1082, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1082}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1083, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1083}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1084, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1084}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1085, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1085}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1086, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1086}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1087, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1087}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1088, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1088}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1089, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1089}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1090, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1090}, {'atMs': 1797094997559, 'dir': 'in', 'teleportId': 1091, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997559, 'dir': 'out', 'confirmId': 1091}, {'atMs': 1797094997560, 'dir': 'in', 'teleportId': 1092, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997560, 'dir': 'out', 'confirmId': 1092}, {'atMs': 1797094997865, 'dir': 'in', 'teleportId': 1093, 'x': -2.5, 'y': -60, 'z': 1.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797094997865, 'dir': 'out', 'confirmId': 1093}], 'client_now': {'x': -2.5, 'y': -60, 'z': 1.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}], 'held': None, 'game_mode': 'survival', 'client_ok': True, 'server_ack': True, 'signal': 'server block_change', 'client_before': 'stone', 'client_observed': 'air', 'client_error': None, 'server_removed': True, 'client_pos_before': {'x': 398.5, 'y': -59, 'z': 398.5}, 'aim_ms': 0, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': None, 'recent_moves': [], 'teleports': [{'atMs': 1797095030160, 'dir': 'out', 'confirmId': 1674}], 'client_now': {'x': 398.5, 'y': -59, 'z': 398.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}]}), (3, {'ok': False, 'error': 'dig did not remove the block (server oracle)', 'last': {'id': 494, 'ok': False, 'error': 'no block'}, 'attempts': [{'attempt': 1, 'server_grounded_before': True, 'client_on_ground': True, 'computed_dig_ms': 7500, 'dig_packets': [{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 1, 'atMs': 4018}], 'held': None, 'game_mode': 'survival', 'client_ok': False, 'server_ack': False, 'signal': 'no server block_change packet', 'client_before': 'stone', 'client_observed': None, 'client_error': 'Digging aborted', 'server_removed': False, 'client_pos_before': {'x': 399.5, 'y': -59, 'z': 398.5}, 'aim_ms': 0, 'yaw_after_aim': 0, 'pitch_after_aim': -0.511, 'aim_took': True, 'non_finite_moves': [{'atMs': 1797095030447, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797095038959, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797095039660, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797095046224, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}], 'recent_moves': [{'atMs': 1797095043921, 'packet': 'position', 'x': 398.177, 'y': -58.534, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797095043970, 'packet': 'position', 'x': 398.065, 'y': -58.425, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797095044020, 'packet': 'position', 'x': 397.962, 'y': -58.396, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797095044070, 'packet': 'position', 'x': 397.869, 'y': -58.447, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797095044120, 'packet': 'position', 'x': 397.784, 'y': -58.575, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797095044170, 'packet': 'position', 'x': 397.707, 'y': -58.779, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797095044221, 'packet': 'position', 'x': 397.636, 'y': -59, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095044221, 'packet': 'position', 'x': 397.572, 'y': -59, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095044321, 'packet': 'position', 'x': 397.537, 'y': -59, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095044371, 'packet': 'position', 'x': 397.518, 'y': -59, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095044421, 'packet': 'position', 'x': 397.508, 'y': -59, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095044421, 'packet': 'position', 'x': 397.502, 'y': -59, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095044520, 'packet': 'position', 'x': 397.499, 'y': -59, 'z': 398.5, 'yaw': 180, 'pitch': 29.25, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095046168, 'packet': 'position_look', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797095046173, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': False, 'hasPos': True}, {'atMs': 1797095046224, 'packet': 'flying', 'finite': False, 'onGround': True, 'hasPos': False}, {'atMs': 1797095047173, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095048174, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095049174, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095050176, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095051177, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095052178, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095053181, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095054188, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}, {'atMs': 1797095055193, 'packet': 'position', 'x': 2.5, 'y': -60, 'z': -5.5, 'yaw': 0, 'pitch': 0, 'finite': True, 'onGround': True, 'hasPos': True}], 'teleports': [{'atMs': 1797095030159, 'dir': 'in', 'teleportId': 1668, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095030159, 'dir': 'out', 'confirmId': 1668}, {'atMs': 1797095030159, 'dir': 'in', 'teleportId': 1669, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095030159, 'dir': 'out', 'confirmId': 1669}, {'atMs': 1797095030159, 'dir': 'in', 'teleportId': 1670, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095030159, 'dir': 'out', 'confirmId': 1670}, {'atMs': 1797095030159, 'dir': 'in', 'teleportId': 1671, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095030159, 'dir': 'out', 'confirmId': 1671}, {'atMs': 1797095030159, 'dir': 'in', 'teleportId': 1672, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095030159, 'dir': 'out', 'confirmId': 1672}, {'atMs': 1797095030159, 'dir': 'in', 'teleportId': 1673, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095030159, 'dir': 'out', 'confirmId': 1673}, {'atMs': 1797095030160, 'dir': 'in', 'teleportId': 1674, 'x': 398.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095030160, 'dir': 'out', 'confirmId': 1674}, {'atMs': 1797095038878, 'dir': 'in', 'teleportId': 1675, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095038878, 'dir': 'out', 'confirmId': 1675}, {'atMs': 1797095039595, 'dir': 'in', 'teleportId': 1676, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095039595, 'dir': 'out', 'confirmId': 1676}, {'atMs': 1797095044667, 'dir': 'in', 'teleportId': 1677, 'x': 2.5, 'y': -60, 'z': -5.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095044667, 'dir': 'out', 'confirmId': 1677}], 'client_now': {'x': 2.5, 'y': -60, 'z': -6.487703970152155, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 2, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False, 'client_pos_before': None, 'aim_ms': None, 'yaw_after_aim': None, 'pitch_after_aim': None, 'aim_took': None, 'non_finite_moves': None, 'recent_moves': [{'atMs': 1797095086903, 'packet': 'position', 'x': -5.5, 'y': -60, 'z': -6.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797095087906, 'packet': 'position', 'x': -5.5, 'y': -60, 'z': -6.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797095088909, 'packet': 'position', 'x': -5.5, 'y': -60, 'z': -6.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797095089864, 'packet': 'position', 'x': -5.331, 'y': -59.725, 'z': -6.362, 'onGround': False, 'finite': True, 'dx': 0.169, 'dy': 0.275, 'dz': 0.138, 'gapMs': 955}, {'atMs': 1797095089915, 'packet': 'position', 'x': -5.238, 'y': -59.534, 'z': -6.287, 'onGround': False, 'finite': True, 'dx': 0.093, 'dy': 0.191, 'dz': 0.075, 'gapMs': 51}, {'atMs': 1797095089965, 'packet': 'position', 'x': -5.154, 'y': -59.425, 'z': -6.218, 'onGround': False, 'finite': True, 'dx': 0.084, 'dy': 0.109, 'dz': 0.069, 'gapMs': 50}, {'atMs': 1797095090016, 'packet': 'position', 'x': -5.078, 'y': -59.396, 'z': -6.156, 'onGround': False, 'finite': True, 'dx': 0.076, 'dy': 0.029, 'dz': 0.062, 'gapMs': 51}, {'atMs': 1797095090067, 'packet': 'position', 'x': -5.008, 'y': -59.447, 'z': -6.099, 'onGround': False, 'finite': True, 'dx': 0.07, 'dy': -0.051, 'dz': 0.057, 'gapMs': 51}, {'atMs': 1797095090117, 'packet': 'position', 'x': -4.945, 'y': -59.575, 'z': -6.047, 'onGround': False, 'finite': True, 'dx': 0.063, 'dy': -0.128, 'dz': 0.052, 'gapMs': 50}, {'atMs': 1797095090167, 'packet': 'position', 'x': -4.887, 'y': -59.779, 'z': -6, 'onGround': False, 'finite': True, 'dx': 0.058, 'dy': -0.204, 'dz': 0.047, 'gapMs': 50}, {'atMs': 1797095090219, 'packet': 'position', 'x': -4.835, 'y': -60, 'z': -5.957, 'onGround': True, 'finite': True, 'dx': 0.052, 'dy': -0.221, 'dz': 0.043, 'gapMs': 52}, {'atMs': 1797095090270, 'packet': 'position', 'x': -4.787, 'y': -60, 'z': -5.918, 'onGround': True, 'finite': True, 'dx': 0.048, 'dy': 0, 'dz': 0.039, 'gapMs': 51}, {'atMs': 1797095090320, 'packet': 'position', 'x': -4.761, 'y': -60, 'z': -5.897, 'onGround': True, 'finite': True, 'dx': 0.026, 'dy': 0, 'dz': 0.021, 'gapMs': 50}, {'atMs': 1797095090372, 'packet': 'position', 'x': -4.747, 'y': -60, 'z': -5.886, 'onGround': True, 'finite': True, 'dx': 0.014, 'dy': 0, 'dz': 0.011, 'gapMs': 52}, {'atMs': 1797095090372, 'packet': 'position', 'x': -4.739, 'y': -60, 'z': -5.879, 'onGround': True, 'finite': True, 'dx': 0.008, 'dy': 0, 'dz': 0.007, 'gapMs': 0}, {'atMs': 1797095090421, 'packet': 'position', 'x': -4.734, 'y': -60, 'z': -5.876, 'onGround': True, 'finite': True, 'dx': 0.005, 'dy': 0, 'dz': 0.003, 'gapMs': 49}, {'atMs': 1797095091424, 'packet': 'position', 'x': -4.734, 'y': -60, 'z': -5.876, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797095092425, 'packet': 'position', 'x': -4.734, 'y': -60, 'z': -5.876, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797095092774, 'packet': 'position', 'x': -4.532, 'y': -59.725, 'z': -5.793, 'onGround': False, 'finite': True, 'dx': 0.202, 'dy': 0.275, 'dz': 0.083, 'gapMs': 349}, {'atMs': 1797095092825, 'packet': 'position', 'x': -4.422, 'y': -59.534, 'z': -5.748, 'onGround': False, 'finite': True, 'dx': 0.11, 'dy': 0.191, 'dz': 0.045, 'gapMs': 51}, {'atMs': 1797095092875, 'packet': 'position', 'x': -4.322, 'y': -59.425, 'z': -5.707, 'onGround': False, 'finite': True, 'dx': 0.1, 'dy': 0.109, 'dz': 0.041, 'gapMs': 50}, {'atMs': 1797095092925, 'packet': 'position', 'x': -4.23, 'y': -59.396, 'z': -5.67, 'onGround': False, 'finite': True, 'dx': 0.092, 'dy': 0.029, 'dz': 0.037, 'gapMs': 50}, {'atMs': 1797095092976, 'packet': 'position', 'x': -4.147, 'y': -59.447, 'z': -5.636, 'onGround': False, 'finite': True, 'dx': 0.083, 'dy': -0.051, 'dz': 0.034, 'gapMs': 51}, {'atMs': 1797095093027, 'packet': 'position', 'x': -4.071, 'y': -59.575, 'z': -5.605, 'onGround': False, 'finite': True, 'dx': 0.076, 'dy': -0.128, 'dz': 0.031, 'gapMs': 51}, {'atMs': 1797095093077, 'packet': 'position', 'x': -4.002, 'y': -59.779, 'z': -5.577, 'onGround': False, 'finite': True, 'dx': 0.069, 'dy': -0.204, 'dz': 0.028, 'gapMs': 50}, {'atMs': 1797095093127, 'packet': 'position', 'x': -3.94, 'y': -60.057, 'z': -5.551, 'onGround': False, 'finite': True, 'dx': 0.062, 'dy': -0.278, 'dz': 0.026, 'gapMs': 50}, {'atMs': 1797095093177, 'packet': 'position', 'x': -3.883, 'y': -60.408, 'z': -5.528, 'onGround': False, 'finite': True, 'dx': 0.057, 'dy': -0.351, 'dz': 0.023, 'gapMs': 50}, {'atMs': 1797095093227, 'packet': 'position', 'x': -3.831, 'y': -60.83, 'z': -5.507, 'onGround': False, 'finite': True, 'dx': 0.052, 'dy': -0.422, 'dz': 0.021, 'gapMs': 50}, {'atMs': 1797095093278, 'packet': 'position', 'x': -3.784, 'y': -61.322, 'z': -5.488, 'onGround': False, 'finite': True, 'dx': 0.047, 'dy': -0.492, 'dz': 0.019, 'gapMs': 51}, {'atMs': 1797095093329, 'packet': 'position', 'x': -3.741, 'y': -61.883, 'z': -5.47, 'onGround': False, 'finite': True, 'dx': 0.043, 'dy': -0.561, 'dz': 0.018, 'gapMs': 51}, {'atMs': 1797095093380, 'packet': 'position', 'x': -3.613, 'y': -62, 'z': -5.47, 'onGround': True, 'finite': True, 'dx': 0.128, 'dy': -0.117, 'dz': 0, 'gapMs': 51}, {'atMs': 1797095093430, 'packet': 'position', 'x': -3.497, 'y': -62, 'z': -5.47, 'onGround': True, 'finite': True, 'dx': 0.116, 'dy': 0, 'dz': 0, 'gapMs': 50}, {'atMs': 1797095093480, 'packet': 'position', 'x': -3.433, 'y': -62, 'z': -5.47, 'onGround': True, 'finite': True, 'dx': 0.064, 'dy': 0, 'dz': 0, 'gapMs': 50}, {'atMs': 1797095093530, 'packet': 'position', 'x': -3.399, 'y': -62, 'z': -5.47, 'onGround': True, 'finite': True, 'dx': 0.034, 'dy': 0, 'dz': 0, 'gapMs': 50}, {'atMs': 1797095093581, 'packet': 'position', 'x': -3.38, 'y': -62, 'z': -5.47, 'onGround': True, 'finite': True, 'dx': 0.019, 'dy': 0, 'dz': 0, 'gapMs': 51}, {'atMs': 1797095093631, 'packet': 'position', 'x': -3.369, 'y': -62, 'z': -5.47, 'onGround': True, 'finite': True, 'dx': 0.011, 'dy': 0, 'dz': 0, 'gapMs': 50}, {'atMs': 1797095093681, 'packet': 'position', 'x': -3.364, 'y': -62, 'z': -5.47, 'onGround': True, 'finite': True, 'dx': 0.005, 'dy': 0, 'dz': 0, 'gapMs': 50}, {'atMs': 1797095093732, 'packet': 'position', 'x': -3.361, 'y': -62, 'z': -5.47, 'onGround': True, 'finite': True, 'dx': 0.003, 'dy': 0, 'dz': 0, 'gapMs': 51}, {'atMs': 1797095094433, 'packet': 'position', 'x': -3.201, 'y': -61.725, 'z': -5.47, 'onGround': False, 'finite': True, 'dx': 0.16, 'dy': 0.275, 'dz': 0, 'gapMs': 701}, {'atMs': 1797095094483, 'packet': 'position', 'x': -3.114, 'y': -61.534, 'z': -5.47, 'onGround': False, 'finite': True, 'dx': 0.087, 'dy': 0.191, 'dz': 0, 'gapMs': 50}], 'teleports': [{'atMs': 1797095077958, 'dir': 'in', 'teleportId': 2070, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077958, 'dir': 'out', 'confirmId': 2070}, {'atMs': 1797095077958, 'dir': 'in', 'teleportId': 2071, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077958, 'dir': 'out', 'confirmId': 2071}, {'atMs': 1797095077958, 'dir': 'in', 'teleportId': 2072, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077958, 'dir': 'out', 'confirmId': 2072}, {'atMs': 1797095077959, 'dir': 'in', 'teleportId': 2073, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077959, 'dir': 'out', 'confirmId': 2073}, {'atMs': 1797095077959, 'dir': 'in', 'teleportId': 2074, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077959, 'dir': 'out', 'confirmId': 2074}, {'atMs': 1797095077959, 'dir': 'in', 'teleportId': 2075, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077959, 'dir': 'out', 'confirmId': 2075}, {'atMs': 1797095077959, 'dir': 'in', 'teleportId': 2076, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077959, 'dir': 'out', 'confirmId': 2076}, {'atMs': 1797095077959, 'dir': 'in', 'teleportId': 2077, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077959, 'dir': 'out', 'confirmId': 2077}, {'atMs': 1797095077959, 'dir': 'in', 'teleportId': 2078, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077959, 'dir': 'out', 'confirmId': 2078}, {'atMs': 1797095077959, 'dir': 'in', 'teleportId': 2079, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077959, 'dir': 'out', 'confirmId': 2079}, {'atMs': 1797095077959, 'dir': 'in', 'teleportId': 2080, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077959, 'dir': 'out', 'confirmId': 2080}, {'atMs': 1797095077959, 'dir': 'in', 'teleportId': 2081, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077959, 'dir': 'out', 'confirmId': 2081}, {'atMs': 1797095077960, 'dir': 'in', 'teleportId': 2082, 'x': 399.5, 'y': -19, 'z': 596.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095077960, 'dir': 'out', 'confirmId': 2082}, {'atMs': 1797095079056, 'dir': 'in', 'teleportId': 2083, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095079056, 'dir': 'out', 'confirmId': 2083}, {'atMs': 1797095079057, 'dir': 'in', 'teleportId': 2084, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095079057, 'dir': 'out', 'confirmId': 2084}, {'atMs': 1797095079058, 'dir': 'in', 'teleportId': 2085, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095079058, 'dir': 'out', 'confirmId': 2085}, {'atMs': 1797095079058, 'dir': 'in', 'teleportId': 2086, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095079058, 'dir': 'out', 'confirmId': 2086}, {'atMs': 1797095079059, 'dir': 'in', 'teleportId': 2087, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095079059, 'dir': 'out', 'confirmId': 2087}, {'atMs': 1797095079059, 'dir': 'in', 'teleportId': 2088, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095079059, 'dir': 'out', 'confirmId': 2088}, {'atMs': 1797095079365, 'dir': 'in', 'teleportId': 2089, 'x': -5.5, 'y': -60, 'z': -6.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095079365, 'dir': 'out', 'confirmId': 2089}], 'client_now': {'x': -3.1143636686642564, 'y': -61.533652496278286, 'z': -5.470191407574918, 'onGround': False, 'velocity': {'x': 0.07912495500000001, 'y': 0.10899805576868063, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 3, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False, 'client_pos_before': None, 'aim_ms': None, 'yaw_after_aim': None, 'pitch_after_aim': None, 'aim_took': None, 'non_finite_moves': None, 'recent_moves': [{'atMs': 1797095115466, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': None, 'dy': None, 'dz': None, 'gapMs': None}, {'atMs': 1797095116468, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797095117473, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1005}, {'atMs': 1797095118474, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797095119478, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1004}, {'atMs': 1797095120481, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797095121483, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797095122483, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}, {'atMs': 1797095123487, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1004}, {'atMs': 1797095124491, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1004}, {'atMs': 1797095125493, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1002}, {'atMs': 1797095126493, 'packet': 'position', 'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}], 'teleports': [{'atMs': 1797095111607, 'dir': 'in', 'teleportId': 2133, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111607, 'dir': 'out', 'confirmId': 2133}, {'atMs': 1797095111608, 'dir': 'in', 'teleportId': 2134, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111608, 'dir': 'out', 'confirmId': 2134}, {'atMs': 1797095111608, 'dir': 'in', 'teleportId': 2135, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111608, 'dir': 'out', 'confirmId': 2135}, {'atMs': 1797095111608, 'dir': 'in', 'teleportId': 2136, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111608, 'dir': 'out', 'confirmId': 2136}, {'atMs': 1797095111608, 'dir': 'in', 'teleportId': 2137, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111608, 'dir': 'out', 'confirmId': 2137}, {'atMs': 1797095111608, 'dir': 'in', 'teleportId': 2138, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111608, 'dir': 'out', 'confirmId': 2138}, {'atMs': 1797095111608, 'dir': 'in', 'teleportId': 2139, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111608, 'dir': 'out', 'confirmId': 2139}, {'atMs': 1797095111608, 'dir': 'in', 'teleportId': 2140, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111608, 'dir': 'out', 'confirmId': 2140}, {'atMs': 1797095111608, 'dir': 'in', 'teleportId': 2141, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111608, 'dir': 'out', 'confirmId': 2141}, {'atMs': 1797095111608, 'dir': 'in', 'teleportId': 2142, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111609, 'dir': 'out', 'confirmId': 2142}, {'atMs': 1797095111609, 'dir': 'in', 'teleportId': 2143, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111609, 'dir': 'out', 'confirmId': 2143}, {'atMs': 1797095111609, 'dir': 'in', 'teleportId': 2144, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111609, 'dir': 'out', 'confirmId': 2144}, {'atMs': 1797095111609, 'dir': 'in', 'teleportId': 2145, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111609, 'dir': 'out', 'confirmId': 2145}, {'atMs': 1797095111609, 'dir': 'in', 'teleportId': 2146, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111609, 'dir': 'out', 'confirmId': 2146}, {'atMs': 1797095111609, 'dir': 'in', 'teleportId': 2147, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111609, 'dir': 'out', 'confirmId': 2147}, {'atMs': 1797095111609, 'dir': 'in', 'teleportId': 2148, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111609, 'dir': 'out', 'confirmId': 2148}, {'atMs': 1797095111609, 'dir': 'in', 'teleportId': 2149, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111609, 'dir': 'out', 'confirmId': 2149}, {'atMs': 1797095111609, 'dir': 'in', 'teleportId': 2150, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111609, 'dir': 'out', 'confirmId': 2150}, {'atMs': 1797095111610, 'dir': 'in', 'teleportId': 2151, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111610, 'dir': 'out', 'confirmId': 2151}, {'atMs': 1797095111915, 'dir': 'in', 'teleportId': 2152, 'x': 1.5, 'y': -60, 'z': -5.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095111915, 'dir': 'out', 'confirmId': 2152}], 'client_now': {'x': 1.5, 'y': -60, 'z': -5.5, 'onGround': True, 'velocity': {'x': 0, 'y': -0.0784000015258789, 'z': 0}}, 'nan_drops': 0, 'nan_unrepairable': 0}, {'attempt': 4, 'server_grounded_before': True, 'client_on_ground': None, 'computed_dig_ms': None, 'dig_packets': None, 'held': None, 'game_mode': None, 'client_ok': False, 'server_ack': False, 'signal': None, 'client_before': None, 'client_observed': None, 'client_error': 'no block', 'server_removed': False, 'client_pos_before': None, 'aim_ms': None, 'yaw_after_aim': None, 'pitch_after_aim': None, 'aim_took': None, 'non_finite_moves': None, 'recent_moves': [{'atMs': 1797095148033, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': None, 'dy': None, 'dz': None, 'gapMs': None}, {'atMs': 1797095149037, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1004}, {'atMs': 1797095150038, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797095151041, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797095152041, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}, {'atMs': 1797095153044, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1003}, {'atMs': 1797095154045, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797095155046, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1001}, {'atMs': 1797095156052, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1006}, {'atMs': 1797095157052, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}, {'atMs': 1797095158052, 'packet': 'position', 'x': 10.5, 'y': -60, 'z': -3.5, 'onGround': True, 'finite': True, 'dx': 0, 'dy': 0, 'dz': 0, 'gapMs': 1000}, {'atMs': 1797095158903, 'packet': 'position', 'x': 10.448, 'y': -59.725, 'z': -3.712, 'onGround': False, 'finite': True, 'dx': -0.052, 'dy': 0.275, 'dz': -0.212, 'gapMs': 851}, {'atMs': 1797095158953, 'packet': 'position', 'x': 10.419, 'y': -59.534, 'z': -3.828, 'onGround': False, 'finite': True, 'dx': -0.029, 'dy': 0.191, 'dz': -0.116, 'gapMs': 50}, {'atMs': 1797095159003, 'packet': 'position', 'x': 10.393, 'y': -59.425, 'z': -3.933, 'onGround': False, 'finite': True, 'dx': -0.026, 'dy': 0.109, 'dz': -0.105, 'gapMs': 50}, {'atMs': 1797095159053, 'packet': 'position', 'x': 10.37, 'y': -59.396, 'z': -4.029, 'onGround': False, 'finite': True, 'dx': -0.023, 'dy': 0.029, 'dz': -0.096, 'gapMs': 50}, {'atMs': 1797095159103, 'packet': 'position', 'x': 10.348, 'y': -59.447, 'z': -4.116, 'onGround': False, 'finite': True, 'dx': -0.022, 'dy': -0.051, 'dz': -0.087, 'gapMs': 50}, {'atMs': 1797095159153, 'packet': 'position', 'x': 10.329, 'y': -59.575, 'z': -4.196, 'onGround': False, 'finite': True, 'dx': -0.019, 'dy': -0.128, 'dz': -0.08, 'gapMs': 50}, {'atMs': 1797095159203, 'packet': 'position', 'x': 10.311, 'y': -59.779, 'z': -4.268, 'onGround': False, 'finite': True, 'dx': -0.018, 'dy': -0.204, 'dz': -0.072, 'gapMs': 50}, {'atMs': 1797095159254, 'packet': 'position', 'x': 10.295, 'y': -60, 'z': -4.334, 'onGround': True, 'finite': True, 'dx': -0.016, 'dy': -0.221, 'dz': -0.066, 'gapMs': 51}, {'atMs': 1797095159304, 'packet': 'position', 'x': 10.28, 'y': -60, 'z': -4.393, 'onGround': True, 'finite': True, 'dx': -0.015, 'dy': 0, 'dz': -0.059, 'gapMs': 50}, {'atMs': 1797095159354, 'packet': 'position', 'x': 10.272, 'y': -60, 'z': -4.426, 'onGround': True, 'finite': True, 'dx': -0.008, 'dy': 0, 'dz': -0.033, 'gapMs': 50}, {'atMs': 1797095159404, 'packet': 'position', 'x': 10.267, 'y': -60, 'z': -4.444, 'onGround': True, 'finite': True, 'dx': -0.005, 'dy': 0, 'dz': -0.018, 'gapMs': 50}, {'atMs': 1797095159455, 'packet': 'position', 'x': 10.217, 'y': -59.725, 'z': -4.665, 'onGround': False, 'finite': True, 'dx': -0.05, 'dy': 0.275, 'dz': -0.221, 'gapMs': 51}, {'atMs': 1797095159504, 'packet': 'position', 'x': 10.189, 'y': -59.534, 'z': -4.785, 'onGround': False, 'finite': True, 'dx': -0.028, 'dy': 0.191, 'dz': -0.12, 'gapMs': 49}, {'atMs': 1797095159554, 'packet': 'position', 'x': 10.164, 'y': -59.425, 'z': -4.895, 'onGround': False, 'finite': True, 'dx': -0.025, 'dy': 0.109, 'dz': -0.11, 'gapMs': 50}, {'atMs': 1797095159605, 'packet': 'position', 'x': 10.141, 'y': -59.396, 'z': -4.995, 'onGround': False, 'finite': True, 'dx': -0.023, 'dy': 0.029, 'dz': -0.1, 'gapMs': 51}], 'teleports': [{'atMs': 1797095144208, 'dir': 'in', 'teleportId': 3098, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144208, 'dir': 'out', 'confirmId': 3098}, {'atMs': 1797095144208, 'dir': 'in', 'teleportId': 3099, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144208, 'dir': 'out', 'confirmId': 3099}, {'atMs': 1797095144208, 'dir': 'in', 'teleportId': 3100, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144208, 'dir': 'out', 'confirmId': 3100}, {'atMs': 1797095144208, 'dir': 'in', 'teleportId': 3101, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144208, 'dir': 'out', 'confirmId': 3101}, {'atMs': 1797095144208, 'dir': 'in', 'teleportId': 3102, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144208, 'dir': 'out', 'confirmId': 3102}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3103, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3103}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3104, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3104}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3105, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3105}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3106, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3106}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3107, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3107}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3108, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3108}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3109, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3109}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3110, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3110}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3111, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3111}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3112, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3112}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3113, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3113}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3114, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3114}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3115, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3115}, {'atMs': 1797095144209, 'dir': 'in', 'teleportId': 3116, 'x': 399.5, 'y': -59, 'z': 398.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144209, 'dir': 'out', 'confirmId': 3116}, {'atMs': 1797095144515, 'dir': 'in', 'teleportId': 3117, 'x': 10.5, 'y': -60, 'z': -3.5, 'flags': True, 'relative': [False, False, False]}, {'atMs': 1797095144515, 'dir': 'out', 'confirmId': 3117}], 'client_now': {'x': 10.141075063904017, 'y': -59.39623634530321, 'z': -4.995213202310002, 'onGround': False, 'velocity': {'x': -0.020829644403750004, 'y': -0.05055026768157374, 'z': -0.09093039828600001}}, 'nan_drops': 0, 'nan_unrepairable': 0}], 'first_attempt': False})]: expected 0, got 3",
-      "ms": 330749.8,
+      "status": "PASSED",
+      "detail": "",
+      "ms": 47049.6,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T58-dig-after-teleport-is-acknowledged#run3",
       "status": "PASSED",
       "detail": "",
-      "ms": 47050.7,
+      "ms": 47051.0,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T59-nonfinite-movement-never-teleported",
       "status": "PASSED",
       "detail": "",
-      "ms": 48039.5,
+      "ms": 47968.6,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T16:52:44Z"
+      "recorded_at": "2026-12-13T10:25:43Z"
     },
     {
       "test": "T59-nonfinite-movement-never-teleported#run1",
       "status": "PASSED",
       "detail": "",
-      "ms": 48083.0,
+      "ms": 48074.5,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T59-nonfinite-movement-never-teleported#run2",
       "status": "PASSED",
       "detail": "",
-      "ms": 48085.5,
+      "ms": 47965.9,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     },
     {
       "test": "T59-nonfinite-movement-never-teleported#run3",
       "status": "PASSED",
       "detail": "",
-      "ms": 50235.5,
+      "ms": 47960.8,
       "category": "real-client",
       "jar_sha256": "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7",
-      "recorded_at": "2026-12-12T17:22:05Z"
+      "recorded_at": "2026-12-13T10:47:24Z"
     }
   ]
 }
