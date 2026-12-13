@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=39cf55bbdf71d0586e17eb410c73b8922470d829
-run_id=49095611481
+commit=c030e18ce3cde75c948ace80557412cf947c9400
+run_id=49098194658
 workflow=Upgrade regression
 engine=mysql-8.0
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-13T10:05:27Z
+generated_at=2026-12-13T10:33:55Z
 ```
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 49095611481  Commit: 39cf55bbdf71d0586e17eb410c73b8922470d829
+Run: 49098194658  Commit: c030e18ce3cde75c948ace80557412cf947c9400
 Paper: 1.21 build 130
 Engine: MySQL 8.0.46
 
@@ -26,21 +26,21 @@ bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
        [seed] apples: server=16 client=16
-       [upgrade] seeded 236 rows, schema=4, checksum=ab89012b3b50ed5c
-[PASS] U01-upgrade-seed-populated-history (154846ms)
+       [upgrade] seeded 243 rows, schema=4, checksum=389b8777da8782aa
+[PASS] U01-upgrade-seed-populated-history (152232ms)
        [upgrade] replaced ['chronicle-old.jar'] with chronicle-new.jar
        [upgrade] 57fc365714c804b1 -> 14e25a3905ae5166 over the same database (plugin reports 1.2.0)
-[PASS] U10-upgrade-swap-to-new-build (33104ms)
-       [upgrade] 236 rows unchanged, schema=5
-[PASS] U02-upgrade-preserves-history-exactly (43ms)
+[PASS] U10-upgrade-swap-to-new-build (46402ms)
+       [upgrade] 243 rows unchanged, schema=5
+[PASS] U02-upgrade-preserves-history-exactly (61ms)
        [upgrade] rollback replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 1 started (6 changes queued).', '[Chronicle] Operation 1 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 1']
        [upgrade] rollback op=1 state=COMPLETED applied=6 skipped=0
        [upgrade] restore replies: ['[Chronicle] Planning restore...', '[Chronicle] Plan: restore: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 2 started (6 changes queued).', '[Chronicle] Operation 2 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 2']
        [upgrade] restore op=2 state=COMPLETED applied=6 skipped=0
-[PASS] U03-upgrade-rollback-and-restore-old-records (22600ms)
-[PASS] U04-upgrade-restart-rechecks-cleanly (30851ms)
+[PASS] U03-upgrade-rollback-and-restore-old-records (22768ms)
+[PASS] U04-upgrade-restart-rechecks-cleanly (42094ms)
 ------------------------------------------------------------------------
-5/5 passed, 0 failed, 0 not run in 241.4s (engine=mysql)
+5/5 passed, 0 failed, 0 not run in 263.6s (engine=mysql)
   [deterministic] 2/2 passed, 0 failed, 0 not run
   [real-client] 3/3 passed, 0 failed, 0 not run
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (5 total recorded)
@@ -51,38 +51,38 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ```
 57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399  /tmp/chronicle-old.jar
 14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7  /tmp/chronicle-new.jar
--rw-r--r-- 1 runner runner 13247500 Dec 13 10:04 .testserver/plugins/chronicle-new.jar
--rw-r--r-- 1 runner runner  6108176 Dec 13 10:00 .testserver/plugins/worldedit-bukkit-7.3.9.jar
+-rw-r--r-- 1 runner runner 13247500 Dec 13 10:32 .testserver/plugins/chronicle-new.jar
+-rw-r--r-- 1 runner runner  6108176 Dec 13 10:28 .testserver/plugins/worldedit-bukkit-7.3.9.jar
 ```
 
 ## Plugin startup, both builds
 
 ```
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[10:00:49] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[10:00:54] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[10:00:54] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
-[10:00:54] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
-[10:00:54] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[10:00:54] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 717ms (backend=mysql, server-id=server-1, locale=en_US)
-[10:04:00] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[10:04:00] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[10:28:50] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[10:28:58] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[10:28:59] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
+[10:28:59] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
+[10:28:59] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[10:28:59] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 822ms (backend=mysql, server-id=server-1, locale=en_US)
+[10:32:04] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[10:32:04] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[10:04:17] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[10:04:21] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[10:04:21] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
-[10:04:21] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
-[10:04:22] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
-[10:04:22] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[10:04:22] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 526ms (backend=mysql, server-id=server-1, locale=en_US)
-[10:04:56] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[10:04:56] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[10:32:26] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[10:32:36] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[10:32:36] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
+[10:32:36] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
+[10:32:37] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
+[10:32:37] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[10:32:37] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 565ms (backend=mysql, server-id=server-1, locale=en_US)
+[10:33:13] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[10:33:13] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[10:05:11] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[10:05:14] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[10:05:14] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
-[10:05:14] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[10:05:14] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 388ms (backend=mysql, server-id=server-1, locale=en_US)
+[10:33:33] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[10:33:41] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[10:33:42] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
+[10:33:42] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[10:33:42] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 654ms (backend=mysql, server-id=server-1, locale=en_US)
 ```
 
 
@@ -127,8 +127,8 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  8.764 s
-[INFO] Finished at: 2026-12-13T10:00:23Z
+[INFO] Total time:  12.881 s
+[INFO] Finished at: 2026-12-13T10:28:15Z
 [INFO] ------------------------------------------------------------------------
 ```
 
@@ -137,6 +137,7 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ```
 --- .testbot/bot.out
 [bot] CHAT TestBot joined the game
+[bot] CHAT TestBotB joined the game
 [bot] CHAT [Rcon: Made TestBot a server operator]
 [bot] CHAT [Rcon: Made TestBotB a server operator]
 [bot] CHAT [Rcon: Marked 16 chunks in minecraft:overworld from [2499, 61] to [2502, 64] to be force loaded]
@@ -156,7 +157,6 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] CHAT Gave 4 [Oak Sign] to TestBot
 [bot] CHAT Teleported TestBot to 40010.500000, -59.000000, 1006.500000
 [bot] CHAT [Rcon: Stopping the server]
-[bot] CHAT TestBotB left the game
 [bot] KICKED {"type":"string","value":"Server closed"}
 [bot] END socketClosed
 [bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
@@ -165,7 +165,6 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] END socketClosed
 --- .testbot/bot-b.out
 [bot] CHAT TestBotB joined the game
-[bot] CHAT TestBot joined the game
 [bot] CHAT [Rcon: Made TestBotB a server operator]
 [bot] CHAT [Rcon: Marked 16 chunks in minecraft:overworld from [2499, 61] to [2502, 64] to be force loaded]
 [bot] CHAT [Rcon: Successfully filled 256 block(s)]
@@ -184,6 +183,7 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] CHAT [TestBot: Gave 4 [Oak Sign] to TestBot]
 [bot] CHAT [TestBot: Teleported TestBot to 40010.500000, -59.000000, 1006.500000]
 [bot] CHAT [Rcon: Stopping the server]
+[bot] CHAT TestBot left the game
 [bot] KICKED {"type":"string","value":"Server closed"}
 [bot] END socketClosed
 [bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
