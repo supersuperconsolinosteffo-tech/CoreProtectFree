@@ -125,6 +125,14 @@ jobs:
           rcon.password=chronicletest
           level-name=world
           motd=Chronicle FAWE CI
+          # Peaceful from the first tick, not from the first test command. The suite sets
+          # it too, but a world created before that command ran was on the default
+          # difficulty and had already begun spawning hostile mobs. A mob killing an idle
+          # client is invisible in every assertion except as an aborted interaction: the
+          # run at 0006c0b recorded twenty client deaths and the interactions they
+          # interrupted. Asserted by the suite's arena_setup as well.
+          difficulty=peaceful
+          spawn-monsters=false
           EOF
           mkdir -p config
           cat > config/paper-global.yml <<'EOF'

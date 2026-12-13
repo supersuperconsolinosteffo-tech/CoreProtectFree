@@ -2071,8 +2071,17 @@ def t32():
     b_inv = [x for x in inv if x["actor"] == "TestBotB"]
     check(b_inv, "bot B's deposit must produce an INVENTORY record owned by TestBotB")
 
-    # A is the administrator. Snapshot A's inventory before touching anything.
+    # A is the administrator. Its inventory is CLEARED first so the baseline is a known
+    # state rather than whatever an earlier test happened to leave behind. The assertion is
+    # that the undo does not change it, and an inventory that inherited a stack from a
+    # previous fixture can change for reasons that have nothing to do with the undo --
+    # which is exactly what produced "expected [('purpur_block', 3)], got []" on MariaDB
+    # while the same test passed elsewhere.
+    rcon("clear TestBot")
+    wait_for(lambda: not bot("inventory", timeout=30).get("items"), 20,
+             "the administrator's inventory to be empty before the undo")
     a_before = sorted((i["name"], i["count"]) for i in bot("inventory")["items"])
+    eq(a_before, [], "precondition: the administrator must start with an empty inventory")
     check(not any(n == "golden_carrot" for n, _ in a_before),
           "precondition: the administrator must not already hold the item")
 
@@ -2215,6 +2224,17 @@ def t57():
     check(wait_server_block(fx, FLOOR_Y + 1, fz, "minecraft:stone"),
           "the rejected-dig control block must exist on the server")
     approach(fx, FLOOR_Y + 1, fz)
+    # The client must SEE the block or the dig is not a test of the server's decision. If it
+    # does not after the first wait, force the chunk to be resent rather than failing here:
+    # a client that never received the chunk would report "no block" and the test would
+    # attribute that to the server's refusal logic, which it has nothing to do with.
+    if not wait_bot_block(fx, FLOOR_Y + 1, fz, timeout=30, expect="stone"):
+        # The far point needs a floor of its own, or the client falls out of the world while
+        # it waits for the chunk to unload and never comes back to the target.
+        ensure_standing_floor(fx + 0.5, FLOOR_Y + 40, fz + 200.5)
+        bot("tp", x=fx + 0.5, y=FLOOR_Y + 40, z=fz + 200.5)
+        time.sleep(0.4)
+        bot("tp", x=fx + 0.5, y=FLOOR_Y + 1, z=fz + 2.5)
     check(wait_bot_block(fx, FLOOR_Y + 1, fz, timeout=30, expect="stone"),
           "the client must hold the control block before the rejected dig")
     rcon("gamemode adventure TestBot")
