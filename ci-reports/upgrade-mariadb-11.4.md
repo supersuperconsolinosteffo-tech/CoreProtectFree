@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=125fb33e3439890597690b0b06ec7d298f219391
-run_id=49095579864
+commit=39cf55bbdf71d0586e17eb410c73b8922470d829
+run_id=49095611481
 workflow=Upgrade regression
 engine=mariadb-11.4
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-13T10:03:03Z
+generated_at=2026-12-13T10:07:50Z
 ```
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 49095579864  Commit: 125fb33e3439890597690b0b06ec7d298f219391
+Run: 49095611481  Commit: 39cf55bbdf71d0586e17eb410c73b8922470d829
 Paper: 1.21 build 
 Engine: MariaDB 11.4.14
 
@@ -47,8 +47,8 @@ suite produced no output
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD FAILURE
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  30.618 s
-[INFO] Finished at: 2026-12-13T10:03:03Z
+[INFO] Total time:  30.523 s
+[INFO] Finished at: 2026-12-13T10:07:50Z
 [INFO] ------------------------------------------------------------------------
 [ERROR] Plugin org.apache.maven.plugins:maven-surefire-plugin:3.2.5 or one of its dependencies could not be resolved:
 [ERROR] 	The following artifacts could not be resolved: org.apache.maven.plugins:maven-surefire-plugin:pom:3.2.5 (absent): Could not transfer artifact org.apache.maven.plugins:maven-surefire-plugin:pom:3.2.5 from/to central (https://repo.maven.apache.org/maven2): status code: 429, reason phrase: Too Many Requests (429)
