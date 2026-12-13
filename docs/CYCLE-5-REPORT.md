@@ -438,3 +438,59 @@ site redirects the helper's output.
 | Every real-client failure closed | **in progress** -- T58 and T59 closed at `76d1273`; T56's assertion corrected at `1c03c79`, awaiting a run |
 
 A run on the exact final commit is still required before any verdict.
+
+---
+
+## 14. Final validation on one exact commit
+
+Everything below executed on **`c030e18ce3cde75c948ace80557412cf947c9400`**, which is an
+ancestor of `origin/arena/173607db-coreprotectfree`. No evidence from another commit is
+used here.
+
+| Suite | Commit | Run | Engine | First attempt |
+| --- | --- | --- | --- | --- |
+| Integration (real client, Paper 1.21-130) | `c030e18` | 49098194624 | SQLite 3.46.0 | **55/55**, real-client 36/36, deterministic 14/14 |
+| Interaction stability (3 repetitions) | `c030e18` | 49098194624 | SQLite 3.46.0 | **30/30** |
+| Database end-to-end MySQL 8.0.46 | `c030e18` | — | MySQL 8.0.46 | **54/54** |
+| Database end-to-end MySQL 8.4.13 | `c030e18` | — | MySQL 8.4.13 | **55/55** |
+| Database end-to-end MariaDB 11.4.14 | `c030e18` | — | MariaDB 11.4.14 | **55/55** |
+| Upgrade regression SQLite | `c030e18` | — | SQLite | **5/5** |
+| Upgrade regression MySQL 8.0.46 | `c030e18` | — | MySQL 8.0.46 | **5/5** |
+| Upgrade regression MySQL 8.4.13 | `c030e18` | — | MySQL 8.4.13 | **5/5** |
+| Upgrade regression MariaDB 11.4.14 | `c030e18` | — | MariaDB 11.4.14 | **5/5** |
+
+Build, Quality, Compatibility, Database compatibility, Crash resume, FAWE integration and
+Performance comparison all succeeded on the same commit.
+
+No first-attempt failure remains on `c030e18`, and no run on it was cancelled.
+
+### What actually closed the failures
+
+The last three real-client failures and the last database failure had four distinct causes,
+and none of them was the product:
+
+1. **Hostile mobs.** No workflow wrote a difficulty into `server.properties` except
+   Integration, and the suite's one `difficulty peaceful` command ran after the world had
+   already begun ticking. The new death counter recorded `deaths=20 … 32` in the database
+   suite with "slain by Zombie" alongside, and T58's trail showed the client teleported to
+   the respawn point mid-dig — a teleport the harness never issued. All six workflows now set
+   peaceful from world creation and the suite asserts it. **T58 and T59 closed; `deaths=0`.**
+2. **T56 asserted a feature the product never had.** `Category.ITEM` has never been in
+   `RecoveryEngine.REVERSIBLE`. The test now asserts the refusal the product does perform.
+3. **T57 and T32 had non-deterministic fixtures** — a chunk the client had not received, and
+   an administrator inventory inherited from an earlier test.
+4. **U03 was a race.** The restore was planned before the rollback finished; the skipped
+   records were never retried. It followed whichever engine lost the race, which is why it
+   appeared engine-specific for several cycles.
+
+### Integrity
+
+* `git diff 5ada0d4..c030e18 -- src/` is empty: **no production code was changed at any point
+  in this cycle.**
+* The aim code (`aimAt`) is present in `.testbot/bot.js` at `c030e18`.
+* No `v1.3.0` tag exists. `v1.2.0` is still `14efde8f98dc02d4e2b74e435532aaaa4d4cc7ce`.
+* One provenance inaccuracy remains recorded and uncorrected, because correcting it would
+  require rewriting history, which is not permitted: commit `9ca9a74`'s message cites
+  `aimMs=0` traces as evidence from `c9fd462`, but those traces first exist at `11f6c47`.
+  The technical finding is correct; the citation is not. It is disclosed rather than
+  silently repaired.
