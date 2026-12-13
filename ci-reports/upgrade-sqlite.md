@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=fe4fac7d490a562408dded9b1710345c163184f9
-run_id=48996621188
+commit=125fb33e3439890597690b0b06ec7d298f219391
+run_id=49095579864
 workflow=Upgrade regression
 engine=sqlite
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-12T16:22:06Z
+generated_at=2026-12-13T10:02:47Z
 ```
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 48996621188  Commit: fe4fac7d490a562408dded9b1710345c163184f9
+Run: 49095579864  Commit: 125fb33e3439890597690b0b06ec7d298f219391
 Paper: 1.21 build 
 Engine: SQLite (bundled driver)
 
@@ -47,8 +47,8 @@ suite produced no output
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD FAILURE
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  30.543 s
-[INFO] Finished at: 2026-12-12T16:22:06Z
+[INFO] Total time:  30.522 s
+[INFO] Finished at: 2026-12-13T10:02:47Z
 [INFO] ------------------------------------------------------------------------
 [ERROR] Plugin org.apache.maven.plugins:maven-surefire-plugin:3.2.5 or one of its dependencies could not be resolved:
 [ERROR] 	The following artifacts could not be resolved: org.apache.maven.plugins:maven-surefire-plugin:pom:3.2.5 (absent): Could not transfer artifact org.apache.maven.plugins:maven-surefire-plugin:pom:3.2.5 from/to central (https://repo.maven.apache.org/maven2): status code: 429, reason phrase: Too Many Requests (429)
