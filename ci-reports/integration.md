@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=fe4fac7d490a562408dded9b1710345c163184f9
-run_id=48996621191
+commit=125fb33e3439890597690b0b06ec7d298f219391
+run_id=49095579846
 workflow=Integration
 engine=sqlite
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-12T17:05:32Z
+generated_at=2026-12-13T10:47:10Z
 ```
 # Real-server integration evidence
 
-Run: 48996621191  Commit: fe4fac7d490a562408dded9b1710345c163184f9
+Run: 49095579846  Commit: 125fb33e3439890597690b0b06ec7d298f219391
 Paper: 1.21 build 130
 
 ```
@@ -24,128 +24,128 @@ server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
 bot=http://127.0.0.1:25580
 database=sqlite:/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle/chronicle.db
 ------------------------------------------------------------------------
-[PASS] T01-block-place-capture (11634ms)
-[PASS] T02-block-break-capture (5860ms)
-[PASS] T03-blockstate-fidelity (3357ms)
-[PASS] T04-rollback-basic (9408ms)
-[PASS] T05-restore-basic (6523ms)
-[PASS] T07-conflict-skip-policy (10139ms)
+[PASS] T01-block-place-capture (11982ms)
+[PASS] T02-block-break-capture (8867ms)
+[PASS] T03-blockstate-fidelity (4860ms)
+[PASS] T04-rollback-basic (9444ms)
+[PASS] T05-restore-basic (6524ms)
+[PASS] T07-conflict-skip-policy (10183ms)
        [conflict-report] replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 1 to apply, 1 conflicts (SKIP)', '[Chronicle]   block: 2', '[Chronicle] Operation 3 started (1 changes queued).', '[Chronicle] Operation 3 finished: completed. 1 applied, 1 skipped, 1 conflicts. Reverse it with /chronicle undo 3']
-[PASS] T52-conflict-skip-is-reported (16889ms)
-[PASS] T08-container-transactions (6247ms)
-[PASS] T09-lookup-filters (22ms)
-[PASS] T10-undo-journal (15926ms)
-[PASS] T11-sign-text (3439ms)
-[PASS] T12-multiblock-door (3428ms)
-[PASS] T13-integrity-verify (3043ms)
-[PASS] T14-checkpoint-roundtrip (15905ms)
-[PASS] T15-permission-separation (3266ms)
-[PASS] T16-dashboard-security (23ms)
-[PASS] T17-i18n-completeness (24ms)
-[PASS] T18-italian-locale-live (3577ms)
-[PASS] T19-inventory-restore (2144ms)
-[PASS] T21-multi-click-no-double-count (4156ms)
-[PASS] T22-worldedit-integration (17145ms)
-[PASS] T24-hash-chain-tamper-detection (9509ms)
-[PASS] T25-overwrite-permission-gate (3768ms)
-[PASS] T26-purge-safety (6044ms)
-[PASS] T27-unbounded-query-refusal (2022ms)
-[PASS] T28-crash-recovery (52173ms)
-[PASS] T29-recovery-after-crash (15964ms)
-[PASS] T32-undo-inventory-owner-not-requester (21388ms)
-[PASS] T31-version-subcommand (60ms)
-[PASS] T30-multiblock-partner-capture (14708ms)
+[PASS] T52-conflict-skip-is-reported (16921ms)
+[PASS] T08-container-transactions (6268ms)
+[PASS] T09-lookup-filters (24ms)
+[PASS] T10-undo-journal (15939ms)
+[PASS] T11-sign-text (3483ms)
+[PASS] T12-multiblock-door (3473ms)
+[PASS] T13-integrity-verify (3049ms)
+[PASS] T14-checkpoint-roundtrip (15920ms)
+[PASS] T15-permission-separation (3281ms)
+[PASS] T16-dashboard-security (24ms)
+[PASS] T17-i18n-completeness (29ms)
+[PASS] T18-italian-locale-live (3593ms)
+[PASS] T19-inventory-restore (2151ms)
+[PASS] T21-multi-click-no-double-count (4170ms)
+[PASS] T22-worldedit-integration (18430ms)
+[PASS] T24-hash-chain-tamper-detection (9553ms)
+[PASS] T25-overwrite-permission-gate (3771ms)
+[PASS] T26-purge-safety (6051ms)
+[PASS] T27-unbounded-query-refusal (2023ms)
+[PASS] T28-crash-recovery (56436ms)
+[PASS] T29-recovery-after-crash (15564ms)
+[PASS] T32-undo-inventory-owner-not-requester (21470ms)
+[PASS] T31-version-subcommand (75ms)
+[PASS] T30-multiblock-partner-capture (15043ms)
        [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=air
        [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
-[PASS] T57-interaction-ack-is-authoritative (24910ms)
+[PASS] T57-interaction-ack-is-authoritative (24941ms)
        [t58] dig 0: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 1: ok=True first_attempt=True attempts=1
          grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
        [t58] dig 2: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
        [t58] dig 3: ok=True first_attempt=True attempts=1
          grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 4: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
-[PASS] T58-dig-after-teleport-is-acknowledged (47050ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57062ms)
-[PASS] T34-payload-format-coexistence (23ms)
-[PASS] T35-burst-no-loss-and-ordering (35510ms)
-[PASS] T36-concurrent-actors-attribution (32260ms)
-[PASS] T37-perf-counters-reconcile (494ms)
-       queue depth at stop=0 peak=2849 spill_bytes=0
-[PASS] T38-shutdown-under-load-durability (55406ms)
-[PASS] T39-db-unavailable-spill-and-replay (152987ms)
-[PASS] T40-worker-exception-spill-and-replay (77384ms)
-[PASS] T41-disk-full-fails-visibly (80098ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (82232ms)
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+[PASS] T58-dig-after-teleport-is-acknowledged (47301ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57583ms)
+[PASS] T34-payload-format-coexistence (26ms)
+[PASS] T35-burst-no-loss-and-ordering (35565ms)
+[PASS] T36-concurrent-actors-attribution (32287ms)
+[PASS] T37-perf-counters-reconcile (506ms)
+       queue depth at stop=0 peak=2956 spill_bytes=0
+[PASS] T38-shutdown-under-load-durability (57778ms)
+[PASS] T39-db-unavailable-spill-and-replay (155457ms)
+[PASS] T40-worker-exception-spill-and-replay (79666ms)
+[PASS] T41-disk-full-fails-visibly (85808ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (84283ms)
        [crash] region 700,700 span=96 logged=27648 bricks confirmed
        [crash] rollback replies: ['[Chronicle] Planning rollback...']
        [resume] op=14 plan=27648 applied=256 pending=27392
        [coverage] region events=27648 plan rows=27648 uncovered=0 distinct positions=27648 expected volume=27648
        [resume] region fully air=False centre still bricks=True
-       [resume] genuinely pending example: {'id': 32515, 'x': 784, 'y': -59, 'z': 787, 'target': 'minecraft:air', 'was': 'minecraft:bricks'}
-       [resume] resume replies: ['Operation 14 (INTERRUPTED): 27648 pending, 0 already applied, 0 conflicts, 0 not verifiable', 'Resume started as operation 15, applying 27648 verified change(s) from operation 14.', '[Chronicle] Progress: 14848/27648 processed, 14848 applied, 0 skipped.', '[Chronicle] Operation 15 finished: completed. 27648 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 15']
+       [resume] genuinely pending example: {'id': 32513, 'x': 784, 'y': -59, 'z': 787, 'target': 'minecraft:air', 'was': 'minecraft:bricks'}
+       [resume] resume replies: ['Operation 14 (INTERRUPTED): 27648 pending, 0 already applied, 0 conflicts, 0 not verifiable', 'Resume started as operation 15, applying 27648 verified change(s) from operation 14.', '[Chronicle] Progress: 14336/27648 processed, 14336 applied, 0 skipped.', '[Chronicle] Operation 15 finished: completed. 27648 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 15']
        [resume] resume applied=27648 of plan=27648 (flags at crash: 256)
-[PASS] T49-resume-after-crash (81463ms)
+[PASS] T49-resume-after-crash (84317ms)
        [idempotent] resume replies: ['Operation 14 (COMPLETED): 0 pending, 27648 already applied, 0 conflicts, 0 not verifiable', 'Only an INTERRUPTED operation can be resumed. This one is COMPLETED; use /chronicle history 14 to inspect it.']
-[PASS] T50-resume-idempotent (17070ms)
+[PASS] T50-resume-idempotent (17081ms)
        [crash] region 1200,1200 span=96 logged=27648 bricks confirmed
        [crash] rollback replies: ['[Chronicle] Planning rollback...']
        [coverage] region events=27648 plan rows=27648 uncovered=0 distinct positions=27648 expected volume=27648
-       [conflict] resume replies: ['Operation 16 (INTERRUPTED): 27647 pending, 0 already applied, 1 conflicts, 0 not verifiable', '  - record 87811 at world 1212,-57,1200: world holds minecraft:gold_block, expected either minecraft:bricks or minecraft:air', 'Refusing to resume: the world no longer matches the journal at the positions above. Resolve them, or roll the operation back with /chronicle undo 16.']
-[PASS] T51-resume-refuses-conflict (77117ms)
+       [conflict] resume replies: ['Operation 16 (INTERRUPTED): 27647 pending, 0 already applied, 1 conflicts, 0 not verifiable', '  - record 87809 at world 1212,-57,1200: world holds minecraft:gold_block, expected either minecraft:bricks or minecraft:air', 'Refusing to resume: the world no longer matches the journal at the positions above. Resolve them, or roll the operation back with /chronicle undo 16.']
+[PASS] T51-resume-refuses-conflict (79859ms)
        [unload] rollback reply: [Chronicle] Planning rollback...
        [unload] op=17 {'id': 17, 'state': 'COMPLETED', 'applied': 2048, 'skipped': 0, 'conflicts': 0, 'unavailable': 0, 'summary': 'rollback applied=2048 skipped=0 conflicts=0 unavailable=0'}
-[PASS] T53-unloaded-chunks-during-operation (80905ms)
+[PASS] T53-unloaded-chunks-during-operation (81046ms)
        [concurrent] first: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 4608 to apply', '[Chronicle]   block: 4608', '[Chronicle] Operation 19 started (4608 changes queued).']
-       [concurrent] second: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 4352 to apply, 256 other skips', '[Chronicle]   block: 4608', '[Chronicle] Operation 20 started (4352 changes queued).', '[Chronicle] Operation 20 finished: aborted. 0 applied, 256 skipped, 0 conflicts. Reverse it with /chronicle undo 20', '[Chronicle] 4352 record(s) were not applied: they are owned by operation 19, which is applying them now. Nothing was overwritten.']
+       [concurrent] second: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 4608 to apply', '[Chronicle]   block: 4608', '[Chronicle] Operation 20 started (4608 changes queued).', '[Chronicle] Operation 20 finished: aborted. 0 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 20', '[Chronicle] 4608 record(s) were not applied: they are owned by operation 19, which is applying them now. Nothing was overwritten.']
        [concurrent] op=19 state=COMPLETED applied=4608 skipped=0 conflicts=0
-       [concurrent] op=20 state=ABORTED applied=0 skipped=256 conflicts=0
-[PASS] T54-concurrent-rollback-requests (54827ms)
+       [concurrent] op=20 state=ABORTED applied=0 skipped=0 conflicts=0
+[PASS] T54-concurrent-rollback-requests (54825ms)
        [flood] round 1: WorldEdit affected 4608 blocks
-       [flood] round 1: queue=0 peak=3608 overflow=0 in_flight=0
+       [flood] round 1: queue=0 peak=3108 overflow=0 in_flight=0
        [flood] round 2: WorldEdit affected 4608 blocks
        [flood] round 2: queue=0 peak=3608 overflow=0 in_flight=0
        [flood] round 3: WorldEdit affected 4608 blocks
-       [flood] round 3: queue=0 peak=3608 overflow=0 in_flight=0
-       [flood] 13824 blocks in 137.8s; peak=3608 dropped=0 spilled=0 replay_failed=0
-       [flood] producer enqueue 0.533 us/event over 27004 samples
-[PASS] T55-api-flood-backpressure (145221ms)
+       [flood] round 3: queue=0 peak=4128 overflow=0 in_flight=0
+       [flood] 13824 blocks in 137.9s; peak=4128 dropped=0 spilled=0 replay_failed=0
+       [flood] producer enqueue 0.601 us/event over 26987 samples
+[PASS] T55-api-flood-backpressure (145427ms)
        [fixture] drop 4 x minecraft:amethyst_shard: {'id': 29, 'ok': True, 'ms': 301}
-       [t56] dropped-item records present: [(115248, 4, -4)]
+       [t56] dropped-item records present: [(115853, 4, -4)]
        [t56] dropped entities before the recovery: 1
        [t56:before recovery] owner inventory: []
        [t56:before recovery] INVENTORY records for TestBotB: 2
-         id=5797 seq=5797 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
-         id=115247 seq=115247 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
-         op=20 ROLLBACK ABORTED applied=0 skipped=256 conflicts=0 unavailable=4352
+         id=5916 seq=5916 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=115852 seq=115852 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         op=20 ROLLBACK ABORTED applied=0 skipped=0 conflicts=0 unavailable=4608
          op=19 ROLLBACK COMPLETED applied=4608 skipped=0 conflicts=0 unavailable=0
          op=18 RESTORE COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
          op=17 ROLLBACK COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
          op=16 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 unavailable=0
          op=15 RESUME COMPLETED applied=27648 skipped=0 conflicts=0 unavailable=0
-       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #115248 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-       [refusal] first recovery selected records: [{'id': 115248, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #115853 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] first recovery selected records: [{'id': 115853, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
        [refusal] first recovery no operation; client position: {'x': 72000.5, 'y': -59, 'z': 72002.5} deaths=0
        [t56] after the refusal: dropped_entities=1 reverted_flags=[0]
-       [refusal] repeat recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #115248 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-       [refusal] repeat recovery selected records: [{'id': 115248, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+       [refusal] repeat recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #115853 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] repeat recovery selected records: [{'id': 115853, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
        [refusal] repeat recovery no operation; client position: {'x': 72000.5, 'y': -59, 'z': 72002.5} deaths=0
        [t56] after the repeat: dropped_entities=1 inventory_records=1 (none applied)
        [fixture] drop 4 x minecraft:amethyst_shard: {'id': 45, 'ok': True, 'ms': 300}
        [refusal] offline reply: [Chronicle] Planning rollback...
        [refusal] after the offline attempt: dropped_entities=1 carried=0
-[PASS] T56-unsupported-recovery-is-refused (86919ms)
+[PASS] T56-unsupported-recovery-is-refused (92032ms)
        [t59] dig 0: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 1: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 2: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] non-finite values repaired this run: 0 (reported, not asserted to be non-zero)
        [t59] non-finite packets that could not be repaired: 0
-[PASS] T59-nonfinite-movement-never-teleported (47996ms)
+[PASS] T59-nonfinite-movement-never-teleported (48107ms)
 ------------------------------------------------------------------------
-55/55 passed, 0 failed, 0 not run in 1504.7s (engine=sqlite)
+55/55 passed, 0 failed, 0 not run in 1542.5s (engine=sqlite)
   [deterministic] 14/14 passed, 0 failed, 0 not run
   [real-client] 36/36 passed, 0 failed, 0 not run
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (55 total recorded)
@@ -158,7 +158,7 @@ v20.20.2
 10.8.2
 
 npm error Invalid name: ".testbot"
-npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-12T16_18_17_855Z-debug-0.log
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-13T09_59_00_522Z-debug-0.log
 npm warn EBADENGINE Unsupported engine {
 npm warn EBADENGINE   package: 'mineflayer@4.39.0',
 npm warn EBADENGINE   required: { node: '>=22' },
@@ -172,7 +172,7 @@ npm warn EBADENGINE }
 npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
 npm warn deprecated uuid@10.0.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
 
-added 91 packages in 6s
+added 91 packages in 5s
 mineflayer loads OK
 ```
 
@@ -184,68 +184,68 @@ mineflayer loads OK
 pinned build 99 unavailable; falling back to latest stable
 v3 build=130 url=https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5/paper-1.21-130.jar
 .testserver/paper.jar: OK
--rw-r--r-- 1 runner runner 49049109 Dec 12 16:18 .testserver/paper.jar
+-rw-r--r-- 1 runner runner 49049109 Dec 13 09:59 .testserver/paper.jar
 ```
 
 ## Server log (Chronicle lines)
 
 ```
-[16:18:30 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.2.0.jar'...
-[16:18:32 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.2.0.jar' in 1733ms.
+[09:59:15 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.2.0.jar'...
+[09:59:17 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.2.0.jar' in 1844ms.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[16:18:39 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[16:18:44 INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[16:18:44 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[16:18:44 INFO]: [Chronicle] Chronicle schema created at version 5 (SQLITE)
-[16:18:44 INFO]: [Chronicle] WorldEdit integration attached.
-[16:18:44 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 394ms (backend=sqlite, server-id=server-1, locale=en_US)
-[16:21:01 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
-[16:21:03 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[09:59:24 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[09:59:30 INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[09:59:30 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[09:59:30 INFO]: [Chronicle] Chronicle schema created at version 5 (SQLITE)
+[09:59:31 INFO]: [Chronicle] WorldEdit integration attached.
+[09:59:31 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 289ms (backend=sqlite, server-id=server-1, locale=en_US)
+[10:01:52 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[10:01:54 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
 ```
 
 ## Restarts performed by the suite (T28/T38/T39-T42/T49/T51)
 
 ```
-	at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.appendSpill(LoggingPipeline.java:348) ~[Chronicle-1.2.0.jar:?]
-	at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.spillLoop(LoggingPipeline.java:312) ~[Chronicle-1.2.0.jar:?]
-		at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.appendSpill(LoggingPipeline.java:340) ~[Chronicle-1.2.0.jar:?]
-		at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.spillLoop(LoggingPipeline.java:312) ~[Chronicle-1.2.0.jar:?]
-			at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.appendSpill(LoggingPipeline.java:340) ~[Chronicle-1.2.0.jar:?]
-			at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.spillLoop(LoggingPipeline.java:312) ~[Chronicle-1.2.0.jar:?]
-[17:01:34 INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[17:01:34 INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[10:43:09 INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[17:01:50 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[17:01:54 INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[17:01:54 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[17:01:54 INFO]: [Chronicle] WorldEdit integration attached.
-[17:01:54 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 449ms (backend=sqlite, server-id=server-1, locale=en_US)
-[17:02:17 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[10:43:26 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[10:43:30 INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[10:43:30 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[10:43:30 INFO]: [Chronicle] WorldEdit integration attached.
+[10:43:30 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 536ms (backend=sqlite, server-id=server-1, locale=en_US)
+[10:43:52 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.Database.write(Database.java:201) ~[Chronicle-1.2.0.jar:?]
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229) ~[Chronicle-1.2.0.jar:?]
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.flushBatch(LoggingPipeline.java:250) ~[Chronicle-1.2.0.jar:?]
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.writerLoop(LoggingPipeline.java:215) ~[Chronicle-1.2.0.jar:?]
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.EventStore.lambda$insertBatch$2(EventStore.java:297) ~[Chronicle-1.2.0.jar:?]
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.Database.write(Database.java:196) ~[Chronicle-1.2.0.jar:?]
-[17:02:17 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 255 records to disk
+[10:43:53 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 255 records to disk
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.Database.write(Database.java:201) ~[Chronicle-1.2.0.jar:?]
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229) ~[Chronicle-1.2.0.jar:?]
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.flushBatch(LoggingPipeline.java:250) ~[Chronicle-1.2.0.jar:?]
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.writerLoop(LoggingPipeline.java:215) ~[Chronicle-1.2.0.jar:?]
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.EventStore.lambda$insertBatch$2(EventStore.java:297) ~[Chronicle-1.2.0.jar:?]
 	at Chronicle-1.2.0.jar/dev.chronicle.storage.Database.write(Database.java:196) ~[Chronicle-1.2.0.jar:?]
-[17:02:57 INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[17:02:57 INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[10:43:56 ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+	at Chronicle-1.2.0.jar/dev.chronicle.storage.Database.write(Database.java:201) ~[Chronicle-1.2.0.jar:?]
+	at Chronicle-1.2.0.jar/dev.chronicle.storage.EventStore.insertBatch(EventStore.java:229) ~[Chronicle-1.2.0.jar:?]
+	at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.flushBatch(LoggingPipeline.java:250) ~[Chronicle-1.2.0.jar:?]
+	at Chronicle-1.2.0.jar/dev.chronicle.storage.LoggingPipeline.writerLoop(LoggingPipeline.java:215) ~[Chronicle-1.2.0.jar:?]
+	at Chronicle-1.2.0.jar/dev.chronicle.storage.EventStore.lambda$insertBatch$2(EventStore.java:297) ~[Chronicle-1.2.0.jar:?]
+	at Chronicle-1.2.0.jar/dev.chronicle.storage.Database.write(Database.java:196) ~[Chronicle-1.2.0.jar:?]
+[10:44:32 INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[10:44:32 INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[17:03:12 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[17:03:16 INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[17:03:16 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[17:03:16 INFO]: [Chronicle] [Chronicle] replayed 256 spilled records; archive kept at overflow.spill.replayed-1797094996282
-[17:03:16 INFO]: [Chronicle] Recovered 256 records from the overflow spill file.
-[17:03:16 INFO]: [Chronicle] WorldEdit integration attached.
-[17:03:16 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 422ms (backend=sqlite, server-id=server-1, locale=en_US)
-[17:04:41 INFO]: TestBotB lost connection: Chronicle refusal test: owner offline
-[17:04:41 INFO]: [Rcon: Kicked TestBotB: Chronicle refusal test: owner offline]
+[10:44:48 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[10:44:52 INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[10:44:52 INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[10:44:52 INFO]: [Chronicle] [Chronicle] replayed 257 spilled records; archive kept at overflow.spill.replayed-1797158692976
+[10:44:52 INFO]: [Chronicle] Recovered 257 records from the overflow spill file.
+[10:44:53 INFO]: [Chronicle] WorldEdit integration attached.
+[10:44:53 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 447ms (backend=sqlite, server-id=server-1, locale=en_US)
+[10:46:18 INFO]: TestBotB lost connection: Chronicle refusal test: owner offline
+[10:46:18 INFO]: [Rcon: Kicked TestBotB: Chronicle refusal test: owner offline]
 ```
 
 ## Failure-injection evidence
@@ -254,7 +254,7 @@ T39-T42 deliberately break the database and the spill sink. The SEVERE
 lines below are the expected, required reaction, not a defect:
 
 ```
-[17:03:16] [Server thread/INFO]: [Chronicle] [Chronicle] replayed 256 spilled records; archive kept at overflow.spill.replayed-1797094996282
+[10:44:52] [Server thread/INFO]: [Chronicle] [Chronicle] replayed 257 spilled records; archive kept at overflow.spill.replayed-1797158692976
 ```
 
 ## Bot client logs
@@ -320,8 +320,8 @@ Error: connect ECONNREFUSED 127.0.0.1:25565
 @@{"id":83,"ok":true,"pos":{"x":405.5,"y":-59,"z":406.5}}
 @@{"id":84,"ok":true,"pos":{"x":405.5,"y":-59,"z":406.5},"health":20,"food":20}
 @@{"id":85,"ok":true,"name":"stone"}
-@@{"id":86,"ok":true,"ack":true,"before":"stone","observed":"air","signal":"server block_change","digError":null,"trace":{"target":{"x":405,"y":-59,"z":404},"aimMs":0,"aimTook":true,"yawAfterAim":0,"pitchAfterAim":-0.511,"clientOnGround":true,"clientPos":{"x":405.5,"y":-59,"z":406.5},"gameMode":"survival","held":"purpur_block","eyeInWater":false,"computedDigMs":7500,"packets":[{"dir":"out","packet":"block_dig","status":0,"atMs":0},{"dir":"out","packet":"block_dig","status":2,"atMs":7501}],"elapsedMs":7509,"serverAck":true,"serverObserved":"air"}}
-@@{"id":87,"ok":true,"count":0,"moves":[],"now":{"x":405.5,"y":-59,"z":406.5,"onGround":true,"velocity":{"x":0,"y":-0.0784000015258789,"z":0}},"teleports":[{"atMs":1797095115566,"dir":"out","confirmId":124}],"nanDrops":0,"nanRepairs":0,"nanUnrepairable":0,"nanWindows":[],"lastDisconnect":null}
+@@{"id":86,"ok":true,"ack":true,"before":"stone","observed":"air","signal":"server block_change","digError":null,"trace":{"target":{"x":405,"y":-59,"z":404},"aimMs":0,"aimTook":true,"yawAfterAim":0,"pitchAfterAim":-0.511,"clientOnGround":true,"clientPos":{"x":405.5,"y":-59,"z":406.5},"gameMode":"survival","held":"purpur_block","eyeInWater":false,"computedDigMs":7500,"packets":[{"dir":"out","packet":"block_dig","status":0,"atMs":0},{"dir":"out","packet":"block_dig","status":2,"atMs":7501}],"elapsedMs":7512,"serverAck":true,"serverObserved":"air"}}
+@@{"id":87,"ok":true,"count":0,"moves":[],"now":{"x":405.5,"y":-59,"z":406.5,"onGround":true,"velocity":{"x":0,"y":-0.0784000015258789,"z":0}},"teleports":[{"atMs":1797158813035,"dir":"out","confirmId":140}],"nanDrops":0,"nanRepairs":0,"nanUnrepairable":0,"nanWindows":[],"lastDisconnect":null}
 @@{"id":88,"ok":true,"username":"TestBot","onGround":true,"pos":{"x":405.5,"y":-59,"z":406.5},"yaw":0,"pitch":-0.5105088062083518,"gameMode":"survival","held":"purpur_block","nanDrops":0,"nanUnrepairable":0,"deaths":0,"lastDeath":null,"lastDisconnect":null}
 @@{"id":89,"ok":true,"ready":true,"pos":{"x":405.5,"y":-59,"z":406.5}}
 [bot] CHAT [Rcon: Changed the block at 406, -59, 404]
@@ -332,11 +332,11 @@ Error: connect ECONNREFUSED 127.0.0.1:25565
 @@{"id":93,"ok":true,"pos":{"x":406.5,"y":-59,"z":406.5}}
 @@{"id":94,"ok":true,"pos":{"x":406.5,"y":-59,"z":406.5},"health":20,"food":20}
 @@{"id":95,"ok":true,"name":"stone"}
-@@{"id":96,"ok":true,"ack":true,"before":"stone","observed":"air","signal":"server block_change","digError":null,"trace":{"target":{"x":406,"y":-59,"z":404},"aimMs":0,"aimTook":true,"yawAfterAim":0,"pitchAfterAim":-0.511,"clientOnGround":true,"clientPos":{"x":406.5,"y":-59,"z":406.5},"gameMode":"survival","held":"purpur_block","eyeInWater":false,"computedDigMs":7500,"packets":[{"dir":"out","packet":"block_dig","status":0,"atMs":0},{"dir":"out","packet":"block_dig","status":2,"atMs":7501}],"elapsedMs":7508,"serverAck":true,"serverObserved":"air"}}
-@@{"id":97,"ok":true,"count":0,"moves":[],"now":{"x":406.5,"y":-59,"z":406.5,"onGround":true,"velocity":{"x":0,"y":-0.0784000015258789,"z":0}},"teleports":[{"atMs":1797095124316,"dir":"out","confirmId":125}],"nanDrops":0,"nanRepairs":0,"nanUnrepairable":0,"nanWindows":[],"lastDisconnect":null}
+@@{"id":96,"ok":true,"ack":true,"before":"stone","observed":"air","signal":"server block_change","digError":null,"trace":{"target":{"x":406,"y":-59,"z":404},"aimMs":1,"aimTook":true,"yawAfterAim":0,"pitchAfterAim":-0.511,"clientOnGround":true,"clientPos":{"x":406.5,"y":-59,"z":406.5},"gameMode":"survival","held":"purpur_block","eyeInWater":false,"computedDigMs":7500,"packets":[{"dir":"out","packet":"block_dig","status":0,"atMs":0},{"dir":"out","packet":"block_dig","status":2,"atMs":7499}],"elapsedMs":7537,"serverAck":true,"serverObserved":"air"}}
+@@{"id":97,"ok":true,"count":0,"moves":[],"now":{"x":406.5,"y":-59,"z":406.5,"onGround":true,"velocity":{"x":0,"y":-0.0784000015258789,"z":0}},"teleports":[{"atMs":1797158821810,"dir":"out","confirmId":141}],"nanDrops":0,"nanRepairs":0,"nanUnrepairable":0,"nanWindows":[],"lastDisconnect":null}
 @@{"id":98,"ok":true,"username":"TestBot","onGround":true,"pos":{"x":406.5,"y":-59,"z":406.5},"yaw":0,"pitch":-0.5105088062083518,"gameMode":"survival","held":"purpur_block","nanDrops":0,"nanUnrepairable":0,"deaths":0,"lastDeath":null,"lastDisconnect":null}
 @@{"id":99,"ok":true,"ready":true,"pos":{"x":406.5,"y":-59,"z":406.5}}
-@@{"id":100,"ok":true,"count":0,"moves":[],"now":{"x":406.5,"y":-59,"z":406.5,"onGround":true,"velocity":{"x":0,"y":-0.0784000015258789,"z":0}},"teleports":[{"atMs":1797095124316,"dir":"out","confirmId":125}],"nanDrops":0,"nanRepairs":0,"nanUnrepairable":0,"nanWindows":[],"lastDisconnect":null}
+@@{"id":100,"ok":true,"count":0,"moves":[],"now":{"x":406.5,"y":-59,"z":406.5,"onGround":true,"velocity":{"x":0,"y":-0.0784000015258789,"z":0}},"teleports":[{"atMs":1797158821810,"dir":"out","confirmId":141}],"nanDrops":0,"nanRepairs":0,"nanUnrepairable":0,"nanWindows":[],"lastDisconnect":null}
 @@{"id":101,"ok":true,"username":"TestBot","onGround":true,"pos":{"x":406.5,"y":-59,"z":406.5},"yaw":0,"pitch":-0.5105088062083518,"gameMode":"survival","held":"purpur_block","nanDrops":0,"nanUnrepairable":0,"deaths":0,"lastDeath":null,"lastDisconnect":null}
 --- .testbot/bot-25581.out ---
 [bot] login as TestBotB
@@ -369,107 +369,107 @@ PartialReadError: Read error for undefined : Missing characters in string, found
 ## Player connections (server view)
 
 ```
-[17:03:18] [Server thread/INFO]: TestBot joined the game
-[17:03:18] [Server thread/INFO]: TestBot[/127.0.0.1:43338] logged in with entity id 146 at ([world]32000.5, -60.0, 1010.5)
-[17:03:22] [Server thread/INFO]: TestBotB joined the game
-[17:03:22] [Server thread/INFO]: TestBotB[/127.0.0.1:59096] logged in with entity id 149 at ([world]72000.5, -59.0, 72002.5)
-[17:04:41] [Server thread/INFO]: TestBotB lost connection: Chronicle refusal test: owner offline
-[17:04:41] [Server thread/INFO]: TestBotB left the game
-[17:04:43] [Server thread/INFO]: TestBotB joined the game
-[17:04:43] [Server thread/INFO]: TestBotB[/127.0.0.1:42278] logged in with entity id 166 at ([world]72000.5, -59.0, 72002.5)
+[10:44:55] [Server thread/INFO]: TestBot joined the game
+[10:44:55] [Server thread/INFO]: TestBot[/127.0.0.1:51136] logged in with entity id 173 at ([world]32000.5, -60.0, 1010.5)
+[10:44:59] [Server thread/INFO]: TestBotB joined the game
+[10:44:59] [Server thread/INFO]: TestBotB[/127.0.0.1:60104] logged in with entity id 176 at ([world]72000.5, -59.0, 72002.5)
+[10:46:18] [Server thread/INFO]: TestBotB lost connection: Chronicle refusal test: owner offline
+[10:46:18] [Server thread/INFO]: TestBotB left the game
+[10:46:20] [Server thread/INFO]: TestBotB joined the game
+[10:46:20] [Server thread/INFO]: TestBotB[/127.0.0.1:41076] logged in with entity id 193 at ([world]72000.5, -59.0, 72002.5)
 ```
 
 ## Repeated interaction runs (independent fixtures, no retry masking)
 
 ```
 repeating the selected tests 3 times, each run recorded separately
-[PASS] T30-multiblock-partner-capture#run1 (14728ms)
+[PASS] T30-multiblock-partner-capture#run1 (14810ms)
        [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=air
        [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
-[PASS] T57-interaction-ack-is-authoritative#run1 (24900ms)
-[PASS] T58-dig-after-teleport-is-acknowledged#run1 (47051ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run1 (57044ms)
-[PASS] T41-disk-full-fails-visibly#run1 (80857ms)
-[PASS] T42-sequence-monotonic-across-spill-replay#run1 (82408ms)
-[PASS] T56-unsupported-recovery-is-refused#run1 (71064ms)
-[PASS] T59-nonfinite-movement-never-teleported#run1 (47982ms)
-[PASS] T30-multiblock-partner-capture#run2 (15240ms)
+[PASS] T57-interaction-ack-is-authoritative#run1 (24943ms)
+[PASS] T58-dig-after-teleport-is-acknowledged#run1 (47251ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run1 (57438ms)
+[PASS] T41-disk-full-fails-visibly#run1 (82521ms)
+[PASS] T42-sequence-monotonic-across-spill-replay#run1 (85258ms)
+[PASS] T56-unsupported-recovery-is-refused#run1 (71479ms)
+[PASS] T59-nonfinite-movement-never-teleported#run1 (48104ms)
+[PASS] T30-multiblock-partner-capture#run2 (15055ms)
        [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=air
        [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
-[PASS] T57-interaction-ack-is-authoritative#run2 (24907ms)
-[PASS] T58-dig-after-teleport-is-acknowledged#run2 (47049ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run2 (57088ms)
-[PASS] T41-disk-full-fails-visibly#run2 (80163ms)
-[PASS] T42-sequence-monotonic-across-spill-replay#run2 (84372ms)
-[PASS] T56-unsupported-recovery-is-refused#run2 (71118ms)
-[PASS] T59-nonfinite-movement-never-teleported#run2 (47979ms)
-[PASS] T30-multiblock-partner-capture#run3 (14741ms)
+[PASS] T57-interaction-ack-is-authoritative#run2 (24941ms)
+[PASS] T58-dig-after-teleport-is-acknowledged#run2 (47202ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run2 (57360ms)
+[PASS] T41-disk-full-fails-visibly#run2 (83601ms)
+[PASS] T42-sequence-monotonic-across-spill-replay#run2 (84533ms)
+[PASS] T56-unsupported-recovery-is-refused#run2 (72035ms)
+[PASS] T59-nonfinite-movement-never-teleported#run2 (48110ms)
+[PASS] T30-multiblock-partner-capture#run3 (14805ms)
        [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=air
        [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
-[PASS] T57-interaction-ack-is-authoritative#run3 (24954ms)
-[PASS] T58-dig-after-teleport-is-acknowledged#run3 (47050ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run3 (57103ms)
-[PASS] T41-disk-full-fails-visibly#run3 (82334ms)
-[PASS] T42-sequence-monotonic-across-spill-replay#run3 (82554ms)
-[PASS] T56-unsupported-recovery-is-refused#run3 (71137ms)
-[PASS] T59-nonfinite-movement-never-teleported#run3 (47954ms)
-30/30 passed, 0 failed, 0 not run in 1281.8s (engine=sqlite)
+[PASS] T57-interaction-ack-is-authoritative#run3 (24941ms)
+[PASS] T58-dig-after-teleport-is-acknowledged#run3 (47301ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run3 (57426ms)
+[PASS] T41-disk-full-fails-visibly#run3 (82574ms)
+[PASS] T42-sequence-monotonic-across-spill-replay#run3 (84527ms)
+[PASS] T56-unsupported-recovery-is-refused#run3 (71329ms)
+[PASS] T59-nonfinite-movement-never-teleported#run3 (48121ms)
+30/30 passed, 0 failed, 0 not run in 1295.7s (engine=sqlite)
   [real-client] 24/24 passed, 0 failed, 0 not run
 ```
 
 ## Attempts per test (retries are disclosed, never hidden)
 
 ```
-[PASS] T01-block-place-capture (11634ms)
-[PASS] T02-block-break-capture (5860ms)
-[PASS] T03-blockstate-fidelity (3357ms)
-[PASS] T04-rollback-basic (9408ms)
-[PASS] T05-restore-basic (6523ms)
-[PASS] T07-conflict-skip-policy (10139ms)
-[PASS] T52-conflict-skip-is-reported (16889ms)
-[PASS] T08-container-transactions (6247ms)
-[PASS] T09-lookup-filters (22ms)
-[PASS] T10-undo-journal (15926ms)
-[PASS] T11-sign-text (3439ms)
-[PASS] T12-multiblock-door (3428ms)
-[PASS] T13-integrity-verify (3043ms)
-[PASS] T14-checkpoint-roundtrip (15905ms)
-[PASS] T15-permission-separation (3266ms)
-[PASS] T16-dashboard-security (23ms)
-[PASS] T17-i18n-completeness (24ms)
-[PASS] T18-italian-locale-live (3577ms)
-[PASS] T19-inventory-restore (2144ms)
-[PASS] T21-multi-click-no-double-count (4156ms)
-[PASS] T22-worldedit-integration (17145ms)
-[PASS] T24-hash-chain-tamper-detection (9509ms)
-[PASS] T25-overwrite-permission-gate (3768ms)
-[PASS] T26-purge-safety (6044ms)
-[PASS] T27-unbounded-query-refusal (2022ms)
-[PASS] T28-crash-recovery (52173ms)
-[PASS] T29-recovery-after-crash (15964ms)
-[PASS] T32-undo-inventory-owner-not-requester (21388ms)
-[PASS] T31-version-subcommand (60ms)
-[PASS] T30-multiblock-partner-capture (14708ms)
-[PASS] T57-interaction-ack-is-authoritative (24910ms)
-[PASS] T58-dig-after-teleport-is-acknowledged (47050ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57062ms)
-[PASS] T34-payload-format-coexistence (23ms)
-[PASS] T35-burst-no-loss-and-ordering (35510ms)
-[PASS] T36-concurrent-actors-attribution (32260ms)
-[PASS] T37-perf-counters-reconcile (494ms)
-[PASS] T38-shutdown-under-load-durability (55406ms)
-[PASS] T39-db-unavailable-spill-and-replay (152987ms)
-[PASS] T40-worker-exception-spill-and-replay (77384ms)
-[PASS] T41-disk-full-fails-visibly (80098ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (82232ms)
-[PASS] T49-resume-after-crash (81463ms)
-[PASS] T50-resume-idempotent (17070ms)
-[PASS] T51-resume-refuses-conflict (77117ms)
-[PASS] T53-unloaded-chunks-during-operation (80905ms)
-[PASS] T54-concurrent-rollback-requests (54827ms)
-[PASS] T55-api-flood-backpressure (145221ms)
-[PASS] T56-unsupported-recovery-is-refused (86919ms)
-[PASS] T59-nonfinite-movement-never-teleported (47996ms)
+[PASS] T01-block-place-capture (11982ms)
+[PASS] T02-block-break-capture (8867ms)
+[PASS] T03-blockstate-fidelity (4860ms)
+[PASS] T04-rollback-basic (9444ms)
+[PASS] T05-restore-basic (6524ms)
+[PASS] T07-conflict-skip-policy (10183ms)
+[PASS] T52-conflict-skip-is-reported (16921ms)
+[PASS] T08-container-transactions (6268ms)
+[PASS] T09-lookup-filters (24ms)
+[PASS] T10-undo-journal (15939ms)
+[PASS] T11-sign-text (3483ms)
+[PASS] T12-multiblock-door (3473ms)
+[PASS] T13-integrity-verify (3049ms)
+[PASS] T14-checkpoint-roundtrip (15920ms)
+[PASS] T15-permission-separation (3281ms)
+[PASS] T16-dashboard-security (24ms)
+[PASS] T17-i18n-completeness (29ms)
+[PASS] T18-italian-locale-live (3593ms)
+[PASS] T19-inventory-restore (2151ms)
+[PASS] T21-multi-click-no-double-count (4170ms)
+[PASS] T22-worldedit-integration (18430ms)
+[PASS] T24-hash-chain-tamper-detection (9553ms)
+[PASS] T25-overwrite-permission-gate (3771ms)
+[PASS] T26-purge-safety (6051ms)
+[PASS] T27-unbounded-query-refusal (2023ms)
+[PASS] T28-crash-recovery (56436ms)
+[PASS] T29-recovery-after-crash (15564ms)
+[PASS] T32-undo-inventory-owner-not-requester (21470ms)
+[PASS] T31-version-subcommand (75ms)
+[PASS] T30-multiblock-partner-capture (15043ms)
+[PASS] T57-interaction-ack-is-authoritative (24941ms)
+[PASS] T58-dig-after-teleport-is-acknowledged (47301ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57583ms)
+[PASS] T34-payload-format-coexistence (26ms)
+[PASS] T35-burst-no-loss-and-ordering (35565ms)
+[PASS] T36-concurrent-actors-attribution (32287ms)
+[PASS] T37-perf-counters-reconcile (506ms)
+[PASS] T38-shutdown-under-load-durability (57778ms)
+[PASS] T39-db-unavailable-spill-and-replay (155457ms)
+[PASS] T40-worker-exception-spill-and-replay (79666ms)
+[PASS] T41-disk-full-fails-visibly (85808ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (84283ms)
+[PASS] T49-resume-after-crash (84317ms)
+[PASS] T50-resume-idempotent (17081ms)
+[PASS] T51-resume-refuses-conflict (79859ms)
+[PASS] T53-unloaded-chunks-during-operation (81046ms)
+[PASS] T54-concurrent-rollback-requests (54825ms)
+[PASS] T55-api-flood-backpressure (145427ms)
+[PASS] T56-unsupported-recovery-is-refused (92032ms)
+[PASS] T59-nonfinite-movement-never-teleported (48107ms)
 ```
 
 ## Machine-readable results
