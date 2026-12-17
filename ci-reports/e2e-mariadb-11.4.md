@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=c030e18ce3cde75c948ace80557412cf947c9400
-run_id=49098194662
+commit=6892db74adba7d63cd3d0e5c979334642ddcf9f1
+run_id=50177821429
 workflow=Database end-to-end
 engine=mysql
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-13T11:17:30Z
+generated_at=2026-12-17T23:45:19Z
 ```
 # Database end-to-end world evidence
 
-Run: 49098194662  Commit: c030e18ce3cde75c948ace80557412cf947c9400
+Run: 50177821429  Commit: 6892db74adba7d63cd3d0e5c979334642ddcf9f1
 Paper: 1.21 build 130
 WorldEdit: 7.3.9 (vendored)\nEngine: MariaDB 11.4.14 (mariadb:11.4.14)
 
@@ -25,166 +25,187 @@ server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
 bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
-[PASS] T01-block-place-capture (11973ms)
-[PASS] T02-block-break-capture (8992ms)
-[PASS] T03-blockstate-fidelity (3420ms)
-[PASS] T04-rollback-basic (9491ms)
-[PASS] T05-restore-basic (6530ms)
-[PASS] T07-conflict-skip-policy (10259ms)
+[PASS] T01-block-place-capture (5514ms)
+[PASS] T02-block-break-capture (2597ms)
+[PASS] T03-blockstate-fidelity (3350ms)
+[PASS] T04-rollback-basic (9441ms)
+[PASS] T05-restore-basic (6529ms)
+[PASS] T07-conflict-skip-policy (10186ms)
        [conflict-report] replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 1 to apply, 1 conflicts (SKIP)', '[Chronicle]   block: 2', '[Chronicle] Operation 3 started (1 changes queued).', '[Chronicle] Operation 3 finished: completed. 1 applied, 1 skipped, 1 conflicts. Reverse it with /chronicle undo 3']
-[PASS] T52-conflict-skip-is-reported (16965ms)
-[PASS] T08-container-transactions (6318ms)
-[PASS] T09-lookup-filters (33ms)
-[PASS] T10-undo-journal (16010ms)
-[PASS] T11-sign-text (3539ms)
-[PASS] T12-multiblock-door (3572ms)
-[PASS] T13-integrity-verify (3065ms)
-[PASS] T14-checkpoint-roundtrip (15941ms)
-[PASS] T15-permission-separation (3296ms)
-[PASS] T16-dashboard-security (29ms)
-[PASS] T17-i18n-completeness (36ms)
-[PASS] T18-italian-locale-live (3611ms)
-[PASS] T19-inventory-restore (2168ms)
-[PASS] T21-multi-click-no-double-count (4206ms)
-[PASS] T22-worldedit-integration (16202ms)
-[PASS] T24-hash-chain-tamper-detection (9562ms)
-[PASS] T25-overwrite-permission-gate (3791ms)
-[PASS] T26-purge-safety (6066ms)
-[PASS] T27-unbounded-query-refusal (2031ms)
-[PASS] T28-crash-recovery (61484ms)
-[PASS] T29-recovery-after-crash (16194ms)
-[PASS] T32-undo-inventory-owner-not-requester (21584ms)
-[PASS] T31-version-subcommand (86ms)
-[PASS] T30-multiblock-partner-capture (14929ms)
+[PASS] T52-conflict-skip-is-reported (16876ms)
+[PASS] T08-container-transactions (6245ms)
+[PASS] T09-lookup-filters (26ms)
+[PASS] T10-undo-journal (15920ms)
+[PASS] T11-sign-text (3494ms)
+[PASS] T12-multiblock-door (3467ms)
+[PASS] T13-integrity-verify (3054ms)
+[PASS] T14-checkpoint-roundtrip (15914ms)
+[PASS] T15-permission-separation (3280ms)
+[PASS] T16-dashboard-security (23ms)
+[PASS] T17-i18n-completeness (30ms)
+[PASS] T18-italian-locale-live (3589ms)
+[PASS] T19-inventory-restore (2156ms)
+[PASS] T21-multi-click-no-double-count (4176ms)
+[PASS] T22-worldedit-integration (17160ms)
+[PASS] T24-hash-chain-tamper-detection (9540ms)
+[PASS] T25-overwrite-permission-gate (3775ms)
+[PASS] T26-purge-safety (6053ms)
+[PASS] T27-unbounded-query-refusal (2023ms)
+[PASS] T28-crash-recovery (56300ms)
+[PASS] T29-recovery-after-crash (16078ms)
+[PASS] T32-undo-inventory-owner-not-requester (27798ms)
+[FAIL] T31-version-subcommand (70ms)
+       version must report the plugin version
+[FAIL] T30-multiblock-partner-capture (8167ms)
+       both door halves must be recorded, not just the broken one: expected [-59, -58], got [-61, -59, -58]
        [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=air
        [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
-[PASS] T57-interaction-ack-is-authoritative (25040ms)
+[PASS] T57-interaction-ack-is-authoritative (24966ms)
        [t58] dig 0: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 1: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
        [t58] dig 2: ok=True first_attempt=True attempts=1
          grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
        [t58] dig 3: ok=True first_attempt=True attempts=1
          grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 4: ok=True first_attempt=True attempts=1
          grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
-[PASS] T58-dig-after-teleport-is-acknowledged (47550ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57830ms)
-[PASS] T34-payload-format-coexistence (37ms)
-[PASS] T35-burst-no-loss-and-ordering (35819ms)
-[PASS] T36-concurrent-actors-attribution (32506ms)
-[PASS] T37-perf-counters-reconcile (538ms)
-       queue depth at stop=0 peak=2925 spill_bytes=0
-[PASS] T38-shutdown-under-load-durability (60200ms)
-[PASS] T39-db-unavailable-spill-and-replay (160287ms)
-[PASS] T40-worker-exception-spill-and-replay (82209ms)
-[PASS] T41-disk-full-fails-visibly (88744ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (89816ms)
+[PASS] T58-dig-after-teleport-is-acknowledged (47301ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57472ms)
+[PASS] T34-payload-format-coexistence (33ms)
+[PASS] T35-burst-no-loss-and-ordering (35733ms)
+[PASS] T36-concurrent-actors-attribution (32446ms)
+[PASS] T37-perf-counters-reconcile (509ms)
+       queue depth at stop=0 peak=3316 spill_bytes=0
+[PASS] T38-shutdown-under-load-durability (57638ms)
+[PASS] T39-db-unavailable-spill-and-replay (154973ms)
+[PASS] T40-worker-exception-spill-and-replay (79399ms)
+[PASS] T41-disk-full-fails-visibly (82381ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (84746ms)
        [crash] region 700,700 span=96 logged=27648 bricks confirmed
        [crash] rollback replies: ['[Chronicle] Planning rollback...']
-       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
-       [crash] newest op #13 ROLLBACK COMPLETED plan=6 applied=6 centre=True
-       [resume] op=14 plan=27648 applied=256 pending=27392
+       [crash] newest op #12 ROLLBACK COMPLETED plan=6 applied=6 centre=True
+       [crash] newest op #13 ROLLBACK RUNNING plan=27648 applied=0 centre=True
+       [resume] op=13 plan=27648 applied=512 pending=27136
        [coverage] region events=27648 plan rows=27648 uncovered=0 distinct positions=27648 expected volume=27648
        [resume] region fully air=False centre still bricks=True
        [resume] genuinely pending example: {'id': 32514, 'x': 784, 'y': -59, 'z': 787, 'target': 'minecraft:air', 'was': 'minecraft:bricks'}
-       [resume] resume replies: ['Operation 14 (INTERRUPTED): 27648 pending, 0 already applied, 0 conflicts, 0 not verifiable', 'Resume started as operation 15, applying 27648 verified change(s) from operation 14.', '[Chronicle] Progress: 12800/27648 processed, 12800 applied, 0 skipped.', '[Chronicle] Operation 15 finished: completed. 27648 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 15']
-       [resume] resume applied=27648 of plan=27648 (flags at crash: 256)
-[PASS] T49-resume-after-crash (99534ms)
-       [idempotent] resume replies: ['Operation 14 (COMPLETED): 0 pending, 27648 already applied, 0 conflicts, 0 not verifiable', 'Only an INTERRUPTED operation can be resumed. This one is COMPLETED; use /chronicle history 14 to inspect it.']
-[PASS] T50-resume-idempotent (17101ms)
+       [resume] resume replies: ['Operation 13 (INTERRUPTED): 27648 pending, 0 already applied, 0 conflicts, 0 not verifiable', 'Resume started as operation 14, applying 27648 verified change(s) from operation 13.', '[Chronicle] Progress: 13056/27648 processed, 13056 applied, 0 skipped.', '[Chronicle] Operation 14 finished: completed. 27648 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 14']
+       [resume] resume applied=27648 of plan=27648 (flags at crash: 512)
+[PASS] T49-resume-after-crash (93855ms)
+       [idempotent] resume replies: ['Operation 13 (COMPLETED): 0 pending, 27648 already applied, 0 conflicts, 0 not verifiable', 'Only an INTERRUPTED operation can be resumed. This one is COMPLETED; use /chronicle history 13 to inspect it.']
+[PASS] T50-resume-idempotent (17087ms)
        [crash] region 1200,1200 span=96 logged=27648 bricks confirmed
        [crash] rollback replies: ['[Chronicle] Planning rollback...']
-       [crash] newest op #15 RESUME COMPLETED plan=27648 applied=27648 centre=True
-       [crash] newest op #15 RESUME COMPLETED plan=27648 applied=27648 centre=True
+       [crash] newest op #14 RESUME COMPLETED plan=27648 applied=27648 centre=True
        [coverage] region events=27648 plan rows=27648 uncovered=0 distinct positions=27648 expected volume=27648
-       [conflict] resume replies: ['Operation 16 (INTERRUPTED): 27647 pending, 0 already applied, 1 conflicts, 0 not verifiable', '  - record 87810 at world 1212,-57,1200: world holds minecraft:gold_block, expected either minecraft:bricks or minecraft:air', 'Refusing to resume: the world no longer matches the journal at the positions above. Resolve them, or roll the operation back with /chronicle undo 16.']
-[PASS] T51-resume-refuses-conflict (96290ms)
+       [conflict] resume replies: ['Operation 15 (INTERRUPTED): 27647 pending, 0 already applied, 1 conflicts, 0 not verifiable', '  - record 87810 at world 1212,-57,1200: world holds minecraft:gold_block, expected either minecraft:bricks or minecraft:air', 'Refusing to resume: the world no longer matches the journal at the positions above. Resolve them, or roll the operation back with /chronicle undo 15.']
+[PASS] T51-resume-refuses-conflict (88829ms)
        [unload] rollback reply: [Chronicle] Planning rollback...
-       [unload] op=17 {'id': 17, 'state': 'COMPLETED', 'applied': 2048, 'skipped': 0, 'conflicts': 0, 'unavailable': 0, 'summary': 'rollback applied=2048 skipped=0 conflicts=0 unavailable=0'}
-[PASS] T53-unloaded-chunks-during-operation (82527ms)
+       [unload] op=16 {'id': 16, 'state': 'COMPLETED', 'applied': 2048, 'skipped': 0, 'conflicts': 0, 'unavailable': 0, 'summary': 'rollback applied=2048 skipped=0 conflicts=0 unavailable=0'}
+[PASS] T53-unloaded-chunks-during-operation (82091ms)
        [concurrent] first: ['[Chronicle] Planning rollback...']
        [concurrent] second: ['[Chronicle] Planning rollback...']
-       [concurrent] op=19 state=COMPLETED applied=4608 skipped=0 conflicts=0
-       [concurrent] op=20 state=ABORTED applied=0 skipped=0 conflicts=0
-[PASS] T54-concurrent-rollback-requests (52319ms)
+       [concurrent] op=18 state=COMPLETED applied=4608 skipped=0 conflicts=0
+       [concurrent] op=19 state=ABORTED applied=0 skipped=0 conflicts=0
+[PASS] T54-concurrent-rollback-requests (55073ms)
        [flood] round 1: WorldEdit affected 4608 blocks
-       [flood] round 1: queue=0 peak=4492 overflow=0 in_flight=0
+       [flood] round 1: queue=0 peak=4107 overflow=0 in_flight=0
        [flood] round 2: WorldEdit affected 4608 blocks
-       [flood] round 2: queue=0 peak=4492 overflow=0 in_flight=0
+       [flood] round 2: queue=0 peak=4417 overflow=0 in_flight=0
        [flood] round 3: WorldEdit affected 4608 blocks
-       [flood] round 3: queue=0 peak=4492 overflow=0 in_flight=0
-       [flood] 13824 blocks in 138.2s; peak=4492 dropped=0 spilled=0 replay_failed=0
-       [flood] producer enqueue 0.812 us/event over 26755 samples
-[PASS] T55-api-flood-backpressure (145909ms)
-       [fixture] drop 4 x minecraft:amethyst_shard: {'id': 29, 'ok': True, 'ms': 302}
-       [t56] dropped-item records present: [(121716, 4, -4)]
+       [flood] round 3: queue=0 peak=4417 overflow=0 in_flight=0
+       [flood] 13824 blocks in 138.0s; peak=4417 dropped=0 spilled=0 replay_failed=0
+       [flood] producer enqueue 0.755 us/event over 26783 samples
+[PASS] T55-api-flood-backpressure (145682ms)
+       [fixture] drop 4 x minecraft:amethyst_shard: {'id': 29, 'ok': True, 'ms': 301}
+       [t56] dropped-item records present: [(120857, 4, -4)]
        [t56] dropped entities before the recovery: 1
        [t56:before recovery] owner inventory: []
        [t56:before recovery] INVENTORY records for TestBotB: 2
-         id=6002 seq=6002 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
-         id=121715 seq=117209 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
-         op=20 ROLLBACK ABORTED applied=0 skipped=0 conflicts=0 unavailable=4608
-         op=19 ROLLBACK COMPLETED applied=4608 skipped=0 conflicts=0 unavailable=0
-         op=18 RESTORE COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
-         op=17 ROLLBACK COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
-         op=16 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 unavailable=0
-         op=15 RESUME COMPLETED applied=27648 skipped=0 conflicts=0 unavailable=0
-       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #121716 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-       [refusal] first recovery selected records: [{'id': 121716, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+         id=5793 seq=5793 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=120856 seq=116353 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         op=19 ROLLBACK ABORTED applied=0 skipped=0 conflicts=0 unavailable=4608
+         op=18 ROLLBACK COMPLETED applied=4608 skipped=0 conflicts=0 unavailable=0
+         op=17 RESTORE COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
+         op=16 ROLLBACK COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
+         op=15 ROLLBACK INTERRUPTED applied=0 skipped=0 conflicts=0 unavailable=0
+         op=14 RESUME COMPLETED applied=27648 skipped=0 conflicts=0 unavailable=0
+       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #120857 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] first recovery selected records: [{'id': 120857, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
        [refusal] first recovery no operation; client position: {'x': 72000.5, 'y': -59, 'z': 72002.5} deaths=0
        [t56] after the refusal: dropped_entities=1 reverted_flags=[0]
-       [refusal] repeat recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #121716 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-       [refusal] repeat recovery selected records: [{'id': 121716, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+       [refusal] repeat recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #120857 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] repeat recovery selected records: [{'id': 120857, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
        [refusal] repeat recovery no operation; client position: {'x': 72000.5, 'y': -59, 'z': 72002.5} deaths=0
        [t56] after the repeat: dropped_entities=1 inventory_records=1 (none applied)
-       [fixture] drop 4 x minecraft:amethyst_shard: {'id': 45, 'ok': True, 'ms': 300}
+       [fixture] drop 4 x minecraft:amethyst_shard: {'id': 45, 'ok': True, 'ms': 301}
        [refusal] offline reply: [Chronicle] Planning rollback...
        [refusal] after the offline attempt: dropped_entities=1 carried=0
-[PASS] T56-unsupported-recovery-is-refused (92552ms)
+       [refusal] 3 entity records in the window
+       [refusal] entity reply: [Chronicle] Planning rollback...
+       [refusal] entity op=21 applied=3 skipped=0 plan=3
+[PASS] T56-unsupported-recovery-is-refused (96191ms)
        [t59] dig 0: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 1: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 2: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] non-finite values repaired this run: 0 (reported, not asserted to be non-zero)
        [t59] non-finite packets that could not be repaired: 0
-[PASS] T59-nonfinite-movement-never-teleported (48287ms)
+[PASS] T59-nonfinite-movement-never-teleported (48151ms)
 ------------------------------------------------------------------------
-55/55 passed, 0 failed, 0 not run in 1596.5s (engine=mysql)
-  [deterministic] 14/14 passed, 0 failed, 0 not run
-  [real-client] 36/36 passed, 0 failed, 0 not run
-results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (55 total recorded)
+52/54 passed, 2 failed, 0 not run in 1547.4s (engine=mysql)
+  [deterministic] 13/14 passed, 1 failed, 0 not run
+    failed: T31-version-subcommand
+  [real-client] 35/36 passed, 1 failed, 0 not run
+    failed: T30-multiblock-partner-capture
+results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (54 total recorded)
+retrying failed tests: T30 T31
+Chronicle real-server suite: 2 tests
+server=/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver
+bot=http://127.0.0.1:25580
+database=mysql://root@127.0.0.1:3306/chronicle
+------------------------------------------------------------------------
+[FAIL] T31-version-subcommand (49ms)
+       version must report the plugin version
+[PASS] T30-multiblock-partner-capture (14850ms)
+------------------------------------------------------------------------
+1/2 passed, 1 failed, 0 not run in 14.9s (engine=mysql)
+  [deterministic] 0/1 passed, 1 failed, 0 not run
+    failed: T31-version-subcommand
+  [real-client] 1/1 passed, 0 failed, 0 not run
+results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (54 total recorded)
 ```
 
 ## Plugin attachment
 
 ```
-[10:27:59 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.2.0.jar'...
-[10:28:02 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.2.0.jar' in 2314ms.
- - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[10:28:09 INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.9+6959-7adf70b
-[10:28:11 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@18376c63]
-[10:28:11 INFO]: [WorldEdit] Default configuration file written: config.yml
-[10:28:11 INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[10:28:11 INFO]: [WorldEdit] Enabling WorldEdit v7.3.9+6959-7adf70b
-[10:28:18 INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[10:28:20 INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
-[10:28:20 INFO]: [Chronicle] Chronicle schema created at version 5 (MYSQL)
-[10:28:20 INFO]: [Chronicle] WorldEdit integration attached.
-[10:28:20 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 1882ms (backend=mysql, server-id=server-1, locale=en_US)
-[10:30:46 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
-[10:30:49 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[22:56:45 INFO]: [PluginRemapper] Remapping plugin 'plugins/Chronicle-1.3.0.jar'...
+[22:56:47 INFO]: [PluginRemapper] Done remapping plugin 'plugins/Chronicle-1.3.0.jar' in 1873ms.
+ - Chronicle (1.3.0), WorldEdit (7.3.9+6959-7adf70b)
+[22:56:54 INFO]: [WorldEdit] Loading server plugin WorldEdit v7.3.9+6959-7adf70b
+[22:56:56 INFO]: Got request to register class com.sk89q.worldedit.bukkit.BukkitServerInterface with WorldEdit [com.sk89q.worldedit.extension.platform.PlatformManager@2bab607f]
+[22:56:56 INFO]: [WorldEdit] Default configuration file written: config.yml
+[22:56:56 INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
+[22:56:56 INFO]: [WorldEdit] Enabling WorldEdit v7.3.9+6959-7adf70b
+[22:57:02 INFO]: [Chronicle] Enabling Chronicle v1.3.0
+[22:57:05 INFO]: [Chronicle] Storage engine: MySQL 11.4.14-MariaDB-ubu2404 (dialect MYSQL)
+[22:57:05 INFO]: [Chronicle] Chronicle schema created at version 5 (MYSQL)
+[22:57:05 INFO]: [Chronicle] WorldEdit integration attached.
+[22:57:05 INFO]: [Chronicle] Chronicle 1.3.0 enabled in 2957ms (backend=mysql, server-id=server-1, locale=en_US)
+[22:59:18 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
+[22:59:21 INFO]: [Chronicle] Configuration reloaded. Queue and database settings apply on restart.
 ```
 
 ## Recovery / resume diagnostics
 
 ```
-[10:32:23] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[10:45:52] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[10:46:08] [Server thread/INFO]: TestBot issued server command: /chronicle resume 14 #confirm
-[10:46:28] [Server thread/INFO]: TestBot issued server command: /chronicle resume 14 #confirm
-[10:47:48] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
-[10:48:05] [Server thread/INFO]: TestBot issued server command: /chronicle resume 16 #confirm
+[23:00:51] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[23:13:49] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[23:14:06] [Server thread/INFO]: TestBot issued server command: /chronicle resume 13 #confirm
+[23:14:26] [Server thread/INFO]: TestBot issued server command: /chronicle resume 13 #confirm
+[23:15:41] [Server thread/WARN]: [Chronicle] 1 recovery operation(s) were interrupted by a previous shutdown. Their journal records were preserved and nothing was replayed automatically. Use /chronicle operations to list them, /chronicle resume <id> to verify the world and apply only the missing remainder, or /chronicle undo <id> to reverse them.
+[23:15:55] [Server thread/INFO]: TestBot issued server command: /chronicle resume 15 #confirm
 ```
 
 ## Errors and warnings (SEVERE / WARN / exception)
@@ -198,7 +219,7 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[10:58:18] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[23:26:25] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
@@ -208,7 +229,7 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[10:58:21] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[23:26:29] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
@@ -218,7 +239,7 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[10:58:25] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[23:26:32] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
@@ -228,7 +249,7 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[10:58:27] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[23:26:35] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
@@ -238,7 +259,7 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[10:58:28] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
+[23:26:35] [Chronicle-Writer/ERROR]: [Chronicle] [Chronicle] batch write failed after 3 attempts; spilling 1 records to disk
 dev.chronicle.storage.StorageException: write failed: chronicle fault injection
 Caused by: java.sql.BatchUpdateException: chronicle fault injection
 	at com.mysql.cj.jdbc.exceptions.SQLError.createBatchUpdateException(SQLError.java:214) ~[mysql-connector-j-8.4.0.jar:8.4.0]
@@ -248,85 +269,194 @@ Caused by: java.sql.SQLException: chronicle fault injection
 java.io.IOException: No space left on device
 	Suppressed: java.io.IOException: No space left on device
 		Suppressed: java.io.IOException: No space left on device
-[10:58:37] [RCON Client /127.0.0.1 #404/WARN]: Unexpected exception while parsing console command "list"
+[23:26:46] [RCON Client /127.0.0.1 #433/WARN]: Unexpected exception while parsing console command "list"
 java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
-[11:15:07] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[11:15:07] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
-[11:15:07] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[11:15:07] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
-[11:15:24] [Server thread/WARN]: TestBot moved too quickly! 12.0,1.0,-8.0
-[11:17:01] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
-[11:17:02] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
 ```
 
 
 ## Server-side disconnects and movement diagnostics
 
 ```
-[10:55:40] [Server thread/WARN]: TestBot moved too quickly! -56.0,0.0,-56.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:05] [Server thread/WARN]: TestBot moved too quickly! 84.0,0.0,84.0
-[10:56:52] [Server thread/WARN]: TestBot moved too quickly! -60.0,0.0,-74.0
-[10:56:52] [Server thread/WARN]: TestBot moved too quickly! -60.0,0.0,-74.0
-[10:56:52] [Server thread/WARN]: TestBot moved too quickly! -60.0,0.0,-74.0
-[10:56:52] [Server thread/WARN]: TestBot moved too quickly! -60.0,0.0,-74.0
-[10:56:52] [Server thread/WARN]: TestBot moved too quickly! -60.0,0.0,-74.0
-[10:56:52] [Server thread/WARN]: TestBot moved too quickly! -60.0,0.0,-74.0
-[10:56:52] [Server thread/WARN]: TestBot moved too quickly! -60.0,0.0,-74.0
-[10:56:52] [Server thread/WARN]: TestBot moved too quickly! -60.0,0.0,-74.0
-[10:56:52] [Server thread/WARN]: TestBot moved too quickly! -60.0,0.0,-74.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:57:50] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
-[10:58:36] [Server thread/INFO]: TestBot lost connection: Server closed
-[10:58:36] [Server thread/INFO]: TestBotB lost connection: Server closed
-[11:15:24] [Server thread/WARN]: TestBot moved too quickly! 12.0,1.0,-8.0
-[11:16:37] [Server thread/INFO]: TestBotB lost connection: Chronicle refusal test: owner offline
-[11:17:01] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
-[11:17:02] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:00] [Server thread/WARN]: TestBot moved too quickly! 30654.0,1.0,686.0
+[23:26:46] [Server thread/INFO]: TestBot lost connection: Server closed
+[23:26:46] [Server thread/INFO]: TestBotB lost connection: Server closed
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:51] [Server thread/WARN]: TestBot moved too quickly! -31610.0,40.0,-398.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
+[23:44:52] [Server thread/WARN]: TestBot moved too quickly! 0.0,-30.33293275542409,-198.0
 ```
 ## Download provenance
 
@@ -334,62 +464,65 @@ java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 pinned build 99 unavailable; falling back to latest stable
 build=130 url=https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5/paper-1.21-130.jar
 .testserver/paper.jar: OK
--rw-r--r-- 1 runner runner 49049109 Dec 13 10:27 .testserver/paper.jar
+-rw-r--r-- 1 runner runner 49049109 Dec 17 22:56 .testserver/paper.jar
 ```
 
 ## Attempts per test (retries disclosed)
 
 ```
-[PASS] T01-block-place-capture (11973ms)
-[PASS] T02-block-break-capture (8992ms)
-[PASS] T03-blockstate-fidelity (3420ms)
-[PASS] T04-rollback-basic (9491ms)
-[PASS] T05-restore-basic (6530ms)
-[PASS] T07-conflict-skip-policy (10259ms)
-[PASS] T52-conflict-skip-is-reported (16965ms)
-[PASS] T08-container-transactions (6318ms)
-[PASS] T09-lookup-filters (33ms)
-[PASS] T10-undo-journal (16010ms)
-[PASS] T11-sign-text (3539ms)
-[PASS] T12-multiblock-door (3572ms)
-[PASS] T13-integrity-verify (3065ms)
-[PASS] T14-checkpoint-roundtrip (15941ms)
-[PASS] T15-permission-separation (3296ms)
-[PASS] T16-dashboard-security (29ms)
-[PASS] T17-i18n-completeness (36ms)
-[PASS] T18-italian-locale-live (3611ms)
-[PASS] T19-inventory-restore (2168ms)
-[PASS] T21-multi-click-no-double-count (4206ms)
-[PASS] T22-worldedit-integration (16202ms)
-[PASS] T24-hash-chain-tamper-detection (9562ms)
-[PASS] T25-overwrite-permission-gate (3791ms)
-[PASS] T26-purge-safety (6066ms)
-[PASS] T27-unbounded-query-refusal (2031ms)
-[PASS] T28-crash-recovery (61484ms)
-[PASS] T29-recovery-after-crash (16194ms)
-[PASS] T32-undo-inventory-owner-not-requester (21584ms)
-[PASS] T31-version-subcommand (86ms)
-[PASS] T30-multiblock-partner-capture (14929ms)
-[PASS] T57-interaction-ack-is-authoritative (25040ms)
-[PASS] T58-dig-after-teleport-is-acknowledged (47550ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57830ms)
-[PASS] T34-payload-format-coexistence (37ms)
-[PASS] T35-burst-no-loss-and-ordering (35819ms)
-[PASS] T36-concurrent-actors-attribution (32506ms)
-[PASS] T37-perf-counters-reconcile (538ms)
-[PASS] T38-shutdown-under-load-durability (60200ms)
-[PASS] T39-db-unavailable-spill-and-replay (160287ms)
-[PASS] T40-worker-exception-spill-and-replay (82209ms)
-[PASS] T41-disk-full-fails-visibly (88744ms)
-[PASS] T42-sequence-monotonic-across-spill-replay (89816ms)
-[PASS] T49-resume-after-crash (99534ms)
-[PASS] T50-resume-idempotent (17101ms)
-[PASS] T51-resume-refuses-conflict (96290ms)
-[PASS] T53-unloaded-chunks-during-operation (82527ms)
-[PASS] T54-concurrent-rollback-requests (52319ms)
-[PASS] T55-api-flood-backpressure (145909ms)
-[PASS] T56-unsupported-recovery-is-refused (92552ms)
-[PASS] T59-nonfinite-movement-never-teleported (48287ms)
+[PASS] T01-block-place-capture (5514ms)
+[PASS] T02-block-break-capture (2597ms)
+[PASS] T03-blockstate-fidelity (3350ms)
+[PASS] T04-rollback-basic (9441ms)
+[PASS] T05-restore-basic (6529ms)
+[PASS] T07-conflict-skip-policy (10186ms)
+[PASS] T52-conflict-skip-is-reported (16876ms)
+[PASS] T08-container-transactions (6245ms)
+[PASS] T09-lookup-filters (26ms)
+[PASS] T10-undo-journal (15920ms)
+[PASS] T11-sign-text (3494ms)
+[PASS] T12-multiblock-door (3467ms)
+[PASS] T13-integrity-verify (3054ms)
+[PASS] T14-checkpoint-roundtrip (15914ms)
+[PASS] T15-permission-separation (3280ms)
+[PASS] T16-dashboard-security (23ms)
+[PASS] T17-i18n-completeness (30ms)
+[PASS] T18-italian-locale-live (3589ms)
+[PASS] T19-inventory-restore (2156ms)
+[PASS] T21-multi-click-no-double-count (4176ms)
+[PASS] T22-worldedit-integration (17160ms)
+[PASS] T24-hash-chain-tamper-detection (9540ms)
+[PASS] T25-overwrite-permission-gate (3775ms)
+[PASS] T26-purge-safety (6053ms)
+[PASS] T27-unbounded-query-refusal (2023ms)
+[PASS] T28-crash-recovery (56300ms)
+[PASS] T29-recovery-after-crash (16078ms)
+[PASS] T32-undo-inventory-owner-not-requester (27798ms)
+[FAIL] T31-version-subcommand (70ms)
+[FAIL] T30-multiblock-partner-capture (8167ms)
+[PASS] T57-interaction-ack-is-authoritative (24966ms)
+[PASS] T58-dig-after-teleport-is-acknowledged (47301ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback (57472ms)
+[PASS] T34-payload-format-coexistence (33ms)
+[PASS] T35-burst-no-loss-and-ordering (35733ms)
+[PASS] T36-concurrent-actors-attribution (32446ms)
+[PASS] T37-perf-counters-reconcile (509ms)
+[PASS] T38-shutdown-under-load-durability (57638ms)
+[PASS] T39-db-unavailable-spill-and-replay (154973ms)
+[PASS] T40-worker-exception-spill-and-replay (79399ms)
+[PASS] T41-disk-full-fails-visibly (82381ms)
+[PASS] T42-sequence-monotonic-across-spill-replay (84746ms)
+[PASS] T49-resume-after-crash (93855ms)
+[PASS] T50-resume-idempotent (17087ms)
+[PASS] T51-resume-refuses-conflict (88829ms)
+[PASS] T53-unloaded-chunks-during-operation (82091ms)
+[PASS] T54-concurrent-rollback-requests (55073ms)
+[PASS] T55-api-flood-backpressure (145682ms)
+[PASS] T56-unsupported-recovery-is-refused (96191ms)
+[PASS] T59-nonfinite-movement-never-teleported (48151ms)
+retrying failed tests: T30 T31
+[FAIL] T31-version-subcommand (49ms)
+[PASS] T30-multiblock-partner-capture (14850ms)
 ```
 
 ## Machine-readable results
@@ -397,10 +530,12 @@ build=130 url=https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03ce84
 ```json
 {
   "total": 74,
-  "passed": 74,
-  "failed": [],
+  "passed": 73,
+  "failed": [
+    "T31-version-subcommand"
+  ],
   "jar_sha256": [
-    "14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7"
+    "4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28"
   ]
 }
 ```
