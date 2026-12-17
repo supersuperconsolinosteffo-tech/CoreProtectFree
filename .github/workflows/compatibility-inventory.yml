@@ -1,0 +1,42 @@
+name: Resolve compatibility inventory
+
+on:
+  push:
+    branches: ['arena/**']
+    paths:
+      - 'ci-reports/compatibility-inventory-request.json'
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    name: Resolve stable Minecraft, Paper, Java, WorldEdit and FAWE metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resolve dated upstream compatibility metadata
+        run: |
+          mkdir -p compatibility-inventory
+          set +e
+          python3 tools/compat_inventory.py 2>&1 | tee compatibility-inventory/discovery.log
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "inventory_exit_code=$code" >> compatibility-inventory/discovery.log
+          if [ -f compatibility-inventory/compatibility-inventory.md ]; then
+            cat compatibility-inventory/compatibility-inventory.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Inventory generation did not produce a report.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$code"
+      - name: Preserve inventory report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chronicle-compatibility-inventory-${{ github.run_id }}
+          path: compatibility-inventory/
+          if-no-files-found: warn
+          retention-days: 90
