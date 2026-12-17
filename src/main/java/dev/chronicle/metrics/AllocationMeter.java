@@ -64,7 +64,7 @@ public final class AllocationMeter {
         if (!SUPPORTED) {
             return;
         }
-        long id = Thread.currentThread().threadId();
+        long id = Thread.currentThread().getId();
         synchronized (THREAD_IDS) {
             THREAD_IDS.put(role, id);
             BASELINE.put(role, allocated(id));

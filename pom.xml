@@ -21,7 +21,9 @@
   </licenses>
 
   <properties>
-    <maven.compiler.release>21</maven.compiler.release>
+    <!-- Minimum runtime is Java 17 (Minecraft/Paper 1.20.4). Later server APIs are
+         compiled on their required JDK in CI, but Chronicle bytecode stays Java 17. -->
+    <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <paper.version>1.21-R0.1-SNAPSHOT</paper.version>
     <sqlite.version>3.41.2.2</sqlite.version>
@@ -143,7 +145,7 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.13.0</version>
         <configuration>
-          <release>21</release>
+          <release>${maven.compiler.release}</release>
           <compilerArgs>
             <arg>-Xlint:all,-serial,-processing</arg>
           </compilerArgs>

@@ -20,9 +20,9 @@ fork, and no CoreProtect code is copied.
 |---|---|
 | Version | [1.3.0](../../releases/tag/v1.3.0) |
 | Schema | v5 (auto-migrated from v1–v4) |
-| Platform | Paper 1.21+ (Java 21) |
-| Storage | SQLite, **MySQL 8.0/8.4 and MariaDB 11.4 — all tested** |
-| Editors | WorldEdit 7.3.9 and **FastAsyncWorldEdit 2.16.3 — both tested** |
+| Platform | Paper 1.21 (Java 21) — verified baseline; other versions pending |
+| Storage | SQLite, **MySQL 8.0/8.4 and MariaDB 11.4 — tested on the 1.3.0 baseline** |
+| Editors | WorldEdit 7.3.9 and **FAWE 2.16.3 — tested on Paper 1.21 only** |
 | Unit tests | **59 passed** — [evidence](ci-reports/unit-tests.md) |
 | Real-server tests | Paper 1.21-130 — [details](docs/TESTING.md) |
 | FAWE real-server tests | **7/7** — [evidence](ci-reports/fawe-integration.md) |
@@ -146,6 +146,7 @@ See [docs/SECURITY.md](docs/SECURITY.md).
 | [API](docs/API.md) | [Integrations](docs/INTEGRATIONS.md) |
 | [Migration](docs/MIGRATION.md) | [Performance](docs/PERFORMANCE.md) |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Compatibility](docs/COMPATIBILITY.md) |
+| [1.4.0 compatibility matrix (pending)](docs/COMPATIBILITY-MATRIX-1.4.md) | [Cycle 5 release validation](docs/CYCLE-5-REPORT.md) |
 | [Security](docs/SECURITY.md) | [Architecture](docs/ARCHITECTURE.md) |
 | [Testing](docs/TESTING.md) | [Changelog](docs/CHANGELOG.md) |
 | [Static analysis](docs/STATIC-ANALYSIS.md) | [**Final report**](docs/FINAL-REPORT.md) |

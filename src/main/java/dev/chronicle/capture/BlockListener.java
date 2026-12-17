@@ -84,8 +84,10 @@ public final class BlockListener implements Listener {
         if (block.getState() instanceof Sign sign) {
             // The event carries the new lines; apply them to a snapshot so the record
             // reflects what the sign will actually show.
-            for (int i = 0; i < 4 && i < event.lines().size(); i++) {
-                sign.getSide(org.bukkit.block.sign.Side.FRONT).line(i, event.line(i));
+            // The Bukkit legacy line accessors exist across the entire supported range;
+            // relying on the newer Adventure overloads prevents loading on 1.20.4.
+            for (int i = 0; i < 4 && i < event.getLines().length; i++) {
+                sign.setLine(i, event.getLine(i));
             }
             recorder.sign(actor(event.getPlayer()), block, sign, "sign-edit");
         }

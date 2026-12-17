@@ -3,6 +3,11 @@
 A jar that merely *enables* on a platform is not compatible with it. This page separates
 what was compiled, what was run, and what was never tested.
 
+> **1.4.0 compatibility expansion is in progress.** The currently released and verified
+> baseline remains Paper 1.21 only. The dated 1.20.4–26.3 metadata inventory is in
+> [COMPATIBILITY-MATRIX-1.4.md](COMPATIBILITY-MATRIX-1.4.md); publisher metadata is not
+> runtime evidence. Do not infer support for any pending version from the matrix.
+
 ## Platform matrix
 
 | Platform | Status | Evidence |
@@ -15,13 +20,13 @@ what was compiled, what was run, and what was never tested.
 | Spigot / Bukkit | **Unsupported** | Uses Paper-only API; not tested, not advertised |
 | Purpur | **Implemented, untested** | Purpur is a Paper superset, but no Purpur runtime was tested |
 | MultiPaper | **Unsupported** | Distributed tick model untested |
-| Minecraft < 1.21 | **Unsupported** | `api-version: 1.21` |
+| Minecraft 1.20.4–26.3 | **Pending per version** | See [the dated 1.4.0 matrix](COMPATIBILITY-MATRIX-1.4.md); no expanded runtime support is claimed yet |
 
 Compiling against an API is a **necessary but not sufficient** condition for runtime
-support. Only Paper 1.21 build 130 has been exercised by the suite. The workflows request
-build 99 and fall back to the latest stable build when it is unavailable; the build actually
-used is recorded in each evidence file, so the number above is read from evidence rather
-than assumed.
+support. The 1.3.0 real-server baseline is Paper 1.21 build 130. The compatibility API
+compile workflow is being expanded to older and newer API generations; its outcome cannot
+replace runtime, editor, and database tests. Exact Paper build IDs and unresolved versions
+are recorded in the matrix. No latest-build fallback is treated as a pinned version.
 
 ### Why Folia is unsupported rather than "probably fine"
 
@@ -34,10 +39,10 @@ the plugin detects Folia and disables itself.
 
 | Integration | Status | Evidence |
 |---|---|---|
-| **WorldEdit 7.3.9** | **Implemented + tested** | T22; 4,800-block edits captured and attributed |
-| WorldEdit 7.4.2 | **Compile-time only** | Used as the compile dependency; runtime tested on 7.3.9 |
-| **FastAsyncWorldEdit 2.16.3** (Paper asset) | **Implemented + tested** | `ci-reports/fawe-integration.md` — T43–T48, 7/7 on Paper 1.21-130. Dedicated batch-processor integration; see [FAWE-INTEGRATION.md](FAWE-INTEGRATION.md) |
-| FastAsyncWorldEdit, other versions | **Implemented, untested** | Compiled against 2.16.3. The APIs used are FAWE-specific and have changed between minors; a mismatch is reported at startup, not hidden |
+| **WorldEdit 7.3.9** | **Implemented + tested on Paper 1.21** | T22; large edits captured and attributed. No older/newer Minecraft compatibility implied |
+| WorldEdit 7.4.2 | **Compile-time only on the existing build** | Used as the compile dependency; runtime tested on 7.3.9 only |
+| **FastAsyncWorldEdit 2.16.3** (Paper asset) | **Implemented + tested on Paper 1.21** | `ci-reports/fawe-integration.md` — T43–T48, 7/7. Dedicated shared batch-processor integration; see [FAWE-INTEGRATION.md](FAWE-INTEGRATION.md) |
+| Other WorldEdit/FAWE versions in the 1.4.0 inventory | **Publisher-listed only; runtime pending** | Exact candidates are version-specific in [COMPATIBILITY-MATRIX-1.4.md](COMPATIBILITY-MATRIX-1.4.md); no compatibility is inferred from matching API numbers |
 | FAWE block-entity **contents** (containers, signs, spawners) | **Not restorable** | FAWE exposes vanilla NBT and there is no public Bukkit API to write it back. Affected records are tagged and recovery **refuses** them as conflicts rather than writing an empty container |
 | CoreProtect (coexistence) | **Implemented + tested** | Both plugins ran together on the same server; `/co` is not aliased |
 | CoreProtect import | **Implemented + tested** | T23 against a real CE 24.1 database |
@@ -53,11 +58,15 @@ zero-capture configuration is visible from the console rather than inferred.
 
 ## Java
 
-| Version | Status |
-|---|---|
-| 21 | **Implemented + tested** — CI and the real-server rig both use Temurin 21.0.3 |
-| 22+ | **Implemented, untested** — bytecode targets 21 |
-| < 21 | **Unsupported** — compiled with `--release 21` |
+Minecraft's own version metadata resolved for the 1.20.4–26.3 inventory declares Java 17
+for 1.20.4, Java 21 from 1.20.5 through 1.21.11, and Java 25 for 26.x. The compatibility
+build is being adjusted to emit Java 17 bytecode; this is not yet a runtime support claim.
+
+| Server generation | Required runtime from Mojang version metadata | Chronicle status |
+|---|---:|---|
+| 1.20.4 | 17 | Pending real-server verification |
+| 1.20.5–1.21.11 | 21 | 21 tested on the 1.3.0 Paper 1.21 baseline; each target version remains pending |
+| 26.1–26.3 | 25 | Pending real-server verification |
 
 ## Database
 

@@ -14,23 +14,28 @@ permissions:
   contents: write
 
 concurrency:
-  group: compatibility-${{ github.ref }}
-  cancel-in-progress: true
+  # Each source SHA owns its own compile matrix. Never cancel a long-running or
+  # queued compatibility check merely because the branch advanced.
+  group: compatibility-${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   api-matrix:
-    name: Compile against Paper ${{ matrix.paper }}
+    name: Compile against Paper ${{ matrix.paper }} on Java 25
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        paper: ['1.21-R0.1-SNAPSHOT', '1.21.4-R0.1-SNAPSHOT', '1.21.8-R0.1-SNAPSHOT']
+        # Representative API generations: Java-17 Minecraft 1.20.4, the 1.20.5
+        # Java transition, multiple 1.21 API generations, and Java-25 26.x.
+        # These are compile checks only; real-server support remains separately gated.
+        paper: ['1.20.4-R0.1-SNAPSHOT', '1.20.6-R0.1-SNAPSHOT', '1.21-R0.1-SNAPSHOT', '1.21.4-R0.1-SNAPSHOT', '1.21.8-R0.1-SNAPSHOT', '1.21.11-R0.1-SNAPSHOT', '26.2-R0.1-SNAPSHOT', '26.3-R0.1-SNAPSHOT']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: maven
 
       - name: Compile against ${{ matrix.paper }}
@@ -68,6 +73,19 @@ jobs:
             echo "> server by the integration suite. See docs/COMPATIBILITY.md."
           } > "ci-reports/compat-${{ matrix.paper }}.md"
           cat "ci-reports/compat-${{ matrix.paper }}.md"
+
+      - name: Preserve full compile transcript
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-api-${{ matrix.paper }}-compile-${{ github.run_id }}
+          path: compile-${{ matrix.paper }}.log
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Fail when API compilation failed
+        if: steps.compile.outputs.exit != '0'
+        run: exit 1
 
       - name: Commit evidence
         if: always() && github.event_name != 'pull_request'

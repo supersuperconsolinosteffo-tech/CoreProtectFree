@@ -41,15 +41,17 @@ WorldEdit's own commands are unchanged. Note that on this build the selection co
 are literally `//pos1` / `//pos2` and coordinates must be comma-separated
 (`//pos1 400,-59,400`); the space-separated form is rejected by WorldEdit itself.
 
-## FastAsyncWorldEdit — Unsupported
+## FastAsyncWorldEdit — Implemented + tested on Paper 1.21
 
-FAWE is declared as a `softdepend` so load order is sane when it is present. **That is
-not a claim of support.**
+The 1.3.0 baseline tested FAWE **2.16.3** on Paper 1.21 build 130 with real parallel
+edits, capture evidence, and rollback. Chronicle installs its dedicated processor on
+FAWE's shared batch-processing pipeline; FAWE is installed **instead of**, not alongside,
+standalone WorldEdit. See [FAWE-INTEGRATION.md](FAWE-INTEGRATION.md) and
+`ci-reports/fawe-integration.md`.
 
-FAWE replaces WorldEdit's edit pipeline and queues changes asynchronously. The
-`EditSession` wrapping point Chronicle relies on was **never verified against FAWE**.
-No capture is claimed, and you should not assume edits made through FAWE are logged.
-Verify it yourself before relying on it.
+This evidence does not establish support for other Minecraft or FAWE versions. The
+publisher-listed candidates for the 1.4.0 compatibility range remain pending real-server
+verification in [COMPATIBILITY-MATRIX-1.4.md](COMPATIBILITY-MATRIX-1.4.md).
 
 ## CoreProtect — coexistence and import
 
