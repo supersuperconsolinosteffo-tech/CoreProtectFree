@@ -6,53 +6,53 @@
     "database": "MySQL protocol 127.0.0.1:3306/chronicle",
     "engine": "mysql",
     "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.3.0.jar",
-    "jar_sha256": "4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28"
+    "jar_sha256": "da1a031d885744ba3b78d16d87e883c792211f2da4e72fa021bd98cbdd72d4fc"
   },
   "results": [
     {
       "test": "U01-upgrade-seed-populated-history",
       "status": "PASSED",
       "detail": "",
-      "ms": 153135.0,
+      "ms": 152749.4,
       "category": "real-client",
-      "jar_sha256": "4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28",
-      "recorded_at": "2026-12-17T23:03:29Z"
+      "jar_sha256": "da1a031d885744ba3b78d16d87e883c792211f2da4e72fa021bd98cbdd72d4fc",
+      "recorded_at": "2026-12-17T23:25:54Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
       "status": "PASSED",
       "detail": "",
-      "ms": 57.4,
+      "ms": 54.6,
       "category": "deterministic",
-      "jar_sha256": "4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28",
-      "recorded_at": "2026-12-17T23:03:29Z"
+      "jar_sha256": "da1a031d885744ba3b78d16d87e883c792211f2da4e72fa021bd98cbdd72d4fc",
+      "recorded_at": "2026-12-17T23:25:54Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
       "status": "PASSED",
       "detail": "",
-      "ms": 22762.9,
+      "ms": 22772.4,
       "category": "real-client",
-      "jar_sha256": "4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28",
-      "recorded_at": "2026-12-17T23:03:29Z"
+      "jar_sha256": "da1a031d885744ba3b78d16d87e883c792211f2da4e72fa021bd98cbdd72d4fc",
+      "recorded_at": "2026-12-17T23:25:54Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
       "status": "PASSED",
       "detail": "",
-      "ms": 42148.8,
+      "ms": 42069.5,
       "category": "deterministic",
-      "jar_sha256": "4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28",
-      "recorded_at": "2026-12-17T23:03:29Z"
+      "jar_sha256": "da1a031d885744ba3b78d16d87e883c792211f2da4e72fa021bd98cbdd72d4fc",
+      "recorded_at": "2026-12-17T23:25:54Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
       "status": "PASSED",
       "detail": "",
-      "ms": 44165.4,
+      "ms": 42027.2,
       "category": "real-client",
-      "jar_sha256": "4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28",
-      "recorded_at": "2026-12-17T23:03:29Z"
+      "jar_sha256": "da1a031d885744ba3b78d16d87e883c792211f2da4e72fa021bd98cbdd72d4fc",
+      "recorded_at": "2026-12-17T23:25:54Z"
     }
   ]
 }
