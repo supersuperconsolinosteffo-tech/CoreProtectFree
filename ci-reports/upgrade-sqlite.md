@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=c030e18ce3cde75c948ace80557412cf947c9400
-run_id=49098194658
+commit=6892db74adba7d63cd3d0e5c979334642ddcf9f1
+run_id=50177821443
 workflow=Upgrade regression
 engine=sqlite
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-13T10:31:59Z
+generated_at=2026-12-17T23:01:33Z
 ```
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 49098194658  Commit: c030e18ce3cde75c948ace80557412cf947c9400
+Run: 50177821443  Commit: 6892db74adba7d63cd3d0e5c979334642ddcf9f1
 Paper: 1.21 build 130
 Engine: SQLite (bundled driver)
 
@@ -26,21 +26,21 @@ bot=http://127.0.0.1:25580
 database=sqlite:/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle/chronicle.db
 ------------------------------------------------------------------------
        [seed] apples: server=16 client=16
-       [upgrade] seeded 243 rows, schema=4, checksum=6122b1666e92946a
-[PASS] U01-upgrade-seed-populated-history (157588ms)
+       [upgrade] seeded 247 rows, schema=4, checksum=d27950b364f8841d
+[PASS] U01-upgrade-seed-populated-history (152844ms)
        [upgrade] replaced ['chronicle-old.jar'] with chronicle-new.jar
-       [upgrade] 57fc365714c804b1 -> 14e25a3905ae5166 over the same database (plugin reports 1.2.0)
-[PASS] U10-upgrade-swap-to-new-build (39506ms)
-       [upgrade] 243 rows unchanged, schema=5
-[PASS] U02-upgrade-preserves-history-exactly (32ms)
+       [upgrade] 57fc365714c804b1 -> 4bd932a165d7fc45 over the same database (plugin reports 1.3.0)
+[PASS] U10-upgrade-swap-to-new-build (35487ms)
+       [upgrade] 247 rows unchanged, schema=5
+[PASS] U02-upgrade-preserves-history-exactly (35ms)
        [upgrade] rollback replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 1 started (6 changes queued).', '[Chronicle] Operation 1 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 1']
        [upgrade] rollback op=1 state=COMPLETED applied=6 skipped=0
        [upgrade] restore replies: ['[Chronicle] Planning restore...', '[Chronicle] Plan: restore: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 2 started (6 changes queued).', '[Chronicle] Operation 2 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 2']
        [upgrade] restore op=2 state=COMPLETED applied=6 skipped=0
-[PASS] U03-upgrade-rollback-and-restore-old-records (22667ms)
-[PASS] U04-upgrade-restart-rechecks-cleanly (35269ms)
+[PASS] U03-upgrade-rollback-and-restore-old-records (22603ms)
+[PASS] U04-upgrade-restart-rechecks-cleanly (31008ms)
 ------------------------------------------------------------------------
-5/5 passed, 0 failed, 0 not run in 255.1s (engine=sqlite)
+5/5 passed, 0 failed, 0 not run in 242.0s (engine=sqlite)
   [deterministic] 2/2 passed, 0 failed, 0 not run
   [real-client] 3/3 passed, 0 failed, 0 not run
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (5 total recorded)
@@ -50,39 +50,39 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 
 ```
 57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399  /tmp/chronicle-old.jar
-14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7  /tmp/chronicle-new.jar
--rw-r--r-- 1 runner runner 13247500 Dec 13 10:30 .testserver/plugins/chronicle-new.jar
--rw-r--r-- 1 runner runner  6108176 Dec 13 10:26 .testserver/plugins/worldedit-bukkit-7.3.9.jar
+4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28  /tmp/chronicle-new.jar
+-rw-r--r-- 1 runner runner 13247502 Dec 17 23:00 .testserver/plugins/chronicle-new.jar
+-rw-r--r-- 1 runner runner  6108176 Dec 17 22:56 .testserver/plugins/worldedit-bukkit-7.3.9.jar
 ```
 
 ## Plugin startup, both builds
 
 ```
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[10:27:05] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[10:27:11] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[10:27:12] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[10:27:12] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (SQLITE)
-[10:27:12] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[10:27:12] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 372ms (backend=sqlite, server-id=server-1, locale=en_US)
-[10:30:22] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[10:30:22] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
- - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[10:30:40] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[10:30:47] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[10:30:47] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[10:30:47] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
-[10:30:47] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
-[10:30:47] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[10:30:47] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 306ms (backend=sqlite, server-id=server-1, locale=en_US)
-[10:31:24] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[10:31:24] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
- - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[10:31:40] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[10:31:46] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[10:31:46] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[10:31:47] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[10:31:47] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 334ms (backend=sqlite, server-id=server-1, locale=en_US)
+[22:56:54] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[22:56:59] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[22:57:00] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[22:57:00] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (SQLITE)
+[22:57:00] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[22:57:00] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 312ms (backend=sqlite, server-id=server-1, locale=en_US)
+[23:00:04] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[23:00:04] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+ - Chronicle (1.3.0), WorldEdit (7.3.9+6959-7adf70b)
+[23:00:21] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
+[23:00:27] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
+[23:00:27] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[23:00:27] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
+[23:00:27] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
+[23:00:28] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[23:00:28] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 304ms (backend=sqlite, server-id=server-1, locale=en_US)
+[23:01:02] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.3.0
+[23:01:02] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+ - Chronicle (1.3.0), WorldEdit (7.3.9+6959-7adf70b)
+[23:01:18] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
+[23:01:21] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
+[23:01:21] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[23:01:21] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[23:01:21] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 398ms (backend=sqlite, server-id=server-1, locale=en_US)
 ```
 
 
@@ -112,23 +112,23 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [INFO] Tests are skipped.
 [INFO] 
 [INFO] --- jar:3.5.0:jar (default-jar) @ chronicle ---
-[INFO] Building jar: /home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.2.0.jar
+[INFO] Building jar: /home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.3.0.jar
 [INFO] 
 [INFO] --- shade:3.5.3:shade (default) @ chronicle ---
 [INFO] Artifact org.ow2.asm:asm:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
 [INFO] Artifact org.ow2.asm:asm-commons:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
-[INFO] Artifact org.ow2.asm:asm-tree:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots), ow2-snapshot (https://repository.ow2.org/nexus/content/repositories/snapshots, default, snapshots)]
+[INFO] Artifact org.ow2.asm:asm-tree:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
 [INFO] Artifact org.ow2.asm:asm:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
 [INFO] Artifact org.ow2.asm:asm-commons:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
-[INFO] Artifact org.ow2.asm:asm-tree:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots), ow2-snapshot (https://repository.ow2.org/nexus/content/repositories/snapshots, default, snapshots)]
+[INFO] Artifact org.ow2.asm:asm-tree:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
 [INFO] Including org.xerial:sqlite-jdbc:jar:3.41.2.2 in the shaded jar.
 [INFO] Replacing original artifact with shaded artifact.
-[INFO] Replacing /home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.2.0.jar with /home/runner/work/CoreProtectFree/CoreProtectFree/target/chronicle-1.2.0-shaded.jar
+[INFO] Replacing /home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.3.0.jar with /home/runner/work/CoreProtectFree/CoreProtectFree/target/chronicle-1.3.0-shaded.jar
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  10.197 s
-[INFO] Finished at: 2026-12-13T10:26:37Z
+[INFO] Total time:  35.627 s
+[INFO] Finished at: 2026-12-17T22:56:26Z
 [INFO] ------------------------------------------------------------------------
 ```
 
@@ -195,6 +195,5 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ## Errors and warnings
 
 ```
-java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 ```
