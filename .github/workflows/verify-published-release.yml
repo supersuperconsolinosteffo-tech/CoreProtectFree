@@ -108,6 +108,18 @@ jobs:
           except Exception as exc:
               check('release_lineage', False, str(exc))
 
+          try:
+              api_asset = json.loads((out / 'asset-api.json').read_text())
+              api_ok = (api_asset.get('id') == report['asset_id'] and
+                        api_asset.get('name') == report['asset_name'] and
+                        api_asset.get('size') == report['expected_size_bytes'] and
+                        api_asset.get('digest') == 'sha256:' + report['expected_sha256'])
+              report['github_asset_metadata'] = api_asset
+              check('github_asset_identity', api_ok,
+                    f"id={api_asset.get('id')}; name={api_asset.get('name')}; size={api_asset.get('size')}; digest={api_asset.get('digest')}")
+          except Exception as exc:
+              check('github_asset_identity', False, f'{type(exc).__name__}: {exc}')
+
           asset = out / 'download' / report['asset_name']
           download_ok = report['download_exit_code'] == '0' and asset.is_file()
           check('asset_download', download_ok,
@@ -155,6 +167,9 @@ jobs:
                       softdeps = [x.decode() for x in softdeps]
                       check('soft_dependencies', softdeps == ['WorldEdit', 'FastAsyncWorldEdit'],
                             f'embedded={softdeps}; expected=[WorldEdit, FastAsyncWorldEdit]')
+                      hard_dep = re.search(rb'(?m)^depend:', embedded)
+                      check('no_unexpected_hard_dependencies', hard_dep is None,
+                            'no hard dependencies declared; optional integrations are soft dependencies')
                       check('plugin_metadata_matches_release_source', embedded == source_plugin,
                             'embedded plugin.yml byte-equals release commit resource')
 
@@ -248,6 +263,14 @@ jobs:
           if report['errors']:
               raise SystemExit(1)
           PY
+      - name: Add report to the workflow check summary
+        if: always()
+        run: |
+          if [ -f verification/verification.md ]; then
+            cat verification/verification.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Verification report was not generated.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload verification evidence
         if: always()
         uses: actions/upload-artifact@v4
