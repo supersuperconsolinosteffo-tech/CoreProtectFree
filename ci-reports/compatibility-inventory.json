@@ -1,0 +1,1425 @@
+{
+  "repository": "supersuperconsolinosteffo-tech/CoreProtectFree",
+  "cutoff_utc": "2026-11-29T23:59:59+00:00",
+  "inventory_source_commit": "3d5ff5777ee88860b32dd74d8574d89da54cdc18",
+  "compatibility_baseline": "c4bf37a6dcc8223e0f70a5304dfc920aefa91473",
+  "range_start": "1.20.4",
+  "latest_stable_as_of_cutoff": "26.3",
+  "discovery_sources": {
+    "minecraft_releases": "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
+    "paper_builds": "https://fill.papermc.io/v3/projects/paper/versions/{version}/builds?channel=STABLE",
+    "worldedit_metadata": "https://api.modrinth.com/v2/project/worldedit/version",
+    "fawe_metadata": "https://api.modrinth.com/v2/project/fastasyncworldedit/version"
+  },
+  "integration_test_relationship": "WorldEdit and FAWE are separate server installs; FAWE supplies a WorldEdit fork and is tested instead of standalone WorldEdit, not alongside it.",
+  "versions": [
+    {
+      "minecraft": "1.20.4",
+      "minecraft_release_time": "2023-12-07T12:56:20+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/3a2363d905815b524c8853f60d7b38cb264309c6/1.20.4.json",
+      "java": {
+        "major": 17,
+        "source": "https://piston-meta.mojang.com/v1/packages/3a2363d905815b524c8853f60d7b38cb264309c6/1.20.4.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 499,
+        "channel": "STABLE",
+        "sha256": "cabed3ae77cf55deba7c7d8722bc9cfd5e991201c211665f9265616d9fe5c77b",
+        "download_url": "https://fill-data.papermc.io/v1/objects/cabed3ae77cf55deba7c7d8722bc9cfd5e991201c211665f9265616d9fe5c77b/paper-1.20.4-499.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.20.4/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.3.10-beta-01",
+        "version_id": "HIoAq6RI",
+        "game_versions": [
+          "1.20.2",
+          "1.20.3",
+          "1.20.4",
+          "1.20.5",
+          "1.20.6",
+          "1.21",
+          "1.21.1",
+          "1.21.2",
+          "1.21.3",
+          "1.21.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.3.10-beta-01.jar",
+        "sha512": "91144ad45e73f1ae115aa6cfdd1844eefc06d2c7abf8f248ab8c33f4f3fd3cecc468d4ad7209842641ec092a31c90d14ea42893e2da00f1cae297fc109a458ce",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/HIoAq6RI/worldedit-bukkit-7.3.10-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.15.1",
+        "version_id": "aHaLro72",
+        "game_versions": [
+          "1.20.2",
+          "1.20.4"
+        ],
+        "loaders": [
+          "paper",
+          "spigot"
+        ],
+        "file": "FastAsyncWorldEdit-Bukkit-2.15.1.jar",
+        "sha512": "479a134a0b4eee4c5a92037e3340d9e6164c2c7e1d038c5f02f190ad7b88ae9a178394c5f59dc5130bd93cf44ff2fe2727713b180c06b07046344ac728a2bcd4",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/aHaLro72/FastAsyncWorldEdit-Bukkit-2.15.1.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.20.5",
+      "minecraft_release_time": "2024-04-23T11:54:12+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/c97aaef69318304215368fb33bc997d1c699df8c/1.20.5.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/c97aaef69318304215368fb33bc997d1c699df8c/1.20.5.json"
+      },
+      "paper": {
+        "status": "no stable build returned",
+        "url": "https://fill.papermc.io/v3/projects/paper/versions/1.20.5/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.3.10-beta-01",
+        "version_id": "HIoAq6RI",
+        "game_versions": [
+          "1.20.2",
+          "1.20.3",
+          "1.20.4",
+          "1.20.5",
+          "1.20.6",
+          "1.21",
+          "1.21.1",
+          "1.21.2",
+          "1.21.3",
+          "1.21.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.3.10-beta-01.jar",
+        "sha512": "91144ad45e73f1ae115aa6cfdd1844eefc06d2c7abf8f248ab8c33f4f3fd3cecc468d4ad7209842641ec092a31c90d14ea42893e2da00f1cae297fc109a458ce",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/HIoAq6RI/worldedit-bukkit-7.3.10-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.13.1",
+        "version_id": "o8Ytdhc5",
+        "game_versions": [
+          "1.20.4",
+          "1.20.5",
+          "1.20.6",
+          "1.21",
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.13.1.jar",
+        "sha512": "76e1fe00eef22a9e0f6296e81f2a4e7a7b3020160f2e5828d1b144959b3904fe1b603ebe585f3a5094f9061a661622077c31a255b8a94f520b80f760d48fc33c",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/o8Ytdhc5/FastAsyncWorldEdit-Paper-2.13.1.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.20.6",
+      "minecraft_release_time": "2024-04-29T12:40:45+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/2518df1b7e3054b24a09ccf8d22b2cdab74a42a5/1.20.6.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/2518df1b7e3054b24a09ccf8d22b2cdab74a42a5/1.20.6.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 151,
+        "channel": "STABLE",
+        "sha256": "4b011f5adb5f6c72007686a223174fce82f31aeb4b34faf4652abc840b47e640",
+        "download_url": "https://fill-data.papermc.io/v1/objects/4b011f5adb5f6c72007686a223174fce82f31aeb4b34faf4652abc840b47e640/paper-1.20.6-151.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.20.6/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.3.10-beta-01",
+        "version_id": "HIoAq6RI",
+        "game_versions": [
+          "1.20.2",
+          "1.20.3",
+          "1.20.4",
+          "1.20.5",
+          "1.20.6",
+          "1.21",
+          "1.21.1",
+          "1.21.2",
+          "1.21.3",
+          "1.21.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.3.10-beta-01.jar",
+        "sha512": "91144ad45e73f1ae115aa6cfdd1844eefc06d2c7abf8f248ab8c33f4f3fd3cecc468d4ad7209842641ec092a31c90d14ea42893e2da00f1cae297fc109a458ce",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/HIoAq6RI/worldedit-bukkit-7.3.10-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.15.1",
+        "version_id": "Dx0x0kQW",
+        "game_versions": [
+          "1.20.6",
+          "1.21.1",
+          "1.21.10",
+          "1.21.11",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "26.1",
+          "26.1.1",
+          "26.1.2"
+        ],
+        "loaders": [
+          "spigot"
+        ],
+        "file": "FastAsyncWorldEdit-Bukkit-2.15.1.jar",
+        "sha512": "479a134a0b4eee4c5a92037e3340d9e6164c2c7e1d038c5f02f190ad7b88ae9a178394c5f59dc5130bd93cf44ff2fe2727713b180c06b07046344ac728a2bcd4",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/Dx0x0kQW/FastAsyncWorldEdit-Bukkit-2.15.1.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21",
+      "minecraft_release_time": "2024-06-13T08:24:03+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/86927e7a30d7b83e1260d826090e7284a3fe509b/1.21.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/86927e7a30d7b83e1260d826090e7284a3fe509b/1.21.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 130,
+        "channel": "STABLE",
+        "sha256": "ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5",
+        "download_url": "https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5/paper-1.21-130.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.3.10-beta-01",
+        "version_id": "HIoAq6RI",
+        "game_versions": [
+          "1.20.2",
+          "1.20.3",
+          "1.20.4",
+          "1.20.5",
+          "1.20.6",
+          "1.21",
+          "1.21.1",
+          "1.21.2",
+          "1.21.3",
+          "1.21.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.3.10-beta-01.jar",
+        "sha512": "91144ad45e73f1ae115aa6cfdd1844eefc06d2c7abf8f248ab8c33f4f3fd3cecc468d4ad7209842641ec092a31c90d14ea42893e2da00f1cae297fc109a458ce",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/HIoAq6RI/worldedit-bukkit-7.3.10-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.13.1",
+        "version_id": "o8Ytdhc5",
+        "game_versions": [
+          "1.20.4",
+          "1.20.5",
+          "1.20.6",
+          "1.21",
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.13.1.jar",
+        "sha512": "76e1fe00eef22a9e0f6296e81f2a4e7a7b3020160f2e5828d1b144959b3904fe1b603ebe585f3a5094f9061a661622077c31a255b8a94f520b80f760d48fc33c",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/o8Ytdhc5/FastAsyncWorldEdit-Paper-2.13.1.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.1",
+      "minecraft_release_time": "2024-08-08T12:24:45+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/467f556e32880aa59b8eb2d209e83d96202cf94a/1.21.1.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/467f556e32880aa59b8eb2d209e83d96202cf94a/1.21.1.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 133,
+        "channel": "STABLE",
+        "sha256": "39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9",
+        "download_url": "https://fill-data.papermc.io/v1/objects/39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9/paper-1.21.1-133.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.1/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.3.10-beta-01",
+        "version_id": "HIoAq6RI",
+        "game_versions": [
+          "1.20.2",
+          "1.20.3",
+          "1.20.4",
+          "1.20.5",
+          "1.20.6",
+          "1.21",
+          "1.21.1",
+          "1.21.2",
+          "1.21.3",
+          "1.21.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.3.10-beta-01.jar",
+        "sha512": "91144ad45e73f1ae115aa6cfdd1844eefc06d2c7abf8f248ab8c33f4f3fd3cecc468d4ad7209842641ec092a31c90d14ea42893e2da00f1cae297fc109a458ce",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/HIoAq6RI/worldedit-bukkit-7.3.10-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.2",
+      "minecraft_release_time": "2024-10-22T09:58:55+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/2ab5cd1c5d0fea567c46b75a08a3ea09c526d756/1.21.2.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/2ab5cd1c5d0fea567c46b75a08a3ea09c526d756/1.21.2.json"
+      },
+      "paper": {
+        "status": "unresolved",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.2/builds?channel=STABLE",
+        "reason": "HTTPError: HTTP Error 404: Not Found"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.3.10-beta-01",
+        "version_id": "HIoAq6RI",
+        "game_versions": [
+          "1.20.2",
+          "1.20.3",
+          "1.20.4",
+          "1.20.5",
+          "1.20.6",
+          "1.21",
+          "1.21.1",
+          "1.21.2",
+          "1.21.3",
+          "1.21.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.3.10-beta-01.jar",
+        "sha512": "91144ad45e73f1ae115aa6cfdd1844eefc06d2c7abf8f248ab8c33f4f3fd3cecc468d4ad7209842641ec092a31c90d14ea42893e2da00f1cae297fc109a458ce",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/HIoAq6RI/worldedit-bukkit-7.3.10-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.12.2",
+        "version_id": "N86xPK8R",
+        "game_versions": [
+          "1.19.4",
+          "1.20.6",
+          "1.21",
+          "1.21.1",
+          "1.21.2",
+          "1.21.3"
+        ],
+        "loaders": [
+          "bukkit",
+          "paper",
+          "purpur",
+          "spigot"
+        ],
+        "file": "FastAsyncWorldEdit-Bukkit-2.12.2.jar",
+        "sha512": "6ed55e5245aa90b48ee943312d2bf5532fe0b5c54adb80e78e19f6e1ece1cbae44b2857d4c758b5d8bb904f3f99651d75d6f76b9c6b9121cb1426e87478daabc",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/N86xPK8R/FastAsyncWorldEdit-Bukkit-2.12.2.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.3",
+      "minecraft_release_time": "2024-10-23T12:28:15+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/2f218380f28c57d2461009fad1ec2c69c8c50786/1.21.3.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/2f218380f28c57d2461009fad1ec2c69c8c50786/1.21.3.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 83,
+        "channel": "STABLE",
+        "sha256": "87e973e1d338e869e7fdbc4b8fadc1579d7bb0246a0e0cf6e5700ace6c8bc17e",
+        "download_url": "https://fill-data.papermc.io/v1/objects/87e973e1d338e869e7fdbc4b8fadc1579d7bb0246a0e0cf6e5700ace6c8bc17e/paper-1.21.3-83.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.3/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.0-beta-03.1",
+        "version_id": "7cjC8upt",
+        "game_versions": [
+          "1.21.10",
+          "1.21.11",
+          "1.21.3",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9"
+        ],
+        "loaders": [
+          "bukkit",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.0-beta-3.1.jar",
+        "sha512": "5847a3fa041191554b051e40b0ead332d5111852aa18ff918de785605bfde3cd5ff5755542e4bee8c03c561b063c6034ca33ab04c60a299a10579e4803db30a3",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/7cjC8upt/worldedit-bukkit-7.4.0-beta-3.1.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.12.3",
+        "version_id": "GjiMsU0f",
+        "game_versions": [
+          "1.20.6",
+          "1.21.1",
+          "1.21.3",
+          "1.21.4"
+        ],
+        "loaders": [
+          "spigot"
+        ],
+        "file": "FastAsyncWorldEdit-Bukkit-2.12.3.jar",
+        "sha512": "96520967183d9338463ac0a25a7f621de4fc6957882e7642444bb863b4868e07d74b7f4064c6252c1cf347f0628acc6c4ab704d28460c3c2dda299c747c0f256",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/GjiMsU0f/FastAsyncWorldEdit-Bukkit-2.12.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.4",
+      "minecraft_release_time": "2024-12-03T10:12:57+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/a564ad80fc1a102f6a85be5e02489b972abc51f7/1.21.4.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/a564ad80fc1a102f6a85be5e02489b972abc51f7/1.21.4.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 232,
+        "channel": "STABLE",
+        "sha256": "5ee4f542f628a14c644410b08c94ea42e772ef4d29fe92973636b6813d4eaffc",
+        "download_url": "https://fill-data.papermc.io/v1/objects/5ee4f542f628a14c644410b08c94ea42e772ef4d29fe92973636b6813d4eaffc/paper-1.21.4-232.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.4/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.5",
+      "minecraft_release_time": "2025-03-25T12:14:58+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/cbed808d267492ef7afb8a2576640c9f4ea317db/1.21.5.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/cbed808d267492ef7afb8a2576640c9f4ea317db/1.21.5.json"
+      },
+      "paper": {
+        "status": "no stable build returned",
+        "url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.5/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.6",
+      "minecraft_release_time": "2025-06-17T11:10:28+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/78654646b16b16b56442330be734f9e9b513e584/1.21.6.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/78654646b16b16b56442330be734f9e9b513e584/1.21.6.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 48,
+        "channel": "STABLE",
+        "sha256": "35e2dfa66b3491b9d2f0bb033679fa5aca1e1fdf097e7a06a80ce8afeda5c214",
+        "download_url": "https://fill-data.papermc.io/v1/objects/35e2dfa66b3491b9d2f0bb033679fa5aca1e1fdf097e7a06a80ce8afeda5c214/paper-1.21.6-48.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.6/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.7",
+      "minecraft_release_time": "2025-06-30T09:32:16+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/aa544a8f7520fc3b613a39500d5480dfa8518121/1.21.7.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/aa544a8f7520fc3b613a39500d5480dfa8518121/1.21.7.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 32,
+        "channel": "STABLE",
+        "sha256": "83838188699cb2837e55b890fb1a1d39ad0710285ed633fbf9fc14e9f47ce078",
+        "download_url": "https://fill-data.papermc.io/v1/objects/83838188699cb2837e55b890fb1a1d39ad0710285ed633fbf9fc14e9f47ce078/paper-1.21.7-32.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.7/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.8",
+      "minecraft_release_time": "2025-07-17T12:04:02+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/80d62686a577c7f19fe0dc2abce2cbcea524d774/1.21.8.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/80d62686a577c7f19fe0dc2abce2cbcea524d774/1.21.8.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 60,
+        "channel": "STABLE",
+        "sha256": "8de7c52c3b02403503d16fac58003f1efef7dd7a0256786843927fa92ee57f1e",
+        "download_url": "https://fill-data.papermc.io/v1/objects/8de7c52c3b02403503d16fac58003f1efef7dd7a0256786843927fa92ee57f1e/paper-1.21.8-60.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.8/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.9",
+      "minecraft_release_time": "2025-09-30T11:58:43+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/e69b4a13479b9b0bb2710357bca3904d2a0453b4/1.21.9.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/e69b4a13479b9b0bb2710357bca3904d2a0453b4/1.21.9.json"
+      },
+      "paper": {
+        "status": "no stable build returned",
+        "url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.9/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.10",
+      "minecraft_release_time": "2025-10-07T09:17:23+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/880d8898ca486746e727c46b49f596efe63eb62f/1.21.10.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/880d8898ca486746e727c46b49f596efe63eb62f/1.21.10.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 130,
+        "channel": "STABLE",
+        "sha256": "158703f75a26f842ea656b3dc6d75bf3d1ec176b97a2c36384d0b80b3871af53",
+        "download_url": "https://fill-data.papermc.io/v1/objects/158703f75a26f842ea656b3dc6d75bf3d1ec176b97a2c36384d0b80b3871af53/paper-1.21.10-130.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.10/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "1.21.11",
+      "minecraft_release_time": "2025-12-09T12:23:30+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/4d5135cf09ae5cffc9af649d7a5ab24934ebca7b/1.21.11.json",
+      "java": {
+        "major": 21,
+        "source": "https://piston-meta.mojang.com/v1/packages/4d5135cf09ae5cffc9af649d7a5ab24934ebca7b/1.21.11.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 133,
+        "channel": "STABLE",
+        "sha256": "2b1e11c038d4ea44d7932c3bbd00c41b120f7e5b7824dd008fdc4dd18e5e8db1",
+        "download_url": "https://fill-data.papermc.io/v1/objects/2b1e11c038d4ea44d7932c3bbd00c41b120f7e5b7824dd008fdc4dd18e5e8db1/paper-1.21.11-133.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "26.1",
+      "minecraft_release_time": "2026-03-24T12:11:04+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/4607379d733dc2fdf463c113091332f5549dde54/26.1.json",
+      "java": {
+        "major": 25,
+        "source": "https://piston-meta.mojang.com/v1/packages/4607379d733dc2fdf463c113091332f5549dde54/26.1.json"
+      },
+      "paper": {
+        "status": "unresolved",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/26.1/builds?channel=STABLE",
+        "reason": "HTTPError: HTTP Error 404: Not Found"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "26.1.1",
+      "minecraft_release_time": "2026-04-01T09:06:36+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/05196c486796d6c7a7723330b5016529e71e5d0b/26.1.1.json",
+      "java": {
+        "major": 25,
+        "source": "https://piston-meta.mojang.com/v1/packages/05196c486796d6c7a7723330b5016529e71e5d0b/26.1.1.json"
+      },
+      "paper": {
+        "status": "no stable build returned",
+        "url": "https://fill.papermc.io/v3/projects/paper/versions/26.1.1/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "26.1.2",
+      "minecraft_release_time": "2026-04-09T10:12:23+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/b3013c0ca7ee49df3f76426290d178dab9bfd01e/26.1.2.json",
+      "java": {
+        "major": 25,
+        "source": "https://piston-meta.mojang.com/v1/packages/b3013c0ca7ee49df3f76426290d178dab9bfd01e/26.1.2.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 74,
+        "channel": "STABLE",
+        "sha256": "1d70b1dab9cf4a6de615209a536f3a45a2186240253c428213ce2188ab95e5f7",
+        "download_url": "https://fill-data.papermc.io/v1/objects/1d70b1dab9cf4a6de615209a536f3a45a2186240253c428213ce2188ab95e5f7/paper-26.1.2-74.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/26.1.2/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "26.2",
+      "minecraft_release_time": "2026-06-16T12:03:33+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/fee09fdb5a5345b3299abdf8c3bf3510ecbb145a/26.2.json",
+      "java": {
+        "major": 25,
+        "source": "https://piston-meta.mojang.com/v1/packages/fee09fdb5a5345b3299abdf8c3bf3510ecbb145a/26.2.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 135,
+        "channel": "STABLE",
+        "sha256": "ef3dbc68b013deafdbbee3bebf1ba351671ebcda94a8f136809b7532d5ba2fe1",
+        "download_url": "https://fill-data.papermc.io/v1/objects/ef3dbc68b013deafdbbee3bebf1ba351671ebcda94a8f136809b7532d5ba2fe1/paper-26.2-135.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/26.2/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    },
+    {
+      "minecraft": "26.3",
+      "minecraft_release_time": "2026-09-15T11:23:02+00:00",
+      "minecraft_manifest_url": "https://piston-meta.mojang.com/v1/packages/8a56e718e635b6285e362744be29149f3402cc6c/26.3.json",
+      "java": {
+        "major": 25,
+        "source": "https://piston-meta.mojang.com/v1/packages/8a56e718e635b6285e362744be29149f3402cc6c/26.3.json"
+      },
+      "paper": {
+        "status": "stable build resolved",
+        "build": 277,
+        "channel": "STABLE",
+        "sha256": "7b1ede07ecd07adea3b6fa1f6438a4e05c9ad7884306f9f91529e702be66c425",
+        "download_url": "https://fill-data.papermc.io/v1/objects/7b1ede07ecd07adea3b6fa1f6438a4e05c9ad7884306f9f91529e702be66c425/paper-26.3-277.jar",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/26.3/builds?channel=STABLE"
+      },
+      "worldedit_separate_install": {
+        "status": "publisher-listed; runtime pending",
+        "version": "7.4.7-beta-01",
+        "version_id": "zKJ4fmA9",
+        "game_versions": [
+          "1.21.4",
+          "1.21.5",
+          "1.21.11",
+          "1.21.10",
+          "1.21.9",
+          "1.21.8",
+          "1.21.7",
+          "1.21.6",
+          "26.1.2",
+          "26.1",
+          "26.1.1",
+          "26.2",
+          "26.3",
+          "26.4"
+        ],
+        "loaders": [
+          "bukkit",
+          "folia",
+          "paper",
+          "spigot"
+        ],
+        "file": "worldedit-bukkit-7.4.7-beta-01.jar",
+        "sha512": "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1",
+        "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+      },
+      "fawe_install_instead_of_worldedit": {
+        "status": "publisher-listed; runtime pending",
+        "version": "2.16.3",
+        "version_id": "lmHhJ4ZF",
+        "game_versions": [
+          "1.21.1",
+          "1.21.4",
+          "1.21.5",
+          "1.21.6",
+          "1.21.7",
+          "1.21.8",
+          "1.21.9",
+          "1.21.10",
+          "1.21.11",
+          "26.1",
+          "26.1.1",
+          "26.1.2",
+          "26.2",
+          "26.3"
+        ],
+        "loaders": [
+          "paper"
+        ],
+        "file": "FastAsyncWorldEdit-Paper-2.16.3.jar",
+        "sha512": "bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde",
+        "url": "https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar"
+      },
+      "runtime_status": "pending; discovery metadata is not compatibility-test evidence"
+    }
+  ],
+  "notice": "Publisher metadata indicates versions advertised for a Minecraft version; it does not establish Chronicle runtime compatibility. Only successful real-server matrix runs may promote a combination to tested."
+}
