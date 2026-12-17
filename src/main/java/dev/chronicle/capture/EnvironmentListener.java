@@ -9,7 +9,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -67,7 +66,7 @@ public final class EnvironmentListener implements Listener {
             recorder.blockChange(actor, block, BlockImage.of(block), BlockImage.AIR,
                     Action.BREAK, "explosion");
         }
-        if (entity != null && entity.getType() == EntityType.TNT) {
+        if (entity != null && "tnt".equals(entity.getType().getKey().getKey())) {
             recorder.attribution().clearTnt(entity);
         }
     }
@@ -76,12 +75,15 @@ public final class EnvironmentListener implements Listener {
         if (entity == null) {
             return ActorRef.EXPLOSION;
         }
-        return switch (entity.getType()) {
-            case TNT -> recorder.attribution().tntSource(entity);
-            case CREEPER -> ActorRef.CREEPER;
-            case FIREBALL -> ActorRef.GHAST;
-            case END_CRYSTAL -> ActorRef.ENDER_CRYSTAL;
-            case WITHER_SKULL -> ActorRef.env("#wither");
+        // Use namespaced keys rather than newer EntityType enum constants: Paper renamed
+        // and added several EntityType constants after 1.20.4. Keys are stable across the
+        // supported generations, and unknown explosion sources retain the generic actor.
+        return switch (entity.getType().getKey().getKey()) {
+            case "tnt" -> recorder.attribution().tntSource(entity);
+            case "creeper" -> ActorRef.CREEPER;
+            case "fireball" -> ActorRef.GHAST;
+            case "end_crystal", "ender_crystal" -> ActorRef.ENDER_CRYSTAL;
+            case "wither_skull" -> ActorRef.env("#wither");
             default -> ActorRef.EXPLOSION;
         };
     }
@@ -189,28 +191,31 @@ public final class EnvironmentListener implements Listener {
             recorder.blockChange(actor, block, before, after, Action.CHANGE, cause);
             return;
         }
-        switch (entity.getType()) {
-            case ENDERMAN -> {
+        // EntityType enum names vary between Bukkit generations (e.g. SNOWMAN versus
+        // SNOW_GOLEM). Minecraft registry keys are stable and avoid linking to constants
+        // absent from the oldest API in the support range.
+        switch (entity.getType().getKey().getKey()) {
+            case "enderman" -> {
                 actor = ActorRef.ENDERMAN;
                 cause = "enderman";
             }
-            case ENDER_DRAGON -> {
+            case "ender_dragon" -> {
                 actor = ActorRef.ENDER_DRAGON;
                 cause = "ender-dragon";
             }
-            case SILVERFISH -> {
+            case "silverfish" -> {
                 actor = ActorRef.env("#silverfish");
                 cause = "infest";
             }
-            case RAVAGER -> {
+            case "ravager" -> {
                 actor = ActorRef.env("#ravager");
                 cause = "ravager";
             }
-            case SNOW_GOLEM -> {
+            case "snow_golem", "snowman" -> {
                 actor = ActorRef.env("#snowman");
                 cause = "snowman";
             }
-            case WITHER -> {
+            case "wither" -> {
                 actor = ActorRef.env("#wither");
                 cause = "wither";
             }
