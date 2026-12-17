@@ -66,7 +66,7 @@ def paper_build(mc):
         if isinstance(rows, dict):
             rows = rows.get('builds', rows.get('data', []))
         if not rows:
-            return {'status': 'no stable build returned', 'url': url}
+            raise ValueError('v3 returned no stable builds')
         rows = sorted(rows, key=lambda x: int(x.get('id', x.get('build', 0))), reverse=True)
         row = rows[0]
         download = row.get('downloads', {}).get('server:default', {})
@@ -78,9 +78,30 @@ def paper_build(mc):
             'download_url': download.get('url'),
             'api_url': url,
         }
-    except Exception as exc:
+    except Exception as v3_exc:
+        v3_error = f'{type(v3_exc).__name__}: {v3_exc}'
+    # The legacy v2 endpoint remains useful for versions which v3 omits from its
+    # stable listing. Do not silently substitute a neighboring Minecraft version.
+    v2_url = f'https://api.papermc.io/v2/projects/paper/versions/{mc}/builds'
+    try:
+        data = get_json(v2_url)
+        stable = [x for x in data.get('builds', []) if x.get('channel') == 'default']
+        if stable:
+            build = max(int(x['build']) for x in stable)
+            return {
+                'status': 'stable build resolved via v2 fallback',
+                'build': build,
+                'channel': 'default',
+                'sha256': None,
+                'download_url': f'https://api.papermc.io/v2/projects/paper/versions/{mc}/builds/{build}/downloads/paper-{mc}-{build}.jar',
+                'api_url': v2_url,
+                'v3_note': v3_error,
+            }
+        return {'status': 'no default-channel build returned', 'api_url': v2_url,
+                'v3_note': v3_error}
+    except Exception as v2_exc:
         return {'status': 'unresolved', 'api_url': url,
-                'reason': f'{type(exc).__name__}: {exc}'}
+                'reason': f'v3={v3_error}; v2={type(v2_exc).__name__}: {v2_exc}'}
 
 
 def main():
