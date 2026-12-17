@@ -64,7 +64,7 @@ than to the config keyword.
 
 ## Schema
 
-Current version: **4**. Prefix `chr_` (configurable before first start).
+Current version: **5**. Prefix `chr_` (configurable before first start). v5 adds operation record claims and an `unavailable` counter; its additive, idempotent v4→v5 migration does not rewrite history rows.
 
 | Table | Purpose |
 |---|---|
@@ -75,6 +75,7 @@ Current version: **4**. Prefix `chr_` (configurable before first start).
 | `chr_event` | The history table |
 | `chr_operation` | Operation header + audit chain |
 | `chr_operation_record` | Per-record journal with before/after images |
+| `chr_claim` | Exclusive ownership claims for records being recovered concurrently (v5) |
 | `chr_activity` | Aggregated activity for heatmaps |
 | `chr_checkpoint` | Named region snapshots |
 | `chr_saved_query` | Named queries |

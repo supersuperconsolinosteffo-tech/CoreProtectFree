@@ -207,13 +207,36 @@ Bukkit interfaces — there is no generic NMS serialisation.
 restored; before that fix, breaking a door logged only the broken half and the partner's
 history was unrecoverable.
 
+## Reversible categories and item-category boundary
+
+The recovery planner currently treats these categories as reversible: **block, container,
+inventory, entity and sign**. This is a category boundary, not a guarantee that every event
+or payload in each category can be recovered in every operation. For example, interrupted
+operation resume separately refuses container, inventory and entity records when their
+world effect cannot be verified from observable state.
+
+The **item** category is deliberately not reversible. It records item events (including
+world drops, pickup, consumption and item-break events) for investigation, but
+`Category.ITEM` is not in the recovery engine's supported set. Chronicle does **not** claim
+to restore every inventory or item event: `INVENTORY` and `ITEM` are distinct categories.
+
+When rollback/restore matches an unsupported category, the planner marks that record
+`UNSUPPORTED` with a reason such as `category item is not reversible`; it is not sent to a
+world applier and is not counted as successfully restored. Unsupported or skipped matches
+are included in the operation's skipped reporting. If no matched record can be applied, the
+user sees **“Records matched but none can be applied. Use #verbose to see why.”** `#verbose`
+shows the per-record reason. The operation does not silently report unsupported records as
+successful restorations.
+
 ## Inventory restore
 
-Slot-exact: armor, offhand, cursor and container slots, with item components preserved
-via Bukkit's `serializeAsBytes`. **T19** verifies inventory/drop capture and restore.
-**T08** verifies container transactions are stored as signed net deltas rather than
-whole-stack remove+add pairs, and **T21** verifies a multi-click interaction is not
-double-counted.
+For supported `INVENTORY` records, the applier restores captured slots (armor, offhand,
+cursor and container slots) with item components preserved via Bukkit's
+`serializeAsBytes`. **T19** verifies that a dropped-item event is captured with the correct
+quantity; it is not evidence that `Category.ITEM` can be restored. **T08** verifies container
+transactions are stored as signed net deltas rather than whole-stack remove+add pairs, and
+**T21** verifies a multi-click interaction is not double-counted. This does not make the
+distinct `ITEM` category reversible.
 
 ## Known limits
 

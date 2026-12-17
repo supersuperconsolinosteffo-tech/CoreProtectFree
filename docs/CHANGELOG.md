@@ -1,8 +1,11 @@
 # Changelog
 
-## 1.3.0 — NOT RELEASED
+## 1.3.0
 
-Corrective cycle. No tag, no artifact, no GitHub release.
+Released as [`v1.3.0`](https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/releases/tag/v1.3.0).
+
+Recovery, database-compatibility and real-client stabilization release. Validation source commit: `c030e18ce3cde75c948ace80557412cf947c9400`; release packaging commit is recorded in the GitHub release provenance. The exact-source evidence is in [`docs/CYCLE-5-REPORT.md`](CYCLE-5-REPORT.md) and `ci-reports/`.
+
 
 ### Fixed
 - **Concurrent rollback could apply the same record twice.** Eligibility was decided
@@ -60,13 +63,20 @@ Corrective cycle. No tag, no artifact, no GitHub release.
 - Tests are split into explicit deterministic and real-client categories, reported
   separately; deterministic is 14/14 on every engine.
 
-### Known issues
-- Four invalid_player_movement kicks remain on MariaDB; T58 is not clean there. MySQL 8.0
-  and MySQL 8.4 reached 53/53 with zero first-attempt failures.
-- T56 is not proven stable across repeated runs on every engine.
-- Batch total p99 shows a recurring ~12% increase (two of three runs) and is unexplained.
-  Time-filtered lookup does not reproduce its earlier regression.
-- The SQLite real-server suite has not completed at the final commit.
+### Known limitations
+- Item-category (`Category.ITEM`) recovery is unsupported. Item events are logged for
+  investigation but are not restored by rollback/restore; unsupported matches are reported
+  as skipped with a reason, never as successful applications. See
+  [Rollback and restore](ROLLBACK_AND_RESTORE.md#reversible-categories-and-item-category-boundary).
+- Runtime validation covers Paper 1.21 build 130. Paper 1.21.4 and 1.21.8 are compile-tested;
+  other runtime versions are not claimed here. FAWE validation is limited to 2.16.3 on its
+  Paper asset, and WorldEdit runtime validation to 7.3.9.
+- Database end-to-end coverage is MySQL 8.0.46, MySQL 8.4.13 and MariaDB 11.4.14; other
+  versions are untested. Automatic startup resume is not supported. Container, inventory
+  and entity records in an interrupted operation are refused by resume when their effect
+  cannot be verified automatically.
+- Folia, Spigot/Bukkit and MultiPaper are unsupported. Disk-full (`SQLITE_FULL`), true
+  power-loss and world-unload failure paths are not covered by the storage verification suite.
 
 ## 1.2.0
 

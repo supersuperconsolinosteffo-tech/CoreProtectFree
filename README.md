@@ -18,8 +18,8 @@ fork, and no CoreProtect code is copied.
 
 | | |
 |---|---|
-| Version | [1.2.0](../../releases/tag/v1.2.0) |
-| Schema | v4 (auto-migrated from v1/v2/v3) |
+| Version | [1.3.0](../../releases/tag/v1.3.0) |
+| Schema | v5 (auto-migrated from v1–v4) |
 | Platform | Paper 1.21+ (Java 21) |
 | Storage | SQLite, **MySQL 8.0/8.4 and MariaDB 11.4 — all tested** |
 | Editors | WorldEdit 7.3.9 and **FastAsyncWorldEdit 2.16.3 — both tested** |
@@ -90,8 +90,15 @@ Read these before deploying:
 - **MySQL/MariaDB storage is tested at 8.0.46, 8.4.13 and 11.4.14.** Those runs verify the
   storage contract; block application on those engines is **not** covered by the
   real-server suite, which runs on SQLite.
-- **Imported CoreProtect container/item metadata is preserved but not restorable.**
-  Imported block history is restorable; chest contents from before the migration are not.
+- **Item-category recovery is unsupported.** Chronicle records item events (such as drops,
+  pickups, consumption and item breakage) for investigation, but `Category.ITEM` is not a
+  reversible category: those events are not restored by rollback or restore. This is
+  distinct from `Category.INVENTORY`, which is a supported recovery category for the
+  inventory changes Chronicle captures. Unsupported matches are reported as skipped, not
+  counted as successful restorations; use `#verbose` to see the unsupported category.
+  Recovery support is category- and payload-specific, not a promise that every inventory
+  or item operation can be reversed. Imported CoreProtect container/item metadata is
+  preserved but not restorable; imported block history is restorable, not old chest contents.
 - **Interrupted operations are never auto-resumed on startup.** `/chronicle resume <id>`
   is explicit and verifies every planned position against the world first — including ones
   already marked applied, because a crash can lose world changes the journal recorded.
@@ -162,7 +169,7 @@ consecutive runs produce a **byte-identical jar**, so its SHA-256 is meaningful:
 
 ```bash
 JAVA_HOME=/path/to/jdk21 ./tools/build.sh
-sha256sum build/Chronicle-1.2.0.jar
+sha256sum build/Chronicle-1.3.0.jar
 ```
 
 The Maven build is the reference build used by CI and by releases. Its jar is

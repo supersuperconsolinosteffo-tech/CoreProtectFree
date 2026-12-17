@@ -494,3 +494,13 @@ and none of them was the product:
   `aimMs=0` traces as evidence from `c9fd462`, but those traces first exist at `11f6c47`.
   The technical finding is correct; the citation is not. It is disclosed rather than
   silently repaired.
+
+
+## 15. Append-only provenance correction for release validation
+
+The commit message for **`9ca9a74`** incorrectly cites `aimMs=0` traces as evidence from
+**`c9fd462`**. That citation is wrong: the traces first appear in **`11f6c47`**. The
+technical finding remains supported by the actual traces in `11f6c47`; only the historical
+commit-message citation is inaccurate. The original commit and message have **not** been
+rewritten or corrected in place. This append-only note discloses the discrepancy while
+preserving every existing commit hash.

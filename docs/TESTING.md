@@ -81,7 +81,7 @@ Run with `python3 tools/testsuite.py [name-filter...]`. Raw results:
 | T16 | Dashboard rejects unauthenticated and destructive requests | PASSED |
 | T17 | i18n completeness: every used key exists in both bundles | PASSED |
 | T18 | Italian locale renders live | PASSED |
-| T19 | Inventory/drop capture and slot-exact restore | PASSED |
+| T19 | Dropped-item event capture and quantity | PASSED |
 | T20 | Queue drains fully on graceful shutdown | PASSED |
 | T21 | Multi-click container interaction is not double-counted | PASSED |
 | T22 | WorldEdit edits captured, grouped and attributed | PASSED |

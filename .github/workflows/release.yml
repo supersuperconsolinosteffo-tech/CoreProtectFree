@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to release (e.g. v1.2.0)'
+        description: 'Tag to release (e.g. v1.3.0)'
         required: true
-        default: 'v1.2.0'
+        default: 'v1.3.0'
   push:
     tags: ['v*']
 
@@ -52,8 +52,8 @@ jobs:
             exit 1
           fi
 
-      - name: Build and run unit tests
-        run: tools/mvn.sh -B -ntp verify
+      - name: Clean build, run unit tests, and preserve the build log
+        run: MVN_LOG=ci-reports/release-build.txt tools/mvn.sh -B -ntp clean verify
 
       - name: Collect artifacts and checksums
         run: |
@@ -88,14 +88,24 @@ jobs:
             echo 'sha256sum -c Chronicle-*.jar.sha256'
             echo '```'
             echo
-            echo "## What this release is verified against"
+            echo "## Highlights"
             echo
-            echo "See \`docs/TESTING.md\` and \`test-evidence/real-server-results.json\` in"
-            echo "this commit for the real-server suite results, and \`docs/COMPATIBILITY.md\`"
-            echo "for which Paper versions are compile-tested versus runtime-tested."
+            echo "- Recovery operations claim records atomically, preventing concurrent rollbacks from applying the same event twice; the additive schema v5 migration preserves existing history."
+            echo "- Recovery planning, conflict accounting, operation journaling and explicit verified resume behavior are covered by the real-client suite."
+            echo "- Database support is tested with SQLite and end-to-end against MySQL 8.0.46, MySQL 8.4.13 and MariaDB 11.4.14."
+            echo "- WorldEdit 7.3.9 and FastAsyncWorldEdit 2.16.3 (Paper asset) are runtime-tested; both integrations remain optional."
             echo
-            echo "Runtime-tested: Paper 1.21 only. Compile-tested: 1.21, 1.21.4, 1.21.8."
-            echo "Folia is not supported; the plugin disables itself there."
+            echo "## Supported platform and known limitations"
+            echo
+            echo "Runtime-tested on Paper 1.21 build 130 (Java 21). Paper 1.21.4 and 1.21.8 are compile-tested only."
+            echo "Folia, Spigot/Bukkit and MultiPaper are not supported."
+            echo "Item-category (\`Category.ITEM\`) events are logged for investigation but cannot be rolled back or restored. Unsupported records are reported as skipped, not successful restorations. Recovery support is category- and payload-specific; this does not promise that every inventory/item event can be reversed. See \`docs/ROLLBACK_AND_RESTORE.md\`."
+            echo "Interrupted-operation resume refuses container, inventory and entity records when their effects cannot be verified automatically; automatic resume at startup is not supported."
+            echo
+            echo "## Validation provenance"
+            echo
+            echo "The release-validation suites passed on source commit \`c030e18ce3cde75c948ace80557412cf947c9400\`; their committed evidence identifies that exact source commit. Release packaging is built from commit \`${GITHUB_SHA}\` and independently runs \`mvn verify\`. See \`docs/CYCLE-5-REPORT.md\` for the validation table and the append-only historical citation correction."
+            echo "MySQL/MariaDB version coverage is limited to the versions listed above; other versions are untested."
           } > RELEASE-NOTES.md
           cat RELEASE-NOTES.md
 
@@ -149,4 +159,4 @@ jobs:
           } > ci-reports/release.md
           bash tools/ci-commit-evidence.sh "${{ github.ref_name }}" \
             "CI: release evidence for ${GITHUB_SHA::7} [skip ci]" \
-            ci-reports/release.md
+            ci-reports/release.md ci-reports/release-build.txt
