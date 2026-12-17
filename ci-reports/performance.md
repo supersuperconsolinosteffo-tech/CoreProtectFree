@@ -1,6 +1,6 @@
 # Performance comparison — Chronicle 1.2.0 vs current
 
-Commit: `6892db74adba7d63cd3d0e5c979334642ddcf9f1`
+Commit: `07751e6e873dd8209198312dfaec4a04bf98903f`
 
 Both phases ran on the **same runner, same Paper build, same JVM flags and same workload**, each against a fresh SQLite database. The only intended variable is the plugin jar. Every value below was read from the server, the JVM's `/proc` entries, or the plugin's own database.
 
@@ -10,50 +10,50 @@ Both phases ran on the **same runner, same Paper build, same JVM flags and same 
 |---|---|---|
 | Paper | Checking version, please wait... | Checking version, please wait... |
 | Java | ['openjdk version "21.0.13.1" 2026-11-17 LTS'] | ['openjdk version "21.0.13.1" 2026-11-17 LTS'] |
-| CPU | AMD EPYC 7763 64-Core Processor | AMD EPYC 7763 64-Core Processor |
+| CPU | Intel(R) Xeon(R) 6975P-C | Intel(R) Xeon(R) 6975P-C |
 | CPU count | 4 | 4 |
-| Total memory (MB) | 15,983 | 15,983 |
+| Total memory (MB) | 15,700 | 15,700 |
 | Journal mode | wal | wal |
 | Regions x blocks | 8 x 4,800 | 8 x 4,800 |
-| Rows logged | 40,354 | 40,382 |
+| Rows logged | 40,478 | 40,392 |
 
 ## Logging throughput and main-thread impact
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Logged throughput (events/s) | 2,518.200 | 2,509.100 | -0.4% (within noise) |
-| Write phase (s) | 16.025 s | 16.094 s | +0.4% (within noise) |
-| MSPT during writes, avg | 0.637 ms | 0.838 ms | +31.6% WORSE |
-| MSPT during writes, max | 21.000 ms | 20.100 ms | -4.3% (within noise) |
-| MSPT idle, avg | 0.900 ms | 1.000 ms | +11.1% WORSE |
-| MSPT idle, max | 42.900 ms | 20.100 ms | -53.1% better |
+| Logged throughput (events/s) | 2,610.500 | 2,596.300 | -0.5% (within noise) |
+| Write phase (s) | 15.506 s | 15.558 s | +0.3% (within noise) |
+| MSPT during writes, avg | 0.388 ms | 0.388 ms | +0.0% (within noise) |
+| MSPT during writes, max | 16.600 ms | 14.900 ms | -10.2% better |
+| MSPT idle, avg | 0.400 ms | 0.500 ms | +25.0% WORSE |
+| MSPT idle, max | 16.600 ms | 14.900 ms | -10.2% better |
 | TPS after the load | not reported | not reported | n/a |
-| CPU seconds total | 10.070 s | 10.470 s | +4.0% (within noise) |
+| CPU seconds total | 6.990 s | 6.980 s | -0.1% (within noise) |
 
 ## Memory
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Allocation per event | 9,333.400 B | 9,214.600 B | -1.3% (within noise) |
-| Capture-thread bytes per event | 8,704.800 B | 8,587.100 B | -1.4% (within noise) |
-| Writer-thread bytes per event | 628.600 B | 627.500 B | -0.2% (within noise) |
-| RSS before (MB) | 1,656.200 MB | 1,562.800 MB | -5.6% (within noise) |
-| RSS after (MB) | 1,662.600 MB | 1,573.600 MB | -5.4% (within noise) |
-| Database bytes per row (marginal) | 250.280 B | 249.890 B | -0.2% (within noise) |
+| Allocation per event | 9,214.300 B | 9,205.200 B | -0.1% (within noise) |
+| Capture-thread bytes per event | 8,592.100 B | 8,583.600 B | -0.1% (within noise) |
+| Writer-thread bytes per event | 622.200 B | 621.500 B | -0.1% (within noise) |
+| RSS before (MB) | 1,634.200 MB | 1,529.300 MB | -6.4% (within noise) |
+| RSS after (MB) | 1,641.100 MB | 1,546.700 MB | -5.8% (within noise) |
+| Database bytes per row (marginal) | 247.240 B | 247.970 B | +0.3% (within noise) |
 
 ## Database write latency
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
 | Batch persist p50 [1 ms grid] | 1.016 ms | 1.016 ms | +0.0% (within noise) |
-| Batch persist p95 [1 ms grid] | 38.797 ms | 31.457 ms | -18.9% better |
-| Batch persist p99 [1 ms grid] | 75.497 ms | 69.206 ms | -8.3% (within noise) |
-| Batch persist max [1 ms grid] | 87.000 ms | 95.000 ms | +9.2% (within noise) |
-| Batch total p50 [1 ms grid] | 0.377 ms | 0.401 ms | +6.4% (within noise) |
-| Batch total p95 [1 ms grid] | 8.913 ms | 8.651 ms | -2.9% (within noise) |
-| Batch total p99 [1 ms grid] | 15.729 ms | 15.466 ms | -1.7% (within noise) |
-| Batch total max [1 ms grid] | 41.634 ms | 19.853 ms | -52.3% better |
-| Producer enqueue per event | 1.220 us | 1.247 us | +2.2% (within noise) |
+| Batch persist p95 [1 ms grid] | 22.020 ms | 23.069 ms | +4.8% (within noise) |
+| Batch persist p99 [1 ms grid] | 44.040 ms | 45.089 ms | +2.4% (within noise) |
+| Batch persist max [1 ms grid] | 49.000 ms | 53.000 ms | +8.2% (within noise) |
+| Batch total p50 [1 ms grid] | 0.201 ms | 0.209 ms | +4.0% (within noise) |
+| Batch total p95 [1 ms grid] | 5.374 ms | 5.505 ms | +2.4% (within noise) |
+| Batch total p99 [1 ms grid] | 8.651 ms | 9.961 ms | +15.1% WORSE |
+| Batch total max [1 ms grid] | 14.634 ms | 18.291 ms | +25.0% WORSE |
+| Producer enqueue per event | 0.693 us | 0.793 us | +14.4% WORSE |
 
 Batch timings above are recorded in whole milliseconds (1 ms grid), so a p99 shift of a few percent is below what these histograms can resolve and must not be read as a measured change. `Producer enqueue per event` is nanosecond-derived and is the metric used to judge whether the capture path itself regressed. Queue depth, backpressure and end-to-end drain time are reported separately below.
 
@@ -61,9 +61,9 @@ Batch timings above are recorded in whole milliseconds (1 ms grid), so a p99 shi
 
 | Query | 1.2.0 | current | Change |
 |---|---|---|---|
-| Range scan | 2.469 ms | 2.543 ms | +3.0% (within noise) |
-| Time-filtered | 2.299 ms | 2.342 ms | +1.9% (within noise) |
-| Point lookup | 0.008 ms | 0.008 ms | +0.0% (within noise) |
+| Range scan | 1.482 ms | 1.534 ms | +3.5% (within noise) |
+| Time-filtered | 1.365 ms | 1.395 ms | +2.2% (within noise) |
+| Point lookup | 0.004 ms | 0.004 ms | +0.0% (within noise) |
 
 ## Rollback and restore latency
 
@@ -71,16 +71,16 @@ Timed to the moment the **server confirms the whole region reached the requested
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Rollback, median of 3 | 1,528.500 ms | 1,528.300 ms | -0.0% (within noise) |
-| Restore, median | 1,527.400 ms | 1,526.500 ms | -0.1% (within noise) |
-| Rollback ms/block | 0.995 ms | 0.995 ms | -0.0% (within noise) |
+| Rollback, median of 3 | 1,522.100 ms | 1,522.100 ms | +0.0% (within noise) |
+| Restore, median | 1,521.200 ms | 1,520.400 ms | -0.1% (within noise) |
+| Rollback ms/block | 0.991 ms | 0.991 ms | +0.0% (within noise) |
 Blocks per recovery: 1,536
 
 ## Queue behaviour under sustained load
 
 | Metric | 1.2.0 | current | Change |
 |---|---|---|---|
-| Peak queue depth | 4,187 | 4,300 | +2.7% (within noise) |
+| Peak queue depth | 4,251 | 4,184 | -1.6% (within noise) |
 | Dropped | 0 | 0 | n/a |
 | Spilled | 0 | 0 | n/a |
 | Failed batches | 0 | 0 | n/a |
