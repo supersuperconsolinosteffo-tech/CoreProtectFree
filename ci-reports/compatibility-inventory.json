@@ -1,7 +1,7 @@
 {
   "repository": "supersuperconsolinosteffo-tech/CoreProtectFree",
   "cutoff_utc": "2026-11-29T23:59:59+00:00",
-  "inventory_source_commit": "3d5ff5777ee88860b32dd74d8574d89da54cdc18",
+  "inventory_source_commit": "7a6a0a5b70718db9bef357de393dd033d5fb508e",
   "compatibility_baseline": "c4bf37a6dcc8223e0f70a5304dfc920aefa91473",
   "range_start": "1.20.4",
   "latest_stable_as_of_cutoff": "26.3",
@@ -81,8 +81,9 @@
         "source": "https://piston-meta.mojang.com/v1/packages/c97aaef69318304215368fb33bc997d1c699df8c/1.20.5.json"
       },
       "paper": {
-        "status": "no stable build returned",
-        "url": "https://fill.papermc.io/v3/projects/paper/versions/1.20.5/builds?channel=STABLE"
+        "status": "unresolved",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.20.5/builds?channel=STABLE",
+        "reason": "v3=ValueError: v3 returned no stable builds; v2=HTTPError: HTTP Error 410: Gone"
       },
       "worldedit_separate_install": {
         "status": "publisher-listed; runtime pending",
@@ -350,7 +351,7 @@
       "paper": {
         "status": "unresolved",
         "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.2/builds?channel=STABLE",
-        "reason": "HTTPError: HTTP Error 404: Not Found"
+        "reason": "v3=HTTPError: HTTP Error 404: Not Found; v2=HTTPError: HTTP Error 410: Gone"
       },
       "worldedit_separate_install": {
         "status": "publisher-listed; runtime pending",
@@ -544,8 +545,9 @@
         "source": "https://piston-meta.mojang.com/v1/packages/cbed808d267492ef7afb8a2576640c9f4ea317db/1.21.5.json"
       },
       "paper": {
-        "status": "no stable build returned",
-        "url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.5/builds?channel=STABLE"
+        "status": "unresolved",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.5/builds?channel=STABLE",
+        "reason": "v3=ValueError: v3 returned no stable builds; v2=HTTPError: HTTP Error 410: Gone"
       },
       "worldedit_separate_install": {
         "status": "publisher-listed; runtime pending",
@@ -840,8 +842,9 @@
         "source": "https://piston-meta.mojang.com/v1/packages/e69b4a13479b9b0bb2710357bca3904d2a0453b4/1.21.9.json"
       },
       "paper": {
-        "status": "no stable build returned",
-        "url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.9/builds?channel=STABLE"
+        "status": "unresolved",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/1.21.9/builds?channel=STABLE",
+        "reason": "v3=ValueError: v3 returned no stable builds; v2=HTTPError: HTTP Error 410: Gone"
       },
       "worldedit_separate_install": {
         "status": "publisher-listed; runtime pending",
@@ -1063,7 +1066,7 @@
       "paper": {
         "status": "unresolved",
         "api_url": "https://fill.papermc.io/v3/projects/paper/versions/26.1/builds?channel=STABLE",
-        "reason": "HTTPError: HTTP Error 404: Not Found"
+        "reason": "v3=HTTPError: HTTP Error 404: Not Found; v2=HTTPError: HTTP Error 410: Gone"
       },
       "worldedit_separate_install": {
         "status": "publisher-listed; runtime pending",
@@ -1133,8 +1136,9 @@
         "source": "https://piston-meta.mojang.com/v1/packages/05196c486796d6c7a7723330b5016529e71e5d0b/26.1.1.json"
       },
       "paper": {
-        "status": "no stable build returned",
-        "url": "https://fill.papermc.io/v3/projects/paper/versions/26.1.1/builds?channel=STABLE"
+        "status": "unresolved",
+        "api_url": "https://fill.papermc.io/v3/projects/paper/versions/26.1.1/builds?channel=STABLE",
+        "reason": "v3=ValueError: v3 returned no stable builds; v2=HTTPError: HTTP Error 410: Gone"
       },
       "worldedit_separate_install": {
         "status": "publisher-listed; runtime pending",
