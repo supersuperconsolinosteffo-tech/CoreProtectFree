@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=07751e6e873dd8209198312dfaec4a04bf98903f
-run_id=50181656370
+commit=c4729fcee0f3c21487f80b050d2864af4c11c7fa
+run_id=50182115270
 workflow=Upgrade regression
 engine=mysql-8.4
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-17T23:25:54Z
+generated_at=2026-12-17T23:31:40Z
 ```
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 50181656370  Commit: 07751e6e873dd8209198312dfaec4a04bf98903f
+Run: 50182115270  Commit: c4729fcee0f3c21487f80b050d2864af4c11c7fa
 Paper: 1.21 build 130
 Engine: MySQL 8.4.13
 
@@ -26,21 +26,21 @@ bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
        [seed] apples: server=16 client=16
-       [upgrade] seeded 242 rows, schema=4, checksum=f8f1fa490ab025e9
-[PASS] U01-upgrade-seed-populated-history (152749ms)
+       [upgrade] seeded 236 rows, schema=4, checksum=697e10e2c924e182
+[PASS] U01-upgrade-seed-populated-history (154406ms)
        [upgrade] replaced ['chronicle-old.jar'] with chronicle-new.jar
-       [upgrade] 57fc365714c804b1 -> da1a031d885744ba over the same database (plugin reports 1.3.0)
-[PASS] U10-upgrade-swap-to-new-build (42027ms)
-       [upgrade] 242 rows unchanged, schema=5
-[PASS] U02-upgrade-preserves-history-exactly (55ms)
+       [upgrade] 57fc365714c804b1 -> d502bea7051028be over the same database (plugin reports 1.3.0)
+[PASS] U10-upgrade-swap-to-new-build (37291ms)
+       [upgrade] 236 rows unchanged, schema=5
+[PASS] U02-upgrade-preserves-history-exactly (54ms)
        [upgrade] rollback replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 1 started (6 changes queued).', '[Chronicle] Operation 1 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 1']
        [upgrade] rollback op=1 state=COMPLETED applied=6 skipped=0
        [upgrade] restore replies: ['[Chronicle] Planning restore...', '[Chronicle] Plan: restore: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 2 started (6 changes queued).', '[Chronicle] Operation 2 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 2']
        [upgrade] restore op=2 state=COMPLETED applied=6 skipped=0
-[PASS] U03-upgrade-rollback-and-restore-old-records (22772ms)
-[PASS] U04-upgrade-restart-rechecks-cleanly (42069ms)
+[PASS] U03-upgrade-rollback-and-restore-old-records (22656ms)
+[PASS] U04-upgrade-restart-rechecks-cleanly (33476ms)
 ------------------------------------------------------------------------
-5/5 passed, 0 failed, 0 not run in 259.7s (engine=mysql)
+5/5 passed, 0 failed, 0 not run in 247.9s (engine=mysql)
   [deterministic] 2/2 passed, 0 failed, 0 not run
   [real-client] 3/3 passed, 0 failed, 0 not run
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (5 total recorded)
@@ -50,39 +50,39 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 
 ```
 57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399  /tmp/chronicle-old.jar
-da1a031d885744ba3b78d16d87e883c792211f2da4e72fa021bd98cbdd72d4fc  /tmp/chronicle-new.jar
--rw-r--r-- 1 runner runner 13247470 Dec 17 23:24 .testserver/plugins/chronicle-new.jar
--rw-r--r-- 1 runner runner  6108176 Dec 17 23:20 .testserver/plugins/worldedit-bukkit-7.3.9.jar
+d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc  /tmp/chronicle-new.jar
+-rw-r--r-- 1 runner runner 13247482 Dec 17 23:30 .testserver/plugins/chronicle-new.jar
+-rw-r--r-- 1 runner runner  6108176 Dec 17 23:26 .testserver/plugins/worldedit-bukkit-7.3.9.jar
 ```
 
 ## Plugin startup, both builds
 
 ```
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[23:20:49] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[23:20:58] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[23:20:59] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.4.13 (dialect MYSQL)
-[23:20:59] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
-[23:20:59] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[23:20:59] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 1131ms (backend=mysql, server-id=server-1, locale=en_US)
-[23:24:08] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[23:24:08] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[23:26:53] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[23:26:59] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[23:27:00] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.4.13 (dialect MYSQL)
+[23:27:00] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
+[23:27:00] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[23:27:00] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 737ms (backend=mysql, server-id=server-1, locale=en_US)
+[23:30:06] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[23:30:06] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.3.0), WorldEdit (7.3.9+6959-7adf70b)
-[23:24:29] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
-[23:24:37] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
-[23:24:37] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.4.13 (dialect MYSQL)
-[23:24:37] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
-[23:24:37] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
-[23:24:38] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[23:24:38] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 513ms (backend=mysql, server-id=server-1, locale=en_US)
-[23:25:12] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.3.0
-[23:25:12] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[23:30:25] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
+[23:30:31] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
+[23:30:31] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.4.13 (dialect MYSQL)
+[23:30:31] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
+[23:30:31] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
+[23:30:31] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[23:30:31] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 562ms (backend=mysql, server-id=server-1, locale=en_US)
+[23:31:06] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.3.0
+[23:31:06] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.3.0), WorldEdit (7.3.9+6959-7adf70b)
-[23:25:32] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
-[23:25:41] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
-[23:25:41] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.4.13 (dialect MYSQL)
-[23:25:41] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[23:25:41] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 550ms (backend=mysql, server-id=server-1, locale=en_US)
+[23:31:23] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
+[23:31:27] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
+[23:31:27] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.4.13 (dialect MYSQL)
+[23:31:27] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[23:31:27] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 415ms (backend=mysql, server-id=server-1, locale=en_US)
 ```
 
 
@@ -127,8 +127,8 @@ da1a031d885744ba3b78d16d87e883c792211f2da4e72fa021bd98cbdd72d4fc  /tmp/chronicle
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  18.178 s
-[INFO] Finished at: 2026-12-17T23:20:09Z
+[INFO] Total time:  12.888 s
+[INFO] Finished at: 2026-12-17T23:26:18Z
 [INFO] ------------------------------------------------------------------------
 ```
 
@@ -195,6 +195,5 @@ da1a031d885744ba3b78d16d87e883c792211f2da4e72fa021bd98cbdd72d4fc  /tmp/chronicle
 ## Errors and warnings
 
 ```
-java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 java.lang.IllegalStateException: Asynchronous Command Dispatched Async: list!
 ```
