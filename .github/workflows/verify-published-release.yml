@@ -1,0 +1,258 @@
+name: Verify published release asset
+
+on:
+  push:
+    branches: ['arena/**']
+    paths:
+      - 'ci-reports/release-asset-verification-request.json'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-asset:
+    name: Download and inspect the existing v1.3.0 JAR
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download the published asset (no build or upload)
+        id: download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p verification
+          gh api repos/supersuperconsolinosteffo-tech/CoreProtectFree/releases/tags/v1.3.0 \
+            > verification/release-api.json
+          gh api repos/supersuperconsolinosteffo-tech/CoreProtectFree/releases/tags/v1.3.0 \
+            --jq '.assets[] | select(.name == "Chronicle-1.3.0.jar") | {id,name,size,digest,browser_download_url}' \
+            > verification/asset-api.json
+          if [ ! -s verification/asset-api.json ]; then
+            echo 'Expected release asset is absent from GitHub release metadata.' | tee verification/download.log
+            echo 'download_rc=not-found' >> "$GITHUB_OUTPUT"
+          else
+            # gh follows GitHub's authenticated release-asset redirect. Its output is
+            # captured locally; signed download URLs and credentials are never printed.
+            if gh release download v1.3.0 \
+              --repo supersuperconsolinosteffo-tech/CoreProtectFree \
+              --pattern Chronicle-1.3.0.jar --dir verification/download \
+              >verification/download.log 2>&1; then
+              echo 'download_rc=0' >> "$GITHUB_OUTPUT"
+              echo 'Downloaded the named release asset using gh release download.' >> verification/download.log
+            else
+              rc=$?
+              echo "download_rc=$rc" >> "$GITHUB_OUTPUT"
+              echo "gh release download failed with exit status $rc" >> verification/download.log
+            fi
+          fi
+      - name: Verify downloaded bytes, metadata, classes, and lineage
+        env:
+          DOWNLOAD_RC: ${{ steps.download.outputs.download_rc }}
+          RELEASE_COMMIT: c4bf37a6dcc8223e0f70a5304dfc920aefa91473
+          VALIDATED_COMMIT: c030e18ce3cde75c948ace80557412cf947c9400
+          EXPECTED_SIZE: '13247502'
+          EXPECTED_SHA256: 4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28
+          ASSET_NAME: Chronicle-1.3.0.jar
+          ASSET_ID: '898267277'
+          ASSET_URL: https://github.com/supersuperconsolinosteffo-tech/CoreProtectFree/releases/download/v1.3.0/Chronicle-1.3.0.jar
+        run: |
+          python3 - <<'PY' | tee verification/inspection.log
+          import email.parser
+          import hashlib
+          import json
+          import os
+          import re
+          import subprocess
+          import zipfile
+          from pathlib import Path
+
+          out = Path('verification')
+          report = {
+              'repository': 'supersuperconsolinosteffo-tech/CoreProtectFree',
+              'tag': 'v1.3.0',
+              'release_commit_expected': os.environ['RELEASE_COMMIT'],
+              'validated_source_commit': os.environ['VALIDATED_COMMIT'],
+              'asset_id': int(os.environ['ASSET_ID']),
+              'asset_name': os.environ['ASSET_NAME'],
+              'download_url': os.environ['ASSET_URL'],
+              'download_exit_code': os.environ.get('DOWNLOAD_RC', 'missing'),
+              'expected_size_bytes': int(os.environ['EXPECTED_SIZE']),
+              'expected_sha256': os.environ['EXPECTED_SHA256'],
+              'checks': {},
+              'errors': [],
+          }
+
+          def check(name, ok, detail):
+              report['checks'][name] = {'passed': bool(ok), 'detail': detail}
+              print(f"{'PASS' if ok else 'FAIL'} {name}: {detail}")
+              if not ok:
+                  report['errors'].append(f'{name}: {detail}')
+
+          try:
+              tag_commit = subprocess.check_output(
+                  ['git', 'rev-parse', 'refs/tags/v1.3.0^{commit}'], text=True).strip()
+              v12_commit = subprocess.check_output(
+                  ['git', 'rev-parse', 'refs/tags/v1.2.0^{commit}'], text=True).strip()
+              is_ancestor = subprocess.run(
+                  ['git', 'merge-base', '--is-ancestor', report['validated_source_commit'],
+                   report['release_commit_expected']], check=False).returncode == 0
+              check('tag_target', tag_commit == report['release_commit_expected'],
+                    f'v1.3.0 -> {tag_commit}; expected {report["release_commit_expected"]}')
+              check('validated_source_ancestor', is_ancestor,
+                    f'{report["validated_source_commit"]} is ancestor of release commit')
+              check('v1.2.0_unchanged',
+                    v12_commit == '14efde8f98dc02d4e2b74e435532aaaa4d4cc7ce',
+                    f'v1.2.0 -> {v12_commit}')
+          except Exception as exc:
+              check('release_lineage', False, str(exc))
+
+          asset = out / 'download' / report['asset_name']
+          download_ok = report['download_exit_code'] == '0' and asset.is_file()
+          check('asset_download', download_ok,
+                f"exit={report['download_exit_code']}; file_present={asset.is_file()}")
+
+          if asset.is_file():
+              data = asset.read_bytes()
+              digest = hashlib.sha256(data).hexdigest()
+              report['actual_size_bytes'] = len(data)
+              report['actual_sha256'] = digest
+              check('byte_size', len(data) == report['expected_size_bytes'],
+                    f"actual={len(data)} expected={report['expected_size_bytes']}")
+              check('sha256', digest == report['expected_sha256'],
+                    f'actual={digest} expected={report["expected_sha256"]}')
+
+              try:
+                  with zipfile.ZipFile(asset) as jar:
+                      infos = jar.infolist()
+                      names = [item.filename for item in infos]
+                      duplicate_names = sorted({n for n in names if names.count(n) > 1})
+                      check('zip_integrity', jar.testzip() is None, 'all entries pass CRC checks')
+                      check('duplicate_archive_entries', not duplicate_names,
+                            f'duplicates={duplicate_names[:20]}')
+
+                      plugin_path = 'plugin.yml'
+                      source_plugin = subprocess.check_output(
+                          ['git', 'show', f'{report["release_commit_expected"]}:src/main/resources/plugin.yml'])
+                      embedded = jar.read(plugin_path)
+                      expected_fields = {
+                          'name': 'Chronicle',
+                          'version': '1.3.0',
+                          'main': 'dev.chronicle.ChroniclePlugin',
+                          'api-version': '1.21',
+                          'folia-supported': 'false',
+                      }
+                      parsed = {}
+                      for key, expected in expected_fields.items():
+                          match = re.search(rb'(?m)^' + re.escape(key.encode()) + rb":\s*['\"]?([^\r\n#'\"]+)", embedded)
+                          parsed[key] = match.group(1).decode().strip() if match else None
+                          check(f'plugin_yml_{key}', parsed[key] == expected,
+                                f'embedded={parsed[key]!r}; expected={expected!r}')
+
+                      soft = re.search(rb'(?ms)^softdepend:\s*\n((?:[ \t]+- [^\n]+\n?)+)', embedded)
+                      softdeps = re.findall(rb'(?m)^\s+- ([^\s#]+)', soft.group(1)) if soft else []
+                      softdeps = [x.decode() for x in softdeps]
+                      check('soft_dependencies', softdeps == ['WorldEdit', 'FastAsyncWorldEdit'],
+                            f'embedded={softdeps}; expected=[WorldEdit, FastAsyncWorldEdit]')
+                      check('plugin_metadata_matches_release_source', embedded == source_plugin,
+                            'embedded plugin.yml byte-equals release commit resource')
+
+                      main_class = parsed.get('main', '').replace('.', '/') + '.class'
+                      class_names = [n for n in names if n.endswith('.class')]
+                      check('main_class_present', main_class in names,
+                            f'{main_class} present in JAR')
+                      required = [
+                          'dev/chronicle/ChroniclePlugin.class',
+                          'dev/chronicle/storage/Database.class',
+                          'dev/chronicle/storage/EventStore.class',
+                          'dev/chronicle/recovery/RecoveryEngine.class',
+                          'dev/chronicle/recovery/RecoveryTask.class',
+                          'dev/chronicle/command/ChronicleCommand.class',
+                          'dev/chronicle/integration/WorldEditIntegration.class',
+                          'dev/chronicle/integration/FaweIntegration.class',
+                          'org/sqlite/JDBC.class',
+                      ]
+                      absent = [name for name in required if name not in names]
+                      report['class_count_total'] = len(class_names)
+                      report['chronicle_class_count'] = sum(n.startswith('dev/chronicle/') for n in class_names)
+                      check('required_runtime_classes', not absent,
+                            f'absent={absent}; Chronicle classes={report["chronicle_class_count"]}; total classes={len(class_names)}')
+
+                      source_java = subprocess.check_output(
+                          ['git', 'ls-tree', '-r', '--name-only', report['release_commit_expected'], '--', 'src/main/java/dev/chronicle'],
+                          text=True).splitlines()
+                      expected_top = {
+                          path.removeprefix('src/main/java/').removesuffix('.java') + '.class'
+                          for path in source_java if path.endswith('.java')
+                      }
+                      actual_chronicle = {n for n in class_names if n.startswith('dev/chronicle/')}
+                      actual_top = {n for n in actual_chronicle if '$' not in n.rsplit('/', 1)[-1]}
+                      unexpected_top = sorted(actual_top - expected_top)
+                      missing_top = sorted(expected_top - actual_top)
+                      orphan_inner = sorted(n for n in actual_chronicle if '$' in n.rsplit('/', 1)[-1]
+                                            and n.split('$', 1)[0] + '.class' not in actual_chronicle)
+                      check('chronicle_classes_match_release_source',
+                            not unexpected_top and not missing_top and not orphan_inner,
+                            f'unexpected_top={unexpected_top[:20]}; missing_top={missing_top[:20]}; orphan_inner={orphan_inner[:20]}')
+
+                      bad = [n for n in names if n.endswith('.class') and
+                             (n.startswith('src/') or '/test/' in n or n.endswith('Test.class') or
+                              n.startswith('org/bukkit/') or n.startswith('com/sk89q/') or
+                              n.startswith('com/fastasyncworldedit/'))]
+                      check('no_stale_or_provided_api_classes', not bad,
+                            f'unexpected class entries={bad[:20]}')
+                      dev_files = [n for n in names if re.search(
+                          r'(^|/)(\.git|target|test-classes|surefire-reports|node_modules)(/|$)|(^|/)(\.env|.*\.(pem|key|p12|jks))$', n, re.I)]
+                      source_files = [n for n in names if n.endswith(('.java', '.py', '.js'))]
+                      check('no_development_only_or_secret_files', not dev_files and not source_files,
+                            f'development_or_secret={dev_files[:20]}; source_files={source_files[:20]}')
+
+                      manifest_names = [n for n in names if n.upper() == 'META-INF/MANIFEST.MF']
+                      check('manifest_present_once', len(manifest_names) == 1,
+                            f'found={manifest_names}')
+                      if len(manifest_names) == 1:
+                          raw_manifest = jar.read(manifest_names[0])
+                          msg = email.parser.BytesParser().parsebytes(raw_manifest)
+                          manifest = {k: v for k, v in msg.items()}
+                          report['manifest'] = manifest
+                          valid = manifest.get('Manifest-Version') == '1.0'
+                          impl = manifest.get('Implementation-Version')
+                          title = manifest.get('Implementation-Title')
+                          valid = valid and (impl is None or impl == '1.3.0')
+                          valid = valid and (title is None or title.lower() == 'chronicle')
+                          check('manifest_valid_and_consistent', valid,
+                                f'Manifest-Version={manifest.get("Manifest-Version")}; Implementation-Title={title}; Implementation-Version={impl}; fields={manifest}')
+              except Exception as exc:
+                  check('jar_archive_inspection', False, f'{type(exc).__name__}: {exc}')
+
+          out.joinpath('verification.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+          lines = [
+              '# Published Chronicle 1.3.0 asset verification', '',
+              f"- Tag: `{report['tag']}`",
+              f"- Release commit: `{report['release_commit_expected']}`",
+              f"- Validated baseline: `{report['validated_source_commit']}`",
+              f"- Asset ID: `{report['asset_id']}`",
+              f"- Asset: `{report['asset_name']}`",
+              f"- URL: {report['download_url']}",
+              f"- Download exit: `{report['download_exit_code']}`",
+              f"- Size: `{report.get('actual_size_bytes', 'not downloaded')}` bytes (expected {report['expected_size_bytes']})",
+              f"- SHA-256: `{report.get('actual_sha256', 'not calculated')}` (expected `{report['expected_sha256']}`)", '',
+              '## Checks', '',
+          ]
+          for name, result in report['checks'].items():
+              lines.append(f"- {'PASS' if result['passed'] else 'FAIL'} `{name}` — {result['detail']}")
+          lines += ['', '## Errors', ''] + ([f'- {x}' for x in report['errors']] or ['None.'])
+          out.joinpath('verification.md').write_text('\n'.join(lines) + '\n')
+          print(f"\nRESULT: {'PASS' if not report['errors'] else 'FAIL'}; report=verification/verification.json")
+          if report['errors']:
+              raise SystemExit(1)
+          PY
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chronicle-v1.3.0-asset-verification-${{ github.run_id }}
+          path: verification/
+          if-no-files-found: error
+          retention-days: 90
