@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=c030e18ce3cde75c948ace80557412cf947c9400
-run_id=49098194658
+commit=6892db74adba7d63cd3d0e5c979334642ddcf9f1
+run_id=50177821443
 workflow=Upgrade regression
 engine=mysql-8.0
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-13T10:33:55Z
+generated_at=2026-12-17T23:02:13Z
 ```
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 49098194658  Commit: c030e18ce3cde75c948ace80557412cf947c9400
+Run: 50177821443  Commit: 6892db74adba7d63cd3d0e5c979334642ddcf9f1
 Paper: 1.21 build 130
 Engine: MySQL 8.0.46
 
@@ -26,21 +26,21 @@ bot=http://127.0.0.1:25580
 database=mysql://root@127.0.0.1:3306/chronicle
 ------------------------------------------------------------------------
        [seed] apples: server=16 client=16
-       [upgrade] seeded 243 rows, schema=4, checksum=389b8777da8782aa
-[PASS] U01-upgrade-seed-populated-history (152232ms)
+       [upgrade] seeded 232 rows, schema=4, checksum=084feecfac5de45f
+[PASS] U01-upgrade-seed-populated-history (154609ms)
        [upgrade] replaced ['chronicle-old.jar'] with chronicle-new.jar
-       [upgrade] 57fc365714c804b1 -> 14e25a3905ae5166 over the same database (plugin reports 1.2.0)
-[PASS] U10-upgrade-swap-to-new-build (46402ms)
-       [upgrade] 243 rows unchanged, schema=5
-[PASS] U02-upgrade-preserves-history-exactly (61ms)
+       [upgrade] 57fc365714c804b1 -> 4bd932a165d7fc45 over the same database (plugin reports 1.3.0)
+[PASS] U10-upgrade-swap-to-new-build (44210ms)
+       [upgrade] 232 rows unchanged, schema=5
+[PASS] U02-upgrade-preserves-history-exactly (65ms)
        [upgrade] rollback replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 1 started (6 changes queued).', '[Chronicle] Operation 1 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 1']
        [upgrade] rollback op=1 state=COMPLETED applied=6 skipped=0
        [upgrade] restore replies: ['[Chronicle] Planning restore...', '[Chronicle] Plan: restore: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 2 started (6 changes queued).', '[Chronicle] Operation 2 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 2']
        [upgrade] restore op=2 state=COMPLETED applied=6 skipped=0
-[PASS] U03-upgrade-rollback-and-restore-old-records (22768ms)
-[PASS] U04-upgrade-restart-rechecks-cleanly (42094ms)
+[PASS] U03-upgrade-rollback-and-restore-old-records (22785ms)
+[PASS] U04-upgrade-restart-rechecks-cleanly (42142ms)
 ------------------------------------------------------------------------
-5/5 passed, 0 failed, 0 not run in 263.6s (engine=mysql)
+5/5 passed, 0 failed, 0 not run in 263.8s (engine=mysql)
   [deterministic] 2/2 passed, 0 failed, 0 not run
   [real-client] 3/3 passed, 0 failed, 0 not run
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (5 total recorded)
@@ -50,39 +50,39 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 
 ```
 57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399  /tmp/chronicle-old.jar
-14e25a3905ae5166e9012a5089804624f547b98d25c81c0f8d3d6956a000b1c7  /tmp/chronicle-new.jar
--rw-r--r-- 1 runner runner 13247500 Dec 13 10:32 .testserver/plugins/chronicle-new.jar
--rw-r--r-- 1 runner runner  6108176 Dec 13 10:28 .testserver/plugins/worldedit-bukkit-7.3.9.jar
+4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28  /tmp/chronicle-new.jar
+-rw-r--r-- 1 runner runner 13247502 Dec 17 23:00 .testserver/plugins/chronicle-new.jar
+-rw-r--r-- 1 runner runner  6108176 Dec 17 22:56 .testserver/plugins/worldedit-bukkit-7.3.9.jar
 ```
 
 ## Plugin startup, both builds
 
 ```
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[10:28:50] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[10:28:58] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[10:28:59] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
-[10:28:59] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
-[10:28:59] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[10:28:59] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 822ms (backend=mysql, server-id=server-1, locale=en_US)
-[10:32:04] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[10:32:04] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
- - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[10:32:26] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[10:32:36] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[10:32:36] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
-[10:32:36] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
-[10:32:37] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
-[10:32:37] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[10:32:37] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 565ms (backend=mysql, server-id=server-1, locale=en_US)
-[10:33:13] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[10:33:13] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
- - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[10:33:33] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[10:33:41] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[10:33:42] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
-[10:33:42] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[10:33:42] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 654ms (backend=mysql, server-id=server-1, locale=en_US)
+[22:57:06] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[22:57:14] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[22:57:15] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
+[22:57:15] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (MYSQL)
+[22:57:15] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[22:57:15] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 787ms (backend=mysql, server-id=server-1, locale=en_US)
+[23:00:24] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[23:00:24] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+ - Chronicle (1.3.0), WorldEdit (7.3.9+6959-7adf70b)
+[23:00:46] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
+[23:00:54] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
+[23:00:55] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
+[23:00:55] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
+[23:00:55] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
+[23:00:55] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[23:00:55] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 640ms (backend=mysql, server-id=server-1, locale=en_US)
+[23:01:31] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.3.0
+[23:01:31] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+ - Chronicle (1.3.0), WorldEdit (7.3.9+6959-7adf70b)
+[23:01:50] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
+[23:01:59] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
+[23:02:00] [Server thread/INFO]: [Chronicle] Storage engine: MySQL 8.0.46 (dialect MYSQL)
+[23:02:00] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[23:02:00] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 484ms (backend=mysql, server-id=server-1, locale=en_US)
 ```
 
 
@@ -112,23 +112,23 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [INFO] Tests are skipped.
 [INFO] 
 [INFO] --- jar:3.5.0:jar (default-jar) @ chronicle ---
-[INFO] Building jar: /home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.2.0.jar
+[INFO] Building jar: /home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.3.0.jar
 [INFO] 
 [INFO] --- shade:3.5.3:shade (default) @ chronicle ---
 [INFO] Artifact org.ow2.asm:asm:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
 [INFO] Artifact org.ow2.asm:asm-commons:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
-[INFO] Artifact org.ow2.asm:asm-tree:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots), ow2-snapshot (https://repository.ow2.org/nexus/content/repositories/snapshots, default, snapshots)]
+[INFO] Artifact org.ow2.asm:asm-tree:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
 [INFO] Artifact org.ow2.asm:asm:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
 [INFO] Artifact org.ow2.asm:asm-commons:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
-[INFO] Artifact org.ow2.asm:asm-tree:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots), ow2-snapshot (https://repository.ow2.org/nexus/content/repositories/snapshots, default, snapshots)]
+[INFO] Artifact org.ow2.asm:asm-tree:jar:9.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo.maven.apache.org/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
 [INFO] Including org.xerial:sqlite-jdbc:jar:3.41.2.2 in the shaded jar.
 [INFO] Replacing original artifact with shaded artifact.
-[INFO] Replacing /home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.2.0.jar with /home/runner/work/CoreProtectFree/CoreProtectFree/target/chronicle-1.2.0-shaded.jar
+[INFO] Replacing /home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.3.0.jar with /home/runner/work/CoreProtectFree/CoreProtectFree/target/chronicle-1.3.0-shaded.jar
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  12.881 s
-[INFO] Finished at: 2026-12-13T10:28:15Z
+[INFO] Total time:  20.253 s
+[INFO] Finished at: 2026-12-17T22:56:28Z
 [INFO] ------------------------------------------------------------------------
 ```
 
@@ -137,7 +137,6 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ```
 --- .testbot/bot.out
 [bot] CHAT TestBot joined the game
-[bot] CHAT TestBotB joined the game
 [bot] CHAT [Rcon: Made TestBot a server operator]
 [bot] CHAT [Rcon: Made TestBotB a server operator]
 [bot] CHAT [Rcon: Marked 16 chunks in minecraft:overworld from [2499, 61] to [2502, 64] to be force loaded]
@@ -157,6 +156,7 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] CHAT Gave 4 [Oak Sign] to TestBot
 [bot] CHAT Teleported TestBot to 40010.500000, -59.000000, 1006.500000
 [bot] CHAT [Rcon: Stopping the server]
+[bot] CHAT TestBotB left the game
 [bot] KICKED {"type":"string","value":"Server closed"}
 [bot] END socketClosed
 [bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
@@ -165,6 +165,7 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] END socketClosed
 --- .testbot/bot-b.out
 [bot] CHAT TestBotB joined the game
+[bot] CHAT TestBot joined the game
 [bot] CHAT [Rcon: Made TestBotB a server operator]
 [bot] CHAT [Rcon: Marked 16 chunks in minecraft:overworld from [2499, 61] to [2502, 64] to be force loaded]
 [bot] CHAT [Rcon: Successfully filled 256 block(s)]
@@ -183,7 +184,6 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 [bot] CHAT [TestBot: Gave 4 [Oak Sign] to TestBot]
 [bot] CHAT [TestBot: Teleported TestBot to 40010.500000, -59.000000, 1006.500000]
 [bot] CHAT [Rcon: Stopping the server]
-[bot] CHAT TestBot left the game
 [bot] KICKED {"type":"string","value":"Server closed"}
 [bot] END socketClosed
 [bot] ERROR connect ECONNREFUSED 127.0.0.1:25565
