@@ -2,7 +2,7 @@
 + rm -rf plugins/Chronicle world world_nether world_the_end
 + mkdir -p plugins/Chronicle
 + cp /tmp/chronicle-old.jar plugins/Chronicle.jar
-+ echo 2682
++ echo 2808
 + nohup java -Xms1G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui
 ++ seq 1 240
 + for i in $(seq 1 240)
@@ -82,92 +82,125 @@
 + sleep 1
 + for i in $(seq 1 240)
 + grep -q 'Done (' server-old.out
-+ echo 'up after 26s'
-up after 26s
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ sleep 1
++ for i in $(seq 1 240)
++ grep -q 'Done (' server-old.out
++ echo 'up after 37s'
+up after 37s
 + break
 + grep -q 'Done (' server-old.out
 + grep -a 'Chronicle 1.2.0 enabled' server-old.out
-[23:21:17 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 323ms (backend=sqlite, server-id=server-1, locale=en_US)
+[23:33:46 INFO]: [Chronicle] Chronicle 1.2.0 enabled in 449ms (backend=sqlite, server-id=server-1, locale=en_US)
 + cd ../.testbot
 + sleep 25
 + nohup node bot.js
 + curl -fsS -X POST localhost:25580 -H 'Content-Type: application/json' -d '{"op":"ping"}'
-{"id":1,"ok":true,"ready":true,"pos":{"x":7.5,"y":-60,"z":1.5}}
+{"id":1,"ok":true,"ready":true,"pos":{"x":-6.5,"y":-60,"z":-4.5}}
 + cd ..
 + python3 tools/rcon.py 'op TestBot'
 Made TestBot a server operator
 + python3 tools/benchmark.py chronicle --regions 8 --dy 3 --tag old --base-x 71000
 {
-  "alloc_bytes_per_event": 9214.3,
-  "alloc_mb_per_million_events": 372.94,
-  "alloc_window_events": 40474,
+  "alloc_bytes_per_event": 9350.9,
+  "alloc_mb_per_million_events": 378.07,
+  "alloc_window_events": 40431,
   "base_x": 71000,
   "blocks_confirmed_by_worldedit": 38400,
   "blocks_per_region": 4800,
-  "capture_bytes_per_event": 8592.1,
+  "capture_bytes_per_event": 8725.6,
   "config": "chronicle",
   "cpu_count": 4,
-  "cpu_model": "Intel(R) Xeon(R) 6975P-C",
-  "cpu_ms_per_1000_events": 172.69,
-  "cpu_seconds_total": 6.99,
-  "db_bytes": 10010624,
-  "db_bytes_after_checkpoint": 10014720,
-  "db_bytes_cumulative_per_row": 244.57,
-  "db_bytes_delta": 10007776,
-  "db_bytes_per_million_events": 247239883,
-  "db_bytes_per_row_marginal": 247.24,
-  "finished_at": "2026-12-17T23:22:15Z",
+  "cpu_model": "AMD EPYC 7763 64-Core Processor",
+  "cpu_ms_per_1000_events": 242.39,
+  "cpu_seconds_total": 9.8,
+  "db_bytes": 9732096,
+  "db_bytes_after_checkpoint": 9744384,
+  "db_bytes_cumulative_per_row": 238.35,
+  "db_bytes_delta": 9918600,
+  "db_bytes_per_million_events": 245321659,
+  "db_bytes_per_row_marginal": 245.32,
+  "finished_at": "2026-12-17T23:34:45Z",
   "idle_mspt": {
-    "avg": 0.4,
-    "max": 16.6,
-    "min": 1.2
+    "avg": 0.7,
+    "max": 18.1,
+    "min": 1.7
   },
   "java": [
     "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
   ],
   "journal_mode": "wal",
-  "logged_throughput_per_s": 2610.5,
-  "mem_total_mb": 15700,
+  "logged_throughput_per_s": 2540.8,
+  "mem_total_mb": 15983,
   "paper": "Checking version, please wait...",
-  "pid": 2682,
+  "pid": 2808,
   "pipeline": {
     "alloc": {
-      "capture_bytes": 347755384,
+      "capture_bytes": 352783704,
       "supported": true,
-      "total_bytes": 372938792,
-      "writer_bytes": 25183408
+      "total_bytes": 378066320,
+      "writer_bytes": 25282616
     },
     "batch_ms": {
-      "count": 961,
-      "max": 14.634,
-      "mean": 0.756,
-      "p50": 0.201,
-      "p95": 5.374,
-      "p99": 8.651
+      "count": 968,
+      "max": 21.86,
+      "mean": 1.334,
+      "p50": 0.352,
+      "p95": 8.913,
+      "p99": 16.777
     },
-    "batches": 961,
+    "batches": 968,
     "dropped": 0,
-    "enqueue_nanos": 28037083,
-    "enqueue_samples": 40474,
-    "enqueue_us": 0.693,
+    "enqueue_nanos": 54989622,
+    "enqueue_samples": 40431,
+    "enqueue_us": 1.36,
     "failed_batches": 0,
     "in_flight": 0,
     "overflow_depth": 0,
     "persist_ms": {
-      "count": 961,
-      "max": 49.0,
-      "mean": 2.793,
+      "count": 968,
+      "max": 103.0,
+      "mean": 4.804,
       "p50": 1.016,
-      "p95": 22.02,
-      "p99": 44.04
+      "p95": 41.943,
+      "p99": 75.497
     },
     "queue_depth": 0,
-    "queue_peak": 4251,
+    "queue_peak": 4379,
     "replayed": 0,
     "schema": 4,
     "spilled": 0,
-    "submitted": 40932,
-    "written": 40932
+    "submitted": 40831,
+    "written": 40831
   },
   "plugins": [
     "Chronicle.jar",
@@ -175,41 +208,41 @@ Made TestBot a server operator
   ],
   "query_latency_after_checkpoint_ms": {
     "point_lookup": {
-      "max_ms": 0.054,
-      "median_ms": 0.004,
-      "min_ms": 0.004,
+      "max_ms": 0.111,
+      "median_ms": 0.008,
+      "min_ms": 0.008,
       "runs": 7
     },
     "range_scan": {
-      "max_ms": 2.023,
-      "median_ms": 1.493,
-      "min_ms": 1.476,
+      "max_ms": 3.817,
+      "median_ms": 2.967,
+      "min_ms": 2.935,
       "runs": 7
     },
     "time_filtered": {
-      "max_ms": 1.811,
-      "median_ms": 1.381,
-      "min_ms": 1.339,
+      "max_ms": 3.543,
+      "median_ms": 2.737,
+      "min_ms": 2.7,
       "runs": 7
     }
   },
   "query_latency_ms": {
     "point_lookup": {
-      "max_ms": 0.063,
-      "median_ms": 0.004,
-      "min_ms": 0.004,
+      "max_ms": 0.13,
+      "median_ms": 0.008,
+      "min_ms": 0.008,
       "runs": 7
     },
     "range_scan": {
-      "max_ms": 2.038,
-      "median_ms": 1.482,
-      "min_ms": 1.462,
+      "max_ms": 3.552,
+      "median_ms": 2.647,
+      "min_ms": 2.613,
       "runs": 7
     },
     "time_filtered": {
-      "max_ms": 1.94,
-      "median_ms": 1.365,
-      "min_ms": 1.333,
+      "max_ms": 3.175,
+      "median_ms": 2.703,
+      "min_ms": 2.381,
       "runs": 7
     }
   },
@@ -219,46 +252,46 @@ Made TestBot a server operator
     40
   ],
   "regions": 8,
-  "rows_after": 40932,
-  "rows_before": 454,
-  "rows_logged": 40478,
-  "rss_after_mb": 1641.1,
-  "rss_before_mb": 1634.2,
-  "started_at": "2026-12-17T23:21:43Z",
+  "rows_after": 40831,
+  "rows_before": 400,
+  "rows_logged": 40431,
+  "rss_after_mb": 1618.4,
+  "rss_before_mb": 1603.4,
+  "started_at": "2026-12-17T23:34:13Z",
   "target_block_changes": 38400,
   "tps_after": [
     20.0,
     20.0,
     20.0
   ],
-  "wal_bytes": 4358992,
-  "write_mspt_avg": 0.388,
-  "write_mspt_max": 16.6,
-  "write_phase_seconds": 15.506,
-  "writer_bytes_per_event": 622.2,
-  "written_lifetime": 40932
+  "wal_bytes": 4540272,
+  "write_mspt_avg": 0.575,
+  "write_mspt_max": 18.1,
+  "write_phase_seconds": 15.912,
+  "writer_bytes_per_event": 625.3,
+  "written_lifetime": 40831
 }
 
 written: /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/chronicle-old.json
 + python3 tools/perf_probe.py --tag old --reps 3 --base-x 74000
-rep 1: rollback 1522.1 ms, restore 1521.1 ms for 1536 blocks
-rep 2: rollback 1520.7 ms, restore 1521.5 ms for 1536 blocks
-rep 3: rollback 1522.7 ms, restore 1521.2 ms for 1536 blocks
+rep 1: rollback 1527.0 ms, restore 1525.2 ms for 1536 blocks
+rep 2: rollback 1528.4 ms, restore 1525.2 ms for 1536 blocks
+rep 3: rollback 1526.3 ms, restore 1528.7 ms for 1536 blocks
 wrote /home/runner/work/CoreProtectFree/CoreProtectFree/benchmarks/raw/recovery-old.json
 {
   "rollback_ms": {
-    "median": 1522.1,
-    "min": 1520.7,
-    "max": 1522.7,
+    "median": 1527.0,
+    "min": 1526.3,
+    "max": 1528.4,
     "runs": 3,
-    "ms_per_block": 0.991
+    "ms_per_block": 0.9941
   },
   "restore_ms": {
-    "median": 1521.2,
-    "min": 1521.1,
-    "max": 1521.5,
+    "median": 1525.2,
+    "min": 1525.2,
+    "max": 1528.7,
     "runs": 3,
-    "ms_per_block": 0.9904
+    "ms_per_block": 0.993
   }
 }
 + python3 tools/rcon.py stop
