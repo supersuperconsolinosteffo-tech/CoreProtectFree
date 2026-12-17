@@ -7,7 +7,7 @@ on:
       - 'ci-reports/compatibility-inventory-request.json'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   discover:
@@ -40,3 +40,15 @@ jobs:
           path: compatibility-inventory/
           if-no-files-found: warn
           retention-days: 90
+      - name: Commit inventory evidence
+        if: always()
+        run: |
+          mkdir -p ci-reports
+          cp compatibility-inventory/compatibility-inventory.json ci-reports/compatibility-inventory.json 2>/dev/null || true
+          cp compatibility-inventory/compatibility-inventory.md ci-reports/compatibility-inventory.md 2>/dev/null || true
+          cp compatibility-inventory/discovery.log ci-reports/compatibility-inventory-discovery.log 2>/dev/null || true
+          bash tools/ci-commit-evidence.sh "${GITHUB_REF_NAME}" \
+            "CI: dated compatibility inventory for ${GITHUB_SHA::7} [skip ci]" \
+            ci-reports/compatibility-inventory.json \
+            ci-reports/compatibility-inventory.md \
+            ci-reports/compatibility-inventory-discovery.log
