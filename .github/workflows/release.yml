@@ -117,6 +117,15 @@ jobs:
           path: release/*
           if-no-files-found: error
 
+      - name: Preserve Maven build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chronicle-release-build-log-${{ github.run_id }}
+          path: ci-reports/release-build.txt
+          if-no-files-found: warn
+          retention-days: 90
+
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
