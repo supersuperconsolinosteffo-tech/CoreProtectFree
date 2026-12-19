@@ -31,6 +31,8 @@ import os
 import re
 import sqlite3
 import subprocess
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import sys
 import time
 import urllib.request
@@ -3797,6 +3799,138 @@ def t48():
     fawe_wait_edit(wx + 2, wy, wz + 2, "minecraft:stone", timeout=30)
 
 
+@test("T60-fawe-parallel-large-capture-shutdown-rollback")
+def t60():
+    """Two large FAWE edits overlap; shutdown must journal every block for later rollback."""
+    fawe_required()
+    ax, az = 6104, 6104
+    bx, bz = 6308, 6308
+    wy = FLOOR_Y + 1
+    span, height = 31, 8
+    per_edit = (span + 1) * height * (span + 1)
+    expected = 2 * per_edit
+
+    # Each 32 x 8 x 32 edit crosses multiple chunks and is submitted from a different
+    # player at the same barrier. No flush is issued before the graceful server restart:
+    # the restart must drain/journal the FAWE capture work before rollback can read it.
+    fawe_prepare(ax, az, span, height=height)
+    fawe_prepare(bx, bz, span, height=height)
+    gold_ref = (6600, wy, 6600)
+    lapis_ref = (6700, wy, 6700)
+    ref = _air_reference(6800, wy, 6800, span + 1, height)
+    for (rx, ry, rz), material in ((gold_ref, "minecraft:gold_block"),
+                                   (lapis_ref, "minecraft:lapis_block")):
+        rcon(f"forceload add {rx - 16} {rz - 16} {rx + span + 16} {rz + span + 16}")
+        rcon(f"fill {rx} {ry} {rz} {rx + span} {ry + height - 1} {rz + span} {material}")
+    time.sleep(0.8)
+    # Stand just beyond each selection on the prepared floor; keep the edits away from
+    # the players while remaining well inside the rollback query radius.
+    bot("tp", x=ax + 0.5, y=wy, z=az + span + 1.5)
+    botb("tp", x=bx + 0.5, y=wy, z=bz + span + 1.5)
+    time.sleep(1.0)
+    fawe_select(ax, wy, az, ax + span, wy + height - 1, az + span)
+    pcmdb(f"//pos1 {bx},{wy},{bz}", wait=1800)
+    pcmdb(f"//pos2 {bx + span},{wy + height - 1},{bz + span}", wait=1800)
+    # Set up and drain only fixture work before taking the event sequence boundary.
+    flush(timeout=90)
+    before = max_seq()
+
+    barrier = threading.Barrier(3)
+
+    def submit_a():
+        barrier.wait(timeout=20)
+        started = time.monotonic()
+        reply = pcmd("//set minecraft:gold_block", wait=60000)
+        return started, time.monotonic(), reply
+
+    def submit_b():
+        barrier.wait(timeout=20)
+        started = time.monotonic()
+        reply = pcmdb("//set minecraft:lapis_block", wait=60000)
+        return started, time.monotonic(), reply
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        future_a = pool.submit(submit_a)
+        future_b = pool.submit(submit_b)
+        barrier.wait(timeout=20)
+        started_a, ended_a, reply_a = future_a.result(timeout=90)
+        started_b, ended_b, reply_b = future_b.result(timeout=90)
+
+    print(f"       [fawe-parallel] A={ended_a - started_a:.2f}s B={ended_b - started_b:.2f}s "
+          f"dispatch_delta={abs(started_a - started_b):.3f}s")
+    check(abs(started_a - started_b) < 2.0,
+          "both FAWE edits must be submitted concurrently from separate players")
+    print(f"       [fawe-parallel] replies A={reply_a!r} B={reply_b!r}")
+    fawe_wait_edit(ax, wy, az, "minecraft:gold_block", timeout=90)
+    fawe_wait_edit(ax + span, wy + height - 1, az + span, "minecraft:gold_block", timeout=90)
+    fawe_wait_edit(bx, wy, bz, "minecraft:lapis_block", timeout=90)
+    fawe_wait_edit(bx + span, wy + height - 1, bz + span, "minecraft:lapis_block", timeout=90)
+    check(_region_matches(ax, wy, az, ax + span, wy + height - 1, az + span, gold_ref),
+          "the complete first large edit must reach the world before shutdown")
+    check(_region_matches(bx, wy, bz, bx + span, wy + height - 1, bz + span, lapis_ref),
+          "the complete second large edit must reach the world before shutdown")
+
+    counters = perf_counters()
+    print(f"       [fawe-parallel] pre-shutdown counters={counters}")
+    # Do not call flush(): the plugin's normal graceful-disable path owns draining work.
+    restart_server()
+
+    found = events("e.seq > ? AND e.cause = 'fawe'", (before,))
+    eq(len(found), expected,
+       "shutdown must persist every block from both parallel FAWE workers")
+    eq(len({(row["x"], row["y"], row["z"]) for row in found}), expected,
+       "parallel FAWE capture must contain no duplicate or missing position")
+    eq(len({row["seq"] for row in found}), expected,
+       "parallel FAWE records must retain unique sequence numbers across shutdown")
+    gold = [row for row in found if row["after_name"] == "minecraft:gold_block"]
+    lapis = [row for row in found if row["after_name"] == "minecraft:lapis_block"]
+    eq(len(gold), per_edit, "first player's full large edit must be journalled")
+    eq(len(lapis), per_edit, "second player's full large edit must be journalled")
+    check(all(row["actor"] == "TestBot" for row in gold),
+          "first FAWE worker must retain the first actor through shutdown")
+    check(all(row["actor"] == "TestBotB" for row in lapis),
+          "second FAWE worker must retain the second actor through shutdown")
+    sessions_a = {decoded(row).get("session") for row in gold}
+    sessions_b = {decoded(row).get("session") for row in lapis}
+    eq(len(sessions_a), 1, "the first large edit remains one session across worker batches")
+    eq(len(sessions_b), 1, "the second large edit remains one session across worker batches")
+    check(sessions_a.isdisjoint(sessions_b),
+          "concurrent FAWE edits must not share a session id")
+
+    def rollback_and_verify(actor, x, z):
+        if actor == "TestBot":
+            bot("tp", x=x + 0.5, y=wy, z=z + span + 1.5)
+            command = pcmd
+        else:
+            botb("tp", x=x + 0.5, y=wy, z=z + span + 3.5)
+            command = pcmdb
+        ops_before = scalar("SELECT COALESCE(MAX(id), 0) FROM chr_operation")
+        replies = command(f"/chronicle rollback u:{actor} t:1h r:64 a:block #confirm",
+                          wait=10000)
+        print(f"       [fawe-parallel] rollback request {actor}: {replies!r}")
+        created = _wait_for_new_ops(ops_before, timeout=120, settle=2.0)
+        check(created, f"rollback for {actor} must create a journalled operation")
+        op = _wait_op_finished(created[-1]["id"], timeout=300)
+        eq(str(op["state"]).upper(), "COMPLETED",
+           f"rollback for {actor} must complete: {op}")
+        eq(op["applied"], per_edit,
+           f"rollback for {actor} must apply every block from its own FAWE edit")
+        geo = (x, wy, z, x + span, wy + height - 1, z + span)
+        check(wait_for_region_air(geo, ref, 120),
+              f"rollback for {actor} must restore the whole region to air")
+        print(f"       [fawe-parallel] rollback {actor}: applied={op['applied']} state={op['state']}")
+
+    rollback_and_verify("TestBot", ax, az)
+    rollback_and_verify("TestBotB", bx, bz)
+
+
+def _region_matches(x0, y0, z0, x1, y1, z1, ref):
+    """Exact whole-region equality against a same-shaped server-side reference."""
+    rx, ry, rz = ref
+    out = rcon(f"execute if blocks {x0} {y0} {z0} {x1} {y1} {z1} {rx} {ry} {rz} all run list")
+    return "players online" in out
+
+
 def _region_is_air(x0, y0, z0, x1, y1, z1, ref):
     """Exact, whole-region equality against a known-air reference, answered by the server.
 
@@ -4458,8 +4592,8 @@ def u10():
     text = log_text()
     enabled = re.findall(r"Chronicle (\S+) enabled", text)
     check(enabled, f"the new build never reported itself enabled: {text[-2000:]}")
-    # The build is identified by its digest, not by its version string: the version is
-    # bumped at release time, so two different builds can legitimately both report 1.2.0.
+    # The build is identified by its digest, not by its version string: the candidate may
+    # deliberately retain 1.3.0 metadata while it is still a release-validation build.
     import hashlib
     now = [f for f in os.listdir(plugins)
            if "chronicle" in f.lower() and f.endswith(".jar")]
@@ -4485,9 +4619,9 @@ def u02():
     """The new build must open the old database without rewriting a single byte of history."""
     m = _upgrade_marker()
     schema = scalar("SELECT v FROM chr_meta WHERE k = 'schema_version'")
-    # v5 adds record claims, so a real migration from the 1.2.0 schema is now expected.
-    # The assertion is that the database reached exactly the version this build declares
-    # -- not that it stayed where the old build left it, and not that it overshot.
+    # v5 adds record claims, so the 1.2.0 (v4) baseline must migrate; the published 1.3.0
+    # baseline is already v5 and must open without an unnecessary schema change. In both
+    # cases the database must land exactly on this build's declared schema version.
     # chr_meta stores the version as text; compare numerically.
     eq(int(schema), source_schema_version(),
        "the upgrade must land on the version this build declares")

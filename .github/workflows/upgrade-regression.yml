@@ -1,14 +1,11 @@
 name: Upgrade regression
 
-# A real, populated Chronicle 1.2.0 database is upgraded in place to the current build on
-# each supported engine. The old jar is compiled from the v1.2.0 tag and seeds the data with
-# real player actions; the new jar is then dropped in over the same data directory and must
-# preserve every row byte-for-byte, still roll back and restore those records, and re-check
-# cleanly on a second start.
-#
-# 1.2.0 is already schema v4, so this cycle expects NO migration. That is the point: the
-# test proves the absence of accidental schema drift, and it is the same harness that will
-# exercise a real migration when one is introduced.
+# Real populated databases from both preserved baselines are upgraded in place to the
+# current candidate on SQLite, MySQL 8.0/8.4 and MariaDB 11.4. The 1.2.0 tag is built from
+# source to preserve v4-to-v5 migration coverage; the immutable published 1.3.0 JAR is
+# downloaded and SHA-256 verified to cover an actual release-to-candidate upgrade with no
+# schema migration. Each seed uses real player actions; the candidate must preserve rows,
+# roll them back and restore them, then restart cleanly over the same data.
 
 on:
   push:
@@ -39,7 +36,7 @@ concurrency:
 
 jobs:
   server-engines:
-    name: ${{ matrix.label }}
+    name: ${{ matrix.label }} from ${{ matrix.baseline }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -48,13 +45,28 @@ jobs:
         include:
           - label: MySQL 8.0.46
             image: mysql:8.0.46
-            slug: mysql-8.0
+            slug: mysql-8.0-from-1.2.0
+            baseline: '1.2.0'
+          - label: MySQL 8.0.46
+            image: mysql:8.0.46
+            slug: mysql-8.0-from-1.3.0
+            baseline: '1.3.0'
           - label: MySQL 8.4.13
             image: mysql:8.4.13
-            slug: mysql-8.4
+            slug: mysql-8.4-from-1.2.0
+            baseline: '1.2.0'
+          - label: MySQL 8.4.13
+            image: mysql:8.4.13
+            slug: mysql-8.4-from-1.3.0
+            baseline: '1.3.0'
           - label: MariaDB 11.4.14
             image: mariadb:11.4.14
-            slug: mariadb-11.4
+            slug: mariadb-11.4-from-1.2.0
+            baseline: '1.2.0'
+          - label: MariaDB 11.4.14
+            image: mariadb:11.4.14
+            slug: mariadb-11.4-from-1.3.0
+            baseline: '1.3.0'
     services:
       database:
         image: ${{ matrix.image }}
@@ -69,6 +81,7 @@ jobs:
           --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pchronicle || mariadb-admin ping -h 127.0.0.1 -uroot -pchronicle"
           --health-interval=10s --health-timeout=10s --health-retries=30 --health-start-period=60s
     env:
+      PAPER_PIN_BUILD: '130'
       CHRONICLE_DB_ENGINE: mysql
       CHRONICLE_DB_HOST: 127.0.0.1
       CHRONICLE_DB_PORT: '3306'
@@ -110,17 +123,31 @@ jobs:
           exit ${PIPESTATUS[0]}
 
       - name: Build the released 1.2.0 jar from its tag
+        if: matrix.baseline == '1.2.0'
         run: |
-          # The old build is compiled from the v1.2.0 tag, not downloaded: the release
-          # asset host is not reachable from every runner, and building the tag proves the
-          # seed data really came from that source. No branch is created or switched.
+          # Keep the source-built v1.2.0 baseline for migration coverage.
           mkdir -p /tmp/old-src
           git archive v1.2.0 | tar -x -C /tmp/old-src
           cd /tmp/old-src
-          # Absolute: the helper lives in the checkout, and this step has cd'd out of it.
           "$GITHUB_WORKSPACE/tools/mvn.sh" -B -ntp -DskipTests package
           cp target/Chronicle-*.jar /tmp/chronicle-old.jar
+          sha256sum /tmp/chronicle-old.jar | tee "$GITHUB_WORKSPACE/ci-reports/upgrade-${{ matrix.slug }}-baseline.txt"
           ls -la /tmp/chronicle-old.jar
+
+      - name: Download and verify the published 1.3.0 baseline artifact
+        if: matrix.baseline == '1.3.0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.3.0 \
+            --repo supersuperconsolinosteffo-tech/CoreProtectFree \
+            --pattern Chronicle-1.3.0.jar --dir /tmp
+          mv /tmp/Chronicle-1.3.0.jar /tmp/chronicle-old.jar
+          echo '4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28  /tmp/chronicle-old.jar' \
+            | sha256sum -c - > ci-reports/upgrade-${{ matrix.slug }}-baseline.txt
+          cat ci-reports/upgrade-${{ matrix.slug }}-baseline.txt
+          echo 'tag=v1.3.0 commit=c4bf37a6dcc8223e0f70a5304dfc920aefa91473' \
+            >> ci-reports/upgrade-${{ matrix.slug }}-baseline.txt
 
       - name: Install Python MySQL driver
         run: python3 -m pip install --break-system-packages 'pymysql==1.1.1'
@@ -158,12 +185,13 @@ jobs:
           curl -sS -H "User-Agent: $UA" \
             "https://fill.papermc.io/v3/projects/paper/versions/1.21/builds?channel=STABLE" \
             -o /tmp/paper-v3.json 2>>"$LOG" || true
-          WANT="${PAPER_PIN_BUILD:-99}"
+          WANT="${PAPER_PIN_BUILD:?PAPER_PIN_BUILD must be set}"
           SEL=$(jq -c --argjson want "$WANT" '[.[] | select(.id == $want)] | first // empty' \
             /tmp/paper-v3.json 2>/dev/null)
           if [ -z "$SEL" ]; then
-            echo "pinned build $WANT unavailable; falling back to latest stable" >> "$LOG"
-            SEL=$(jq -c '.[0]' /tmp/paper-v3.json 2>/dev/null)
+            echo "pinned build $WANT was not returned; refusing a neighboring build" >> "$LOG"
+            cat "$LOG"
+            exit 1
           fi
           URL=$(echo "$SEL" | jq -r '.downloads["server:default"].url // empty' 2>/dev/null)
           BUILD=$(echo "$SEL" | jq -r '.id // empty' 2>/dev/null)
@@ -181,7 +209,7 @@ jobs:
           fi
           ls -la .testserver/paper.jar | tee -a "$LOG"
 
-      - name: Assemble server with the OLD (1.2.0) build
+      - name: Assemble server with OLD ${{ matrix.baseline }} build
         run: |
           cd .testserver
           printf 'eula=true\n' > eula.txt
@@ -248,8 +276,8 @@ jobs:
             sleep 1
           done
           grep -q 'Done (' server.out || { tail -60 server.out; exit 1; }
-          grep -a 'Chronicle 1.2.0 enabled' server.out || {
-            echo "the seed build must be 1.2.0"; grep -a Chronicle server.out | tail -20; exit 1; }
+          grep -a "Chronicle ${{ matrix.baseline }} enabled" server.out || {
+            echo "the seed build must be ${{ matrix.baseline }}"; grep -a Chronicle server.out | tail -20; exit 1; }
           grep -a 'Storage engine:' server.out | tail -2
 
       - name: Install bot client
@@ -287,7 +315,7 @@ jobs:
           python3 tools/rcon.py "op TestBot" || true
           python3 tools/rcon.py "op TestBotB" || true
           set +e
-          # U01 populates real history under 1.2.0; U10 swaps the jar and restarts over the
+          # U01 populates real history under ${{ matrix.baseline }}; U10 swaps the jar and restarts over the
           # same data directory; U02-U04 assert the new build preserved it and can still
           # roll it back, restore it and re-check it on a second start.
           python3 tools/testsuite.py U01 U10 U02 U03 U04 | tee upgrade-suite.out
@@ -303,7 +331,7 @@ jobs:
             # Provenance first: a report that does not say which commit it measured
             # cannot be used as evidence for that commit. Written mechanically.
             python3 tools/report_provenance.py --engine "${{ matrix.slug }}" --category "both"
-            echo "# Upgrade regression evidence (1.2.0 -> current)"
+            echo "# Upgrade regression evidence (${{ matrix.baseline }} -> candidate)"
             echo
             echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
             echo "Paper: 1.21 build ${{ env.PAPER_BUILD }}"
@@ -380,6 +408,7 @@ jobs:
             "CI: ${{ matrix.label }} upgrade evidence for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/upgrade-${{ matrix.slug }}.md \
             ci-reports/upgrade-${{ matrix.slug }}-results.json \
+            ci-reports/upgrade-${{ matrix.slug }}-baseline.txt \
             ci-reports/upgrade-${{ matrix.slug }}-build.txt \
             ci-reports/upgrade-${{ matrix.slug }}-buildstep.txt
 
@@ -390,7 +419,7 @@ jobs:
           exit 1
 
   sqlite:
-    name: ${{ matrix.label }}
+    name: ${{ matrix.label }} from ${{ matrix.baseline }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -398,8 +427,13 @@ jobs:
       matrix:
         include:
           - label: SQLite (bundled driver)
-            slug: sqlite
+            slug: sqlite-from-1.2.0
+            baseline: '1.2.0'
+          - label: SQLite (bundled driver)
+            slug: sqlite-from-1.3.0
+            baseline: '1.3.0'
     env:
+      PAPER_PIN_BUILD: '130'
       CHRONICLE_DB_ENGINE: sqlite
       CHRONICLE_DB_HOST: 127.0.0.1
       CHRONICLE_DB_PORT: '3306'
@@ -441,17 +475,31 @@ jobs:
           exit ${PIPESTATUS[0]}
 
       - name: Build the released 1.2.0 jar from its tag
+        if: matrix.baseline == '1.2.0'
         run: |
-          # The old build is compiled from the v1.2.0 tag, not downloaded: the release
-          # asset host is not reachable from every runner, and building the tag proves the
-          # seed data really came from that source. No branch is created or switched.
+          # Keep the source-built v1.2.0 baseline for migration coverage.
           mkdir -p /tmp/old-src
           git archive v1.2.0 | tar -x -C /tmp/old-src
           cd /tmp/old-src
-          # Absolute: the helper lives in the checkout, and this step has cd'd out of it.
           "$GITHUB_WORKSPACE/tools/mvn.sh" -B -ntp -DskipTests package
           cp target/Chronicle-*.jar /tmp/chronicle-old.jar
+          sha256sum /tmp/chronicle-old.jar | tee "$GITHUB_WORKSPACE/ci-reports/upgrade-${{ matrix.slug }}-baseline.txt"
           ls -la /tmp/chronicle-old.jar
+
+      - name: Download and verify the published 1.3.0 baseline artifact
+        if: matrix.baseline == '1.3.0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.3.0 \
+            --repo supersuperconsolinosteffo-tech/CoreProtectFree \
+            --pattern Chronicle-1.3.0.jar --dir /tmp
+          mv /tmp/Chronicle-1.3.0.jar /tmp/chronicle-old.jar
+          echo '4bd932a165d7fc453fc509f57f16f26e0e46362012cdd2ef45e77fb083ecae28  /tmp/chronicle-old.jar' \
+            | sha256sum -c - > ci-reports/upgrade-${{ matrix.slug }}-baseline.txt
+          cat ci-reports/upgrade-${{ matrix.slug }}-baseline.txt
+          echo 'tag=v1.3.0 commit=c4bf37a6dcc8223e0f70a5304dfc920aefa91473' \
+            >> ci-reports/upgrade-${{ matrix.slug }}-baseline.txt
 
       - name: Install Python MySQL driver
         run: python3 -m pip install --break-system-packages 'pymysql==1.1.1'
@@ -466,12 +514,13 @@ jobs:
           curl -sS -H "User-Agent: $UA" \
             "https://fill.papermc.io/v3/projects/paper/versions/1.21/builds?channel=STABLE" \
             -o /tmp/paper-v3.json 2>>"$LOG" || true
-          WANT="${PAPER_PIN_BUILD:-99}"
+          WANT="${PAPER_PIN_BUILD:?PAPER_PIN_BUILD must be set}"
           SEL=$(jq -c --argjson want "$WANT" '[.[] | select(.id == $want)] | first // empty' \
             /tmp/paper-v3.json 2>/dev/null)
           if [ -z "$SEL" ]; then
-            echo "pinned build $WANT unavailable; falling back to latest stable" >> "$LOG"
-            SEL=$(jq -c '.[0]' /tmp/paper-v3.json 2>/dev/null)
+            echo "pinned build $WANT was not returned; refusing a neighboring build" >> "$LOG"
+            cat "$LOG"
+            exit 1
           fi
           URL=$(echo "$SEL" | jq -r '.downloads["server:default"].url // empty' 2>/dev/null)
           BUILD=$(echo "$SEL" | jq -r '.id // empty' 2>/dev/null)
@@ -489,7 +538,7 @@ jobs:
           fi
           ls -la .testserver/paper.jar | tee -a "$LOG"
 
-      - name: Assemble server with the OLD (1.2.0) build
+      - name: Assemble server with OLD ${{ matrix.baseline }} build
         run: |
           cd .testserver
           printf 'eula=true\n' > eula.txt
@@ -556,8 +605,8 @@ jobs:
             sleep 1
           done
           grep -q 'Done (' server.out || { tail -60 server.out; exit 1; }
-          grep -a 'Chronicle 1.2.0 enabled' server.out || {
-            echo "the seed build must be 1.2.0"; grep -a Chronicle server.out | tail -20; exit 1; }
+          grep -a "Chronicle ${{ matrix.baseline }} enabled" server.out || {
+            echo "the seed build must be ${{ matrix.baseline }}"; grep -a Chronicle server.out | tail -20; exit 1; }
           grep -a 'Storage engine:' server.out | tail -2
 
       - name: Install bot client
@@ -595,7 +644,7 @@ jobs:
           python3 tools/rcon.py "op TestBot" || true
           python3 tools/rcon.py "op TestBotB" || true
           set +e
-          # U01 populates real history under 1.2.0; U10 swaps the jar and restarts over the
+          # U01 populates real history under ${{ matrix.baseline }}; U10 swaps the jar and restarts over the
           # same data directory; U02-U04 assert the new build preserved it and can still
           # roll it back, restore it and re-check it on a second start.
           python3 tools/testsuite.py U01 U10 U02 U03 U04 | tee upgrade-suite.out
@@ -611,7 +660,7 @@ jobs:
             # Provenance first: a report that does not say which commit it measured
             # cannot be used as evidence for that commit. Written mechanically.
             python3 tools/report_provenance.py --engine "${{ matrix.slug }}" --category "both"
-            echo "# Upgrade regression evidence (1.2.0 -> current)"
+            echo "# Upgrade regression evidence (${{ matrix.baseline }} -> candidate)"
             echo
             echo "Run: ${{ github.run_id }}  Commit: ${{ github.sha }}"
             echo "Paper: 1.21 build ${{ env.PAPER_BUILD }}"
@@ -688,6 +737,7 @@ jobs:
             "CI: ${{ matrix.label }} upgrade evidence for ${GITHUB_SHA::7} [skip ci]" \
             ci-reports/upgrade-${{ matrix.slug }}.md \
             ci-reports/upgrade-${{ matrix.slug }}-results.json \
+            ci-reports/upgrade-${{ matrix.slug }}-baseline.txt \
             ci-reports/upgrade-${{ matrix.slug }}-build.txt \
             ci-reports/upgrade-${{ matrix.slug }}-buildstep.txt
 

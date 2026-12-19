@@ -82,6 +82,7 @@ def main():
     ap.add_argument("--baseline-commit", default="c4bf37a6dcc8223e0f70a5304dfc920aefa91473")
     ap.add_argument("--baseline-sha256", default="not recorded")
     ap.add_argument("--candidate-sha256", default="not recorded")
+    ap.add_argument("--paper-build", default="unknown")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -118,7 +119,10 @@ def main():
     for label, key in (("Paper", "paper"), ("Java", "java"), ("CPU", "cpu_model"),
                        ("CPU count", "cpu_count"), ("Total memory (MB)", "mem_total_mb"),
                        ("Journal mode", "journal_mode")):
-        lines.append(f"| {label} | {fmt(o.get(key))} | {fmt(n.get(key))} |")
+        value = (f"Paper 1.21 build {args.paper_build}"
+                 if label == "Paper" and args.paper_build != "unknown" else fmt(o.get(key)))
+        new_value = (value if label == "Paper" else fmt(n.get(key)))
+        lines.append(f"| {label} | {value} | {new_value} |")
     lines.append(f"| Regions x blocks | {fmt(o.get('regions'))} x "
                  f"{fmt(o.get('blocks_per_region'))} | {fmt(n.get('regions'))} x "
                  f"{fmt(n.get('blocks_per_region'))} |")

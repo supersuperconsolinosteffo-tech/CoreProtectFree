@@ -195,24 +195,12 @@ jobs:
           python3 tools/rcon.py "op TestBot" || true
           python3 tools/rcon.py "op TestBotB" || true
           set +e
-          # T01 proves ordinary capture still works alongside FAWE; T43-T48 are the
-          # FAWE-specific checks.
-          python3 tools/testsuite.py T01 T43 T44 T45 T46 T47 T48 | tee fawe-suite.out
+          # T01 proves ordinary capture still works alongside FAWE; T43-T48 cover
+          # integration correctness, and T60 covers parallel worker capture, shutdown
+          # journaling, and per-actor rollback of large edits. Run each test exactly once:
+          # a retry must never turn a first-attempt failure into a green compatibility claim.
+          python3 tools/testsuite.py T01 T43 T44 T45 T46 T47 T48 T60 | tee fawe-suite.out
           CODE=${PIPESTATUS[0]}
-          if [ "$CODE" -ne 0 ]; then
-            FAILED=$(python3 - <<'PY'
-          import json
-          d = json.load(open('build/test-results.json'))
-          print(" ".join(r['test'].split('-')[0] for r in d['results']
-                         if r['status'] != 'PASSED' and not r['test'].endswith('-note')))
-          PY
-          )
-            echo "retrying failed tests: $FAILED" | tee -a fawe-suite.out
-            if [ -n "$FAILED" ]; then
-              python3 tools/testsuite.py $FAILED | tee -a fawe-suite.out
-              CODE=${PIPESTATUS[0]}
-            fi
-          fi
           echo "exit=$CODE" >> "$GITHUB_OUTPUT"
           exit 0
 
@@ -255,10 +243,10 @@ jobs:
             tail -20 ci-reports/fawe-paper-download.txt 2>/dev/null || true
             echo '```'
             echo
-            echo "## Attempts per test (retries disclosed)"
+            echo "## Attempts per test (single attempt; retries disabled)"
             echo
             echo '```'
-            grep -aE '^\[(PASS|FAIL)\]|^retrying failed tests' fawe-suite.out 2>/dev/null || true
+            grep -aE '^\[(PASS|FAIL)\]' fawe-suite.out 2>/dev/null || true
             echo '```'
             echo
             echo "## Machine-readable results"

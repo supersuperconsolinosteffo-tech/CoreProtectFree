@@ -67,6 +67,8 @@ jobs:
               echo
               echo '```'
               grep -E 'ERROR|error:' compile-${{ matrix.paper }}.log | head -30
+              echo '--- diagnostic transcript tail ---'
+              tail -100 compile-${{ matrix.paper }}.log
               echo '```'
             fi
             echo
