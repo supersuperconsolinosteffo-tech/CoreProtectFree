@@ -21,7 +21,10 @@ def get_json(url):
 
 
 def version_key(value):
-    return tuple(int(x) for x in re.findall(r'\d+', value))
+    """Parse numeric Minecraft release IDs without accepting malformed labels."""
+    if not isinstance(value, str) or not re.fullmatch(r'\d+(?:\.\d+)*', value):
+        raise ValueError(f'Invalid numeric Minecraft release ID: {value!r}')
+    return tuple(int(part) for part in value.split('.'))
 
 
 def version_date(value):
@@ -37,26 +40,72 @@ def latest_modrinth(project):
 
 
 def matching_plugin(releases, mc):
+    """Select publisher metadata only; never treat a listing as runtime evidence."""
     if isinstance(releases, dict) and '_error' in releases:
-        return {'status': 'unresolved', 'reason': releases['_error']}
-    for release in releases:
-        game_versions = release.get('game_versions', [])
-        loaders = {x.lower() for x in release.get('loaders', [])}
+        return {'status': 'unresolved', 'reason': str(releases['_error'])}
+    if not isinstance(releases, list):
+        return {'status': 'unresolved', 'reason': 'publisher response is not a release list'}
+
+    matches = []
+    for index, release in enumerate(releases):
+        if not isinstance(release, dict):
+            return {'status': 'unresolved', 'reason': f'release {index} is not an object'}
+        game_versions = release.get('game_versions')
+        raw_loaders = release.get('loaders')
+        version_type = release.get('version_type')
+        if (not isinstance(game_versions, list)
+                or any(not isinstance(item, str) for item in game_versions)
+                or not isinstance(raw_loaders, list)
+                or any(not isinstance(item, str) for item in raw_loaders)
+                or not isinstance(version_type, str)
+                or version_type not in {'release', 'beta', 'alpha'}):
+            return {'status': 'unresolved', 'reason': f'release {index} has malformed metadata'}
+        loaders = {item.lower() for item in raw_loaders}
         if mc not in game_versions or not loaders.intersection({'paper', 'bukkit', 'spigot'}):
             continue
-        files = release.get('files', [])
-        primary = next((f for f in files if f.get('primary')), files[0] if files else {})
-        return {
-            'status': 'publisher-listed; runtime pending',
-            'version': release.get('version_number'),
-            'version_id': release.get('id'),
-            'game_versions': game_versions,
-            'loaders': sorted(loaders),
-            'file': primary.get('filename'),
-            'sha512': primary.get('hashes', {}).get('sha512'),
-            'url': primary.get('url'),
-        }
-    return {'status': 'no publisher-listed compatible release found'}
+
+        published = release.get('date_published')
+        try:
+            if not isinstance(published, str):
+                raise ValueError('date_published is missing or not a string')
+            published_at = dt.datetime.fromisoformat(published.replace('Z', '+00:00'))
+            if published_at.tzinfo is None:
+                raise ValueError('date_published has no timezone')
+            published_at = published_at.astimezone(dt.timezone.utc)
+        except (TypeError, ValueError) as exc:
+            return {'status': 'unresolved',
+                    'reason': f'release {index} has invalid publication date: {exc}'}
+
+        files = release.get('files')
+        if not isinstance(files, list) or any(not isinstance(item, dict) for item in files):
+            return {'status': 'unresolved', 'reason': f'release {index} has malformed files'}
+        if not isinstance(release.get('version_number'), str) or not isinstance(release.get('id'), str):
+            return {'status': 'unresolved', 'reason': f'release {index} lacks a version or ID'}
+        matches.append((published_at, release))
+
+    if not matches:
+        return {'status': 'no publisher-listed compatible release found'}
+
+    # Prefer any explicitly stable publisher release. Only use a prerelease when
+    # none of the matching releases is stable; choose by timestamp, not API order.
+    stable = [item for item in matches if item[1]['version_type'] == 'release']
+    published_at, selected = max(stable or matches, key=lambda item: item[0])
+    files = selected['files']
+    primary = next((f for f in files if f.get('primary')), files[0] if files else {})
+    hashes = primary.get('hashes')
+    if not isinstance(hashes, dict):
+        hashes = {}
+    return {
+        'status': 'publisher-listed; runtime pending',
+        'version': selected['version_number'],
+        'version_type': selected['version_type'],
+        'version_id': selected['id'],
+        'game_versions': selected['game_versions'],
+        'loaders': sorted({item.lower() for item in selected['loaders']}),
+        'file': primary.get('filename') if isinstance(primary.get('filename'), str) else None,
+        'sha512': hashes.get('sha512') if isinstance(hashes.get('sha512'), str) else None,
+        'url': primary.get('url') if isinstance(primary.get('url'), str) else None,
+    }
 
 
 def paper_build(mc):

@@ -15,9 +15,22 @@ permissions:
 
 concurrency:
   group: quality-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  compatibility-inventory-tests:
+    name: Compatibility inventory selection tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compile inventory tool and run offline tests
+        run: |
+          python -m py_compile tools/compat_inventory.py tools/test_compat_inventory.py
+          python -m unittest tools.test_compat_inventory -v
+
   static-analysis:
     name: Static analysis (SpotBugs)
     runs-on: ubuntu-latest
