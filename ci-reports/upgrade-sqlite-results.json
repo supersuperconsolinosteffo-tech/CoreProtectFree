@@ -13,46 +13,46 @@
       "test": "U01-upgrade-seed-populated-history",
       "status": "PASSED",
       "detail": "",
-      "ms": 153004.3,
+      "ms": 153187.6,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-17T23:29:00Z"
+      "recorded_at": "2026-12-19T14:35:10Z"
     },
     {
       "test": "U02-upgrade-preserves-history-exactly",
       "status": "PASSED",
       "detail": "",
-      "ms": 32.8,
+      "ms": 31.6,
       "category": "deterministic",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-17T23:29:00Z"
+      "recorded_at": "2026-12-19T14:35:10Z"
     },
     {
       "test": "U03-upgrade-rollback-and-restore-old-records",
       "status": "PASSED",
       "detail": "",
-      "ms": 22644.2,
+      "ms": 22632.6,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-17T23:29:00Z"
+      "recorded_at": "2026-12-19T14:35:10Z"
     },
     {
       "test": "U04-upgrade-restart-rechecks-cleanly",
       "status": "PASSED",
       "detail": "",
-      "ms": 33027.1,
+      "ms": 37242.4,
       "category": "deterministic",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-17T23:29:00Z"
+      "recorded_at": "2026-12-19T14:35:10Z"
     },
     {
       "test": "U10-upgrade-swap-to-new-build",
       "status": "PASSED",
       "detail": "",
-      "ms": 37346.2,
+      "ms": 37805.0,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-17T23:29:00Z"
+      "recorded_at": "2026-12-19T14:35:10Z"
     }
   ]
 }
