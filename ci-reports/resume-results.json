@@ -13,45 +13,45 @@
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 5456.8,
+      "ms": 11610.1,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:57Z"
+      "recorded_at": "2026-12-19T15:13:27Z"
     },
     {
       "test": "T49-note",
       "status": "PASSED",
-      "detail": "operation 1: 27648 planned rows, 256 applied, 27392 pending at the moment of resume",
+      "detail": "operation 1: 27648 planned rows, 512 applied, 27136 pending at the moment of resume",
       "ms": 0,
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:57Z"
+      "recorded_at": "2026-12-19T15:13:27Z"
     },
     {
       "test": "T49-resume-after-crash",
       "status": "PASSED",
       "detail": "",
-      "ms": 84075.5,
+      "ms": 81344.1,
       "category": "deterministic",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:57Z"
+      "recorded_at": "2026-12-19T15:13:27Z"
     },
     {
       "test": "T50-resume-idempotent",
       "status": "PASSED",
       "detail": "",
-      "ms": 17082.5,
+      "ms": 17070.1,
       "category": "deterministic",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:57Z"
+      "recorded_at": "2026-12-19T15:13:27Z"
     },
     {
       "test": "T51-resume-refuses-conflict",
       "status": "PASSED",
       "detail": "",
-      "ms": 79781.8,
+      "ms": 76875.3,
       "category": "deterministic",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:57Z"
+      "recorded_at": "2026-12-19T15:13:27Z"
     }
   ]
 }
