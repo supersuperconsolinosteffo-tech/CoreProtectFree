@@ -4,171 +4,170 @@ bot=http://127.0.0.1:25580
 database=sqlite:/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle/chronicle.db
 ------------------------------------------------------------------------
 repeating the selected tests 3 times, each run recorded separately
-[PASS] T30-multiblock-partner-capture#run1 (14931ms)
+[PASS] T30-multiblock-partner-capture#run1 (15806ms)
        [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=air
        [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
-[PASS] T57-interaction-ack-is-authoritative#run1 (25014ms)
+[PASS] T57-interaction-ack-is-authoritative#run1 (24930ms)
        [t58] dig 0: ok=True first_attempt=True attempts=1
          grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 1: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
-       [t58] dig 1: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
        [t58] dig 2: ok=True first_attempt=True attempts=1
          grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 3: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
        [t58] dig 4: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
-[PASS] T58-dig-after-teleport-is-acknowledged#run1 (47550ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run1 (57821ms)
-[PASS] T41-disk-full-fails-visibly#run1 (87440ms)
-[PASS] T42-sequence-monotonic-across-spill-replay#run1 (90537ms)
-       [fixture] drop 4 x minecraft:amethyst_shard: {'id': 12, 'ok': True, 'ms': 303}
-       [t56] dropped-item records present: [(116327, 4, -4), (116641, 4, -4), (117024, 4, -4)]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+[PASS] T58-dig-after-teleport-is-acknowledged#run1 (47051ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run1 (57152ms)
+[PASS] T41-disk-full-fails-visibly#run1 (80104ms)
+[PASS] T42-sequence-monotonic-across-spill-replay#run1 (82114ms)
+       [fixture] drop 4 x minecraft:amethyst_shard: {'id': 12, 'ok': True, 'ms': 301}
+       [t56] dropped-item records present: [(114875, 4, -4), (115213, 4, -4), (115567, 4, -4)]
        [t56] dropped entities before the recovery: 1
        [t56:before recovery] owner inventory: []
        [t56:before recovery] INVENTORY records for TestBotB: 4
-         id=5982 seq=5982 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
-         id=116326 seq=116326 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
-         id=116640 seq=116640 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
-         id=117023 seq=117023 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         id=5298 seq=5298 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114874 seq=114874 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
+         id=115212 seq=115212 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
+         id=115566 seq=115566 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
          op=23 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
          op=22 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
          op=21 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
-         op=20 ROLLBACK ABORTED applied=0 skipped=0 conflicts=0 unavailable=4608
+         op=20 ROLLBACK ABORTED applied=0 skipped=512 conflicts=0 unavailable=4096
          op=19 ROLLBACK COMPLETED applied=4608 skipped=0 conflicts=0 unavailable=0
          op=18 RESTORE COMPLETED applied=2048 skipped=0 conflicts=0 unavailable=0
-       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #117024 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-       [refusal] first recovery selected records: [{'id': 116327, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 116641, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117024, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #115567 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] first recovery selected records: [{'id': 114875, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115213, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115567, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
        [refusal] first recovery no operation; client position: {'x': 72000.5, 'y': -59, 'z': 72002.5} deaths=0
        [t56] after the refusal: dropped_entities=1 reverted_flags=[0, 0, 0]
-       [refusal] repeat recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #117024 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-       [refusal] repeat recovery selected records: [{'id': 116327, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 116641, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117024, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+       [refusal] repeat recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #115567 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] repeat recovery selected records: [{'id': 114875, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115213, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115567, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
        [refusal] repeat recovery no operation; client position: {'x': 72000.5, 'y': -59, 'z': 72002.5} deaths=0
        [t56] after the repeat: dropped_entities=1 inventory_records=3 (none applied)
        [fixture] drop 4 x minecraft:amethyst_shard: {'id': 28, 'ok': True, 'ms': 301}
        [refusal] offline reply: [Chronicle] Planning rollback...
        [refusal] offline op=24 state=COMPLETED applied=0 skipped=2 plan=2
        [refusal] after the offline attempt: dropped_entities=1 carried=0
-[PASS] T56-unsupported-recovery-is-refused#run1 (71973ms)
+       [refusal] the offline-owner refusal path was exercised
+[PASS] T56-unsupported-recovery-is-refused#run1 (71077ms)
        [t59] dig 0: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 1: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 2: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] non-finite values repaired this run: 0 (reported, not asserted to be non-zero)
        [t59] non-finite packets that could not be repaired: 0
-[PASS] T59-nonfinite-movement-never-teleported#run1 (48391ms)
-[PASS] T30-multiblock-partner-capture#run2 (15085ms)
+[PASS] T59-nonfinite-movement-never-teleported#run1 (48106ms)
+[PASS] T30-multiblock-partner-capture#run2 (15786ms)
        [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=air
        [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
-[PASS] T57-interaction-ack-is-authoritative#run2 (25061ms)
+[PASS] T57-interaction-ack-is-authoritative#run2 (24911ms)
        [t58] dig 0: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 1: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 2: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
        [t58] dig 3: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
        [t58] dig 4: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
-[PASS] T58-dig-after-teleport-is-acknowledged#run2 (47748ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run2 (58096ms)
-[PASS] T41-disk-full-fails-visibly#run2 (90571ms)
-[FAIL] T42-sequence-monotonic-across-spill-replay#run2 (101596ms)
-       post-replay place failed: {'id': 19, 'ok': False, 'ack': False, 'observed': 'air', 'signal': 'no server block_change packet', 'placeError': 'Server refused to place purpur_block at (32014, -59, 1000): the block is still air', 'error': 'Server refused to place purpur_block at (32014, -59, 1000): the block is still air', 'verified': False}
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+[PASS] T58-dig-after-teleport-is-acknowledged#run2 (47097ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run2 (57160ms)
+[PASS] T41-disk-full-fails-visibly#run2 (80385ms)
+[PASS] T42-sequence-monotonic-across-spill-replay#run2 (82869ms)
        [fixture] drop 4 x minecraft:amethyst_shard: {'id': 12, 'ok': True, 'ms': 302}
-       [t56] dropped-item records present: [(116327, 4, -4), (116641, 4, -4), (117024, 4, -4), (117046, 4, -4), (117357, 4, -4)]
+       [t56] dropped-item records present: [(114875, 4, -4), (115213, 4, -4), (115567, 4, -4), (115580, 4, -4), (115879, 4, -4)]
        [t56] dropped entities before the recovery: 1
        [t56:before recovery] owner inventory: []
        [t56:before recovery] INVENTORY records for TestBotB: 6
-         id=5982 seq=5982 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
-         id=116326 seq=116326 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
-         id=116640 seq=116640 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
-         id=117023 seq=117023 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 24, 'applied': 0}] claim=[]
-         id=117045 seq=117045 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 24, 'applied': 0}] claim=[]
-         id=117356 seq=117356 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         id=5298 seq=5298 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114874 seq=114874 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
+         id=115212 seq=115212 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
+         id=115566 seq=115566 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 24, 'applied': 0}] claim=[]
+         id=115579 seq=115579 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 24, 'applied': 0}] claim=[]
+         id=115878 seq=115878 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
          op=26 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
          op=25 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
          op=24 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
          op=23 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
          op=22 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
          op=21 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
-       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #117357 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-       [refusal] first recovery selected records: [{'id': 116327, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 116641, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117024, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117046, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117357, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #115879 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] first recovery selected records: [{'id': 114875, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115213, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115567, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115580, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115879, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
        [refusal] first recovery no operation; client position: {'x': 72000.5, 'y': -59, 'z': 72002.5} deaths=0
        [t56] after the refusal: dropped_entities=1 reverted_flags=[0, 0, 0, 0, 0]
-       [refusal] repeat recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #117357 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-       [refusal] repeat recovery selected records: [{'id': 116327, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 116641, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117024, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117046, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117357, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+       [refusal] repeat recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #115879 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] repeat recovery selected records: [{'id': 114875, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115213, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115567, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115580, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115879, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
        [refusal] repeat recovery no operation; client position: {'x': 72000.5, 'y': -59, 'z': 72002.5} deaths=0
        [t56] after the repeat: dropped_entities=1 inventory_records=5 (none applied)
        [fixture] drop 4 x minecraft:amethyst_shard: {'id': 28, 'ok': True, 'ms': 300}
        [refusal] offline reply: [Chronicle] Planning rollback...
        [refusal] after the offline attempt: dropped_entities=1 carried=0
-[PASS] T56-unsupported-recovery-is-refused#run2 (72363ms)
+[PASS] T56-unsupported-recovery-is-refused#run2 (71411ms)
        [t59] dig 0: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 1: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 2: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] non-finite values repaired this run: 0 (reported, not asserted to be non-zero)
        [t59] non-finite packets that could not be repaired: 0
-[PASS] T59-nonfinite-movement-never-teleported#run2 (48288ms)
-[PASS] T30-multiblock-partner-capture#run3 (15180ms)
+[PASS] T59-nonfinite-movement-never-teleported#run2 (48024ms)
+[PASS] T30-multiblock-partner-capture#run3 (15739ms)
        [ack] server-rejected dig: ok=False ack=False signal=no server block_change packet observed=air
        [ack] in-range dig: ok=True ack=True signal=server block_change observed=air
-[PASS] T57-interaction-ack-is-authoritative#run3 (25014ms)
+[PASS] T57-interaction-ack-is-authoritative#run3 (24911ms)
        [t58] dig 0: ok=True first_attempt=True attempts=1
          grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 1: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 2: ok=True first_attempt=True attempts=1
          grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 3: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7500}]
        [t58] dig 4: ok=True first_attempt=True attempts=1
-         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 1}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
-[PASS] T58-dig-after-teleport-is-acknowledged#run3 (47552ms)
-[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run3 (57907ms)
-[PASS] T41-disk-full-fails-visibly#run3 (87431ms)
-[PASS] T42-sequence-monotonic-across-spill-replay#run3 (89881ms)
+         grounded(server)=True onGround(client)=True computedDigMs=7500 ack=True packets=[{'dir': 'out', 'packet': 'block_dig', 'status': 0, 'atMs': 0}, {'dir': 'out', 'packet': 'block_dig', 'status': 2, 'atMs': 7501}]
+[PASS] T58-dig-after-teleport-is-acknowledged#run3 (47050ms)
+[PASS] T33-nondefault-blockstate-fidelity-and-rollback#run3 (57171ms)
+[PASS] T41-disk-full-fails-visibly#run3 (80284ms)
+[PASS] T42-sequence-monotonic-across-spill-replay#run3 (82244ms)
        [fixture] drop 4 x minecraft:amethyst_shard: {'id': 12, 'ok': True, 'ms': 302}
-       [t56] dropped-item records present: [(116327, 4, -4), (116641, 4, -4), (117024, 4, -4), (117046, 4, -4), (117357, 4, -4), (117362, 4, -4), (117662, 4, -4)]
+       [t56] dropped-item records present: [(114875, 4, -4), (115213, 4, -4), (115567, 4, -4), (115580, 4, -4), (115879, 4, -4), (115887, 4, -4), (116175, 4, -4)]
        [t56] dropped entities before the recovery: 1
        [t56:before recovery] owner inventory: []
        [t56:before recovery] INVENTORY records for TestBotB: 8
-         id=5982 seq=5982 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
-         id=116326 seq=116326 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
-         id=116640 seq=116640 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
-         id=117023 seq=117023 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 24, 'applied': 0}] claim=[]
-         id=117045 seq=117045 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 24, 'applied': 0}] claim=[]
-         id=117356 seq=117356 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 27, 'applied': 0}] claim=[]
-         id=117361 seq=117361 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 27, 'applied': 0}] claim=[]
-         id=117661 seq=117661 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
+         id=5298 seq=5298 action=remove amount=-7 slot=0 reverted=1 journal=[{'op': 10, 'applied': 1}, {'op': 11, 'applied': 1}] claim=[]
+         id=114874 seq=114874 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
+         id=115212 seq=115212 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 21, 'applied': 0}] claim=[]
+         id=115566 seq=115566 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 24, 'applied': 0}] claim=[]
+         id=115579 seq=115579 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 24, 'applied': 0}] claim=[]
+         id=115878 seq=115878 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 27, 'applied': 0}] claim=[]
+         id=115886 seq=115886 action=remove amount=-4 slot=0 reverted=0 journal=[{'op': 27, 'applied': 0}] claim=[]
+         id=116174 seq=116174 action=remove amount=-4 slot=0 reverted=0 journal=[] claim=[]
          op=29 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
          op=28 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
          op=27 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
          op=26 ROLLBACK COMPLETED applied=6 skipped=0 conflicts=0 unavailable=0
          op=25 ROLLBACK COMPLETED applied=2 skipped=0 conflicts=0 unavailable=0
          op=24 ROLLBACK COMPLETED applied=0 skipped=2 conflicts=0 unavailable=0
-       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #117662 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-       [refusal] first recovery selected records: [{'id': 116327, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 116641, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117024, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117046, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117357, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117362, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117662, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+       [refusal] first recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #116175 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] first recovery selected records: [{'id': 114875, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115213, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115567, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115580, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115879, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115887, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 116175, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
        [refusal] first recovery no operation; client position: {'x': 72000.5, 'y': -59, 'z': 72002.5} deaths=0
        [t56] after the refusal: dropped_entities=1 reverted_flags=[0, 0, 0, 0, 0, 0, 0]
-       [refusal] repeat recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #117662 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
-       [refusal] repeat recovery selected records: [{'id': 116327, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 116641, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117024, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117046, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117357, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117362, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 117662, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
+       [refusal] repeat recovery reply: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 0 to apply, 1 other skips', '[Chronicle]   item: 1', '[Chronicle] #116175 TestBotB item/remove  -> minecraft:amethyst_shard @ world 72000,-58,72002 UNSUPPORTED category item is not reversible', '[Chronicle] Records matched but none can be applied. Use #verbose to see why.']
+       [refusal] repeat recovery selected records: [{'id': 114875, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115213, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115567, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115580, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115879, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 115887, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}, {'id': 116175, 'category': 3, 'action': 4, 'reverted': 0, 'op': -1}]
        [refusal] repeat recovery no operation; client position: {'x': 72000.5, 'y': -59, 'z': 72002.5} deaths=0
        [t56] after the repeat: dropped_entities=1 inventory_records=7 (none applied)
-       [fixture] drop 4 x minecraft:amethyst_shard: {'id': 28, 'ok': True, 'ms': 300}
+       [fixture] drop 4 x minecraft:amethyst_shard: {'id': 28, 'ok': True, 'ms': 299}
        [refusal] offline reply: [Chronicle] Planning rollback...
+       [refusal] offline op=30 state=COMPLETED applied=0 skipped=2 plan=2
        [refusal] after the offline attempt: dropped_entities=1 carried=0
-[PASS] T56-unsupported-recovery-is-refused#run3 (71518ms)
+       [refusal] the offline-owner refusal path was exercised
+[PASS] T56-unsupported-recovery-is-refused#run3 (71238ms)
        [t59] dig 0: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 1: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] dig 2: ok=True first_attempt=True non-finite values repaired=0 total=0
        [t59] non-finite values repaired this run: 0 (reported, not asserted to be non-zero)
        [t59] non-finite packets that could not be repaired: 0
-[PASS] T59-nonfinite-movement-never-teleported#run3 (48250ms)
+[PASS] T59-nonfinite-movement-never-teleported#run3 (48002ms)
 ------------------------------------------------------------------------
-29/30 passed, 1 failed, 0 not run in 1345.2s (engine=sqlite)
-  [real-client] 23/24 passed, 1 failed, 0 not run
-    failed: T42-sequence-monotonic-across-spill-replay#run2
+28/28 passed, 0 failed, 0 not run in 1280.6s (engine=sqlite)
+  [real-client] 24/24 passed, 0 failed, 0 not run
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (79 total recorded)
