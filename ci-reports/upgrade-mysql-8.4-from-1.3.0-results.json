@@ -1,0 +1,58 @@
+{
+  "environment": {
+    "server": "Paper 1.21 (build recorded in CI evidence)",
+    "api": "1.21-R0.1-SNAPSHOT",
+    "client": "mineflayer (real protocol client)",
+    "database": "MySQL protocol 127.0.0.1:3306/chronicle",
+    "engine": "mysql",
+    "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.3.0.jar",
+    "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc"
+  },
+  "results": [
+    {
+      "test": "U01-upgrade-seed-populated-history",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 26595.7,
+      "category": "real-client",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:12:42Z"
+    },
+    {
+      "test": "U02-upgrade-preserves-history-exactly",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 34.4,
+      "category": "deterministic",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:12:42Z"
+    },
+    {
+      "test": "U03-upgrade-rollback-and-restore-old-records",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 22589.8,
+      "category": "real-client",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:12:42Z"
+    },
+    {
+      "test": "U04-upgrade-restart-rechecks-cleanly",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 31107.6,
+      "category": "deterministic",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:12:42Z"
+    },
+    {
+      "test": "U10-upgrade-swap-to-new-build",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 35343.2,
+      "category": "real-client",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:12:42Z"
+    }
+  ]
+}
