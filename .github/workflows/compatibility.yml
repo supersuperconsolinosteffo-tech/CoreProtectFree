@@ -26,10 +26,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Representative API generations: Java-17 Minecraft 1.20.4, the 1.20.5
-        # Java transition, multiple 1.21 API generations, and Java-25 26.x.
+        # Representative API generations: Java-17 1.20.4, the 1.20.5 Java
+        # transition, multiple 1.21 API generations, and Java-25 26.x. Paper's
+        # 26.x artifacts use build-number versions (verified from Paper's tagged
+        # settings.gradle.kts), not the legacy R0.1-SNAPSHOT coordinates.
         # These are compile checks only; real-server support remains separately gated.
-        paper: ['1.20.4-R0.1-SNAPSHOT', '1.20.6-R0.1-SNAPSHOT', '1.21-R0.1-SNAPSHOT', '1.21.4-R0.1-SNAPSHOT', '1.21.8-R0.1-SNAPSHOT', '1.21.11-R0.1-SNAPSHOT', '26.2-R0.1-SNAPSHOT', '26.3-R0.1-SNAPSHOT']
+        paper: ['1.20.4-R0.1-SNAPSHOT', '1.20.6-R0.1-SNAPSHOT', '1.21-R0.1-SNAPSHOT', '1.21.4-R0.1-SNAPSHOT', '1.21.8-R0.1-SNAPSHOT', '1.21.11-R0.1-SNAPSHOT', '26.2.build.135-stable', '26.3.build.277-stable']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

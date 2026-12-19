@@ -2128,7 +2128,13 @@ def t31():
     """
     out = rcon("chronicle version")
     check("Chronicle" in out, "version must name the plugin")
-    check("1.2.0" in out, "version must report the plugin version")
+    descriptor = open(os.path.join(ROOT, "src", "main", "resources", "plugin.yml"),
+                      encoding="utf-8").read()
+    version_match = re.search(r"(?m)^version:\s*['\"]?([^'\"\s]+)", descriptor)
+    check(version_match is not None, "plugin.yml must declare the build version")
+    if version_match:
+        check(version_match.group(1) in out,
+              "version must report the version declared by plugin.yml")
     src = open(os.path.join(ROOT, "src", "main", "java", "dev", "chronicle",
                             "storage", "Database.java"), encoding="utf-8").read()
     m = re.search(r"SCHEMA_VERSION\s*=\s*(\d+)", src)
@@ -2171,8 +2177,11 @@ def t30():
     check(wait_server_block(dx, dy + 1, dz, "minecraft:oak_door[half=upper]"),
           "upper half must exist before the break")
 
-    before = max_seq()
+    # Move into range before recording the sequence boundary: pathing can legitimately
+    # disturb nearby blocks, and those setup changes are not part of the door-break oracle.
     approach(dx, dy, dz)
+    flush()
+    before = max_seq()
     r = report_attempts("T30 door", dig(dx, dy, dz, expect="oak_door"))
     check(r.get("ok"), f"door dig failed: {r}")
     flush()

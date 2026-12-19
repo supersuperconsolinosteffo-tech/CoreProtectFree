@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rollback and restore latency against a real Paper server, for the 1.2.0 comparison.
+"""Rollback and restore latency against a real Paper server for the 1.3.0 comparison.
 
 tools/benchmark.py already measures capture throughput, allocation, writer latency,
 lookup latency, memory and tick cost. It does not time a recovery, so this probe adds
@@ -73,8 +73,8 @@ def pcmd(text, wait=3000):
 def drain(timeout=120):
     """Wait until everything submitted has been written and nothing is queued.
 
-    Uses only counters that exist in both 1.2.0 and the current build, so the same
-    probe measures both phases identically.
+    Uses shared counters with defensive defaults, so an absent optional counter is
+    never interpreted as measured work in either phase.
     """
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -152,8 +152,8 @@ def main():
             sys.exit(1)
         # Let capture settle so the timing measures recovery, not a plan racing the
         # writer. There is no flush command; drain is read from the plugin's own
-        # counters. Missing keys default to 0 because 1.2.0 predates `idle`,
-        # `overflow_depth` and `in_flight` -- the probe must work on both builds.
+        # counters. Missing optional keys default to 0 only for control flow; they
+        # are not used as performance measurements in the comparison report.
         drain()
         time.sleep(1.0)
 

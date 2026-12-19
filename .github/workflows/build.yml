@@ -15,8 +15,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep validation for an earlier source SHA alive when the branch advances.
+  group: build-${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   maven:

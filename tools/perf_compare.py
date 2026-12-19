@@ -4,8 +4,8 @@
 Every number in the output is read from a JSON file produced by tools/benchmark.py or
 tools/perf_probe.py against a real server. Nothing is estimated, normalised or filled in.
 A metric that one build does not report is printed as "not reported", never as zero and
-never as a delta -- 1.2.0 predates several counters, and pretending it measured them would
-manufacture a regression or an improvement out of a missing field.
+never as a delta -- each field is checked for presence so a missing measurement cannot
+manufacture a regression or an improvement.
 
 The report also states what the comparison cannot claim: a single runner, one repetition
 set, and SQLite only. Shared CI runners vary between jobs, so a small delta is noise and
@@ -78,6 +78,10 @@ def main():
     ap.add_argument("--old-recovery")
     ap.add_argument("--new-recovery")
     ap.add_argument("--commit", default="unknown")
+    ap.add_argument("--baseline-tag", default="v1.3.0")
+    ap.add_argument("--baseline-commit", default="c4bf37a6dcc8223e0f70a5304dfc920aefa91473")
+    ap.add_argument("--baseline-sha256", default="not recorded")
+    ap.add_argument("--candidate-sha256", default="not recorded")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -85,12 +89,15 @@ def main():
     ro, rn = load(args.old_recovery), load(args.new_recovery)
 
     lines = []
-    lines.append("# Performance comparison — Chronicle 1.2.0 vs current")
+    lines.append("# Performance comparison — Chronicle 1.3.0 vs current")
     lines.append("")
-    lines.append(f"Commit: `{args.commit}`")
+    lines.append(f"Candidate source commit: `{args.commit}`")
+    lines.append(f"Baseline release tag: `{args.baseline_tag}` at `{args.baseline_commit}`")
+    lines.append(f"Baseline published artifact SHA-256: `{args.baseline_sha256}`")
+    lines.append(f"Candidate jar SHA-256: `{args.candidate_sha256}`")
     lines.append("")
-    missing = [name for name, data in (("1.2.0 benchmark", o), ("current benchmark", n),
-                                       ("1.2.0 recovery probe", ro), ("current recovery probe", rn))
+    missing = [name for name, data in (("1.3.0 benchmark", o), ("current benchmark", n),
+                                       ("1.3.0 recovery probe", ro), ("current recovery probe", rn))
                if not data]
     if missing:
         lines.append("> **INCOMPLETE — no comparison is possible.** These measurements "
@@ -106,7 +113,7 @@ def main():
     lines.append("")
     lines.append("## Environment")
     lines.append("")
-    lines.append("| | 1.2.0 | current |")
+    lines.append("| | 1.3.0 | current |")
     lines.append("|---|---|---|")
     for label, key in (("Paper", "paper"), ("Java", "java"), ("CPU", "cpu_model"),
                        ("CPU count", "cpu_count"), ("Total memory (MB)", "mem_total_mb"),
@@ -126,7 +133,7 @@ def main():
 
     lines.append("## Logging throughput and main-thread impact")
     lines.append("")
-    lines.append("| Metric | 1.2.0 | current | Change |")
+    lines.append("| Metric | 1.3.0 | current | Change |")
     lines.append("|---|---|---|---|")
     lines.append(row("Logged throughput (events/s)", o.get("logged_throughput_per_s"),
                      n.get("logged_throughput_per_s"), "", False))
@@ -150,7 +157,7 @@ def main():
 
     lines.append("## Memory")
     lines.append("")
-    lines.append("| Metric | 1.2.0 | current | Change |")
+    lines.append("| Metric | 1.3.0 | current | Change |")
     lines.append("|---|---|---|---|")
     lines.append(row("Allocation per event", o.get("alloc_bytes_per_event"),
                      n.get("alloc_bytes_per_event"), " B", True))
@@ -168,7 +175,7 @@ def main():
 
     lines.append("## Database write latency")
     lines.append("")
-    lines.append("| Metric | 1.2.0 | current | Change |")
+    lines.append("| Metric | 1.3.0 | current | Change |")
     lines.append("|---|---|---|---|")
     # These two histograms are fed WALL-CLOCK MILLISECONDS, so every sample is a whole
     # millisecond and the percentile grid is 1 ms wide. A batch whose true cost moves by
@@ -201,7 +208,7 @@ def main():
 
     lines.append("## Lookup latency")
     lines.append("")
-    lines.append("| Query | 1.2.0 | current | Change |")
+    lines.append("| Query | 1.3.0 | current | Change |")
     lines.append("|---|---|---|---|")
     for key, label in (("range_scan", "Range scan"), ("time_filtered", "Time-filtered"),
                        ("point_lookup", "Point lookup")):
@@ -215,7 +222,7 @@ def main():
                  "requested state**, not to the command reply. A recovery that did "
                  "nothing would be rejected by the probe rather than recorded as fast.")
     lines.append("")
-    lines.append("| Metric | 1.2.0 | current | Change |")
+    lines.append("| Metric | 1.3.0 | current | Change |")
     lines.append("|---|---|---|---|")
     reps = len(rn.get("repetitions") or ro.get("repetitions") or [])
     lines.append(row(f"Rollback, median of {reps or '?'}",
@@ -230,7 +237,7 @@ def main():
 
     lines.append("## Queue behaviour under sustained load")
     lines.append("")
-    lines.append("| Metric | 1.2.0 | current | Change |")
+    lines.append("| Metric | 1.3.0 | current | Change |")
     lines.append("|---|---|---|---|")
     for key, label in (("queue_peak", "Peak queue depth"), ("dropped", "Dropped"),
                        ("spilled", "Spilled"), ("failed_batches", "Failed batches"),
