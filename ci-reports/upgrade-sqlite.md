@@ -1,8 +1,8 @@
 ## Provenance
 
 ```
-commit=c4729fcee0f3c21487f80b050d2864af4c11c7fa
-run_id=50182115270
+commit=5a0b49d652dc23806bad39662b935b2e0d83c291
+run_id=50499045868
 workflow=Upgrade regression
 engine=sqlite
 engine_version=not recorded by this workflow
@@ -11,11 +11,11 @@ retries=separately reported (first attempts and retries are never merged)
 first_attempts=see the attempt list and per-test retry markers in this file
 rc_commit=unknown (no release candidate declared)
 tested_rc_commit=unknown
-generated_at=2026-12-17T23:29:00Z
+generated_at=2026-12-19T14:35:10Z
 ```
 # Upgrade regression evidence (1.2.0 -> current)
 
-Run: 50182115270  Commit: c4729fcee0f3c21487f80b050d2864af4c11c7fa
+Run: 50499045868  Commit: 5a0b49d652dc23806bad39662b935b2e0d83c291
 Paper: 1.21 build 130
 Engine: SQLite (bundled driver)
 
@@ -26,21 +26,21 @@ bot=http://127.0.0.1:25580
 database=sqlite:/home/runner/work/CoreProtectFree/CoreProtectFree/.testserver/plugins/Chronicle/chronicle.db
 ------------------------------------------------------------------------
        [seed] apples: server=16 client=16
-       [upgrade] seeded 245 rows, schema=4, checksum=ef646a7c6407bb64
-[PASS] U01-upgrade-seed-populated-history (153004ms)
+       [upgrade] seeded 241 rows, schema=4, checksum=8acca3403dc75bc9
+[PASS] U01-upgrade-seed-populated-history (153188ms)
        [upgrade] replaced ['chronicle-old.jar'] with chronicle-new.jar
        [upgrade] 57fc365714c804b1 -> d502bea7051028be over the same database (plugin reports 1.3.0)
-[PASS] U10-upgrade-swap-to-new-build (37346ms)
-       [upgrade] 245 rows unchanged, schema=5
-[PASS] U02-upgrade-preserves-history-exactly (33ms)
+[PASS] U10-upgrade-swap-to-new-build (37805ms)
+       [upgrade] 241 rows unchanged, schema=5
+[PASS] U02-upgrade-preserves-history-exactly (32ms)
        [upgrade] rollback replies: ['[Chronicle] Planning rollback...', '[Chronicle] Plan: rollback: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 1 started (6 changes queued).', '[Chronicle] Operation 1 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 1']
        [upgrade] rollback op=1 state=COMPLETED applied=6 skipped=0
        [upgrade] restore replies: ['[Chronicle] Planning restore...', '[Chronicle] Plan: restore: 6 to apply', '[Chronicle]   block: 6', '[Chronicle] Operation 2 started (6 changes queued).', '[Chronicle] Operation 2 finished: completed. 6 applied, 0 skipped, 0 conflicts. Reverse it with /chronicle undo 2']
        [upgrade] restore op=2 state=COMPLETED applied=6 skipped=0
-[PASS] U03-upgrade-rollback-and-restore-old-records (22644ms)
-[PASS] U04-upgrade-restart-rechecks-cleanly (33027ms)
+[PASS] U03-upgrade-rollback-and-restore-old-records (22633ms)
+[PASS] U04-upgrade-restart-rechecks-cleanly (37242ms)
 ------------------------------------------------------------------------
-5/5 passed, 0 failed, 0 not run in 246.1s (engine=sqlite)
+5/5 passed, 0 failed, 0 not run in 250.9s (engine=sqlite)
   [deterministic] 2/2 passed, 0 failed, 0 not run
   [real-client] 3/3 passed, 0 failed, 0 not run
 results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-results.json (5 total recorded)
@@ -51,38 +51,38 @@ results written to /home/runner/work/CoreProtectFree/CoreProtectFree/build/test-
 ```
 57fc365714c804b14b536e67601387edf5601af1e15fa5a89a46a7065a4c9399  /tmp/chronicle-old.jar
 d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc  /tmp/chronicle-new.jar
--rw-r--r-- 1 runner runner 13247482 Dec 17 23:27 .testserver/plugins/chronicle-new.jar
--rw-r--r-- 1 runner runner  6108176 Dec 17 23:23 .testserver/plugins/worldedit-bukkit-7.3.9.jar
+-rw-r--r-- 1 runner runner 13247482 Dec 19 14:33 .testserver/plugins/chronicle-new.jar
+-rw-r--r-- 1 runner runner  6108176 Dec 19 14:30 .testserver/plugins/worldedit-bukkit-7.3.9.jar
 ```
 
 ## Plugin startup, both builds
 
 ```
  - Chronicle (1.2.0), WorldEdit (7.3.9+6959-7adf70b)
-[23:24:15] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
-[23:24:22] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
-[23:24:22] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[23:24:22] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (SQLITE)
-[23:24:22] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[23:24:22] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 311ms (backend=sqlite, server-id=server-1, locale=en_US)
-[23:27:27] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
-[23:27:27] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[14:30:20] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.2.0
+[14:30:27] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.2.0
+[14:30:27] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[14:30:27] [Server thread/INFO]: [Chronicle] Chronicle schema created at version 4 (SQLITE)
+[14:30:27] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[14:30:27] [Server thread/INFO]: [Chronicle] Chronicle 1.2.0 enabled in 485ms (backend=sqlite, server-id=server-1, locale=en_US)
+[14:33:33] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.2.0
+[14:33:33] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.3.0), WorldEdit (7.3.9+6959-7adf70b)
-[23:27:46] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
-[23:27:52] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
-[23:27:52] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[23:27:52] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
-[23:27:52] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
-[23:27:52] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[23:27:52] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 285ms (backend=sqlite, server-id=server-1, locale=en_US)
-[23:28:27] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.3.0
-[23:28:27] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
+[14:33:51] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
+[14:33:58] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
+[14:33:58] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[14:33:58] [Server thread/INFO]: [Chronicle] Migrating Chronicle schema 4 -> 5
+[14:33:58] [Server thread/INFO]: [Chronicle] Schema v5: record claims added (chr_claim) and operation.unavailable; no history rows or columns were changed
+[14:33:58] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[14:33:58] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 289ms (backend=sqlite, server-id=server-1, locale=en_US)
+[14:34:33] [Server thread/INFO]: [Chronicle] Disabling Chronicle v1.3.0
+[14:34:33] [Server thread/INFO]: [Chronicle] Chronicle disabled; pending records flushed.
  - Chronicle (1.3.0), WorldEdit (7.3.9+6959-7adf70b)
-[23:28:44] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
-[23:28:48] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
-[23:28:48] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
-[23:28:48] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
-[23:28:48] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 327ms (backend=sqlite, server-id=server-1, locale=en_US)
+[14:34:50] [Server thread/INFO]: [Chronicle] Loading server plugin Chronicle v1.3.0
+[14:34:57] [Server thread/INFO]: [Chronicle] Enabling Chronicle v1.3.0
+[14:34:57] [Server thread/INFO]: [Chronicle] Storage engine: SQLite 3.46.0 (dialect SQLITE)
+[14:34:57] [Server thread/INFO]: [Chronicle] WorldEdit integration attached.
+[14:34:57] [Server thread/INFO]: [Chronicle] Chronicle 1.3.0 enabled in 367ms (backend=sqlite, server-id=server-1, locale=en_US)
 ```
 
 
@@ -127,8 +127,8 @@ d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc  /tmp/chronicle
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  11.809 s
-[INFO] Finished at: 2026-12-17T23:23:45Z
+[INFO] Total time:  11.829 s
+[INFO] Finished at: 2026-12-19T14:29:52Z
 [INFO] ------------------------------------------------------------------------
 ```
 
