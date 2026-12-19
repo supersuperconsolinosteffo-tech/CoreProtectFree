@@ -1,0 +1,58 @@
+{
+  "environment": {
+    "server": "Paper 1.21 (build recorded in CI evidence)",
+    "api": "1.21-R0.1-SNAPSHOT",
+    "client": "mineflayer (real protocol client)",
+    "database": "SQLite WAL",
+    "engine": "sqlite",
+    "jar_path": "/home/runner/work/CoreProtectFree/CoreProtectFree/target/Chronicle-1.3.0.jar",
+    "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc"
+  },
+  "results": [
+    {
+      "test": "U01-upgrade-seed-populated-history",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 153073.9,
+      "category": "real-client",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:14:29Z"
+    },
+    {
+      "test": "U02-upgrade-preserves-history-exactly",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 33.7,
+      "category": "deterministic",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:14:29Z"
+    },
+    {
+      "test": "U03-upgrade-rollback-and-restore-old-records",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 22642.5,
+      "category": "real-client",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:14:29Z"
+    },
+    {
+      "test": "U04-upgrade-restart-rechecks-cleanly",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 33094.3,
+      "category": "deterministic",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:14:29Z"
+    },
+    {
+      "test": "U10-upgrade-swap-to-new-build",
+      "status": "PASSED",
+      "detail": "",
+      "ms": 37365.9,
+      "category": "real-client",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:14:29Z"
+    }
+  ]
+}
