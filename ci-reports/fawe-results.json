@@ -13,64 +13,73 @@
       "test": "T01-block-place-capture",
       "status": "PASSED",
       "detail": "",
-      "ms": 11755.7,
+      "ms": 11140.9,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:44Z"
+      "recorded_at": "2026-12-19T15:15:21Z"
     },
     {
       "test": "T43-fawe-capture-basic",
       "status": "PASSED",
       "detail": "",
-      "ms": 21698.0,
+      "ms": 21780.3,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:44Z"
+      "recorded_at": "2026-12-19T15:15:21Z"
     },
     {
       "test": "T44-fawe-large-cuboid",
       "status": "PASSED",
       "detail": "",
-      "ms": 33706.9,
+      "ms": 33787.9,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:44Z"
+      "recorded_at": "2026-12-19T15:15:21Z"
     },
     {
       "test": "T45-fawe-replace",
       "status": "PASSED",
       "detail": "",
-      "ms": 26783.4,
+      "ms": 24614.3,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:44Z"
+      "recorded_at": "2026-12-19T15:15:21Z"
     },
     {
       "test": "T46-fawe-multiplayer-attribution",
       "status": "PASSED",
       "detail": "",
-      "ms": 23248.9,
+      "ms": 23839.2,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:44Z"
+      "recorded_at": "2026-12-19T15:15:21Z"
     },
     {
       "test": "T47-fawe-no-double-logging",
       "status": "PASSED",
       "detail": "",
-      "ms": 13360.3,
+      "ms": 12899.5,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:44Z"
+      "recorded_at": "2026-12-19T15:15:21Z"
     },
     {
       "test": "T48-fawe-container-safety",
       "status": "PASSED",
       "detail": "",
-      "ms": 46682.6,
+      "ms": 42264.0,
       "category": "real-client",
       "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
-      "recorded_at": "2026-12-19T14:33:44Z"
+      "recorded_at": "2026-12-19T15:15:21Z"
+    },
+    {
+      "test": "T60-fawe-parallel-large-capture-shutdown-rollback",
+      "status": "FAILED",
+      "detail": "second FAWE worker must retain the second actor through shutdown",
+      "ms": 123667.8,
+      "category": "real-client",
+      "jar_sha256": "d502bea7051028bee4e35fc2c58073aa4465468000a757cd75d346d4efc024dc",
+      "recorded_at": "2026-12-19T15:15:21Z"
     }
   ]
 }
